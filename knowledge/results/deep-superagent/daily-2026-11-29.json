@@ -1,0 +1,173 @@
+{
+  "schema": "ltzzz.deep-superagent.daily.v1",
+  "date": "2026-11-29",
+  "generated_at_utc": "2026-11-28T22:47:59Z",
+  "mail_intake": {
+    "status": "ok",
+    "agent_mail": {
+      "status": "ok",
+      "count": 45,
+      "open_count": 7
+    },
+    "gmail_fullbox": {
+      "status": "ok",
+      "count": 1820,
+      "open_count": 1741,
+      "full_box_total": 6222,
+      "full_box_unseen": 5331,
+      "bodies_read": 50,
+      "window_since": "30-Oct-2026"
+    },
+    "qq_shared": {
+      "status": "not_configured",
+      "reason": "blocked_missing_credentials"
+    }
+  },
+  "gpt_ruling_received": {
+    "status": "ok",
+    "received": true,
+    "today_count": 5,
+    "days_since_last_ruling": 0,
+    "note": "主题关键词 0 / 回复前缀 5"
+  },
+  "ruling_tracker": {
+    "threads": 36,
+    "answered": 16,
+    "pending_no_reply": 20,
+    "answered_but_unread": 5,
+    "pending_over_24h": 19,
+    "consume_gate": 4,
+    "consumed_today": 4,
+    "file": "knowledge/results/deep-superagent/rulings-consumed-2026-11-29.json"
+  },
+  "repo_observation": {
+    "oversight_date": "2026-11-29",
+    "tasks_observed": 68,
+    "overdue_tasks": 43,
+    "backlog": {
+      "open_warning_cases": 284,
+      "not_rechecked": 241
+    },
+    "workflow_failures_24h": 0,
+    "open_pr": 0
+  },
+  "dispatch": {
+    "status": "card_created",
+    "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261129-DAILY-1.json",
+    "generator": "scripts/dispatch-daily-card.mjs --date 2026-11-29",
+    "note": "同日自动另生成 DEEP-SUPERAGENT-20261129-OPS-1.json，未纳入本次 push（一次 push 只加一卡）"
+  },
+  "gpt_ruling_this_round": {
+    "source": "qwe2181@126.com reply 2026-11-28T07:37Z",
+    "pr_661": "merged 7ee785eb",
+    "pr_704": "merged 57be16ac",
+    "A_697": "已由桌面 Claude PR #699 合并 afffb35c8 解决",
+    "B_fiduciary": "按子动作分拆，本轮不生成三卡",
+    "C_661": "按 owner 自动合并授权由 GPT 合并",
+    "relay_seat": "仍 closed，GPT 已建 #705/#706 并请求重开"
+  },
+  "independent_check": {
+    "697_consistency": {
+      "issue_state": "OPEN",
+      "labels": "seat:desktop-claude,dispatch,hub:delivered",
+      "pr_699": {
+        "state": "MERGED",
+        "merge_commit": "afffb35c8",
+        "merged_at": "2026-11-28T04:16:25Z"
+      },
+      "verdict": "consistent_delivered_not_closed"
+    }
+  },
+  "patrol": {
+    "path": "knowledge/results/patrol/2026-11-29.json",
+    "ok": 3,
+    "unknown": 3,
+    "skipped": 1,
+    "failed": 0
+  },
+  "monthly_skill_iteration": {
+    "status": "skipped",
+    "reason": "非每月1日且 2026-11 记录已存在"
+  },
+  "writes_performed": 4,
+  "merges_performed": 0,
+  "deploys_performed": 0,
+  "financial_actions": 0,
+  "sections": {
+    "done": [
+      {
+        "item": "邮件摄入刷新",
+        "evidence": "mail-intake/latest.json：agent 45/7，gmail ok 1820 / 全箱 6222，qq not_configured"
+      },
+      {
+        "item": "4 封 answered_but_unread 读完并消费",
+        "evidence": "knowledge/results/deep-superagent/rulings-consumed-2026-11-29.json"
+      },
+      {
+        "item": "读 GPT 回合裁决（#661/#704 已合并，#697 由 PR #699 解决）",
+        "evidence": "发件箱 message_id msg_ZTyq45DsslNSw9gLQQIXjkwq1zkBz7D0cBSDB1SPS1N5Ag"
+      },
+      {
+        "item": "独立核对 #697 三件一致",
+        "evidence": "issue OPEN/hub:delivered + PR #699 MERGED afffb35c8 @04:16:25Z → 一致（delivered 未关单）"
+      },
+      {
+        "item": "当日卡生成",
+        "evidence": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261129-DAILY-1.json"
+      },
+      {
+        "item": "巡检六项落盘",
+        "evidence": "knowledge/results/patrol/2026-11-29.json（ok 3 / unknown 3 / skipped 1）"
+      }
+    ],
+    "awaiting_decision": {
+      "gpt": [
+        {
+          "item": "relay_paid_lane 重开 basis",
+          "blocker": "席位 2026-11-27T20:00:52Z 被 GPT 席关闭（余额待对账）",
+          "if_not": "#705/#706 继续挂起，中转两席无法调用",
+          "can_deep_do_part": "只能登记拒绝证据，不能自行重开"
+        },
+        {
+          "item": "#653 的 17 条评论收敛为状态表",
+          "blocker": "需逐条核对原 Task ID/message_id 归属",
+          "if_not": "逾期项继续堆在 20 条 pending_no_reply",
+          "can_deep_do_part": "可先出只读草表，不裁定责任"
+        }
+      ],
+      "owner": []
+    },
+    "next_immediate": [
+      {
+        "item": "#653 评论收敛状态表（只读草表）",
+        "criteria": "表落盘且每条带 Task ID/message_id/责任席，未裁定"
+      },
+      {
+        "item": "按 GPT 的 B 口径把 #653/#652/#645 拆成资金无关子动作申请卡",
+        "criteria": "子动作各自成卡，支付/退款终态列为禁止项"
+      }
+    ],
+    "later": [
+      {
+        "item": "relay 两席恢复调用",
+        "depends": "GPT 带 basis 重开 + 余额核对"
+      },
+      {
+        "item": "skill 月度迭代",
+        "depends": "每月 1 日窗口"
+      }
+    ]
+  },
+  "plain_summary": {
+    "done": [
+      "邮件两箱读到 Agent 45 封、Gmail 全箱 6222",
+      "4 封回信读完；GPT 已并 #661/#704",
+      "当日卡已生成，#697 三件核对一致"
+    ],
+    "awaiting": [
+      "GPT：relay 席位重开 basis（#705/#706 挂起）",
+      "GPT：#653 17 条评论收敛成状态表",
+      "owner：无"
+    ]
+  }
+}
