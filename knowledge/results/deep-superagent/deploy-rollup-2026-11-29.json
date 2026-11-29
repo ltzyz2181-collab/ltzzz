@@ -1,0 +1,78 @@
+{
+  "schema": "ltzzz.deep-superagent.deploy-rollup.v1",
+  "date": "2026-11-29",
+  "checked_at_utc": "2026-11-29T02:33:54Z",
+  "main_head": "62c3cb7b2",
+  "verdict": "no_pending_runtime_deploy",
+  "deployed_units": [
+    {
+      "unit": "ltzzz-deep-superagent (Cloudflare Worker)",
+      "code_commit": "0c7d5170c",
+      "note": "#698 收口 relay 旧域名，唯一改动 worker 的提交",
+      "deploy_run": {
+        "id": 46105902255,
+        "event": "push",
+        "conclusion": "success",
+        "at_utc": "2026-11-28T04:05:27Z"
+      },
+      "verify": "部署工作流内含 deployment health & auth 回读步骤，run success 即其内部 health 验证通过",
+      "local_curl": "unknown_egress_proxy_502_CONNECT"
+    },
+    {
+      "unit": "ltzzz-relay-proxy (Cloudflare Worker)",
+      "code_commit": "1608651c8",
+      "receipt": "ops/deploy-receipts/DR-20261125-relay-lifetime-spend.json",
+      "note": "此后无 worker 代码改动；relay.ltzzz.com 可达（/health 路径 404 属既有路由，非下线）"
+    },
+    {
+      "unit": "task-hub 运行时脚本 (scripts/task-hub.mjs / task-hub-stuck-triage.mjs)",
+      "code_commit": "8ec82a6",
+      "note": "#661+#704+#705 均为脚本，无 Worker 路径触发，按 15 分钟 schedule 在 main 上即时生效",
+      "evidence_run": {
+        "id": 46215343953,
+        "workflow": "task-hub.yml",
+        "conclusion": "success",
+        "at_utc": "2026-11-29T02:20:38Z"
+      }
+    },
+    {
+      "unit": "deep-superagent-daily 日跑工作流 (#697/#699)",
+      "code_commit": "afffb35c8",
+      "note": "workflow 改动随 main 生效，无需单独部署",
+      "runtime_state": "degraded_by_push_contention",
+      "evidence": "run 46206760275 (00:31:03Z) failed: publish-daily-cards receipt_rebase_conflict_preserved_without_overwrite(exit2) + push-receipt exit1"
+    }
+  ],
+  "not_deployed": [
+    {
+      "item": "#711 日跑并发写冲突修复",
+      "state": "not_written",
+      "reason": "Deep 11-29 02:15Z 邮件开卡 seat:desktop-claude，尚无 PR"
+    }
+  ],
+  "excluded_families_untouched": [
+    "funds",
+    "payout",
+    "refund_final",
+    "wallet",
+    "safe",
+    "signing_keys"
+  ],
+  "writes_performed": 0,
+  "merges_performed": 0,
+  "deploys_performed": 0,
+  "model_calls": 0,
+  "notes": [
+    "本机对 *.workers.dev 出网被代理 502 拦截，故运行时 health 只能引用 CI 内部回读，不能声明本机直连验证",
+    "task-hub 5 页 ×100 的 open dispatch 上限：当前 28 条，未触顶，但同为静默截断类型，与 #706 的评论截断应一并加 truncated 标记"
+  ],
+  "cross_seat": {
+    "deep_sync_mail_in": "msg_YHMNGuAJGsep8iuKwVNnXiXSzBXAtF2WagmmmWln-X_bmQ (2026-11-29T02:15:16Z)",
+    "issue711_comment_id": 7249509616,
+    "reply_mail_out": {
+      "message_id": "msg_0dT3W4T1d0c6QlrMhShzlHhE9J6y7RA2KFSmbgcl6LPQ4w",
+      "to": "qwe2181@126.com",
+      "sent_at_utc": "2026-11-29T02:34:28Z"
+    }
+  }
+}
