@@ -1,0 +1,16 @@
+{
+  "finding": "syncDailyBoard 在 generation_started 无唯一 complete artifact 时直接置为 generation_unknown_no_repurchase，但该状态既不在 syncFailedSeat 触发集合，也不在正常提交路径白名单，导致席位永久卡在 hasUnverifiedBoard 的阻塞集合中，无法形成失败闭环。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "scripts/daily-task-board.mjs",
+    "workers/pulse-worker/tasks.js",
+    "knowledge/results/ans-cycle/2026-11-27-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 中修改 syncDailyBoard 内的 generation_started 处理分支：\n\n```js\nif (seat.status === 'generation_started') {\n  const unknownFailure = writeUnknownFailureEvidence(root, record, agent, seat);\n  seat.artifact = unknownFailure;\n  seat.status = 'generation_failed_no_repurchase';\n  seat.sync_reason = 'unknown_provider_result_evidence_written_for_failed_sync';\n  saveLedger(root, record);\n  await syncFailedSeat({root,record,agent,seat,snapshot,command,readRemote,now});\n  continue;\n}\n```\n\n并在同文件添加函数：\n\n```js\nfunction writeUnknownFailureEvidence(root, record, agent, seat) {\n  const artifact = {\n    schema_version: 1,\n    date: record.date,\n    task_id: seat.assignment.id,\n    logical_seat: agent,\n    source_commit: record.source_commit,\n    run_key: record.run_key,\n    output: '',\n    finish_reason: null,\n    status: 'incomplete_or_failed',\n    provider_status: 'generation_unknown',\n    accepted: false,\n    paid: false,\n    tx_hash: null\n  };\n  const bytes = JSON.stringify(artifact, null, 2) + '\\n';\n  const hash = digest(bytes);\n  const relative = `knowledge/results/daily-board/artifacts/${record.date}-${agent}-${hash}.json`;\n  const file = path.join(root, relative);\n  fs.mkdirSync(path.dirname(file), {recursive:true});\n  fs.writeFileSync(file, bytes, {flag:'wx'});\n  return {path:relative, sha256:hash};\n}\n```",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "node --test scripts/tests/reflection-harness.test.mjs"
+  ],
+  "remaining_blocker": "syncFailedSeat 在发送 fail_task 前要求 readRemote(a.path) 的 SHA-256 与本地完全一致，但 run-daily-tasks.mjs 写入 artifact 后并不立即推送 GitHub main，raw.githubusercontent.com 缓存刷新也存在延迟，因此首次 sync 时远端证据不可读，会进入 failure_sync_unknown 而非 failed_no_repurchase；需要在提交 artifact 到远端后才调用 syncFailedSeat，或将远端回读改为提交后读回。"
+}
