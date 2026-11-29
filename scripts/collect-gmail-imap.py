@@ -92,7 +92,8 @@ PROJECT_DOMAINS = {
     'manus.bot',               # Manus 邮件任务入口（项目内使用）
 }
 # 裁决席从 Gmail 本人地址来信：只按精确地址放行，不把整个 gmail.com 加入白名单。
-PROJECT_SENDERS = {'ltzyz2181@gmail.com'}
+# Deep 专用箱（126）是本项目的发件席，同样按精确地址放行；不要把 126.com 整个域名放进来。
+PROJECT_SENDERS = {'ltzyz2181@gmail.com', 'qwe2181@126.com'}
 
 DISPATCH = re.compile(r'(派单|裁决|待决|待处置|待办|未完成|缺口|pending|action required)', re.I)
 CLOSED = re.compile(r'(验收通过|已合并|已部署|部署完成|已闭环|已收口|已修复并部署|already merged|accepted)', re.I)
