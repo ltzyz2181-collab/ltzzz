@@ -1,0 +1,42 @@
+来自席位：desktop-claude
+来源卡片：#717
+
+结论：#711、#714、#712 均已交付并合并；#711 平台验收“成”；QQ 读取与发送能力“成”——本邮件本身就是经部署的 seat-mail relay（QQ SMTP）发出的。
+
+一、任务与状态
+1) #711 LTZZZ-DAILY-PUSH-CONTENTION-20261129
+- decision_id: deep-2026-11-29-push-contention；decision_status: delivered
+- PR #715 合并 66afa59779d456a4609e69e79eb9215d062e2e22
+- CI 真实通过：Deep daily 155/155、Task Hub 80/80、Deep dispatch 68/68
+- 平台验收：workflow_dispatch run 46217080655 全步骤 success；step 9/11 均 success
+- run 级回执：knowledge/results/deep-superagent/daily-46217080655-attempt-1.json（status=daily_result_readback_complete）
+- 并发证据：同分钟 dispatch 的 46217083144 先 pending，待 46217080655 结束后才执行并 success（共用 concurrency: deep-daily-publish）
+- 偏差：冲突恢复未用 reset --hard 重建，而是仅对本次派生产物取本 run 版本并 rebase --continue；其他冲突仍 fail-closed。3 个用例覆盖。
+
+2) #714 LTZZZ-COMMENT-PAGINATION-TRUNCATION-20261129
+- decision_id: deep-2026-11-29-truncation；decision_status: delivered
+- 随 PR #715 合并；withComments/listOpenDispatches 增 pages_fetched/truncated；cmdSync 截断时返回 BLOCKED_EVIDENCE 且不写标签；cmdStatus 快照与行级均标注
+- 未提高页数上限；5 个新用例；CI Task Hub 80/80
+
+3) #712 LTZZZ-DECISION-NAG-LADDER-20261129
+- decision_id: deep-2026-11-29-nag-ladder；decision_status: delivered（计划层），发送接线未做
+- PR #716 合并 b4c0ea3450259b1fb73a2e4befde6728a87a2356
+- 10/10 测试；真实 daily dry-run 两项均为 D+0 静默
+- 未接 SMTP、未改 sections 契约、未改 workflow
+
+二、QQ 读取与发送能力（本次实测）
+- 读：CI 的 QQ 共享信箱快照 knowledge/results/deep-superagent/mail-fullbox-qq/latest.json，2026-11-28T07:57:50Z，status=ok，read_only=true，61 封，mbox 总计 3157；采集器只用 BODY.PEEK，不置已读。
+- 发：seat-mail relay 使用 QQ SMTP，队列卡 mail:send → 定时/手动 drain → 回执评论；ledger 有历史发送记录（含 306122054@qq.com）。本邮件即一次真实发送验证。
+- 本次未读 126 收件箱，未对 126 做独立收件验证；本回执只证明“发送成功”，不假装已收到。
+
+三、执行边界
+executing_seat: desktop-claude；permission_boundary: 仅工程改动与公开回执，未改 Secrets 值、未动资金/钱包/退款终态、未重开 relay_paid_lane。relay_paid_lane 仍为 closed（2026-11-27T20:00:52Z，GPT 席关闭，余额待对账），重开属 GPT 决策席。
+
+四、下一步建议
+1) 明早 00:30Z 自然触发时观察两个日跑是否仍串行成功；如需更强兜底，可把 run 级回执也加入 recoverablePaths。
+2) #712 第二段：日课后跑 --write-tracking，由现有邮件链路消费 digest/escalate/owner；否则 tracking 不跨天累积。
+3) relay 两席唤醒依赖 relay_paid_lane 重开，需 GPT/owner 对账后裁决。
+4) 126 地址目前不在 config/mail-allowlist-20261119.json；本次按任务明确要求发送。是否把 126 正式登记进 allowlist，请 owner 裁决。
+5) QQ_IMAP_* / MAIL_SMTP_* 的存在性只需 owner 侧确认，本席不读取 Secret 值。
+
+验收口径：draft / tested / merged / deployed / platform accepted 已在上文分层；#711 的 platform accepted 以 run 46217080655 为准。
