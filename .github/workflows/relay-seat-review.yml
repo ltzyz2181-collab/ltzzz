@@ -1,0 +1,114 @@
+name: Relay seat review (advisory only)
+
+# Reusable "wake a relay seat" channel. It runs one bounded generation on the
+# relay proxy and stores the reply as evidence. The reply is advisory: it may
+# not carry a decision, an approval or a veto. GPT remains the only decision
+# seat. Per-call / daily / project cost caps are enforced by the relay proxy
+# Durable Object before any upstream HTTP request.
+
+on:
+  workflow_dispatch:
+    inputs:
+      seat:
+        description: 'requesting seat label (claude | gpt | deep)'
+        required: true
+        default: 'claude'
+      model:
+        description: 'allowlisted relay model id'
+        required: true
+        default: 'claude-sonnet-4-6'
+      prompt_path:
+        description: 'repo-relative path to the prompt file'
+        required: true
+        default: 'ops/deep-superagent/reviews/20261129-JOINT-REVIEW-PROMPT.md'
+      out_stem:
+        description: 'evidence file stem under knowledge/results/relay-seat/reviews/'
+        required: true
+        default: 'joint-review-claude'
+      max_tokens:
+        description: 'max output tokens (worst-case cost must stay under the per-call cap)'
+        required: false
+        default: '1600'
+
+permissions: {contents: write}
+concurrency: {group: "relay-seat-review-${{ inputs.out_stem }}", cancel-in-progress: false}
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LTZZZ_RELAY_PROXY_URL: https://relay.ltzzz.com/v1
+      LTZZZ_RELAY_PROXY_TOKEN: ${{ secrets.RELAY_PROXY_ACCESS_TOKEN }}
+      SEAT: ${{ inputs.seat }}
+      MODEL: ${{ inputs.model }}
+      PROMPT: ${{ inputs.prompt_path }}
+      STEM: ${{ inputs.out_stem }}
+      MAX_TOKENS: ${{ inputs.max_tokens }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+
+      - name: Refuse to run when the seat is closed
+        run: |
+          set -euo pipefail
+          node scripts/relay-seat.mjs --state > /tmp/state.json
+          node -e 'const s=require("/tmp/state.json"); if(s.seat_status!=="open"){console.error("relay_seat_not_open: "+s.seat_status); process.exit(1)}'
+
+      - name: Call the relay seat (bounded, batch)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/relay
+          node scripts/relay-seat.mjs --call --purpose seat_review \
+            --model "$MODEL" --requested-agent "$SEAT" \
+            --prompt-file "$PROMPT" --max-tokens "$MAX_TOKENS" \
+            --batch > /tmp/relay/out.json
+          node -e 'const r=require("/tmp/relay/out.json"); console.log(JSON.stringify({ok:r.ok,http:r.http,model:r.model,tokens:r.usage,cost:r.cost_usd,seat_state:r.seat_state})); if(!r.ok) process.exit(1)'
+
+      - name: Store the reply as advisory evidence
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const r = require("/tmp/relay/out.json");
+            const record = {
+              schema: "ltzzz.relay-seat-review.v1",
+              seat: process.env.SEAT,
+              requested_model: process.env.MODEL,
+              reported_model: r.model ?? null,
+              http: r.http ?? null,
+              ok: r.ok === true,
+              usage: r.usage ?? null,
+              cost_usd: r.cost_usd ?? null,
+              balance_after_usd: r.balance_after_usd ?? null,
+              seat_state: r.seat_state ?? null,
+              call_evidence: r.evidence ?? null,
+              prompt_path: process.env.PROMPT,
+              reply: r.reply_text ?? "",
+              relay_attested: false,
+              decision_authority: false,
+              advisory_only: true,
+              financial_execution: false,
+              created_at: new Date().toISOString()
+            };
+            fs.mkdirSync("knowledge/results/relay-seat/reviews", {recursive: true});
+            fs.writeFileSync(`knowledge/results/relay-seat/reviews/${process.env.STEM}.json`, JSON.stringify(record, null, 1) + "\n");
+          '
+
+      - name: Commit the evidence without overwriting non-generated files
+        run: |
+          set -euo pipefail
+          git config user.name ltzzz-bot
+          git config user.email bot@ltzzz.com
+          git add knowledge/results/relay-seat/reviews/
+          if git diff --staged --quiet; then echo "no_change"; exit 0; fi
+          git commit -m "review(relay): ${SEAT} advisory evidence ${STEM}"
+          node tools/push-receipt-commit.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relay-review-${{ inputs.out_stem }}-${{ github.run_id }}
+          path: knowledge/results/relay-seat/reviews/
