@@ -266,4 +266,13 @@ owner 2026-11-23 指令：**同意开 mail:send relay 限权给 Meta，不给 PA
 - 其它席位没有显式条目，维持原行为；本段只给 Meta 增加上限，不收紧既有席位。
 - 验收入口：`scripts/verify-meta-issue-route.mjs` 在 `/issue` dry-run 之后追加 `/mail` dry-run，回执写 `mail_dry_run`；`/health` 增加 `mail_relay_configured` 与 `mail_relay_transport=seat-mail-relay`。
 - 边界：`queued` 只代表「卡片已排队」，不代表邮件已发出；是否真发出，以 `seat-mail` 回执里的 `[mail-sent]` / `status=sent` 和 `message_id` 为准。Meta 仍然拿不到 PAT，也拿不到 SMTP 凭据。
+## 十三、QQ 共享项目信箱接入 intake（2026-11-29 实测通过）
 
+- **通道**：`imap.qq.com:993` SSL，账号 `306122054@qq.com`（owner QQ 共享箱）。与 Gmail 是两条独立通道，不得互相替代。
+- **凭据**：仓库外 `~/.config/ltzzz/gmail-imap.env` 里的 `QQ_IMAP_USER` / `QQ_IMAP_PASSWORD`（与 Gmail 同一份 600 文件，已加 Windows ACL 仅本人 R/W）。CI 用 secrets `QQ_IMAP_USER` / `QQ_IMAP_PASSWORD`，缺失时回退同一邮箱的 `MAIL_SMTP_*`。桌面跑法：设 `GMAIL_IMAP_ENV_FILE` 指向该文件。
+- **采集器**：复用 `scripts/collect-gmail-imap.py`，用 `MAIL_IMAP_HOST_OVERRIDE=imap.qq.com` + `MAIL_PROVIDER=qq_imap`，输出 `knowledge/results/deep-superagent/mail-fullbox-qq/latest.json`；由 `scripts/run-mail-intake.mjs` 的 QQ 段调度。
+- **只读纪律**：`SELECT readonly` + `BODY.PEEK`，不标记已读、不删除、不移动；正文按需读、不落盘。
+- **发件人白名单**：只按**精确地址**放行 Deep 专用箱 `qwe2181@126.com`（commit `99e34fc`）。不把整个 `126.com` 域加进白名单，避免把无关私人邮件标题纳入项目记录。
+- **实测（2026-11-29）**：run `46229713465`（`mail-intake-phase2`，`workflow_dispatch` + `mode=read-only-intake`）→ `qq=ok`，30 天窗口 86 封，全箱 3168 封，`window_truncated=false`；同跑 `gmail=ok` 1874 封；合并 `unified=1960`、`open_or_dispatch=200`、`duplicates_removed=839`、`ruling_conflicts=0`；产物提交 `5ca71dfc7`。
+- **状态口径**：`status=ok_deferred_channels` 表示已配置的两条 IMAP 通道为 ok、`agent_mail` 与 `ruling_tracker` 因 CI 无 `agently-cli` 记为 `deferred_to=vm_seat`。这是**延迟**，不是失败，也不能写成"已读取 Agent Mail"。
+- **桌面补充**：桌面本机另实测同通道 `qq=ok`（2 天窗口 59 封），说明凭据在桌面侧也可用；差异只在窗口天数与运行环境。
