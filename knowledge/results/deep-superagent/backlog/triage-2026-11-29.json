@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-29",
+  "highest_evidenced_state": "draft",
+  "states": {
+    "draft": true,
+    "tested": false,
+    "merged": false,
+    "deployed": false
+  },
+  "gate": "blocked_bridge_evidence_missing",
+  "executor_observed": {
+    "warehouse_read_block": "missing",
+    "warehouse_read_status": "not_read",
+    "doubao_output_present": false,
+    "qianwen_output_present": false,
+    "mail_item_metadata_present": false,
+    "code_or_doc_fix": false,
+    "aggregation_of_doubao_qianwen": "blocked_inputs_absent"
+  },
+  "counts": {
+    "source": "card_public_receipt_claim_unverified",
+    "evidenced_item_rows": 0,
+    "oldest20_from_warehouse": 0,
+    "backlog_open": 284,
+    "unique": 284,
+    "not_rechecked": 241,
+    "triaged": 284,
+    "reserved_escalations": 0,
+    "backlog_by_seat": {
+      "qianwen": 84,
+      "doubao": 62,
+      "grok": 43,
+      "deepseek": 75,
+      "gpt": 20
+    }
+  },
+  "top_actions": [
+    {
+      "task_id": "ANS-2026-10-22-doubao",
+      "case_id": "c349f31a789ea8c0c3574fc7",
+      "seat": "doubao",
+      "missing_stage": "blocked_reconcile_existing_attempt",
+      "next": "blocked_evidence_needed",
+      "source": "card_backlog_oldest_claim"
+    },
+    {
+      "task_id": "AUTO-2026-10-17-health",
+      "case_id": "a2873c4acdeef507f2bfab31",
+      "seat": "grok",
+      "missing_stage": "review_missing",
+      "next": "blocked_evidence_needed",
+      "source": "card_backlog_oldest_claim"
+    },
+    {
+      "task_id": "AUTO-2026-10-18-health",
+      "case_id": "c1618e57e679e031495a848e",
+      "seat": "grok",
+      "missing_stage": "review_missing",
+      "next": "blocked_evidence_needed",
+      "source": "card_backlog_oldest_claim"
+    },
+    {
+      "task_id": "AUTO-2026-10-19-health",
+      "case_id": "9f3d39d4e9b87dec07cafc4c",
+      "seat": "grok",
+      "missing_stage": "review_missing",
+      "next": "blocked_evidence_needed",
+      "source": "card_backlog_oldest_claim"
+    },
+    {
+      "task_id": "AUTO-2026-10-20-health",
+      "case_id": "9a89769c655f12953c61b304",
+      "seat": "grok",
+      "missing_stage": "review_missing",
+      "next": "blocked_evidence_needed",
+      "source": "card_backlog_oldest_claim"
+    }
+  ],
+  "mail_actions": [
+    {
+      "classification": "evidence_gap",
+      "reason": "no_per_item_public_mail_metadata_in_this_turn",
+      "task_ids": [],
+      "has_dispatch_wording_checked": false
+    }
+  ],
+  "relay_requests": [
+    {
+      "to": "claude-relay",
+      "bound": "not_dispatched",
+      "product": "bounded independent review of existing health artifacts once warehouse bytes are read",
+      "related_task_ids": [
+        "AUTO-2026-10-17-health",
+        "AUTO-2026-10-18-health",
+        "AUTO-2026-10-19-health",
+        "AUTO-2026-10-20-health"
+      ],
+      "note": "third-party channel request only; not a completed review; not self-attested provider/model"
+    },
+    {
+      "to": "gpt-relay",
+      "bound": "not_dispatched",
+      "product": "bounded second opinion on the same existing artifacts once warehouse bytes are read",
+      "related_task_ids": [
+        "AUTO-2026-10-17-health",
+        "AUTO-2026-10-18-health",
+        "AUTO-2026-10-19-health",
+        "AUTO-2026-10-20-health"
+      ],
+      "note": "third-party channel request only; not a completed review; not self-attested provider/model"
+    }
+  ],
+  "escalations": []
+}
