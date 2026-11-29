@@ -57,6 +57,17 @@ function requestIdFrom(headers, payload) {
   return { id: null, source: null };
 }
 
+// Upstream generation latency differs a lot by model: long-form Claude replies
+// land around 90 s, gpt-6.1-sol has been observed past the old 120 s bound.
+// This is a transport bound, not a budget gate, so it is configurable per call
+// and clamped to a sane window instead of being silently unbounded.
+export function resolveRequestTimeoutMs(raw) {
+  const parsed = Number(raw);
+  if (typeof raw !== 'string' && typeof raw !== 'number') return 120000;
+  if (raw === '' || !Number.isFinite(parsed)) return 120000;
+  return Math.max(15000, Math.min(600000, Math.trunc(parsed)));
+}
+
 export function resolveTransport(policy) {
   const boundary = policy.access_boundary || {};
   const proxyEnv = boundary.proxy_env || 'LTZZZ_RELAY_PROXY_URL';
@@ -119,6 +130,7 @@ async function callModel(policy) {
   const profileRule = profile ? (policy?.profiles?.[profile] || null) : null;
   if (profile && !profileRule) throw new Error('relay_profile_unknown');
   const maxTokens = Number(flag('max-tokens', profileRule?.max_output_tokens ?? 128));
+  const timeoutMs = resolveRequestTimeoutMs(flag('timeout-ms', null));
   const promptFile = flag('prompt-file', null);
   if (!promptFile || promptFile === true) throw new Error('relay_prompt_file_required');
   const promptPath = path.resolve(root, String(promptFile));
@@ -227,7 +239,7 @@ async function callModel(policy) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...transport.headers },
         body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens, temperature: 0 }),
-        signal: AbortSignal.timeout(120000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       http = response.status;
       responseHeaders = response.headers;
@@ -368,6 +380,7 @@ async function callModel(policy) {
       seat_state_after: seatAfter,
       guard: { code: decision.code, routing_reason: decision.routing_reason ?? null },
       attempts: attemptLog,
+      timeout_ms: timeoutMs,
       retry_policy: 'retry only when no HTTP response arrived; a request that reached the station is never replayed',
       reply,
       key_fingerprint: transport.fingerprint,

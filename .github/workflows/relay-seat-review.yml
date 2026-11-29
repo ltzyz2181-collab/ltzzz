@@ -29,6 +29,10 @@ on:
         description: 'max output tokens (worst-case cost must stay under the per-call cap)'
         required: false
         default: '1600'
+      timeout_ms:
+        description: 'transport timeout in ms, clamped 15000-600000; long GPT generations exceed the old 120s bound'
+        required: false
+        default: '300000'
 
 permissions: {contents: write}
 concurrency: {group: "relay-seat-review-${{ inputs.out_stem }}", cancel-in-progress: false}
@@ -45,6 +49,7 @@ jobs:
       PROMPT: ${{ inputs.prompt_path }}
       STEM: ${{ inputs.out_stem }}
       MAX_TOKENS: ${{ inputs.max_tokens }}
+      TIMEOUT_MS: ${{ inputs.timeout_ms }}
     steps:
       - uses: actions/checkout@v4
         with: {ref: main, fetch-depth: 0}
@@ -66,7 +71,7 @@ jobs:
           mkdir -p /tmp/relay
           node scripts/relay-seat.mjs --call --purpose code --profile code \
             --model "$MODEL" --requested-agent "$SEAT" \
-            --prompt-file "$PROMPT" --max-tokens "$MAX_TOKENS" \
+            --prompt-file "$PROMPT" --max-tokens "$MAX_TOKENS" --timeout-ms "$TIMEOUT_MS" \
             --batch > /tmp/relay/out.json
           node -e 'const r=require("/tmp/relay/out.json"); console.log(JSON.stringify({ok:r.ok,http:r.http,model:r.model,tokens:r.usage,cost:r.cost_usd,seat_state:r.seat_state})); if(!r.ok) process.exit(1)'
 
