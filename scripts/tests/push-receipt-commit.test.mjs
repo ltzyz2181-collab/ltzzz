@@ -19,6 +19,8 @@ const ARTIFACT = 'knowledge/results/deep-superagent/backlog/latest.json';
 function makeRepo() {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ltzzz-receipt-'));
   run(base, ['init', '--bare', 'remote.git']);
+  // CI 的 git 默认初始分支可能是 master；裸仓 HEAD 必须指向 main，否则 peer 克隆后没有可推送的分支。
+  run(path.join(base, 'remote.git'), ['symbolic-ref', 'HEAD', 'refs/heads/main']);
   const work = path.join(base, 'work-a');
   run(base, ['clone', 'remote.git', 'work-a']);
   run(work, ['config', 'user.name', 'test']);
