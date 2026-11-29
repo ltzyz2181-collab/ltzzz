@@ -47,7 +47,7 @@ export function commitAndPush({root, paths, message, exec = execFileSync, push =
   exec('git', ['config', 'user.name', 'ltzzz-bot'], {cwd: root});
   exec('git', ['config', 'user.email', 'bot@ltzzz.com'], {cwd: root});
   exec('git', ['commit', '-m', message], {cwd: root, stdio: 'inherit'});
-  const result = push({cwd: root});
+  const result = push({cwd: root, recoverablePaths: existing});
   return {status: 'pushed', commit: result.commit};
 }
 
