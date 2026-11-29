@@ -1,0 +1,60 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261129-gpt-decision-registry-01",
+  "target": "deep-superagent-gpt-decision-registry",
+  "platform": "cloudflare-workers+github-actions",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "47f0edddce70425e2aa58ac9c3175913b8158b79",
+  "code_path": "workers/deep-superagent",
+  "deployed_at": "2026-11-29T04:44:40.594Z",
+  "deployment_status": "deployed_health_and_auth_verified_advisory_only",
+  "task_id": "LTZZZ-GPT-DECISION-REGISTRY-20261129",
+  "gpt_decision_id": "gpt-2026-11-28-authority-structure",
+  "gpt_decision_status": "issued",
+  "deployed_by": "github-actions:deep-superagent.yml",
+  "owner_instruction": "读取 deep 邮件，部署 #720，回邮件说明做了什么、下一步建议、哪些仍需部署或裁决；资金/退款终态/签名/私钥/钱包仍归 GPT。",
+  "verified": [
+    {
+      "kind": "pull_request_merge",
+      "result": "ok",
+      "evidence": "PR #730 squash 合并为 47f0edddce70425e2aa58ac9c3175913b8158b79；15 个文件（2 worker、4 config、2 docs、3 scripts、3 tests、registry.jsonl）"
+    },
+    {
+      "kind": "deployment_workflow",
+      "result": "ok",
+      "evidence": "run 46226061228（Deep Superagent isolated deployment and explicit bootstrap）completed/success：verify 186 项测试通过，deploy 作业 wrangler 部署成功"
+    },
+    {
+      "kind": "health_readback",
+      "result": "ok",
+      "evidence": "knowledge/results/deep-superagent/deploy-46226061228-attempt-1.json：health.ok=true、source_commit=47f0edd、relay_adjudication={revision:relay-advisory-only-v1,status:revoked,enabled:false,mode:advisory_only,decision_authority:false,seat:gpt}、decision_seat=gpt"
+    },
+    {
+      "kind": "auth_readback",
+      "result": "ok",
+      "evidence": "同一回执：anonymous=401、wrong=401、valid=200；anonymous_job_post_http=401；model_calls=0；financial_execution=false；transactions=0"
+    },
+    {
+      "kind": "source_identity",
+      "result": "ok",
+      "evidence": "部署读取集 source_readset_sha256=d52acabcef47d8477ca350b1cd3ffe8d4d72033af5e7149fb213d290cd65617d；本地 workers/deep-superagent 的 git blob SHA 与读取集逐一致（accounting 24ddd9e2、adjudicator 4430dbc8、index 98910d7c）"
+    },
+    {
+      "kind": "tests",
+      "result": "ok",
+      "evidence": "本地 Node 22（WSL）：deep/relay/decision-registry 相关 360 pass/0 fail；部署工作流 verify 集 186 pass/0 fail；email-authority+deploy-authority 18 pass/0 fail；node --check 通过"
+    },
+    {
+      "kind": "p0_acceptance",
+      "result": "ok",
+      "evidence": "grep -RIn '\"decision_seat\": *\"relay' config/ 返回 0 命中（rc=1）；health.relay_adjudication.enabled=false 已由工作流回读"
+    }
+  ],
+  "blockers": [],
+  "next_action": "等待 GPT/owner 审核 [delivered] 回执；如需继续推进 #723（L2 决策记录 schema）与 #724（L3 影子对比，依赖 #723），另开派单。站点 Pages 部署曾因 artifact 元数据短暂不可见失败，已重跑，与本 worker 部署无关。",
+  "code_sha256": {
+    "accounting.mjs": "3be2e040d1ea4f14ad80b7d2c5ff74c44b4257789642404fd09b85d20c05ee6e",
+    "adjudicator.mjs": "0aee0f90d5d38366726329cf4678312cea434e11df14ebab454ff16c0acf1323",
+    "index.js": "0ea85ce28a3c9133590693cafd5aef7a08c77ccd01f1f74ddb5cf96ec33a7284"
+  }
+}
