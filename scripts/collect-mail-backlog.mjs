@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
 
 const OUT='knowledge/results/deep-superagent/mail-backlog/latest.json';
 const WINDOW_DAYS=21;
@@ -86,7 +87,9 @@ export function collect({root=process.cwd(),raw=null}={}){
   return {backlog,path:OUT};
 }
 
-if(import.meta.url===`file://${process.argv[1]}`){
+// 用 pathToFileURL 比较：直接拼 file:// 时，含中文或空格的路径会和百分号编码后的 import.meta.url
+// 不相等，脚本会静默不执行并 exit 0，调用方就把上一次的旧文件当成今天的结果。
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
     const {backlog,path:outPath}=collect({});
     console.log(JSON.stringify({ok:true,status:'mail_backlog_written',path:outPath,count:backlog.count,sha256:backlog.readset_sha256,contains_mail_body:false},null,2));
