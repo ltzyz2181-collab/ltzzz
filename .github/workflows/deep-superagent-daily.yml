@@ -24,10 +24,15 @@ on:
       - 'scripts/tests/dispatch-card-queue.test.mjs'
       - 'scripts/tests/publish-daily-cards.test.mjs'
       - 'scripts/tests/dispatch-wiring.test.mjs'
+      - 'scripts/tests/push-receipt-commit.test.mjs'
+      - 'tools/push-receipt-commit.mjs'
       - '.github/workflows/deep-superagent-daily.yml'
       - 'config/deep-superagent.json'
 permissions: {contents: read}
-concurrency: {group: deep-superagent-daily, cancel-in-progress: false}
+# 2026-11-29（#711）：与 deep-dispatch-daily 共用同一并发组。
+# 两个日跑会写同一批派生产物（backlog/latest.json、当日卡），同分钟触发时会 rebase 冲突；
+# concurrency 组是仓库级串行，后到的 run 排队结束后再跑，幂等逻辑会跳过已存在卡。
+concurrency: {group: deep-daily-publish, cancel-in-progress: false}
 jobs:
   verify:
     if: github.event_name == 'pull_request'
@@ -46,6 +51,7 @@ jobs:
           node --check scripts/dispatch-card-queue.mjs &&
           node --check scripts/publish-daily-cards.mjs &&
           node --check scripts/dispatch-daily.mjs &&
+          node --check tools/push-receipt-commit.mjs &&
           node --test scripts/tests/deep-superagent-daily.test.mjs
           scripts/tests/deep-superagent-queue.test.mjs
           scripts/tests/deep-superagent.test.mjs
@@ -54,6 +60,7 @@ jobs:
           scripts/tests/dispatch-card-queue.test.mjs
           scripts/tests/publish-daily-cards.test.mjs
           scripts/tests/dispatch-wiring.test.mjs
+          scripts/tests/push-receipt-commit.test.mjs
   execute:
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.repository == 'ltzyz2181-collab/ltzzz'
     runs-on: ubuntu-latest

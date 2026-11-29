@@ -38,7 +38,9 @@ on:
       - 'config/dispatch-seat-policy-20261117.json'
       - '.github/workflows/deep-dispatch-daily.yml'
 permissions: {contents: read}
-concurrency: {group: deep-dispatch-daily, cancel-in-progress: false}
+# 2026-11-29（#711）：与 deep-superagent-daily 共用同一并发组，避免同分钟触发时
+# 两个日跑写同一批派生产物（backlog/latest.json、当日卡）导致 rebase 冲突。
+concurrency: {group: deep-daily-publish, cancel-in-progress: false}
 
 jobs:
   verify:

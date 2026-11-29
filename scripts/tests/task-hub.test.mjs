@@ -4,7 +4,7 @@ import {
   HUB_LABEL, DEFAULT_LEASE_HOURS, issueSections, taskField, issueSeat, normalizeSeat, protocolEvents,
   derive, expectedHubLabel, reapPlan, claimComment, deliveredComment, blockedComment, renderTaskBody, buildDigest,
 } from '../lib/task-hub.mjs';
-import {githubClient, cmdClaim, cmdSync, cmdCreate, cmdReap, cmdReassign, cmdSubmit, cmdReopen, cmdUnblock, cmdBlock} from '../task-hub.mjs';
+import {githubClient, cmdClaim, cmdSync, cmdStatus, cmdCreate, cmdReap, cmdReassign, cmdSubmit, cmdReopen, cmdUnblock, cmdBlock} from '../task-hub.mjs';
 import {deliveredEvidenceProblems, reopenedComment, unblockedComment, reassignPlan, reassignTarget, reassignLabels, isDeepQueued, reassignedComment, countReassignments, hasStaleEscalation, MAX_REASSIGNMENTS} from '../lib/task-hub.mjs';
 
 const NOW = '2026-11-18T12:00:00Z';
@@ -490,4 +490,80 @@ test('githubClient.withComments reads protocol events beyond the first 100 comme
   assert.equal(result.comments.length, total);
   assert.equal(result.comments.at(-1).id, total);
   assert.deepEqual(requestedPages, [1, 2]);
+});
+
+// #714：分页上限必须显式报截断，不能让调用方把「只读到前 N 页」当全量。
+const jsonFetcher = (handler, calls = []) => async (url, options = {}) => {
+  calls.push([url, options.method || 'GET']);
+  return {ok: true, status: 200, text: async () => JSON.stringify(handler(new URL(url)))};
+};
+const commentPage = (page, size = 100) => Array.from({length: size}, (_, i) => ({id: (page - 1) * 100 + i + 1, body: 'c' + ((page - 1) * 100 + i + 1)}));
+
+test('withComments 第 50 页仍满时标记 truncated，而不是静默返回前 5000 条', async () => {
+  const requested = [];
+  const fetcher = jsonFetcher((url) => {
+    const page = Number(url.searchParams.get('page'));
+    requested.push(page);
+    return commentPage(page);
+  });
+  const client = githubClient({token: 'unit-test-token', fetcher});
+  const result = await client.withComments({number: 714});
+  assert.equal(result.comments.length, 5000);
+  assert.equal(result.pages_fetched, 50);
+  assert.equal(result.truncated, true);
+  assert.deepEqual(requested, Array.from({length: 50}, (_, i) => i + 1));
+});
+
+test('withComments 遇到不足 100 条的末页时不标记 truncated', async () => {
+  const fetcher = jsonFetcher((url) => {
+    const page = Number(url.searchParams.get('page'));
+    return commentPage(page, page === 2 ? 67 : 100);
+  });
+  const client = githubClient({token: 'unit-test-token', fetcher});
+  const result = await client.withComments({number: 714});
+  assert.equal(result.comments.length, 167);
+  assert.equal(result.pages_fetched, 2);
+  assert.equal(result.truncated, false);
+});
+
+test('listOpenDispatches 第 5 页仍满时标记 truncated', async () => {
+  const fetcher = jsonFetcher((url) => {
+    const page = Number(url.searchParams.get('page'));
+    return Array.from({length: 100}, (_, i) => issue({number: (page - 1) * 100 + i + 1}));
+  });
+  const client = githubClient({token: 'unit-test-token', fetcher});
+  const open = await client.listOpenDispatches();
+  assert.equal(open.length, 500);
+  assert.equal(open.pages_fetched, 5);
+  assert.equal(open.truncated, true);
+});
+
+test('cmdSync 在读到的评论被截断时拒绝改写标签并返回 BLOCKED_EVIDENCE', async () => {
+  const calls = [];
+  const fetcher = jsonFetcher((url) => {
+    if (/\/issues\/714\/comments$/.test(url.pathname)) return commentPage(Number(url.searchParams.get('page')));
+    return [issue({number: 714, title: '[TASK] LTZZZ-DEMO-714'})];
+  }, calls);
+  const client = githubClient({token: 'unit-test-token', fetcher});
+  const result = await cmdSync({client, apply: true, now: NOW});
+  assert.equal(result.status, 'blocked_evidence');
+  assert.equal(result.evidence_status, 'BLOCKED_EVIDENCE');
+  assert.equal(result.applied, false);
+  assert.deepEqual(result.changes, []);
+  assert.deepEqual(result.truncated_issues, [714]);
+  assert.equal(calls.some(([, method]) => method !== 'GET'), false, '截断时不得写标签');
+});
+
+test('cmdStatus 在评论被截断时把快照和行都标为截断', async () => {
+  const fetcher = jsonFetcher((url) => {
+    if (/\/issues\/714\/comments$/.test(url.pathname)) return commentPage(Number(url.searchParams.get('page')));
+    return [issue({number: 714, title: '[TASK] LTZZZ-DEMO-714'})];
+  });
+  const client = githubClient({token: 'unit-test-token', fetcher});
+  const snapshot = await cmdStatus({client, now: NOW});
+  assert.equal(snapshot.evidence_status, 'BLOCKED_EVIDENCE');
+  assert.equal(snapshot.truncated, true);
+  assert.deepEqual(snapshot.truncated_issues, [714]);
+  assert.equal(snapshot.tasks[0].comments_truncated, true);
+  assert.equal(snapshot.tasks[0].comments_pages_fetched, 50);
 });

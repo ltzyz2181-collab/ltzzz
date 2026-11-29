@@ -47,13 +47,22 @@ export function githubClient({token, repository = REPOSITORY, fetcher = fetch}) 
   return {
     api,
     async listOpenDispatches() {
+      // 2026-11-29（#714）：达到页数上限且最后一页仍满时必须显式标 truncated，
+      // 不能让调用方把截断结果当全量（与 withComments 同一类风险）。
+      const MAX_ISSUE_PAGES = 5;
       const out = [];
-      for (let page = 1; page <= 5; page++) {
+      let pagesFetched = 0;
+      let lastPageFull = false;
+      for (let page = 1; page <= MAX_ISSUE_PAGES; page++) {
         const {data} = await api(`issues?state=open&labels=dispatch&per_page=100&page=${page}`);
+        pagesFetched = page;
+        lastPageFull = Array.isArray(data) && data.length === 100;
         if (!Array.isArray(data) || data.length === 0) break;
         out.push(...data.filter(issue => !issue.pull_request));
         if (data.length < 100) break;
       }
+      out.pages_fetched = pagesFetched;
+      out.truncated = pagesFetched === MAX_ISSUE_PAGES && lastPageFull;
       return out;
     },
     async withComments(issue) {
@@ -62,13 +71,18 @@ export function githubClient({token, repository = REPOSITORY, fetcher = fetch}) 
       // all pages (bounded) instead of trusting only the first one.
       const comments = [];
       const MAX_COMMENT_PAGES = 50;
+      let pagesFetched = 0;
+      let lastPageFull = false;
       for (let page = 1; page <= MAX_COMMENT_PAGES; page++) {
         const {data} = await api(`issues/${issue.number}/comments?per_page=100&page=${page}`);
+        pagesFetched = page;
+        lastPageFull = Array.isArray(data) && data.length === 100;
         if (!Array.isArray(data) || data.length === 0) break;
         comments.push(...data);
         if (data.length < 100) break;
       }
-      return {...issue, comments};
+      // #714：到第 50 页仍满时不再静默退出；调用方必须能看到 truncated。
+      return {...issue, comments, pages_fetched: pagesFetched, truncated: pagesFetched === MAX_COMMENT_PAGES && lastPageFull};
     },
     async comment(number, body) { return api(`issues/${number}/comments`, {method: 'POST', body: {body}}); },
     async addLabels(number, labels) { const add = labels.filter(Boolean); if (!add.length) return null; return api(`issues/${number}/labels`, {method: 'POST', body: {labels: add}}); },
@@ -83,11 +97,26 @@ const argOf = (argv, name, fallback = null) => {
 
 async function loadIssues(client) {
   const open = await client.listOpenDispatches();
-  return Promise.all(open.map(issue => client.withComments(issue)));
+  const issues = await Promise.all(open.map(issue => client.withComments(issue)));
+  // 截断信息向调用方传播：open 列表截断或任一 Issue 评论截断，都说明读到的不是全量。
+  const truncatedIssues = issues.filter(issue => issue.truncated === true).map(issue => issue.number);
+  issues.pages_fetched = Math.max(Number(open.pages_fetched) || 0, ...issues.map(issue => Number(issue.pages_fetched) || 0));
+  issues.truncated = open.truncated === true || truncatedIssues.length > 0;
+  issues.truncated_issues = truncatedIssues;
+  return issues;
 }
 
 export async function cmdSync({client, apply = false, now = new Date().toISOString(), maxAttempts = DEFAULT_MAX_ATTEMPTS}) {
   const issues = await loadIssues(client);
+  if (issues.truncated) {
+    // #714：分页达到上限时不把截断结果当全量改写标签；保持证据状态并让调用方看到。
+    return {
+      schema: TASK_HUB_SCHEMA, command: 'sync', applied: false, status: 'blocked_evidence',
+      evidence_status: 'BLOCKED_EVIDENCE', truncated: true,
+      pages_fetched: issues.pages_fetched, truncated_issues: issues.truncated_issues,
+      reason: 'task_hub_comments_page_limit_reached', issues: issues.length, changes: [],
+    };
+  }
   const changes = [];
   for (const issue of issues) {
     const seat = issueSeat(issue);
@@ -262,11 +291,23 @@ export async function cmdStatus({client, now = new Date().toISOString(), leaseHo
     const d = derive(issue, {now, leaseHours});
     return {number: issue.number, task_id: taskField(issue.body, 'task_id') || null, seat: issueSeat(issue), state: d.expired ? 'lease_expired' : d.state, attempts: d.attempts, lease_until: d.leaseUntil, deploy: d.delivered?.fields?.deploy || null, pr: d.delivered?.fields?.pr || null, title: issue.title,
       invalid_delivered: d.invalid_delivered, delivered_evidence_problems: d.delivered_evidence_problems,
-      reopened: d.reopened ? {kind: d.reopened.kind, at: d.reopened.at} : null};
+      reopened: d.reopened ? {kind: d.reopened.kind, at: d.reopened.at} : null,
+      ...(issue.truncated === true ? {comments_truncated: true, comments_pages_fetched: issue.pages_fetched} : {})};
   });
   const byState = rows.reduce((acc, row) => (acc[row.state] = (acc[row.state] || 0) + 1, acc), {});
   const bySeat = rows.reduce((acc, row) => (acc[row.seat || 'unassigned'] = (acc[row.seat || 'unassigned'] || 0) + 1, acc), {});
-  return {schema: TASK_HUB_SCHEMA, generated_at: now, source: 'github_issues_readback', counts: {open: rows.length, by_state: byState, by_seat: bySeat}, tasks: rows};
+  const snapshot = {schema: TASK_HUB_SCHEMA, generated_at: now, source: 'github_issues_readback', counts: {open: rows.length, by_state: byState, by_seat: bySeat}, tasks: rows};
+  if (issues.truncated) {
+    // #714：快照不是全量时必须自报，不能只写正常状态。
+    Object.assign(snapshot, {
+      evidence_status: 'BLOCKED_EVIDENCE',
+      truncated: true,
+      pages_fetched: issues.pages_fetched,
+      truncated_issues: issues.truncated_issues,
+      evidence_note: '评论或 open Issue 分页达到上限，快照可能不含最新协议事件；不要据此判定没有新 claim/delivered。',
+    });
+  }
+  return snapshot;
 }
 
 export async function cmdCreate({client, spec, now = new Date().toISOString()}) {
