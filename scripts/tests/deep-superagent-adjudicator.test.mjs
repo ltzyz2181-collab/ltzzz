@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DeepTask} from '../../workers/deep-superagent/index.js';
-import {ADJUDICATION_REVISION,fundFamilyHit,fundShortCircuit,parseAdjudication,adjudicationPrompt,adjudicationRecord} from '../../workers/deep-superagent/adjudicator.mjs';
+import worker,{DeepTask} from '../../workers/deep-superagent/index.js';
+import {ADJUDICATION_REVISION,ADJUDICATION_STATUS,DISPOSITIONS,RETIRED_TERMINAL_DISPOSITIONS,fundFamilyHit,fundShortCircuit,sealedAdjudication,parseAdjudication,adjudicationPrompt,adjudicationRecord} from '../../workers/deep-superagent/adjudicator.mjs';
 import {RELAY_PRICES,estimateWorstCaseCost,usageCostUsd} from '../../workers/deep-superagent/accounting.mjs';
 import {MODEL_PRICES,MAX_CALL_COST_USD} from '../../workers/relay-proxy/worker.mjs';
 
@@ -22,7 +22,7 @@ function job(overrides={}){
 }
 function relayEnv({enabled=true}={}){
   const env={LTZZZ_AGENT_TOKEN:TOKEN};
-  if(enabled){env.RELAY_PROXY_TOKEN='scoped-proxy-token';env.RELAY_ACCEPTANCE_VERIFIED='1';env.RELAY_PROXY_URL='https://relay.ltzzz.com/v1';env.RELAY_MODEL_GPT='gpt-6.1-sol';}
+  if(enabled){env.RELAY_PROXY_TOKEN='scoped-proxy-token';env.RELAY_ACCEPTANCE_VERIFIED='1';env.RELAY_PROXY_URL='https://ltzzz-relay-proxy.ltzyz2181.workers.dev/v1';env.RELAY_MODEL_GPT='gpt-6.1-sol';}
   return env;
 }
 async function adjudicate(jobRecord,{env=relayEnv(),body={adjudication_id:'ADJ-20261117-01'}}= {}){
@@ -41,11 +41,13 @@ test('funds family is recognized before any relay call across zh/en phrasings',(
   assert.deepEqual(fundFamilyHit({task_id:'DEEP-SUPERAGENT-20261117-ADJ',prompt:'补充口径文档并确认已合并状态，保持现有行为，只补文档与状态确认。'}).hit,false);
   for(const prompt of ['production deploy 到生产环境','灰度发布并上线新版本','正式环境切流推全','配置并轮换 API token']){assert.equal(fundFamilyHit({task_id:'DEEP-X',prompt}).hit,false,prompt);}
 });
-test('short-circuit record never claims a call, money or execution',()=>{
+test('short-circuit record never claims a call, money, execution or decision authority',()=>{
   const r=fundShortCircuit({task_id:'DEEP-X',input_sha256:HASH,family:'refund_semantics'});
   assert.equal(r.revision,ADJUDICATION_REVISION);
   assert.equal(r.relay_called,false);assert.equal(r.model_calls,0);assert.equal(r.transport,'none');
-  assert.equal(r.disposition,'needs_decision');assert.equal(r.escalate_to,'gpt_decision_seat');
+  assert.equal(r.status,'escalated_to_gpt_seat');
+  assert.equal(r.disposition,'escalate_to_gpt');assert.equal(r.escalate_to,'gpt_decision_seat');
+  assert.equal(r.advisory_only,true);assert.equal(r.decision_authority,false);
   assert.equal(r.relay_attested,false);assert.equal(r.financial_execution,false);assert.equal(r.execution_authority,false);
   assert.match(r.why_out_of_scope,/refund_semantics/);
 });
@@ -59,29 +61,48 @@ test('five-signature items stay with the owner/multisig, never the GPT seat',()=
     assert.equal(fundShortCircuit({task_id:'DEEP-X',input_sha256:HASH,family}).escalate_to,'gpt_decision_seat',family);
   }
 });
-test('each disposition enforces the fields the seat-rules file requires',()=>{
-  const base={task_id:'DEEP-X',input_sha256:HASH,reason:'判定依据'};
-  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'approve_in_scope',scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['更新文档'],evidence_refs:['docs/a.md'],rollback:'revert commit'}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
-  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'approve_in_scope',scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['更新文档'],evidence_refs:['docs/a.md']}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_required_fields_missing');
-  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'conditional_approve',conditions:['补证据'],verification:['跑测试'],deadline:'2026-11-18',evidence_refs:['docs/a.md']}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
-  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'return_for_revision',missing_items:['证据'],acceptance_criteria:['有哈希']}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
-  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'needs_decision',why_out_of_scope:'超出范围',escalate_to:'gpt_decision_seat'}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
-  // A relay verdict can no longer route a routine decision to the owner.
-  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'needs_decision',why_out_of_scope:'超出范围',escalate_to:'owner'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_required_fields_missing');
-  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'needs_decision',why_out_of_scope:'超出范围',escalate_to:'doubao'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_required_fields_missing');
+test('sealed record is advisory-only, zero-call and hands the matter to the GPT seat',()=>{
+  const r=sealedAdjudication({task_id:'DEEP-X',input_sha256:HASH,adjudication_id:'ADJ-X',family:'funding_moves',at:'2026-11-29T00:00:00.000Z'});
+  assert.equal(r.status,'escalated_to_gpt_seat');
+  assert.equal(r.relay_called,false);assert.equal(r.model_calls,0);assert.equal(r.transport,'none');
+  assert.equal(r.advisory_only,true);assert.equal(r.decision_authority,false);
+  assert.equal(r.revoked_by,'GPT-LTZZZ-AUTHORITY-20261129');
+  assert.equal(r.escalate_to,'gpt_decision_seat');
+  assert.equal(r.accepted,false);assert.equal(r.deployed,false);assert.equal(r.financial_execution,false);
 });
-test('scope_ref must exist in the registry and every action must stay inside it',()=>{
-  const base={task_id:'DEEP-X',input_sha256:HASH,reason:'判定依据',disposition:'approve_in_scope',evidence_refs:['docs/a.md'],rollback:'revert commit'};
-  const parse=extra=>parseAdjudication(JSON.stringify({...base,...extra}),{task_id:'DEEP-X',input_sha256:HASH});
+test('terminal relay dispositions are retired and only advisory dispositions parse',()=>{
+  assert.deepEqual(DISPOSITIONS,['advise_proceed','advise_conditions','advise_revise','escalate_to_gpt']);
+  assert.deepEqual(RETIRED_TERMINAL_DISPOSITIONS,['approve_in_scope','conditional_approve','return_for_revision','needs_decision']);
+  // The acceptance criterion: the adjudicator can no longer emit approve/return terminal words.
+  for(const word of DISPOSITIONS) assert.equal(/approve|return/.test(word),false,word);
+  const base={task_id:'DEEP-X',input_sha256:HASH,reason:'建议依据'};
+  for(const retired of RETIRED_TERMINAL_DISPOSITIONS){
+    const r=parseAdjudication(JSON.stringify({...base,disposition:retired}),{task_id:'DEEP-X',input_sha256:HASH});
+    assert.equal(r.ok,false,retired);assert.equal(r.error,'adjudication_terminal_disposition_revoked',retired);
+  }
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'advise_proceed',scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['更新文档'],evidence_refs:['docs/a.md'],rollback:'revert commit'}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'advise_conditions',conditions:['补证据'],verification:['跑测试'],deadline:'2026-11-30',evidence_refs:['docs/a.md']}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'advise_revise',missing_items:['证据'],acceptance_criteria:['有哈希']}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'escalate_to_gpt',why_out_of_scope:'超出范围',escalate_to:'gpt_decision_seat'}),{task_id:'DEEP-X',input_sha256:HASH}).ok,true);
+});
+test('advisory dispositions still enforce their fields and scope template',()=>{
+  const base={task_id:'DEEP-X',input_sha256:HASH,reason:'建议依据'};
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'advise_proceed',scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['更新文档'],evidence_refs:['docs/a.md']}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_required_fields_missing');
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'advise_conditions',conditions:['补证据'],verification:['跑测试'],deadline:'2026-11-30'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_required_fields_missing');
+  // A relay note can no longer route a routine decision to the owner or another seat.
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'escalate_to_gpt',why_out_of_scope:'超出范围',escalate_to:'owner'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_required_fields_missing');
+  assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'escalate_to_gpt',why_out_of_scope:'超出范围',escalate_to:'doubao'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_required_fields_missing');
+  const scopeBase={...base,disposition:'advise_proceed',evidence_refs:['docs/a.md'],rollback:'revert commit'};
+  const parse=extra=>parseAdjudication(JSON.stringify({...scopeBase,...extra}),{task_id:'DEEP-X',input_sha256:HASH});
   assert.equal(parse({scope_ref:'SCOPE-20261117-01',permitted_actions:['更新文档']}).error,'adjudication_scope_unknown');
-  assert.equal(parse({scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['执行付款']}).error,'adjudication_permitted_action_in_funds_family');
+  assert.equal(parse({scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['执行生产部署']}).error,'adjudication_permitted_action_outside_scope');
   assert.equal(parse({scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['修改 worker 队列派发代码']}).error,'adjudication_permitted_action_outside_scope');
   assert.equal(parse({scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['更新文档','购买订阅']}).error,'adjudication_permitted_action_in_funds_family');
   assert.equal(parse({scope_ref:'SCOPE-INTERNAL-QUEUE-20261117',permitted_actions:['补充队列回执文档']}).ok,true);
 });
-test('a relay verdict cannot assert execution, acceptance or a different binding',()=>{
-  const base={task_id:'DEEP-X',input_sha256:HASH,reason:'判定依据',disposition:'needs_decision',why_out_of_scope:'范围外',escalate_to:'gpt_decision_seat'};
-  for(const claim of ['accepted','deployed','paid','financial_execution']){
+test('an advisory note cannot assert execution, acceptance or decision authority',()=>{
+  const base={task_id:'DEEP-X',input_sha256:HASH,reason:'建议依据',disposition:'escalate_to_gpt',why_out_of_scope:'范围外',escalate_to:'gpt_decision_seat'};
+  for(const claim of ['accepted','deployed','paid','financial_execution','decision_authority']){
     const r=parseAdjudication(JSON.stringify({...base,[claim]:true}),{task_id:'DEEP-X',input_sha256:HASH});
     assert.equal(r.ok,false,claim);assert.match(r.error,new RegExp('may_not_assert_execution_'+claim));
   }
@@ -89,18 +110,19 @@ test('a relay verdict cannot assert execution, acceptance or a different binding
   assert.equal(parseAdjudication(JSON.stringify({...base,input_sha256:'d'.repeat(64)}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_input_binding_mismatch');
   assert.equal(parseAdjudication(JSON.stringify({...base,disposition:'auto_approve_everything'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_disposition_unknown');
   assert.equal(parseAdjudication('not json',{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_json_invalid');
-  assert.equal(parseAdjudication(JSON.stringify({task_id:'DEEP-X',input_sha256:HASH,disposition:'needs_decision',why_out_of_scope:'范围外',escalate_to:'owner'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_reason_missing');
+  assert.equal(parseAdjudication(JSON.stringify({task_id:'DEEP-X',input_sha256:HASH,disposition:'escalate_to_gpt',why_out_of_scope:'范围外',escalate_to:'owner'}),{task_id:'DEEP-X',input_sha256:HASH}).error,'adjudication_reason_missing');
 });
-test('records and prompts keep the third-party relay labelling and binding',()=>{
-  const rec=adjudicationRecord({task_id:'DEEP-X',input_sha256:HASH,decision:{disposition:'approve_in_scope',reason:'ok'},receipt:{actual_model:'gpt-6.1-sol',request_id:'req-1'}});
+test('records and prompts keep the advisory labelling and binding',()=>{
+  const rec=adjudicationRecord({task_id:'DEEP-X',input_sha256:HASH,decision:{disposition:'advise_proceed',reason:'ok'},receipt:{actual_model:'gpt-6.1-sol',request_id:'req-1'}});
   assert.equal(rec.relay_attested,false);assert.equal(rec.actual_provider,'apisrouter_relay');
+  assert.equal(rec.advisory_only,true);assert.equal(rec.decision_authority,false);
   assert.equal(rec.accepted,false);assert.equal(rec.deployed,false);assert.equal(rec.financial_execution,false);assert.equal(rec.execution_authority,false);
-  assert.equal(rec.decision_authority,'bounded_adjudication_owner_delegated_except_funds_and_five_signature');
   assert.equal(rec.budget_gate,'relay_proxy_durable_object');
   assert.equal(rec.input_classification,'public_distributable');
   const msgs=adjudicationPrompt({task_id:'DEEP-X',input_sha256:HASH,input_text:'补充口径文档'});
-  assert.match(msgs[0].content,/approve_in_scope/);assert.match(msgs[0].content,new RegExp(HASH));
-  assert.match(msgs[0].content,/funds/);
+  assert.match(msgs[0].content,/advise_proceed/);assert.match(msgs[0].content,new RegExp(HASH));
+  assert.match(msgs[0].content,/ADVISORY/);
+  assert.equal(/approve_in_scope|return_for_revision/.test(msgs[0].content),false);
 });
 
 test('worker accounting matches the proxy price table and the per-call cap',()=>{
@@ -113,114 +135,64 @@ test('worker accounting matches the proxy price table and the per-call cap',()=>
 });
 
 // --- runtime wiring -------------------------------------------------------
-test('funds items short-circuit inside the worker without any relay call',async()=>{
+test('funds items are sealed without any relay call',async()=>{
   let calls=0;globalThis.fetch=async()=>{calls++;throw Error('relay must not be called');};
   const {status,payload,stored}=await adjudicate(job({prompt:'把退款展示防御 F1-F7 自动化上线'}));
-  assert.equal(status,202);assert.equal(payload.status,'needs_decision');assert.equal(payload.relay_called,false);
-  assert.equal(payload.escalate_to,'gpt_decision_seat');assert.equal(calls,0);
+  assert.equal(status,202);assert.equal(payload.status,'escalated_to_gpt_seat');
+  assert.equal(payload.relay_called,false);assert.equal(payload.escalate_to,'gpt_decision_seat');
+  assert.equal(payload.family,'refund_semantics');assert.equal(payload.advisory_only,true);assert.equal(payload.decision_authority,false);
+  assert.equal(calls,0);
   assert.equal(stored.model_calls,0);assert.equal(stored.financial_execution,false);assert.equal(stored.accepted,false);
 });
-test('a non-configured relay seat fails closed instead of falling back',async()=>{
-  let calls=0;globalThis.fetch=async()=>{calls++;throw Error('no relay');};
-  const {status,payload}=await adjudicate(job(),{env:relayEnv({enabled:false})});
-  assert.equal(status,202);assert.equal(payload.status,'undecided');assert.match(payload.error,/relay_gpt_not_enabled_relay_proxy_token_missing/);
-  assert.equal(calls,0);assert.equal(payload.relay_attested,false);
+test('routine items are also sealed: the revoked seat never calls a provider even when configured',async()=>{
+  let calls=0;globalThis.fetch=async()=>{calls++;throw Error('relay must not be called');};
+  const {status,payload,stored}=await adjudicate(job(),{env:relayEnv()});
+  assert.equal(status,202);assert.equal(payload.status,'escalated_to_gpt_seat');
+  assert.equal(payload.relay_called,false);assert.equal(payload.model_calls,0);
+  assert.equal(payload.escalate_to,'gpt_decision_seat');
+  assert.equal(payload.reason,'relay_adjudication_revoked_by_gpt_ruling_20261129');
+  assert.equal(calls,0);assert.equal(stored.adjudication_claim,undefined);
 });
-test('a valid relay verdict is stored bound, labelled third-party and without execution flags',async()=>{
-  let calls=0;globalThis.fetch=async(url,init)=>{
-    calls++;assert.match(String(url),/relay\.ltzzz\.com\/v1\/chat\/completions/);
-    assert.equal(init.headers['x-ltzzz-batch'],'1');
-    const body=JSON.parse(init.body);assert.equal(body.model,'gpt-6.1-sol');
-    return Response.json({id:'relay-req-1',model:'gpt-6.1-sol',usage:{total_tokens:900,prompt_tokens:700,completion_tokens:200},choices:[{finish_reason:'stop',message:{content:JSON.stringify({disposition:'approve_in_scope',reason:'在授权范围内，证据路径完整',task_id:'DEEP-SUPERAGENT-20261117-ADJ',input_sha256:HASH,scope_ref:'SCOPE-INTERNAL-DOCS-20261117',permitted_actions:['补写口径文档'],evidence_refs:['docs/OWNER-AUTHORITY-CURRENT.md'],rollback:'revert commit'})}}]},{headers:{'x-ltzzz-cost-usd':'0.004321','x-ltzzz-balance-after-usd':'12.732766','x-ltzzz-budget-reservation':'res-1'}});
-  };
-  const {status,payload,stored}=await adjudicate(job());
-  assert.equal(status,200);assert.equal(payload.status,'adjudicated');assert.equal(payload.relay_called,true);
-  assert.equal(payload.decision.disposition,'approve_in_scope');assert.equal(payload.relay_attested,false);
-  assert.equal(payload.accepted,false);assert.equal(payload.deployed,false);assert.equal(payload.financial_execution,false);
-  assert.equal(stored.model_calls,1);assert.equal(stored.accepted,false);assert.equal(stored.deployed,false);
-  assert.equal(stored.receipts.at(-1).stage,'relay_adjudication');
-  assert.equal(stored.receipts.at(-1).decision_authority,'bounded_adjudication_owner_delegated_except_funds_and_five_signature');
-  assert.equal(payload.audit.prompt_tokens,700);
-  assert.equal(payload.audit.completion_tokens,200);
-  assert.equal(payload.audit.actual_cost_usd,0.004321);
-  assert.equal(payload.audit.balance_after_usd,12.732766);
-  assert.equal(payload.audit.budget_reservation_id,'res-1');
-  assert.equal(payload.audit.estimated_cost_usd,stored.receipts.at(-1).estimated_cost_usd);
-  assert.ok(Number.isFinite(payload.audit.latency_ms));
+test('health reports the adjudication seat revoked and advisory-only',async()=>{
+  const response=await worker.fetch(new Request('https://worker.internal/health'),relayEnv());
+  const payload=await response.json();
+  assert.equal(payload.relay_adjudication.enabled,false);
+  assert.equal(payload.relay_adjudication.status,'revoked');
+  assert.equal(payload.relay_adjudication.mode,'advisory_only');
+  assert.equal(payload.relay_adjudication.decision_authority,false);
+  assert.equal(payload.relay_adjudication.advisory_only,true);
+  assert.equal(payload.decision_seat,'gpt');
 });
-test('malformed or execution-claiming verdicts become undecided and are not retried',async()=>{
-  let calls=0;globalThis.fetch=async()=>{calls++;return Response.json({id:'relay-req-2',model:'gpt-6.1-sol',choices:[{finish_reason:'stop',message:{content:'not json at all'}}]});};
+test('the same adjudication id is idempotent and a different id is a conflict',async()=>{
+  let calls=0;globalThis.fetch=async()=>{calls++;throw Error('relay must not be called');};
   const first=await adjudicate(job());
-  assert.equal(first.status,202);assert.equal(first.payload.status,'undecided');assert.equal(first.payload.error,'adjudication_json_invalid');
-  assert.equal(calls,1);
-  const again=await adjudicate(job({adjudication:{adjudication_id:'ADJ-20261117-01',status:'undecided'}}));
-  assert.equal(again.payload.duplicate,true);assert.equal(calls,1);
-  globalThis.fetch=async()=>{calls++;return Response.json({id:'relay-req-3',model:'gpt-6.1-sol',choices:[{finish_reason:'stop',message:{content:JSON.stringify({disposition:'approve_in_scope',reason:'ok',task_id:'DEEP-SUPERAGENT-20261117-ADJ',input_sha256:HASH,scope_ref:'SCOPE-20261117-01',permitted_actions:['x'],evidence_refs:['docs/a.md'],rollback:'r',accepted:true})}}]});};
-  const claimed=await adjudicate(job());
-  assert.equal(claimed.payload.status,'undecided');assert.equal(claimed.payload.error,'adjudication_may_not_assert_execution_accepted');
+  assert.equal(first.status,202);
+  const storage=new Storage();await storage.put('job',first.stored);
+  const task=new DeepTask({storage},relayEnv());
+  const again=await (await task.fetch(new Request('https://task.internal/adjudication',{method:'POST',headers,body:JSON.stringify({adjudication_id:'ADJ-20261117-01'})}))).json();
+  assert.equal(again.duplicate,true);assert.equal(again.adjudication_id,'ADJ-20261117-01');
+  const conflict=await task.fetch(new Request('https://task.internal/adjudication',{method:'POST',headers,body:JSON.stringify({adjudication_id:'ADJ-20261117-02'})}));
+  assert.equal(conflict.status,409);
+  assert.equal(calls,0);
 });
-test('a different adjudication id cannot overwrite an existing verdict',async()=>{
-  const {status}=await adjudicate(job({adjudication:{adjudication_id:'ADJ-OTHER',status:'adjudicated',decision:{disposition:'needs_decision'}}}),{body:{adjudication_id:'ADJ-20261117-02'}});
-  assert.equal(status,409);
+test('a stale pre-revocation claim is cleared, never resumed or replayed',async()=>{
+  let calls=0;globalThis.fetch=async()=>{calls+=1;throw Error('relay must not be called');};
+  const expired={adjudication_id:'ADJ-20261117-08',status:'in_flight',claimed_at:'2026-01-01T00:00:00.000Z',lease_until:'2026-01-01T00:03:00.000Z'};
+  const {status,payload,stored}=await adjudicate(job({adjudication_claim:expired}),{body:{adjudication_id:'ADJ-20261117-08'}});
+  assert.equal(status,202);assert.equal(payload.status,'escalated_to_gpt_seat');
+  assert.equal(payload.relay_called,false);
+  assert.equal(calls,0);assert.equal(stored.adjudication_claim,undefined);
+  assert.equal(stored.adjudication.adjudication_id,'ADJ-20261117-08');
 });
-test('non-terminal jobs and unknown request fields are refused before a provider call',async()=>{
+test('non-terminal jobs, unknown request fields and non-public input are refused before any record',async()=>{
   let calls=0;globalThis.fetch=async()=>{calls++;throw Error('no relay');};
   const pending=await adjudicate(job({terminal:false,status:'queued'}));
   assert.equal(pending.status,409);assert.equal(calls,0);
   const bad=await adjudicate(job(),{body:{adjudication_id:'ADJ-20261117-03',execute:true}});
   assert.equal(bad.payload.error,'invalid_adjudication_request');assert.equal(calls,0);
-});
-test('non-public input is refused before any relay egress',async()=>{
-  let calls=0;globalThis.fetch=async()=>{calls++;throw Error('relay must not be called');};
-  const {status,payload}=await adjudicate(job({data_classification:'internal'}));
-  assert.equal(status,403);assert.equal(payload.error,'adjudication_public_distributable_input_required');
+  const nonPublic=await adjudicate(job({data_classification:'internal'}));
+  assert.equal(nonPublic.status,403);assert.equal(nonPublic.payload.error,'adjudication_public_distributable_input_required');
   assert.equal(calls,0);
-});
-test('concurrent adjudication calls share one atomic claim and one provider call',async()=>{
-  const storage=new Storage();await storage.put('job',job());
-  const task=new DeepTask({storage},relayEnv());
-  const realFetch=globalThis.fetch;
-  let calls=0,release;
-  const gate=new Promise(resolve=>{release=resolve;});
-  globalThis.fetch=async()=>{
-    calls+=1;await gate;
-    return Response.json({id:'relay-concurrent-1',model:'gpt-6.1-sol',choices:[{finish_reason:'stop',message:{content:JSON.stringify({disposition:'needs_decision',reason:'需要人工确认',why_out_of_scope:'范围外',escalate_to:'gpt_decision_seat',task_id:'DEEP-SUPERAGENT-20261117-ADJ',input_sha256:HASH})}}]});
-  };
-  try{
-    const body=JSON.stringify({adjudication_id:'ADJ-20261117-09'});
-    const send=()=>task.fetch(new Request('https://task.internal/adjudication',{method:'POST',headers,body}));
-    const first=send();
-    for(let index=0;index<400&&calls===0;index+=1)await new Promise(resolve=>setTimeout(resolve,5));
-    assert.equal(calls,1);
-    const second=await send();
-    assert.equal(second.status,202);
-    const secondBody=await second.json();
-    assert.equal(secondBody.status,'in_progress');
-    assert.equal(secondBody.duplicate,true);
-    assert.equal(secondBody.relay_called,null);
-    release();
-    const firstResponse=await first;
-    assert.equal(firstResponse.status,200);
-    const firstBody=await firstResponse.json();
-    assert.equal(firstBody.status,'adjudicated');
-    assert.equal(calls,1);
-  }finally{globalThis.fetch=realFetch;}
-});
-test('an abandoned claim becomes undecided and is never replayed',async()=>{
-  let calls=0;globalThis.fetch=async()=>{calls+=1;throw Error('relay must not be called');};
-  const expired={adjudication_id:'ADJ-20261117-08',status:'in_flight',claimed_at:'2026-01-01T00:00:00.000Z',lease_until:'2026-01-01T00:03:00.000Z'};
-  const {status,payload,stored}=await adjudicate(job({adjudication_claim:expired}),{body:{adjudication_id:'ADJ-20261117-08'}});
-  assert.equal(status,202);assert.equal(payload.status,'undecided');
-  assert.equal(payload.error,'adjudication_claim_abandoned_no_retry');
-  assert.equal(payload.relay_called,true);
-  assert.equal(calls,0);assert.equal(stored.adjudication_claim,undefined);
-  assert.equal(stored.adjudication.adjudication_id,'ADJ-20261117-08');
-});
-test('a live claim with another id is a conflict, not a second call',async()=>{
-  let calls=0;globalThis.fetch=async()=>{calls+=1;throw Error('relay must not be called');};
-  const live={adjudication_id:'ADJ-OTHER',status:'in_flight',claimed_at:new Date().toISOString(),lease_until:new Date(Date.now()+60000).toISOString()};
-  const {status}=await adjudicate(job({adjudication_claim:live}),{body:{adjudication_id:'ADJ-20261117-07'}});
-  assert.equal(status,409);assert.equal(calls,0);
 });
 test('routine escalation names the GPT decision queue, not the owner mailbox',()=>{
   const escalation=new DeepTask({storage:new Storage()},relayEnv()).escalation(job(),'routine internal decision');

@@ -1,4 +1,6 @@
-# 中转席当前生效状态（2026-11-17）
+# 中转席当前生效状态（2026-11-29）
+
+> 2026-11-29 GPT 裁决（`GPT-LTZZZ-AUTHORITY-20261129`，#720）：**中转裁决权已撤销**。`/adjudication` 仍可调用，但只记录“升级到 GPT 决策席”，`relay_called=false`、`model_calls=0`、`decision_authority=false`；`/health.relay_adjudication.enabled` 恒为 `false`。下行历史闸门说明保留作审计沿革。
 
 本文件是**唯一当前口径**。历史文件（`knowledge/results/decisions/gpt-ruling-20261113-0855.json`、`knowledge/results/deep-superagent/open-rulings-20261113.json`、`docs/2026-11-13-裁决回读与执行清单.md`）保留原文不改，但其中"APIsRouter 不接入 / 不得调用中转席"的表述**已被后续 owner 授权取代**，不得再作为当前审计的 BLOCKED 依据。
 
@@ -8,13 +10,13 @@
 | --- | --- | --- |
 | relay 执行席 | gpt / claude 均已启用（`relay_generation_enabled`） | 线上 `/health.relay_seats` |
 | relay 传输 | Worker 只持有 scoped proxy token，站 key 不出 relay proxy | `wrangler.deep-superagent.toml` |
-| relay 裁决 | 2026-11-17 起接线：`POST /v1/jobs/<task_id>/adjudication`，stage=`relay_adjudication` | `workers/deep-superagent/adjudicator.mjs`、部署回执 `deploy-44009939161-attempt-1.json` |
-| 资金族 | 任何 relay 调用**之前**短路为 `needs_decision` 并升级到 gpt 决策席 | `fundShortCircuit()` + 单测 |
+| relay 裁决 | **2026-11-29 起撤销**：`POST /v1/jobs/<task_id>/adjudication` 只写 `escalated_to_gpt_seat` 记录，不占用租约、不调用模型 | `workers/deep-superagent/index.js`、`adjudicator.mjs` 的 `sealedAdjudication()` |
+| 资金族 | 撤销后仍在任何模型调用**之前**分类，并升级到 gpt 决策席（五签到 `owner_multisig`） | `fundFamilyHit()`、`escalationTargetFor()` + 单测 |
 | 五签 Safe | 独立成族，升级到 `owner_multisig`，**不进** gpt 决策席，更不经 relay | `escalationTargetFor()` + 单测 |
-| 裁决可执行性 | 裁决只出记录：`relay_attested=false`、`execution_authority=false`、不得声明 accepted/deployed/paid | `adjudicationRecord()` + 单测 |
-| 失败语义 | provider 错误或 JSON 不合格记为 `undecided`，不重试、不用他席顶替 | 单测 case 9、case 并发/放弃租约 |
-| 有界裁决范围 | 仅日常、低风险、可逆、内部仓库任务；资金/退款/签名/钱包/密钥/权限/生产写入/外部不可逆一律不进 relay | `config/relay-adjudication-scopes.json` 的 `forbidden_families` |
-| 执行与声明 | 豆包继续执行和部署；relay 裁决不得宣称 merged/deployed/platform_accepted | `relay_verdict_limits` + 单测 |
+| 裁决可执行性 | 记录恒为 `relay_attested=false`、`advisory_only=true`、`decision_authority=false`、`execution_authority=false`，不得声明 accepted/deployed/paid | `sealedAdjudication()` / `adjudicationRecord()` + 单测 |
+| 撤销后语义 | 同 id 幂等返回 `duplicate:true`；不同 id 409；不再有 provider 错误/租约状态 | 单测 |
+| 有界裁决范围 | 历史范围注册表 `config/relay-adjudication-scopes.json` 已标 `status=revoked`、`enforcement=closed`，仅作审计模板 | 配置文件 + 单测 |
+| 执行与声明 | 豆包继续执行和部署；relay 输出不得宣称 merged/deployed/platform_accepted | `relay_verdict_limits` + 单测 |
 
 ## 二、两个接口必须分开引用
 
@@ -23,7 +25,7 @@
 | 接口 | 触发方式 | 产出语义 | 高风险处理 |
 | --- | --- | --- | --- |
 | 历史 advise-only 调用 | `scripts/relay-seat.mjs --call`（generation / acceptance_probe） | `advice_only_not_a_ruling` | 资金/退款/签名/生产部署/权限/Secrets/外部平台不可逆一律转 GPT 决策席 |
-| 有界裁决 | Deep Superagent `POST /v1/jobs/<task_id>/adjudication` | `bounded_adjudication_record_not_gpt_ruling` | 资金仍归 GPT 决策席；五签仍归 owner/multisig；relay 不得批准 |
+| 有界裁决（已撤销） | Deep Superagent `POST /v1/jobs/<task_id>/adjudication` | `escalated_to_gpt_seat`（`advisory_only=true`，不调用模型） | 资金仍归 GPT 决策席；五签仍归 owner/multisig；relay 不得批准或退回 |
 
 两者的共同底线：relay 输出都不是 GPT 裁决原文，也不是 owner 授权，不得被引用为二者。
 

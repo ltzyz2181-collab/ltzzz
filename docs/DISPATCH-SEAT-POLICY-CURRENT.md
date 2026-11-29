@@ -83,3 +83,24 @@ owner 原话：其他限制全放开，中转 AI 也不能限制；只保留**�
 - 中转席对非保留家族事项（文档、代码、测试、队列、部署、发布、邮件、通道配置）可以独立裁决，不再要求“结论回给 GPT 本人”。
 - `config/dispatch-seat-policy-20261117.json` 的 `hard_boundaries` 与 `config/relay-adjudication-scopes.json` 的 `forbidden_families` 已按此收窄。
 - 资金/退款终态/签名/私钥/钱包/凭据仍在 worker 裁决层短路给 GPT；五签钱包仍归 owner/multisig。
+
+## 2026-11-29 GPT 裁决：中转裁决权撤销（取代上一节的运行时口径）
+
+上一节“中转席可独立裁决”的运行时实现已被 GPT 裁决 `GPT-LTZZZ-AUTHORITY-20261129`（任务 #720）撤销：
+
+- `config/deep-superagent.json` 的 `relay_ruling.decision_seat` 改回 `gpt`，旧值只保留在 `deprecated_decision_seats`。
+- `config/relay-adjudication-scopes.json` 标记 `status=revoked`、`mode=advisory_only`、`enforcement=closed`；范围表只作审计模板。
+- `workers/deep-superagent/adjudicator.mjs` 只产出 `advise_proceed / advise_conditions / advise_revise / escalate_to_gpt`，并拒绝历史终局处置（`approve_in_scope` 等）。
+- `POST /v1/jobs/<task_id>/adjudication` 不再调用模型：写入 `escalated_to_gpt_seat` 记录并交 GPT 决策席；`/health.relay_adjudication.enabled === false`。
+- 五类保留家族（资金、退款终态、签名、私钥、钱包含五签）的短路逻辑不变，五签仍归 owner/multisig。
+
+### 派单卡与执行回执的 GPT 决策引用（fail-closed）
+
+落到 GPT 决策范围内的派单卡和执行回执必须同时写 `GPT_DECISION_ID` 与 `GPT_DECISION_STATUS`（JSON 里也接受小写 `gpt_decision_id` / `gpt_decision_status`）。提交前用同一校验器检查，缺字段、未知 decision_id、状态与 `knowledge/results/decisions/registry.jsonl` 最新记录不一致、或席位不是 `gpt`，一律退出码 1：
+
+```
+node scripts/validate-gpt-decision-ref.mjs --card ops/deep-superagent/tasks/<card>.json
+node scripts/validate-gpt-decision-ref.mjs --decision-id <id> --status <status>
+```
+
+注册表只追加，状态机为 `issued → ack → in_progress → delivered → verified`，旁支 `superseded` / `revoked`；非法迁移、序号缺口、证据缺失（`delivered`/`verified`）都会被拒。注册表仅记录零资金决策：`amount_usd=0`、`paid=false`、`financial_execution=false`。
