@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { evaluateAcceptance, evaluateFromDisk } from '../lib/relay-seat-acceptance.mjs';
 
 const spec = JSON.parse(fs.readFileSync(new URL('../../config/relay-seat-acceptance.json', import.meta.url), 'utf8'));
@@ -146,7 +147,7 @@ function execFixture(verdict) {
 }
 
 function runExecutor(root, purpose, model) {
-  const script = new URL('../relay-seat.mjs', import.meta.url).pathname;
+  const script = fileURLToPath(new URL('../relay-seat.mjs', import.meta.url));
   const result = spawnSync(process.execPath, [script, '--call', '--prompt-file', './prompt.txt', '--model', model, '--purpose', purpose], { cwd: root, encoding: 'utf8' });
   return { code: result.status, out: result.stdout || '', err: result.stderr || '' };
 }

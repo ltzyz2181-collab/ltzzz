@@ -4,7 +4,7 @@ import hashLesson from '../../knowledge/lessons/L-20261030-007.json' with {type:
 import evidenceLesson from '../../knowledge/lessons/L-20261030-008.json' with {type:'json'};
 import {proxyAuth} from '../../lib/proxy-auth.js';
 import {KIMI_PROFILE} from '../../lib/kimi-profile.js';
-import {ADJUDICATION_REVISION,ADJUDICATION_SCOPES,fundFamilyHit,fundShortCircuit,adjudicationPrompt,parseAdjudication,adjudicationRecord,adjudicationUncertain} from './adjudicator.mjs';
+import {ADJUDICATION_REVISION,ADJUDICATION_STATUS,ADJUDICATION_SCOPES,REVOKED_BY,fundFamilyHit,sealedAdjudication} from './adjudicator.mjs';
 import {estimateWorstCaseCost,usageCostUsd,messagesInputTokens,RELAY_COST_GUARD,RELAY_BALANCE_FLOOR_USD} from './accounting.mjs';
 
 export const REVISION='ltzzz.deep-superagent.v1';
@@ -219,7 +219,7 @@ export function verifyReview(text,outputs){
   return {approved:r.approved,summary:r.summary,reviewed:r.reviewed,needs_gpt_decision:r.needs_gpt_decision,reason:typeof r.reason==='string'?r.reason.slice(0,2000):null};
 }
 
-function health(env){return {ok:true,service:'ltzzz-deep-superagent',revision:REVISION,content_guard_revision:CONTENT_GUARD_REVISION,relay_revision:RELAY_REVISION,source_commit:env.SUPERAGENT_SOURCE_COMMIT||null,source_readset_sha256:env.SUPERAGENT_SOURCE_SHA256||null,auth_configured:Boolean(env.LTZZZ_AGENT_TOKEN),profile:policy.profile,coordinator:'deepseek',available_worker_seats:availableWorkSeats(env),relay_seats:relaySeatStates(env),relay_seats_definition:'third_party_relay_execution_seats_owner_delegated_except_funds',relay_adjudication:{revision:ADJUDICATION_REVISION,enabled:relaySeatState(env,'gpt')==='relay_generation_enabled',seat:'gpt',scope_exclusion:'funds_refund_signing_private_keys_wallet',five_signature_escalation:'owner_multisig',scope_registry:'config/relay-adjudication-scopes.json',scope_count:ADJUDICATION_SCOPES.length,data_classification_required:'public_distributable',claim_lease_seconds:180,budget_gate:'relay_proxy_durable_object',budget_limits:{per_call_usd:RELAY_COST_GUARD.per_call_cost_cap_usd??null,daily_usd:RELAY_COST_GUARD.daily_cost_cap_usd??null,project_usd:RELAY_COST_GUARD.project_cost_cap_usd??null,balance_floor_usd:RELAY_BALANCE_FLOOR_USD},records_execution:false,relay_attested:false},decision_seat:'gpt',decision_seat_kind:'AI_manual_intervention',generation_verified:false,financial_execution:false,external_submissions_enabled:false};}
+function health(env){return {ok:true,service:'ltzzz-deep-superagent',revision:REVISION,content_guard_revision:CONTENT_GUARD_REVISION,relay_revision:RELAY_REVISION,source_commit:env.SUPERAGENT_SOURCE_COMMIT||null,source_readset_sha256:env.SUPERAGENT_SOURCE_SHA256||null,auth_configured:Boolean(env.LTZZZ_AGENT_TOKEN),profile:policy.profile,coordinator:'deepseek',available_worker_seats:availableWorkSeats(env),relay_seats:relaySeatStates(env),relay_seats_definition:'third_party_relay_execution_seats_owner_delegated_except_funds',relay_adjudication:{revision:ADJUDICATION_REVISION,status:ADJUDICATION_STATUS,enabled:false,mode:'advisory_only',advisory_only:true,decision_authority:false,revoked_by:REVOKED_BY,seat:'gpt',scope_exclusion:'funds_refund_signing_private_keys_wallet',five_signature_escalation:'owner_multisig',scope_registry:'config/relay-adjudication-scopes.json',scope_count:ADJUDICATION_SCOPES.length,data_classification_required:'public_distributable',claim_lease_seconds:180,budget_gate:'relay_proxy_durable_object',budget_limits:{per_call_usd:RELAY_COST_GUARD.per_call_cost_cap_usd??null,daily_usd:RELAY_COST_GUARD.daily_cost_cap_usd??null,project_usd:RELAY_COST_GUARD.project_cost_cap_usd??null,balance_floor_usd:RELAY_BALANCE_FLOOR_USD},records_execution:false,relay_attested:false},decision_seat:'gpt',decision_seat_kind:'AI_manual_intervention',generation_verified:false,financial_execution:false,external_submissions_enabled:false};}
 function card(env){return {name:'LTZZZ Deep Superagent',description:'Isolated DeepSeek coordination and native work seats; GPT AI decision handoff.',version:REVISION,protocol_support:'discovery_only_not_full_A2A_RPC',capabilities:{durable_tasks:true,provider_provenance:true,streaming:false,native_gpt:false,native_claude:false,external_submission:false,payments:false},authentication:{scheme:'Bearer',server_side_only:true},source_commit:env.SUPERAGENT_SOURCE_COMMIT||null};}
 function objectKey(taskId,packageId){return JSON.stringify([taskId,packageId]);}
 export default {
@@ -284,78 +284,22 @@ export class DeepTask {
       if(path==='/adjudication'&&request.method==='POST'){
         const d=await readJson(request);
         if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).some(k=>k!=='adjudication_id')||!ID.test(d.adjudication_id||''))throw fail('invalid_adjudication_request');
-        // Provider egress requires public-distributable input. Re-checked here
-        // because adjudication can be requested long after enqueue.
-        if(job.data_classification!=='public_distributable')throw fail('adjudication_public_distributable_input_required',403);
-        if(!job.terminal)throw fail('job_not_terminal',409);
-        // Atomic claim before any paid request: concurrent callers must never
-        // produce two provider calls for the same adjudication or a raced id.
-        const claim=await this.state.storage.transaction(async tx=>{
+        // GPT ruling 2026-11-29 revoked the relay adjudication seat. This route
+        // stays idempotent and auditable but never claims a lease and never
+        // makes a provider call: the matter is handed to the GPT decision seat.
+        // A stale claim from the pre-revocation code is cleared, never resumed.
+        return await this.state.storage.transaction(async tx=>{
           const cur=await tx.get('job');
           if(cur.data_classification!=='public_distributable')throw fail('adjudication_public_distributable_input_required',403);
           if(!cur.terminal)throw fail('job_not_terminal',409);
           if(cur.adjudication){
-            if(cur.adjudication.adjudication_id===d.adjudication_id)return {kind:'duplicate',record:cur.adjudication};
+            if(cur.adjudication.adjudication_id===d.adjudication_id)return json({...cur.adjudication,duplicate:true});
             throw fail('adjudication_already_recorded',409);
           }
-          const prior=cur.adjudication_claim;
-          if(prior){
-            if(prior.adjudication_id!==d.adjudication_id)throw fail('adjudication_claim_conflict',409);
-            if(prior.status==='in_flight'&&Date.parse(prior.lease_until)>Date.now())return {kind:'in_flight',claim:prior};
-            // The earlier attempt lost its lease without a verdict. A paid
-            // request may already have left the Worker, so it becomes
-            // undecided and is never replayed.
-            const record=adjudicationUncertain({task_id:cur.task_id,input_sha256:cur.input_sha256,adjudication_id:d.adjudication_id,error:'adjudication_claim_abandoned_no_retry',relay_called:true,at:now()});
-            record.claim_abandoned_at=prior.claimed_at??null;
-            cur.adjudication=record;delete cur.adjudication_claim;
-            await tx.put('job',cur);return {kind:'abandoned',record};
-          }
-          const claimRecord={adjudication_id:d.adjudication_id,status:'in_flight',claimed_at:now(),lease_until:new Date(Date.now()+180000).toISOString(),execution_id:cur.execution_id,input_sha256:cur.input_sha256,data_classification:cur.data_classification};
-          cur.adjudication_claim=claimRecord;await tx.put('job',cur);
-          return {kind:'claimed',job:cur,claim:claimRecord};
-        });
-        if(claim.kind==='duplicate')return json({...claim.record,duplicate:true});
-        if(claim.kind==='in_flight')return json({adjudication_id:d.adjudication_id,status:'in_progress',duplicate:true,relay_called:null,accepted:false,deployed:false,financial_execution:false,execution_authority:false},202);
-        if(claim.kind==='abandoned')return json(claim.record,202);
-        const claimedJob=claim.job;
-        let record;
-        try{
-          const hit=fundFamilyHit({task_id:claimedJob.task_id,prompt:claimedJob.prompt,outputs:(claimedJob.outputs||[]).map(o=>o.text)});
-          if(hit.hit){
-            // Funds/signing family never reaches the relay seat: short-circuit first.
-            record={...fundShortCircuit({task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256,family:hit.family}),adjudication_id:d.adjudication_id,status:'needs_decision',at:now()};
-          }else{
-            const st=relaySeatState(this.env,'gpt');
-            if(st!=='relay_generation_enabled'){
-              record=adjudicationUncertain({task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256,adjudication_id:d.adjudication_id,error:'relay_gpt_not_enabled_'+st,relay_called:false,at:now()});
-            }else{
-              const messages=adjudicationPrompt({task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256,input_text:claimedJob.prompt});
-              try{
-                const r=await this.callRelayAdjudication(claimedJob,messages);
-                const v=parseAdjudication(r.text,{task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256});
-                record=v.ok
-                  ?{...adjudicationRecord({task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256,decision:v.decision,receipt:r.receipt}),adjudication_id:d.adjudication_id,status:'adjudicated',at:now()}
-                  :adjudicationUncertain({task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256,adjudication_id:d.adjudication_id,error:v.error,missing:v.missing??null,relay_called:true,receipt:r.receipt,at:now()});
-              }catch(e){
-                // A failed or uncertain provider call is recorded as undecided,
-                // never retried inside this stage and never filled in from
-                // another seat. The proxy settles its own budget entry. Re-read
-                // the job so the audit keeps the receipt written before egress
-                // (the pre-call snapshot cannot contain it).
-                const current=await this.state.storage.get('job');
-                const receipt=(current?.receipts||[]).filter(x=>x.stage==='relay_adjudication').pop()||{};
-                record=adjudicationUncertain({task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256,adjudication_id:d.adjudication_id,error:e.status?e.message:'relay_adjudication_uncertain',relay_called:true,receipt,at:now()});
-              }
-            }
-          }
-        }catch(e){
-          record=adjudicationUncertain({task_id:claimedJob.task_id,input_sha256:claimedJob.input_sha256,adjudication_id:d.adjudication_id,error:e.status?e.message:'relay_adjudication_failed_before_call',relay_called:false,at:now()});
-        }
-        return this.state.storage.transaction(async tx=>{
-          const cur=await tx.get('job');
-          if(cur.adjudication&&cur.adjudication.adjudication_id!==record.adjudication_id)throw fail('adjudication_already_recorded',409);
+          const hit=fundFamilyHit({task_id:cur.task_id,prompt:cur.prompt,outputs:(cur.outputs||[]).map(o=>o.text)});
+          const record=sealedAdjudication({task_id:cur.task_id,input_sha256:cur.input_sha256,adjudication_id:d.adjudication_id,family:hit.hit?hit.family:null,at:now()});
           cur.adjudication=record;delete cur.adjudication_claim;await tx.put('job',cur);
-          return json(record,record.status==='adjudicated'?200:202);
+          return json(record,202);
         });
       }
       return json({error:'route_not_found'},404);
@@ -451,6 +395,9 @@ export class DeepTask {
     });
   }
   async callRelayAdjudication(job,messages){
+    // Kept only so a future GPT ruling can restore the path explicitly. It is
+    // unreachable while the advisory-only revocation is in force.
+    if(ADJUDICATION_STATUS!=='active')throw fail('relay_adjudication_revoked_'+ADJUDICATION_STATUS,403);
     const state=relaySeatState(this.env,'gpt');
     if(state!=='relay_generation_enabled')throw fail('relay_adjudication_not_enabled_'+state,503);
     const model=this.env[RELAY_SEATS.gpt.model_var],maxTokens=2048,base=String(this.env.RELAY_PROXY_URL).replace(/\/+$/,'');
