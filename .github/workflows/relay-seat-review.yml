@@ -57,11 +57,14 @@ jobs:
           node scripts/relay-seat.mjs --state > /tmp/state.json
           node -e 'const s=require("/tmp/state.json"); if(s.seat_status!=="open"){console.error("relay_seat_not_open: "+s.seat_status); process.exit(1)}'
 
+      # purpose must be one of: generation | acceptance_probe | adjudication | code
+      # (scripts/relay-seat.mjs). A review is code + the code profile:
+      # 'relay Claude writing patches or reviews in the Deep team' (max 2000 out, USD 0.05/call).
       - name: Call the relay seat (bounded, batch)
         run: |
           set -euo pipefail
           mkdir -p /tmp/relay
-          node scripts/relay-seat.mjs --call --purpose seat_review \
+          node scripts/relay-seat.mjs --call --purpose code --profile code \
             --model "$MODEL" --requested-agent "$SEAT" \
             --prompt-file "$PROMPT" --max-tokens "$MAX_TOKENS" \
             --batch > /tmp/relay/out.json
