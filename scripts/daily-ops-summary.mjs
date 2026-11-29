@@ -163,12 +163,31 @@ export function collectEvidence(root = REPO_ROOT, date) {
   const intake = readJson(root, 'knowledge/results/deep-superagent/mail-intake/latest.json', null);
   const oversight = readJson(root, 'knowledge/results/dispatch/oversight/latest.json', null);
   const rulingTracker = readJson(root, 'knowledge/results/deep-superagent/ruling-tracker/latest.json', null);
+  const stuck = readJson(root, 'knowledge/results/task-hub/stuck/latest.json', null);
   const tasksDir = path.join(root, 'ops/deep-superagent/tasks');
   const stamp = String(date).replaceAll('-', '');
   const cardsToday = fs.existsSync(tasksDir)
     ? fs.readdirSync(tasksDir).filter((name) => new RegExp(`^DEEP-SUPERAGENT-${stamp}-`).test(name)).sort()
     : [];
-  return {queueReports, dailyReports, intake, oversight, cardsToday, rulingTracker};
+  return {queueReports, dailyReports, intake, oversight, cardsToday, rulingTracker, stuck};
+}
+
+// Task Hub 卡住分流快照（knowledge/results/task-hub/stuck/latest.json）。
+// 只读引用：报告 generated_at 与 by_category，不关闭任务、不写 Issue。
+export function buildStuckSummary(stuck) {
+  const body = stuck && typeof stuck === 'object' ? (stuck.summary || stuck) : null;
+  if (!body) {
+    return {available: false, reason: 'no_stuck_snapshot', generated_at: null, date: null, totals: null, by_category: null, source: 'knowledge/results/task-hub/stuck/latest.json'};
+  }
+  return {
+    available: true,
+    reason: null,
+    date: body.date ?? null,
+    generated_at: body.source?.generated_at ?? null,
+    totals: body.totals ?? null,
+    by_category: body.by_category ?? null,
+    source: 'knowledge/results/task-hub/stuck/latest.json',
+  };
 }
 
 const CHANNEL_LABEL = {gmail_fullbox: 'gmail', qq_fullbox: 'qq', agent_mail: 'agent_mail'};
@@ -365,6 +384,15 @@ export function buildSummary({date, now = new Date(), evidence}) {
   if (ordinaryInProgress.length) nextSteps.push(`有 ${ordinaryInProgress.length} 条上游标成 needs_gpt_decision、但不属于五类保留事项：已降级为普通工程跟进，由执行席按测试与回滚继续处理，不占用 GPT 裁决队列。`);
   if (needsOwner.length) nextSteps.push(`有 ${needsOwner.length} 条需要 owner 给值或拍板；未拍板前保持原状态。`);
   if (blocked.length) nextSteps.push(`有 ${blocked.length} 条 blocked/unknown：先补原始凭证或换通道，不原样重试。`);
+  const stuck = buildStuckSummary(evidence.stuck);
+  if (stuck.available) {
+    const reserved = stuck.totals?.reserved_family_escalations ?? 0;
+    const external = stuck.totals?.blocked_external ?? 0;
+    if (reserved > 0) nextSteps.push(`卡住分流升级 ${reserved} 条五类保留事项给 GPT；其余普通阻塞按 BLOCKED_EVIDENCE 继续独立工作，不占 GPT 队列。`);
+    if (external > 0) nextSteps.push(`有 ${external} 条外部强制真人步骤标 BLOCKED_EXTERNAL：保持暂停并记录依赖，不要原样重试。`);
+  } else {
+    nextSteps.push('卡住分流快照不可用：记为 unknown，不据此判断已清空；检查 task-hub 的 stuck-triage 步骤是否执行。');
+  }
   const todo = buildTodoReport(evidence.rulingTracker, {intake: evidence.intake});
   if (todo.available && todo.over24h > 0) nextSteps.push(`有 ${todo.over24h} 条裁决请求超过 24h 无回信：按席位点名催办或改派，不要重复发同类请求。`);
   if (todo.available && todo.consumeGate > 0) nextSteps.push(`有 ${todo.consumeGate} 条裁决已到但未消费：当天读正文并写 awaiting_decision，不得当作未裁决重发。`);
@@ -403,12 +431,14 @@ export function buildSummary({date, now = new Date(), evidence}) {
       todo_intake_stale: intakeStale,
     },
     next_steps: nextSteps,
+    stuck,
     evidence: {
       queue_reports: evidence.queueReports.map((report) => report.path),
       daily_reports: evidence.dailyReports.map((report) => report.path),
       mail_intake: 'knowledge/results/deep-superagent/mail-intake/latest.json',
       ruling_tracker: 'knowledge/results/deep-superagent/ruling-tracker/latest.json',
       oversight: 'knowledge/results/dispatch/oversight/latest.json',
+      stuck: 'knowledge/results/task-hub/stuck/latest.json',
     },
     financial_execution: false,
     paid: false,
@@ -485,7 +515,18 @@ export function buildEmail(summary) {
   }
   lines.push('', '四、下一步');
   for (const step of summary.next_steps) lines.push(`- ${step}`);
-  lines.push('', '五、证据与边界');
+  lines.push('', '五、卡住任务（只读分流）');
+  if (summary.stuck?.available) {
+    const t = summary.stuck.totals || {};
+    const categories = Object.entries(summary.stuck.by_category || {})
+      .map(([key, value]) => `${key}=${value}`).join('，') || 'unknown';
+    lines.push(`- 快照 generated_at=${summary.stuck.generated_at ?? 'unknown'}，任务=${t.tasks_in_snapshot ?? 'unknown'}，卡住或待分流=${t.stuck_or_decision ?? 'unknown'}，五类升级 GPT=${t.reserved_family_escalations ?? 'unknown'}，BLOCKED_EVIDENCE=${t.blocked_evidence ?? 'unknown'}，BLOCKED_EXTERNAL=${t.blocked_external ?? 'unknown'}`);
+    lines.push(`- by_category：${categories}`);
+    lines.push('- 来源：knowledge/results/task-hub/stuck/latest.json；只读引用，不关闭任务、不写 Issue、不执行五类动作。');
+  } else {
+    lines.push('- 卡住分流快照不可用：记为 unknown，不据此判断已清空。');
+  }
+  lines.push('', '六、证据与边界');
   lines.push(`- 邮件摄入：status=${summary.mail.status}，gmail=${summary.mail.gmail_status}，qq=${summary.mail.qq_status}，agent_mail=${summary.mail.agent_mail_status}`);
   lines.push(`- 邮件摄入快照：${summary.mail.at ?? 'unknown'}（距今 ${summary.counts?.todo_intake_age_hours ?? 'unknown'} 小时）${summary.counts?.todo_intake_stale ? '——超过 30h，席位可能未运行 intake' : ''}`);
   lines.push(`- 今日 Gmail 裁决类回信（仅元数据）：${summary.mail.gmail_rulings?.today_count ?? 'unknown'}`);

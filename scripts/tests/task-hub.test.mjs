@@ -4,13 +4,13 @@ import {
   HUB_LABEL, DEFAULT_LEASE_HOURS, issueSections, taskField, issueSeat, normalizeSeat, protocolEvents,
   derive, expectedHubLabel, reapPlan, claimComment, deliveredComment, blockedComment, renderTaskBody, buildDigest,
 } from '../lib/task-hub.mjs';
-import {githubClient, cmdClaim, cmdSync, cmdCreate, cmdReap, cmdReassign, cmdSubmit, cmdReopen, cmdUnblock} from '../task-hub.mjs';
+import {githubClient, cmdClaim, cmdSync, cmdCreate, cmdReap, cmdReassign, cmdSubmit, cmdReopen, cmdUnblock, cmdBlock} from '../task-hub.mjs';
 import {deliveredEvidenceProblems, reopenedComment, unblockedComment, reassignPlan, reassignTarget, reassignLabels, isDeepQueued, reassignedComment, countReassignments, hasStaleEscalation, MAX_REASSIGNMENTS} from '../lib/task-hub.mjs';
 
 const NOW = '2026-11-18T12:00:00Z';
 const body = (fields = {}) => renderTaskBody({task_id: 'LTZZZ-DEMO-1', decision_id: 'GPT-X', seat: 'desktop-claude', goal: '把任务放进 Issue', scope: '只改 docs', forbidden: '不动资金', acceptance: '测试通过', evidence: '- PR', ...fields});
-const issue = ({labels = ['seat:desktop-claude', 'dispatch', HUB_LABEL.new], comments = [], body: text = body(), number = 1} = {}) => ({
-  number, state: 'open', title: '[TASK] LTZZZ-DEMO-1', html_url: `https://github.com/ltzyz2181-collab/ltzzz/issues/${number}`,
+const issue = ({labels = ['seat:desktop-claude', 'dispatch', HUB_LABEL.new], comments = [], body: text = body(), number = 1, title = '[TASK] LTZZZ-DEMO-1'} = {}) => ({
+  number, state: 'open', title, html_url: `https://github.com/ltzyz2181-collab/ltzzz/issues/${number}`,
   created_at: '2026-11-18T00:00:00Z', labels: labels.map(name => ({name})), body: text, comments,
 });
 
@@ -19,6 +19,7 @@ function fakeClient(initial = []) {
   const calls = [];
   const client = {
     calls,
+    store,
     async listOpenDispatches() { return [...store.values()].map(({comments, ...rest}) => rest); },
     async withComments(item) { return {...item, comments: store.get(item.number)?.comments || []}; },
     async api(route, options = {}) {
@@ -100,6 +101,18 @@ test('claim and delivery comments refuse incomplete receipts', () => {
   assert.throws(() => deliveredComment({commit: 'abcdef1', pr: 'not-a-url'}), /task_hub_pr_url_required/);
   assert.throws(() => deliveredComment({commit: 'abcdef1', pr: 'https://x/y/pull/1', deploy: 'not_deployed', smoke: 'ok'}), /task_hub_smoke_without_deploy/);
   assert.throws(() => blockedComment({reason: '   '}), /task_hub_block_reason_required/);
+});
+
+test('blocked 默认只阻断依赖子步骤；五类保留任务才升级 GPT', async () => {
+  assert.match(blockedComment({reason: '缺原始回执'}), /need=dependent_step$/, '默认 need 不再是 gpt');
+  clock = NOW;
+  const ordinary = fakeClient([issue({number: 2, title: '[TASK] LTZZZ-DEMO-2 ordinary fix'})]);
+  await cmdBlock({client: ordinary, number: 2, reason: '缺原始回执'});
+  assert.match(ordinary.calls.at(-1)[0], /^issues\/2$/, '先读 Issue 标题再判定');
+  assert.match(ordinary.store.get(2).comments.at(-1).body, /need=dependent_step$/);
+  const reserved = fakeClient([issue({number: 3, title: '[TASK] 退款终态裁决范围'})]);
+  await cmdBlock({client: reserved, number: 3, reason: '需要 GPT 裁决'});
+  assert.match(reserved.store.get(3).comments.at(-1).body, /need=gpt$/);
 });
 
 test('a claim from another seat wins the race and is reported as lost', async () => {

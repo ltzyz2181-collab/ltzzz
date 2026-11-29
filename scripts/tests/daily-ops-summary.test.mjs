@@ -436,3 +436,32 @@ test('邮件摄入整体缺失时不冒充“缺 open_items”', () => {
   const summary = buildSummary({date: '2026-11-19', evidence: evidence({intake: null})});
   assert.doesNotMatch(summary.email.body, /缺 open_items 字段/);
 });
+
+test('卡住分流快照进入日报：写 generated_at 与 by_category', () => {
+  const stuck = {
+    schema: 'ltzzz.task-hub.stuck-triage.v1',
+    summary: {
+      date: '2026-11-19',
+      source: {generated_at: '2026-11-19T01:55:00.000Z'},
+      totals: {tasks_in_snapshot: 5, stuck_or_decision: 2, reserved_family_escalations: 1, blocked_evidence: 1, blocked_external: 0},
+      by_category: {reserved_family: 1, blocked_evidence: 1, new_awaiting_claim: 3},
+    },
+    rows: [],
+  };
+  const summary = buildSummary({date: '2026-11-19', now: new Date('2026-11-19T02:10:00.000Z'), evidence: evidence({stuck})});
+  assert.equal(summary.stuck.available, true);
+  assert.equal(summary.stuck.generated_at, '2026-11-19T01:55:00.000Z');
+  assert.equal(summary.stuck.by_category.reserved_family, 1);
+  assert.equal(summary.evidence.stuck, 'knowledge/results/task-hub/stuck/latest.json');
+  assert.match(summary.email.body, /五、卡住任务（只读分流）/);
+  assert.match(summary.email.body, /generated_at=2026-11-19T01:55:00\.000Z/);
+  assert.match(summary.email.body, /reserved_family=1/);
+  assert.match(summary.email.body, /BLOCKED_EVIDENCE=1/);
+});
+
+test('卡住分流快照缺失时记 unknown，不写成“没有卡住任务”', () => {
+  const summary = buildSummary({date: '2026-11-19', evidence: evidence({stuck: null})});
+  assert.equal(summary.stuck.available, false);
+  assert.match(summary.email.body, /卡住分流快照不可用/);
+  assert.doesNotMatch(summary.email.body, /没有卡住任务/);
+});

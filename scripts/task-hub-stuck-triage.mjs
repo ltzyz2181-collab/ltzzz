@@ -7,20 +7,37 @@
 // 每项给出确定性的下一步工程/证据动作；五类保留家族只标记 escalate_to=gpt，
 // 绝不执行资金、退款终态、签名、私钥/助记词/根密钥、钱包动作。
 //
+// 2026-11-28 修正（#705 / GPT 审计）：分类按「实际动作」而不是标题前缀。
+//   - 只有五类保留动作升级 GPT；
+//   - 普通 [DECISION] 由执行席自主决定，不再当作 GPT 审批依据；
+//   - 普通 blocked / 缺证据只阻断依赖子步骤（BLOCKED_EVIDENCE）；
+//   - 外部强制真人步骤标 BLOCKED_EXTERNAL；
+//   - 其他普通任务继续 IN_PROGRESS/DISPATCHED。
+//
 // 边界：本脚本只读输入快照并写输出文件；不改 GitHub Issue、不改标签、不 claim、
 // 不 submit、不部署、不触碰五类。分流只写「下一步」，不等于关闭任何任务。
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {classifyReservedFamily} from './lib/decision-families.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const STUCK_SCHEMA = 'ltzzz.task-hub.stuck-triage.v1';
 export const SNAPSHOT_PATH = 'knowledge/results/task-hub/latest.json';
 export const OUT_DIR = 'knowledge/results/task-hub/stuck';
 
-// 五类保留 + 资金/支付/链上资产类高危词的保守匹配；命中只升级给 GPT，不自行处理。
-const RESERVED_RE = /(?:资金|退款|签名|私钥|助记词|根密钥|钱包|转账|放款|提现|付款|支付|充值|托管|预算|budget|fiduciary|wallet|refund|sign(?:ing)?|private[ _-]?key|mnemonic|root[ _-]?key|payment|funds|top[ _-]?up)/i;
-const DECISION_RE = /^\[(?:DECISION|DISPATCH|CLAIM)\]/i;
+// 五类保留判定复用 scripts/lib/decision-families.mjs，避免与日报各自维护一套词表。
+export function reservedFamilyOf(task) {
+  return classifyReservedFamily(`${task?.title || ''} ${task?.task_id || ''}`);
+}
+
+export function isReservedTask(task) {
+  return reservedFamilyOf(task) !== null;
+}
+
+// 外部强制真人步骤：只在标题/ID 出现明确标记时命中，避免把普通「人工复核」误判成外部阻塞。
+const EXTERNAL_RE = /(?:\[external\]|blocked_external|外部强制|需真人|真人步骤|人工验证|实名认证|验证码|银行柜台|面签|公证|线下办理|owner 本人操作|requires?[_ ]human)/i;
+const DECISION_RE = /^\[DECISION\]/i;
 
 const short = (value, max = 100) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const day = (value) => (typeof value === 'string' && value.length >= 10 ? value.slice(0, 10) : null);
@@ -38,19 +55,23 @@ export function classifyTask(task, now = new Date()) {
   const nowMs = now instanceof Date ? now.getTime() : Date.parse(now);
   const leaseExpired = !!lease && Number.isFinite(Date.parse(lease)) && Date.parse(lease) < nowMs;
   const reopened = task?.reopened && typeof task.reopened === 'object' ? short(task.reopened.kind, 20) : null;
-  const reserved = RESERVED_RE.test(title) || RESERVED_RE.test(taskId);
+  const family = reservedFamilyOf(task);
+  const external = EXTERNAL_RE.test(`${title} ${taskId}`);
 
   let category;
   let action;
-  if (reserved) {
+  if (family) {
     category = 'reserved_family';
     action = 'escalate_to_gpt_decision_only';
-  } else if (DECISION_RE.test(title)) {
-    category = 'decision_needed';
-    action = 'request_gpt_ruling_or_named_decision_channel';
+  } else if (external) {
+    category = 'blocked_external';
+    action = 'mark_blocked_external_and_continue_independent_work';
   } else if (state === 'blocked') {
-    category = 'blocked_state';
-    action = 'verify_blocker_and_request_owner_or_gpt_decision';
+    category = 'blocked_evidence';
+    action = 'block_dependent_substep_only_continue_independent_work';
+  } else if (DECISION_RE.test(title)) {
+    category = 'decision_execution_seat';
+    action = 'execution_seat_decides_continue_no_gpt_gate';
   } else if (reopened === 'unblocked' && state === 'new' && Number(task?.attempts || 0) === 0) {
     category = 'reopened_awaiting_reclaim';
     action = 'reclaim_under_original_task_id_after_evidence_check';
@@ -90,7 +111,10 @@ export function classifyTask(task, now = new Date()) {
       ? task.delivered_evidence_problems.map((p) => short(p, 80)).slice(0, 8) : [],
     reopened: reopened ? {kind: reopened, at: day(task.reopened.at)} : null,
   };
-  if (reserved) row.escalate_to = 'gpt';
+  if (family) {
+    row.escalate_to = 'gpt';
+    row.reserved_family = family.key;
+  }
   return row;
 }
 
@@ -112,6 +136,9 @@ export function buildStuckTriage({snapshot = null, now = new Date(), date = null
   const rows = tasks.map((task) => classifyTask(task, now));
   const stuck = rows.filter((r) => r.category !== 'delivered_verify_evidence' && r.category !== 'new_awaiting_claim');
   const reserved = rows.filter((r) => r.escalate_to === 'gpt');
+  const blockedEvidence = rows.filter((r) => r.category === 'blocked_evidence');
+  const blockedExternal = rows.filter((r) => r.category === 'blocked_external');
+  const executionDecisions = rows.filter((r) => r.category === 'decision_execution_seat');
   const summary = {
     schema: STUCK_SCHEMA,
     date: date || (now instanceof Date ? now.toISOString().slice(0, 10) : String(now).slice(0, 10)),
@@ -126,13 +153,16 @@ export function buildStuckTriage({snapshot = null, now = new Date(), date = null
       tasks_in_snapshot: tasks.length,
       stuck_or_decision: stuck.length,
       reserved_family_escalations: reserved.length,
+      blocked_evidence: blockedEvidence.length,
+      blocked_external: blockedExternal.length,
+      execution_seat_decisions: executionDecisions.length,
     },
     counts: snapshot?.counts ?? null,
     by_state: countBy(rows, 'state'),
     by_seat: countBy(rows, 'seat'),
     by_category: countBy(rows, 'category'),
     by_action: countBy(rows, 'action'),
-    note: '分流只写下一步，不关闭任何任务；保留家族只升级 GPT，不执行五类动作。快照为 CI 侧对 Issue 主账的回读镜像，非本席原生直连。',
+    note: '分流只写下一步，不关闭任何任务；只有五类保留家族升级 GPT。普通 blocked 标 BLOCKED_EVIDENCE 并继续独立工作，外部强制真人步骤标 BLOCKED_EXTERNAL，普通 [DECISION] 由执行席自主处理。快照为 CI 侧对 Issue 主账的回读镜像，非本席原生直连。',
   };
   return {summary, rows};
 }
@@ -141,6 +171,7 @@ const slimRow = (row) => ({
   n: row.number, id: row.task_id, seat: row.seat, state: row.state,
   cat: row.category, act: row.action, lease: row.lease_until,
   ...(row.escalate_to ? {esc: row.escalate_to} : {}),
+  ...(row.reserved_family ? {fam: row.reserved_family} : {}),
 });
 
 export function triageBytes({summary, rows}) {

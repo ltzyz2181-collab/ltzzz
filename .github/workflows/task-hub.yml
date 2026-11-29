@@ -15,7 +15,12 @@ on:
     paths:
       - 'scripts/lib/task-hub.mjs'
       - 'scripts/task-hub.mjs'
+      - 'scripts/task-hub-stuck-triage.mjs'
+      - 'scripts/daily-ops-summary.mjs'
       - 'scripts/tests/task-hub.test.mjs'
+      - 'scripts/tests/task-hub-stuck-triage.test.mjs'
+      - 'scripts/tests/daily-ops-summary.test.mjs'
+      - 'tools/push-generated-receipt.mjs'
       - '.github/workflows/task-hub.yml'
 
 permissions:
@@ -43,7 +48,7 @@ jobs:
           node-version: '20'
 
       - name: 回归测试（纯逻辑，无网络）
-        run: node --test scripts/tests/task-hub.test.mjs
+        run: node --test scripts/tests/task-hub.test.mjs scripts/tests/task-hub-stuck-triage.test.mjs scripts/tests/daily-ops-summary.test.mjs
 
   hub:
     if: github.event_name != 'pull_request'
@@ -58,7 +63,7 @@ jobs:
           node-version: '20'
 
       - name: 回归测试（纯逻辑，无网络）
-        run: node --test scripts/tests/task-hub.test.mjs
+        run: node --test scripts/tests/task-hub.test.mjs scripts/tests/task-hub-stuck-triage.test.mjs scripts/tests/daily-ops-summary.test.mjs
 
       - name: 按评论证据校正标签
         env:
@@ -80,6 +85,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/task-hub.mjs status --out knowledge/results/task-hub/latest.json
 
+      # 2026-11-28（#705）：只读分流卡住任务。普通 [DECISION]/缺证据/外部真人不再默认升级 GPT，
+      # 只有五类保留动作（退款终态、钱包、私钥/签名、根密钥、预算处分）才进 GPT 裁决清单。
+      - name: 卡住任务只读分流（不写 Issue、不改状态）
+        run: node scripts/task-hub-stuck-triage.mjs
+
       - name: 提交快照（在最新 main 上重建，避免并发冲突）
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -88,5 +98,6 @@ jobs:
           git config --global user.email "bot@ltzzz.local"
           node tools/push-generated-receipt.mjs \
             --path knowledge/results/task-hub/latest.json \
+            --path knowledge/results/task-hub/stuck \
             --message "task-hub: 任务中心快照 $(TZ=Asia/Shanghai date +%F' '%H:%M)" \
-            -- node scripts/task-hub.mjs status --out knowledge/results/task-hub/latest.json
+            -- sh -c 'node scripts/task-hub.mjs status --out knowledge/results/task-hub/latest.json && node scripts/task-hub-stuck-triage.mjs'
