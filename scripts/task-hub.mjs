@@ -10,7 +10,7 @@
 //   node scripts/task-hub.mjs poll --seat <seat>        列出该席位可领取/进行中的任务
 //   node scripts/task-hub.mjs claim --issue <N> --seat <seat> [--branch b] [--lease-hours 24]
 //   node scripts/task-hub.mjs submit --issue <N> --commit <sha> --pr <url> [--ci ...] [--tests ...] [--deploy deployed|not_deployed] [--smoke ...]
-//   node scripts/task-hub.mjs block --issue <N> --reason "..." [--evidence ...] [--need gpt]
+//   node scripts/task-hub.mjs block --issue <N> --reason "..." [--evidence ...] [--need gpt|dependent_step]
 //   node scripts/task-hub.mjs reopen --issue <N> --reason "..." [--evidence ...] [--by seat]
 //   node scripts/task-hub.mjs unblock --issue <N> --reason "..." [--evidence ...] [--by seat]
 //   node scripts/task-hub.mjs reap [--apply]            租约过期回收
@@ -28,6 +28,7 @@ import {
   reassignPlan, reassignLabels, reassignedComment, REASSIGN_AFTER_HOURS,
 } from './lib/task-hub.mjs';
 import {loadSeatMailRegistry, seatMailRoute} from './lib/seat-mail-routing.mjs';
+import {isReservedTask} from './task-hub-stuck-triage.mjs';
 
 export const REPOSITORY = 'ltzyz2181-collab/ltzzz';
 const STATE_LABELS = Object.values(HUB_LABEL);
@@ -163,8 +164,15 @@ export async function cmdSubmit({client, number, commit, pr, ci, tests, deploy, 
   return {schema: TASK_HUB_SCHEMA, command: 'submit', number, status: 'delivered', at: now};
 }
 
-export async function cmdBlock({client, number, reason, evidence, need}) {
-  await client.comment(number, blockedComment({reason, evidence, need}));
+// 2026-11-28（#705）：need 默认按任务实际动作解析。
+// 五类保留任务升级 GPT；普通阻塞只阻断依赖子步骤，不再默认 need=gpt。
+export async function cmdBlock({client, number, reason, evidence, need = null}) {
+  let resolvedNeed = need;
+  if (!resolvedNeed) {
+    const {data: issue} = await client.api(`issues/${number}`);
+    resolvedNeed = isReservedTask(issue) ? 'gpt' : 'dependent_step';
+  }
+  await client.comment(number, blockedComment({reason, evidence, need: resolvedNeed}));
   await client.addLabels(number, [HUB_LABEL.blocked]);
   await client.removeLabel(number, HUB_LABEL.claimed);
   return {schema: TASK_HUB_SCHEMA, command: 'block', number, status: 'blocked'};
@@ -300,7 +308,7 @@ export async function main(argv = process.argv.slice(2), {env = process.env, roo
     case 'poll': return print(await cmdPoll({client: client(), seat: normalizeSeat(argOf(argv, '--seat')) || argOf(argv, '--seat'), now, leaseHours}));
     case 'claim': return print(await cmdClaim({client: client(), number: Number(argOf(argv, '--issue')), seat: normalizeSeat(argOf(argv, '--seat')) || argOf(argv, '--seat'), branch: argOf(argv, '--branch', 'not_specified'), now, leaseHours}));
     case 'submit': return print(await cmdSubmit({client: client(), number: Number(argOf(argv, '--issue')), commit: argOf(argv, '--commit'), pr: argOf(argv, '--pr'), ci: argOf(argv, '--ci', 'not_run'), tests: argOf(argv, '--tests', 'not_run'), deploy: argOf(argv, '--deploy', 'not_deployed'), smoke: argOf(argv, '--smoke', 'not_applicable'), now}));
-    case 'block': return print(await cmdBlock({client: client(), number: Number(argOf(argv, '--issue')), reason: argOf(argv, '--reason'), evidence: argOf(argv, '--evidence', 'not_applicable'), need: argOf(argv, '--need', 'gpt')}));
+    case 'block': return print(await cmdBlock({client: client(), number: Number(argOf(argv, '--issue')), reason: argOf(argv, '--reason'), evidence: argOf(argv, '--evidence', 'not_applicable'), need: argOf(argv, '--need')}));
     case 'reopen': return print(await cmdReopen({client: client(), number: Number(argOf(argv, '--issue')), reason: argOf(argv, '--reason'), evidence: argOf(argv, '--evidence', 'not_applicable'), by: argOf(argv, '--by', 'not_specified'), now}));
     case 'unblock': return print(await cmdUnblock({client: client(), number: Number(argOf(argv, '--issue')), reason: argOf(argv, '--reason'), evidence: argOf(argv, '--evidence', 'not_applicable'), by: argOf(argv, '--by', 'not_specified'), now}));
     case 'reap': return print(await cmdReap({client: client(), apply, now, leaseHours, maxAttempts}));

@@ -226,7 +226,9 @@ export function deliveredComment({commit, pr, ci = 'not_run', tests = 'not_run',
   return `[delivered] commit=${commit} pr=${pr} ci=${ci} tests=${tests} deploy=${deploy} smoke=${smoke}`;
 }
 
-export function blockedComment({reason, evidence = 'not_applicable', need = 'gpt'}) {
+// 2026-11-28（#705）：默认 need 不再写死 gpt。普通阻塞只阻断依赖子步骤；
+// 只有五类保留动作才由 cmdBlock 解析为 need=gpt（Owner 2026-11-20 Section X）。
+export function blockedComment({reason, evidence = 'not_applicable', need = 'dependent_step'}) {
   if (!String(reason || '').trim()) throw Error('task_hub_block_reason_required');
   return `[blocked] reason=${String(reason).trim().replace(/\s+/g, ' ')} evidence=${evidence} need=${need}`;
 }
