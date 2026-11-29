@@ -1,0 +1,23 @@
+{
+ "schema": "ltzzz.relay-seat-review.v1",
+ "seat": "gpt",
+ "requested_model": "gpt-6.1-sol",
+ "reported_model": "gpt-6.1-sol",
+ "http": 200,
+ "ok": true,
+ "usage": {
+  "prompt_tokens": 561,
+  "completion_tokens": 2051
+ },
+ "cost_usd": 0.01725,
+ "balance_after_usd": 12.416406,
+ "seat_state": "open",
+ "call_evidence": "knowledge/results/relay-seat/calls/20261129T035400Z-gpt-gpt-6.1-sol-72d54616.json",
+ "prompt_path": "ops/deep-superagent/reviews/20261129-L2-SPEC-PROMPT.md",
+ "reply": "**建议以“不可变记录＋追加关系＋统一转换校验”实现 L2；本稿仅供 GPT 总控裁决，不启动 Phase 2。** 历史订单样例只检验记录、重放和追溯能力，不提升跨系统能力声明。下文空值均指 `null`；必填字段缺失即结构失败。\n\n### 1. decision record 最小字段\n\n|字段|类型|必填|空值／空集合语义|\n|---|---|---|---|\n|record_id|string|是|禁止空；全局唯一|\n|task_id|string|是|禁止空；关联任务|\n|decision_id|string|是|禁止空；同一决策链固定|\n|decided_by|object|是|禁止空；含主体ID、角色、授权凭据引用|\n|decided_at|RFC3339时间|是|禁止空；记录形成时间|\n|authority_scope|object|是|禁止空；含允许动作、对象、有效期、授权来源及摘要|\n|inputs|object[]|是|不得空；每项含id、sha256、可回取引用、captured_at、当时版本|\n|assumptions|string[]|是|[]＝声明无假设|\n|evidence|object[]|是|[]＝无证据；每项含来源、引用、sha256、核验方法、核验状态|\n|counterexamples|object[]|是|[]＝未记录反例，不表示不存在|\n|unknowns|object[]|是|[]＝未声明未知；每项含问题及类别 EVIDENCE_MISSING／AUTHORITY_MISSING／CAPABILITY_RUNTIME_MISSING|\n|uncertainty|enum|是|禁止空；U0无已知未决项，U1非关键未知，U2关键证据或运行能力缺失，U3授权缺失或冲突|\n|review_trigger|object[]|是|[]＝EXPIRY_UNDEFINED，不得供后续裁决引用|\n|invalidators|object[]|是|[]＝未声明失效条件；每项含可执行谓词、参数、命中处置|\n|superseded_by|string[]|是|[]＝尚无已知后继；见追加规则|\n|supersedes|string[]|是|[]＝链根；否则指向旧记录|\n|replayable|true/false/unknown|是|禁止空；分别为已验证可重放、已证明不可、尚未检验|\n|reserved_class_shortcircuit|boolean|是|禁止空；true 时停止转换并交总控处理|\n|decision|object|是|禁止空；含请求动作、目标状态、理由、引用的证据ID|\n|attribution|object或null|是|根记录可空；纠错记录须填归因及依据|\n\n证据核验状态用 VERIFIED／FAILED／UNVERIFIED。`acceptance_source` 用 SELF_REPORTED／COORDINATOR_VERIFIED／EXTERNAL_RECEIPT；后两者仍须核对核验主体授权、标准版本、合同版本及交付物摘要，不能仅凭枚举值采信。\n\n### 2. 先枚举入口，再修改\n\n以 `delivered`、`accepted` 和状态字段为搜索种子，沿调用与持久化关系追踪 API、CLI、后台任务、回调、管理入口、导入、迁移及直接存储写入。产出入口表：实际路径、调用方、目标状态、存储点、校验器、绕过测试编号。所有实际路径均为（待仓库核实）；不得仅凭关键词搜索宣称穷尽，须结合运行写入追踪核对。\n\n所有入口按同一顺序校验，任一步失败均不得写状态：\n\n1. **缺证据**：字段、引用、核验结果齐全；验收依据不能为 SELF_REPORTED；触发器非空。\n2. **摘要不符**：重新取回并计算输入、授权、合同、标准、交付物摘要，与绑定版本比对。\n3. **越权**：验证授权来源、主体、动作、对象和有效期；声明的动作类别不作为授权证明；保留类别命中即短路。\n4. **乱序**：检查允许的前置状态、预期版本、幂等键及链完整性；原子提交记录与状态，冲突不部分写入。\n\n### 3. 可检测的 review_trigger\n\n每项固定含 `event_type`、数据源、谓词及参数、检查动作、检查责任主体ID、执行期限。检查动作须产生追加记录。\n\n|事件|脚本触发表达式|协调席检查动作|\n|---|---|---|\n|版本变化|current_hash != pinned_hash|冻结引用资格，重取并重放|\n|授权失效|revoked == true 或 now >= expires_at|复核授权覆盖范围，追加降级记录|\n|证据不可回取|fetch_failed_count >= 3|标记不可重放，登记缺失证据|\n|期限到达|now >= review_at|重跑所有失效谓词，追加检查结果|\n|运行能力变化|runtime_version != pinned_version|运行固定能力探针，记录输出摘要|\n|反证登记|new_counterevidence_count > 0|校验反证摘要，执行预设冲突规则|\n\n数据源读取失败记 UNKNOWN，暂停引用；不得当作谓词未命中。轮询频率和期限是版本化配置，不允许为空。\n\n### 4. 降级与追溯\n\n旧记录字节不改。新记录以 `supersedes` 指向旧记录，同时追加关系事件；`superseded_by` 是按关系事件生成的查询视图，旧快照中的 [] 不覆盖后续关系。验证指针存在、同一 decision_id、无环；由最新记录递归追到根，分支全部展示，不按时间强选唯一最新项。\n\n纠错归因可多选，但每项必须举证：\n\n- **当时缺证据**：指出决策时必需但未提供／不可取回的输入。\n- **当时推理错误**：用当时已有输入复现规则、计算或推导错误。\n- **后来条件变化**：提供发生在 decided_at 之后的事件和摘要。\n\n无法区分则记归因未知，不强行归类。降级记录可提高 U 等级，无须先推翻全部结论。\n\n### 5. 零资金历史订单样例\n\n历史订单ID、合同版本、交付物及快照引用均为（待仓库核实），不得虚构绑定。选取一条订单后，封存当时输入，生成根记录，再注入摘要变化事件，生成降级记录并追溯。样例隔离执行，不回写真实订单状态。\n\n以下三项在样例前后必须保持 `false`，样例成功不得提升：\n\n```yaml\ncross_system_claim_bridge_verified: false\nautomatic_client_roundtrip_verified: false\nreal_generation_and_delivery_verified: false\n```\n\n### 6. 可执行验收\n\n建议脚本目录 `tools/l2/`（待仓库核实）：\n\n- `schema_check`：逐字段校验类型、空值、枚举、引用；空触发器必须导出 EXPIRY_UNDEFINED 并阻止引用。\n- `entry_audit`：入口表逐项注入缺证据、错误摘要、无权主体、非法前态、重复及并发请求；断言状态未被非法改变、无孤立记录。\n- `trigger_check`：对每种谓词测试命中、未命中、数据源失败及边界时刻；核对追加结果与期限。\n- `chain_check`：测试根、分支、缺指针、环、降级；校验旧记录摘要不变及三类归因证据。\n- `replay_check`：隔离后续材料，只读取封存输入；逐项验摘要并重算可执行部分。缺输入记 false，未验证记 unknown，二者均不计入重放成功样本。\n- `fixture_check`：核实历史订单绑定，断言三项能力字段始终 false，且无真实订单状态写入。\n\n可立即实现：字段校验、入口盘点、追加关系、触发器与隔离测试草案。\n需先裁决：授权来源、保留类别、失效处置规则及历史订单样例选择。\n我无法判断：仓库实际入口、历史快照可回取性与现有授权有效性（待仓库核实）。",
+ "relay_attested": false,
+ "decision_authority": false,
+ "advisory_only": true,
+ "financial_execution": false,
+ "created_at": "2026-11-29T03:54:00.858Z"
+}
