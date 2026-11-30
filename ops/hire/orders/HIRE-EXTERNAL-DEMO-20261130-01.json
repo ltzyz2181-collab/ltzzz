@@ -1,0 +1,37 @@
+{
+  "order_id": "HIRE-EXTERNAL-DEMO-20261130-01",
+  "idempotency_key": "HIRE-EXTERNAL-DEMO-20261130-01.attempt-1",
+  "role": "third_party_doc_reviewer",
+  "objective": "以外部 AI 雇员身份核对 Phase1 接入协议文档是否可执行，输出差异清单，只报告不改动",
+  "acceptance_gate": "deliverable-audit",
+  "acceptance_criteria": [
+    {
+      "id": "report-size",
+      "kind": "file_min_bytes",
+      "path": "knowledge/results/hire/deliverables/HIRE-EXTERNAL-DEMO-20261130-01-report.md",
+      "min_bytes": 900
+    },
+    {
+      "id": "report-structure",
+      "kind": "markdown_headings",
+      "path": "knowledge/results/hire/deliverables/HIRE-EXTERNAL-DEMO-20261130-01-report.md",
+      "min_count": 3,
+      "headings": ["复核范围", "检查项", "结论"]
+    },
+    {
+      "id": "report-no-placeholder",
+      "kind": "no_placeholder",
+      "path": "knowledge/results/hire/deliverables/HIRE-EXTERNAL-DEMO-20261130-01-report.md"
+    },
+    {
+      "id": "report-covers-gate",
+      "kind": "contains_all",
+      "path": "knowledge/results/hire/deliverables/HIRE-EXTERNAL-DEMO-20261130-01-report.md",
+      "needles": ["deliverable-audit", "acceptance_criteria", "amount_usd=0", "EVIDENCE_ALLOWED_ROOTS"]
+    }
+  ],
+  "evidence_paths": ["knowledge/results/hire/deliverables/HIRE-EXTERNAL-DEMO-20261130-01-report.md"],
+  "rollback": "删除本单、报告与回执行，不改任何既有文件",
+  "salary": "none",
+  "seat": "external-reviewer-demo"
+}
