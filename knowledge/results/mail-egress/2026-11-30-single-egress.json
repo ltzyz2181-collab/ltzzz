@@ -1,0 +1,115 @@
+{
+  "schema": "ltzzz.mail-egress.deploy-receipt.v1",
+  "at_utc": "2026-11-30T08:04:00Z",
+  "owner_instruction": "ai 直发通道：回收席位 SMTP 凭据、改成单一出口发送；owner 明确「这句是在等你，不是等 GPT。部署吧」",
+  "code_commit": "07ff8cb0b",
+  "deployed": true,
+  "single_egress": {
+    "rule": "only seat-mail relay may open SMTP; every other caller queues",
+    "relay_identity": [
+      "workflow name: Seat mail relay (any seat to any seat)",
+      "env MAIL_EGRESS_SCOPE=relay"
+    ],
+    "gate_module": "scripts/lib/mail_egress.py",
+    "enforced_callers": [
+      "scripts/autoloop-mail.py",
+      "scripts/send-mail.py",
+      "scripts/task-hub-mail.mjs",
+      "scripts/seat-mail.mjs(drainQueue)"
+    ],
+    "queue_transports": [
+      {
+        "name": "issue",
+        "label": "mail:send",
+        "requires": "issues:write",
+        "code": "queued_issue"
+      },
+      {
+        "name": "file",
+        "path": "knowledge/results/seat-mail/outbox",
+        "requires": "contents:write",
+        "code": "queued_file"
+      }
+    ],
+    "fail_closed": "blocked_no_egress_transport (exit 3), never falls back to direct send"
+  },
+  "live_probe": [
+    {
+      "transport": "issue",
+      "issue": 744,
+      "queued_at_utc": "2026-11-30T08:00:00Z",
+      "relay_run": 46378048424,
+      "run_conclusion": "success",
+      "comment": "[mail-sent] seat=doubao to=ltzyz2181@gmail.com status=sent",
+      "smtp_message_id": "<179602562825.2299.2487412415995448499@qq.com>",
+      "card_closed": "completed",
+      "ledger_entry_ts": "2026-11-30T08:00:31.702Z"
+    },
+    {
+      "transport": "file",
+      "queue_id": "20261130T080239Z-a5f2e557",
+      "relay_run": 46378422586,
+      "run_conclusion": "success",
+      "relay_log": "Drain queue queue=outbox status=sent; Persist receipt delete outbox/<id>.json",
+      "smtp_message_id": "<179602579697.2278.1399305913254915884@qq.com>",
+      "ledger_entry_ts": "2026-11-30T08:03:20.750Z"
+    }
+  ],
+  "negative_probe": {
+    "call": "env -u GITHUB_TOKEN MAIL_EGRESS_REPO_DIR=/tmp/empty-repo python3 scripts/autoloop-mail.py send --to ltzyz2181@gmail.com",
+    "result": "blocked_no_egress_transport",
+    "smtp_connection_attempted": false,
+    "note": "非 relay 且两条排队通道都不可用时 fail-closed，不静默直发"
+  },
+  "audit": {
+    "command": "node scripts/check-mail-egress.mjs",
+    "ok": true,
+    "violations": 0,
+    "relay": [
+      "seat-mail.yml"
+    ],
+    "legacy_debt": [
+      "agent-debate-cycle.yml",
+      "daily-autoloop.yml",
+      "daily-ops-report.yml",
+      "deep-superagent-queue.yml",
+      "deep-superagent-daily.yml(imap_read_reuse_only)",
+      "mail-intake-phase2.yml(imap_read_reuse_only)"
+    ]
+  },
+  "tests": [
+    {
+      "suite": "node --test seat-mail/mail-thread/meta-mail-policy/task-hub*/mail-egress-single",
+      "result": "87 pass / 0 fail"
+    },
+    {
+      "suite": "python3 scripts/tests/test_send_mail.py",
+      "result": "12 pass / 0 fail"
+    },
+    {
+      "suite": "GitHub Actions run 46377975138 (push: seat-mail test job)",
+      "result": "success"
+    }
+  ],
+  "residual": [
+    {
+      "item": "QQ SMTP 授权码轮换",
+      "status": "not_done",
+      "why": "需 owner 在邮箱侧换新授权码；代码闸无法废止已流出到席位本机的旧码",
+      "owner_action": "换授权码后同步更新 GitHub secrets.MAIL_SMTP_PASSWORD 与桌面 ~/.config/ltzzz/qq-smtp.env"
+    },
+    {
+      "item": "YAML 残留 secrets.MAIL_SMTP_*",
+      "status": "pending_workflow_scope",
+      "why": "push .github/workflows/* 403（OAuth 无 workflow scope）；已由代码闸保证注入后不发"
+    },
+    {
+      "item": "relay 定时延迟",
+      "status": "observed",
+      "why": "cron */30 被 GitHub 节流，实测两次 schedule 间隔约 7h；邮件因此可能排队数小时",
+      "mitigation": "可用 gh workflow run seat-mail.yml -f apply=true 立即排空（已实测可用）"
+    }
+  ],
+  "financial_execution": false,
+  "paid": false
+}
