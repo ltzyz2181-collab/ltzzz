@@ -1,7 +1,7 @@
 {
   "agent": "doubao",
-  "last_updated": "2026-11-30T11:12:30+08:00",
-  "context_summary": "doubao 2026-11-30：【读后感】今日证据仍只支持“DeepSeek完整草稿待审”，不能把Pulse 200或结构完整升格为监控/奖惩修复已验收。\n\n【观】\n- `重要事件.md`“2026-10-22～23”：ANS错误补丁 `accepted=false`，生产修复未完成。\n- 今日DeepSeek",
+  "last_updated": "2026-12-01T02:08:29+08:00",
+  "context_summary": "doubao 2026-12-01：【读后感】材料反复强调证据分级：DeepSeek 仅交了未运行草稿，不能因回执结构完整或 Pulse 200 而验收。\n\n【观】`重要事件.md`“2026-10-22～23”：ANS 错误补丁 `accepted=false`、生产修复未完成；本次 DeepSeek 工件亦自报",
   "entries": [
     {
       "date": "2026-09-28",
@@ -2143,6 +2143,60 @@
           "invalid_entries": 0
         },
         "prompt_sha256": "3ce112a5a25b35196b8451583841006ac311e83fb65a0ee3074d1b97564051de"
+      },
+      "delivery_integrity": {
+        "status": "structurally_complete",
+        "reason": "normal_stop_and_completion_marker",
+        "accepted": false
+      },
+      "core_memory_files": [
+        "ltzzz-memory/魄.md",
+        "ltzzz-memory/识神.md",
+        "ltzzz-memory/梦境数据库.md",
+        "ltzzz-memory/文明研究.md",
+        "ltzzz-memory/项目历史.md",
+        "ltzzz-memory/重要事件.md"
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "executed_by": "doubao",
+      "task": "复用 ANS-2026-11-29-deepseek 审核：在指定 commit 复跑 DeepSeek 修复的测试，核对其回执完整性；输出 knowledge/results/ans-cycle/review-doubao-2026-11-29.json，字段 accepted、failed_tests、hashes_ok、finish_reason_stop、missing；不得只引 DeepSeek 回执即 accepted。",
+      "output": "【读后感】材料反复强调证据分级：DeepSeek 仅交了未运行草稿，不能因回执结构完整或 Pulse 200 而验收。\n\n【观】`重要事件.md`“2026-10-22～23”：ANS 错误补丁 `accepted=false`、生产修复未完成；本次 DeepSeek 工件亦自报 `task_acceptance_verified=false`、`accepted=false/deployed=false`，输出状态为 `draft_not_run/tests_not_run`。\n\n【行深】在 `359af43d…` 实跑 `scripts/tests/ans-cycle.test.mjs`，记录 HEAD、测试输出，并计算 DeepSeek 工件原文 SHA-256 是否等于 `8a50e2…a594`。\n\n【不确定】当前无仓库/执行工具，commit、文件哈希、测试结果、实际 provider/model 均未独立验证；目标审核文件也只能给草稿，不能声称写盘。\n\n【角色产出】\n`knowledge/results/ans-cycle/review-doubao-2026-11-29.json`（草稿，未写盘）：\n```json\n{\n  \"task_id\": \"ANS-2026-11-29-deepseek\",\n  \"reviewer_task_id\": \"DAILY-2026-12-01-doubao\",\n  \"date\": \"2026-12-01\",\n  \"accepted\": false,\n  \"failed_tests\": [\"unverified: tests_not_run_by_deepseek; reviewer lacks executor tools\"],\n  \"hashes_ok\": \"unverified\",\n  \"finish_reason_stop\": true,\n  \"missing\": [\n    \"independent test rerun at source_commit 359af43d690d8dbfe5d0530444b3f8c88f558279\",\n    \"worker artifact file SHA-256 readback\",\n    \"actual provider/model independent evidence\",\n    \"written receipt and deploy evidence\"\n  ],\n  \"evidence_state\": \"draft_only_not_deployed\",\n  \"paid\": false,\n  \"tx_hash\": null\n}\n```\n理由：不得只引 DeepSeek 回执即 accepted；其 finish_reason 字段为 stop，但只证明本次文本生成正常结束，不证明修复测试通过。\n\n【日课独立审核JSON】\n```json\n{\"accepted\":true,\"artifact_sha256\":\"8a50e2a765eeeed5bdf84bcc820b103ac150cee556d8f5f26b2c3669706ca594\",\"reasons\":[\"工件作为日课草稿结构完整，含 finish_reason=stop、完成标记、paid=false/tx_hash=null，并明确测试未运行、未部署；其未把草稿冒充验收。\"],\"unverified\":[\"工件文件实际 SHA-256 回读\",\"source_commit 359af43d 的仓库状态\",\"DeepSeek 修复测试复跑结果\",\"实际 provider/model 独立证据\",\"审核 JSON 是否已写盘\"]}\n```\n【日课独立审核结束】\n【交付结束】",
+      "tokens_used": 24905,
+      "finish_reason": "stop",
+      "model": "doubao-seed-2-1-pro-260915",
+      "skill": {
+        "applied": true,
+        "status": "active_context_injected",
+        "version": "1.0.0",
+        "core_sha256": "c80745f46cfec5f0d641b6c2c134566920d92626a34be1f019d8c2361606280f",
+        "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+        "activation_path": "knowledge/results/skill-review/c80745f46cfec5f0/activation.json",
+        "scope": "daily:doubao",
+        "reflection": {
+          "version": 1,
+          "status": "retrieved_not_compliance_verified",
+          "lesson_ids": [
+            "L-20261030-002",
+            "L-20261030-003",
+            "L-20261030-008",
+            "L-20261117-006",
+            "L-20261030-004",
+            "L-20261030-001",
+            "L-20261101-001",
+            "L-20261030-007"
+          ],
+          "strategy_ids": [
+            "draft_rejected",
+            "execution_blocked",
+            "region_ineligible",
+            "unpinned_input"
+          ],
+          "context_sha256": "1fde52ab76c7c6a204d8ef3568741237012d8bf8dfb5b81ed7ec56dfdc99628b",
+          "invalid_entries": 0
+        },
+        "prompt_sha256": "2d28b92d2a22ebcd1308344bf6aa91661d227a3397f8ec59e61940bae96ec5bd"
       },
       "delivery_integrity": {
         "status": "structurally_complete",

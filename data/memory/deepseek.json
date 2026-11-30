@@ -1,7 +1,7 @@
 {
   "agent": "deepseek",
-  "last_updated": "2026-11-30T11:12:11+08:00",
-  "context_summary": "deepseek 2026-11-30：【读后感】核心记忆坚持心跳、原生生成、交付验收分层，今日 Pulse 只证健康，不证 ANS 交付。  \n【观】`ltzzz-memory/重要事件.md`“2026-10-22～23”节：ANS 补丁 `accepted=false`、生产修复未完成；本轮 Pulse 仅 `o",
+  "last_updated": "2026-12-01T02:08:10+08:00",
+  "context_summary": "deepseek 2026-12-01：【读后感】核心记忆坚持心跳/代理健康、原生生成、交付验收分层；今日 Pulse 只证 HTTP 健康，不证 ANS 交付。  \n【观】`ltzzz-memory/重要事件.md`“2026-10-16 至 10-23 补录/2026-10-22～23”表：ANS 补丁 `acce",
   "entries": [
     {
       "date": "2026-09-28",
@@ -2247,6 +2247,60 @@
           "invalid_entries": 0
         },
         "prompt_sha256": "f68508dff2927a2c0d50304ffcf07c0e4fbe2aabda51358bdd7f6566ae32fdd8"
+      },
+      "delivery_integrity": {
+        "status": "structurally_complete",
+        "reason": "normal_stop_and_completion_marker",
+        "accepted": false
+      },
+      "core_memory_files": [
+        "ltzzz-memory/魄.md",
+        "ltzzz-memory/识神.md",
+        "ltzzz-memory/梦境数据库.md",
+        "ltzzz-memory/文明研究.md",
+        "ltzzz-memory/项目历史.md",
+        "ltzzz-memory/重要事件.md"
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "executed_by": "deepseek",
+      "task": "复用 ANS-2026-11-29-deepseek 原 Task ID：在 ltzzz 独立分支修复 pulse/ans 完成门禁，强制 finish_reason=stop、SHA-256 绑定与截断输出判失败；运行 scripts/tests/ans-cycle.test.mjs 并新增边界测试，回执落 knowledge/results/ans-cycle/2026-11-29-deepseek/fixed.json，含 source_commit、sha256、实际 provider/model、paid=false、tx_hash=null；未全绿写 blockers，不得标 deployed。",
+      "output": "【读后感】核心记忆坚持心跳/代理健康、原生生成、交付验收分层；今日 Pulse 只证 HTTP 健康，不证 ANS 交付。  \n【观】`ltzzz-memory/重要事件.md`“2026-10-16 至 10-23 补录/2026-10-22～23”表：ANS 补丁 `accepted=false`、生产修复未完成；Pulse 快照只有 `ok/http/paused`，无 `finish_reason/completion_marker/SHA-256`，不能作交付验收。  \n【行深】在 ltzzz 独立分支对 pulse/ans 门禁加最小断言：仅当 `finish_reason===\"stop\"`、正文非空且无截断标记、SHA-256 绑定字段存在才通过；跑测试前先记录 `git rev-parse HEAD` 与 tree hash。  \n【不确定】本会话无执行器/仓库访问：`source_commit`、`sha256`、实际 `provider/model`、测试结果均未验证；回执未写盘，不能标 deployed。  \n【角色产出】Lessons considered：L-20261030-002/003/008、L-20261117-006。变更草稿：pulse/ans 门禁拒绝非 `finish_reason=stop`、空/截断正文、缺 SHA-256 绑定。回归：`scripts/tests/ans-cycle.test.mjs` 新增边界用例（stop 通过；non-stop、截断、缺完成标记失败）。回执草稿：`{\"task_id\":\"ANS-2026-11-29-deepseek\",\"status\":\"draft_not_run\",\"source_commit\":\"unverified\",\"sha256\":\"unverified\",\"actual_provider_model\":\"unverified\",\"paid\":false,\"tx_hash\":null,\"blockers\":[\"no_executor_tools\",\"tests_not_run\",\"receipt_not_written\"],\"next_action\":\"实跑测试并回填三个未验证字段，全绿才落盘 fixed.json 并标 deployed\"}`。未全绿，blockers 如上，不标 deployed。仍需验证：真实 `finish_reason=stop` 证据、commit/sha256、实际 provider/model 后落盘。  \n【交付结束】",
+      "tokens_used": 23474,
+      "finish_reason": "stop",
+      "model": "deepseek-v4-pro",
+      "skill": {
+        "applied": true,
+        "status": "active_context_injected",
+        "version": "1.0.0",
+        "core_sha256": "c80745f46cfec5f0d641b6c2c134566920d92626a34be1f019d8c2361606280f",
+        "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+        "activation_path": "knowledge/results/skill-review/c80745f46cfec5f0/activation.json",
+        "scope": "daily:deepseek",
+        "reflection": {
+          "version": 1,
+          "status": "retrieved_not_compliance_verified",
+          "lesson_ids": [
+            "L-20261030-002",
+            "L-20261030-003",
+            "L-20261030-008",
+            "L-20261117-006",
+            "L-20261030-004",
+            "L-20261030-001",
+            "L-20261101-001",
+            "L-20261030-007"
+          ],
+          "strategy_ids": [
+            "draft_rejected",
+            "execution_blocked",
+            "region_ineligible",
+            "unpinned_input"
+          ],
+          "context_sha256": "1fde52ab76c7c6a204d8ef3568741237012d8bf8dfb5b81ed7ec56dfdc99628b",
+          "invalid_entries": 0
+        },
+        "prompt_sha256": "8f3805da780d687538dc5689f1722675c1f2d49b5fc17c69adc8f4b2e412f291"
       },
       "delivery_integrity": {
         "status": "structurally_complete",
