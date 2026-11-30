@@ -1,0 +1,15 @@
+{
+  "task_id": "DEEP-SKILL-ITER-202612-01",
+  "package_id": "LTZZZ-SKILL-ITER-202612-1",
+  "prompt": "内部任务，仅公开仓库事实；不含邮件正文、金额、凭据与客户数据。\n\n【目标】复核下列 3 条 skill 迭代提案的草稿质量，只做复核与补强建议，不做裁决、不改任何 skill 文件。\n\n【输入（ref，必须逐条覆盖）】\nP1 ref=P1 卡字段白名单前置校验 evidence=queue-46539309792-attempt-1.json(unknown_job_field) + DEEP-SUPERAGENT-20261201-DAILY-1.json 多字段 changes_behavior=true\nP2 ref=P2 worker 输出契约与解析对齐 evidence=queue-46539764036-attempt-1.json(coordinator_parse.model_json_invalid, model_calls=3) changes_behavior=true\nP3 ref=P3 负面授权条款声明为非路由规则 evidence=deep-daily-sweep-20261110.json:100 + queue-44490754007-attempt-1.json:198 changes_behavior=false\n\n【上下文，不是 ref，不得出现在 ROUTE 行】\nscope=skills/ltzzz-task-execution 及 .github/.claude/.agents 同名目录；core_sha256=38cbfec8bd49f5c3；提案文件 knowledge/results/skill-iteration/2026-12-proposal.json\n\n【复核维度，逐条给】\n1 证据是否足以支撑改动点（ref 是否真的能复现）\n2 改动点是否越界（是否触碰资金/签名/凭据/生产写）\n3 回退方式是否可执行\n4 是否改变行为，标注是否与提案一致\n\n【输出格式】只输出三行，不要 summary、不要 tasks、不要计划段落、不要 markdown：\nREVIEW | <ref> | <evidence_sufficient:yes|no> | <boundary_ok:yes|no> | <rollback_ok:yes|no> | <behavior_flag_ok:yes|no> | <补强建议不超过30词>",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "medium",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    }
+  ]
+}
