@@ -135,4 +135,6 @@ jobs:
           try{execFileSync('git',['diff','--staged','--quiet']);process.exit(0);}catch{}
           execFileSync('git',['commit','-m','Deep Superagent daily: '+receipt.status],{stdio:'inherit'});
           JS
-          node tools/push-receipt-commit.mjs
+          # 回执是本次 run 独有的派生产物：走重建提交（在最新 origin/main 上只替换这个文件），
+          # 不再依赖 rebase。run 46329367260 就是因为 rebase 失败（且没有 unmerged path）丢掉了回执。
+          node tools/push-receipt-commit.mjs --recreate "knowledge/results/deep-superagent/daily-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}.json" --message "Deep Superagent daily receipt ${GITHUB_RUN_ID}"

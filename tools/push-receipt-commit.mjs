@@ -1,5 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export function git(cwd, args) {
   const r = spawnSync('git', args, {cwd, encoding: 'utf8'});
@@ -47,6 +49,7 @@ export function pushReceiptCommit({cwd = process.cwd(), attempts = 4, beforePush
         // 冲突已按本 run 的产物解决，rebase 完成，继续走推送。
       } else {
         git(cwd, ['rebase', '--abort']);
+        console.error('receipt_rebase_conflict_paths=' + JSON.stringify(conflictedPaths()));
         throw Error('receipt_rebase_conflict_preserved_without_overwrite');
       }
     }
@@ -58,6 +61,62 @@ export function pushReceiptCommit({cwd = process.cwd(), attempts = 4, beforePush
   throw Error('receipt_push_concurrent_update_retry_limit');
 }
 
+
+// rebase 对「本次 run 自己生成的派生产物」天然不友好：
+// backlog/latest.json、summary.json 这类聚合文件每次运行都会重写；main 上同名文件
+// 只要在这 1-2 分钟里被另一个 job 动过，rebase 就必然逐字节冲突。即使声明了
+// recoverablePaths，git 也可能因为「无 unmerged path」直接失败（run 46329367260：
+// publish-daily-cards 与回执推送两次都停在 receipt_rebase_conflict_preserved_without_overwrite，
+// 当日卡片与分流都没落到 main）。
+//
+// rebuildAndPush 不再 rebase：直接从 origin/main 的树出发，只把本 run 的这几个文件
+// 换成自己的内容，生成一个以 origin/main 为父的新提交再推送。
+//   - 工作区和本地历史都不动（read-tree / hash-object 只写 object 库）；
+//   - 别人的并发提交一个不丢（父提交就是最新 origin/main）；
+//   - 推送天然 fast-forward；非快进时重新 fetch 再来一轮。
+export function rebuildAndPush({cwd = process.cwd(), paths = [], message = 'derived', attempts = 4} = {}) {
+  const snapshot = [];
+  for (const rel of (Array.isArray(paths) ? paths : [paths]).map(normalizePath).filter(Boolean)) {
+    try {
+      if (!fs.statSync(path.join(cwd, rel)).isFile()) continue;
+    } catch {
+      continue;
+    }
+    snapshot.push({rel, content: fs.readFileSync(path.join(cwd, rel))});
+  }
+  if (!snapshot.length) return {status: 'no_files'};
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: process.env.GIT_AUTHOR_NAME || 'ltzzz-bot',
+    GIT_AUTHOR_EMAIL: process.env.GIT_AUTHOR_EMAIL || 'bot@ltzzz.com',
+    GIT_COMMITTER_NAME: process.env.GIT_COMMITTER_NAME || 'ltzzz-bot',
+    GIT_COMMITTER_EMAIL: process.env.GIT_COMMITTER_EMAIL || 'bot@ltzzz.com',
+  };
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (git(cwd, ['fetch', 'origin', 'main']).status !== 0) throw Error('rebuild_fetch_failed');
+    const base = git(cwd, ['rev-parse', 'FETCH_HEAD']).stdout.trim();
+    if (!base) throw Error('rebuild_base_missing');
+    if (git(cwd, ['read-tree', base]).status !== 0) throw Error('rebuild_read_tree_failed');
+    for (const entry of snapshot) {
+      const blob = spawnSync('git', ['hash-object', '-w', '--stdin'], {cwd, input: entry.content});
+      if (blob.status !== 0) throw Error('rebuild_blob_failed');
+      const sha = String(blob.stdout || '').trim();
+      const info = git(cwd, ['update-index', '--add', '--cacheinfo', '100644,' + sha + ',' + entry.rel]);
+      if (info.status !== 0) throw Error('rebuild_index_failed:' + entry.rel);
+    }
+    const tree = git(cwd, ['write-tree']).stdout.trim();
+    if (git(cwd, ['rev-parse', base + '^{tree}']).stdout.trim() === tree) return {status: 'unchanged'};
+    const commit = spawnSync('git', ['commit-tree', tree, '-p', base, '-m', message], {cwd, env, encoding: 'utf8'});
+    if (commit.status !== 0) throw Error('rebuild_commit_failed');
+    const sha = String(commit.stdout || '').trim();
+    const push = git(cwd, ['push', 'origin', sha + ':refs/heads/main']);
+    if (push.status === 0) return {ok: true, status: 'pushed', attempts: attempt, commit: sha, base};
+    if (!/non-fast-forward|fetch first|cannot lock ref|failed to update ref/i.test(push.stderr)) {
+      throw Error('rebuild_push_failed_not_a_concurrent_update');
+    }
+  }
+  throw Error('rebuild_push_concurrent_update_retry_limit');
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const argv = process.argv.slice(2);
   const value = (flag) => {
@@ -67,6 +126,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const values = (flag) => argv.reduce((acc, v, i) => (v === flag && argv[i + 1] ? acc.concat(argv[i + 1]) : acc), []);
   try {
     const recoverablePaths = values('--recover');
+    const recreate = values('--recreate');
+    if (recreate.length) {
+      console.log(JSON.stringify(rebuildAndPush({paths: recreate, message: value('--message') || 'derived receipt'})));
+      process.exit(0);
+    }
     if (value('--cwd')) process.chdir(value('--cwd'));
     console.log(JSON.stringify(pushReceiptCommit({recoverablePaths})));
   } catch (e) {

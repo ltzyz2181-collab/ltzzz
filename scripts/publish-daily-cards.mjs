@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {pushReceiptCommit} from '../tools/push-receipt-commit.mjs';
+import {pushReceiptCommit, rebuildAndPush} from '../tools/push-receipt-commit.mjs';
 import {
   REPO_ROOT,
   businessDate,
@@ -28,7 +28,7 @@ import {
   recentQueueRuns,
 } from './dispatch-card-queue.mjs';
 
-export function commitAndPush({root, paths, message, exec = execFileSync, push = pushReceiptCommit}) {
+export function commitAndPush({root, paths, message, exec = execFileSync, push = pushReceiptCommit, publish = rebuildAndPush}) {
   const existing = paths.filter((rel) => {
     try {
       return fs.statSync(path.join(root, rel)).isFile();
@@ -47,7 +47,14 @@ export function commitAndPush({root, paths, message, exec = execFileSync, push =
   exec('git', ['config', 'user.name', 'ltzzz-bot'], {cwd: root});
   exec('git', ['config', 'user.email', 'bot@ltzzz.com'], {cwd: root});
   exec('git', ['commit', '-m', message], {cwd: root, stdio: 'inherit'});
-  const result = push({cwd: root, recoverablePaths: existing});
+  // 本地提交照旧（下游 findCardAddCommit 依赖本地历史），真正的推送走「重建提交」：
+  // 从最新 origin/main 的树出发只替换本 run 的派生产物，不再 rebase 重放本地提交，
+  // 因此不会因为 main 上同名聚合文件被别的 job 改过而整次运行失败（run 46329367260）。
+  // 仍保留 push 注入点：调用方显式传入 push 时按老路径走（测试用）。
+  const result = push === pushReceiptCommit
+    ? publish({cwd: root, paths: existing, message})
+    : push({cwd: root, recoverablePaths: existing});
+  if (result.status === 'unchanged') return {status: 'unchanged'};
   return {status: 'pushed', commit: result.commit};
 }
 
