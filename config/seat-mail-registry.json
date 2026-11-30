@@ -1,4 +1,47 @@
 {
+  "single_egress": {
+      "effective_date": "2026-11-30",
+      "owner_instruction": "ai 直发通道：回收席位 SMTP 凭据，改成单一出口发送（owner 2026-11-30 点头）",
+      "relay": {
+        "workflow": "seat-mail.yml",
+        "name": "Seat mail relay (any seat to any seat)",
+        "marker": "MAIL_EGRESS_SCOPE=relay"
+      },
+      "queue_transports": [
+        {
+          "name": "issue",
+          "label": "mail:send",
+          "requires": "issues:write"
+        },
+        {
+          "name": "file",
+          "path": "knowledge/results/seat-mail/outbox",
+          "requires": "contents:write"
+        }
+      ],
+      "gate": {
+        "module": "scripts/lib/mail_egress.py",
+        "enforced_in": [
+          "scripts/autoloop-mail.py",
+          "scripts/send-mail.py",
+          "scripts/task-hub-mail.mjs",
+          "scripts/seat-mail.mjs"
+        ],
+        "audit": "scripts/check-mail-egress.mjs"
+      },
+      "legacy_debt": [
+        "agent-debate-cycle.yml",
+        "daily-autoloop.yml",
+        "daily-ops-report.yml",
+        "deep-superagent-queue.yml",
+        "deep-superagent-daily.yml",
+        "mail-intake-phase2.yml"
+      ],
+      "residual": [
+        "QQ SMTP 授权码轮换需 owner 在邮箱侧操作，代码闸不能废止已流出到本机的旧授权码",
+        "YAML 里残留的 secrets.MAIL_SMTP_* 需 workflow scope 才能删除"
+      ]
+    },
   "schema": "ltzzz.seat-mail-registry.v1",
   "effective_date": "2026-11-20",
   "source": "owner instruction 2026-11-20 + config/deep-superagent.json + config/mail-allowlist-20261119.json",

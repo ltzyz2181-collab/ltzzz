@@ -9,10 +9,24 @@
 // 用法：
 //   node scripts/task-hub-mail.mjs --seat desktop-claude [--send] [--out /tmp/digest.txt]
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
 import tls from 'node:tls';
 import {pathToFileURL} from 'node:url';
 import {githubClient} from './task-hub.mjs';
 import {buildDigest, normalizeSeat, DEFAULT_LEASE_HOURS} from './lib/task-hub.mjs';
+
+// 单一出口闸（与 scripts/lib/mail_egress.py 同一口径）：只有 relay 能建 SMTP 连接。
+const RELAY_WORKFLOW_NAME = 'Seat mail relay (any seat to any seat)';
+const relayEgress = (env = process.env) => String(env.MAIL_EGRESS_SCOPE || '').trim().toLowerCase() === 'relay'
+  || String(env.GITHUB_WORKFLOW || '').trim() === RELAY_WORKFLOW_NAME;
+const enqueueViaGate = ({seat, to, subject, bodyFile, env = process.env}) => {
+  const args = ['scripts/lib/mail_egress.py', 'enqueue', '--seat', seat || 'unspecified', '--to', to, '--subject', subject, '--body-file', bodyFile];
+  const r = spawnSync(env.AUTOLOOP_PYTHON || 'python3', args, {encoding: 'utf8', timeout: 120000, env});
+  const last = String(r.stdout || '').trim().split('\n').filter(Boolean).at(-1);
+  try { return JSON.parse(last); } catch { return {status: 'blocked_no_egress_transport', reason: 'gate_unparseable', code: r.status}; }
+};
 
 const argOf = (argv, name, fallback = null) => argv.flatMap((arg, i) => (arg === name && argv[i + 1] ? [argv[i + 1]] : [])).at(-1) ?? fallback;
 
@@ -100,6 +114,14 @@ export async function main(argv = process.argv.slice(2), {env = process.env, fet
   const out = argOf(argv, '--out');
   if (out) fs.writeFileSync(out, body + '\n');
   if (!argv.includes('--send')) { console.log(body); return {status: 'dry_run', seat, out}; }
+  // 单一出口：非 relay 调用方不建立 SMTP 连接，改为把这条提醒交给 seat-mail 队列。
+  if (!relayEgress(env)) {
+    const bodyFile = out || path.join(os.tmpdir(), `task-hub-mail-${Date.now()}.txt`);
+    fs.writeFileSync(bodyFile, body + '\n');
+    const queued = enqueueViaGate({seat, to: smtpConfig(env).to, subject: `【LTZZZ 任务中心】${seat} 待领取任务`, bodyFile, env});
+    console.log(JSON.stringify({...queued, seat, out}));
+    return queued;
+  }
   const envFile = argOf(argv, '--env-file');
   const config = smtpConfig(envFile ? {...readEnvFile(envFile), ...env} : env);
   const result = await smtpSend({...config, subject: `【LTZZZ 任务中心】${seat} 待领取任务`, body});

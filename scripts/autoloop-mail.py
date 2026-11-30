@@ -17,6 +17,10 @@ import json
 import os
 import smtplib
 import ssl
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
+import mail_egress  # noqa: E402  # 单一出口闸
 from email.header import decode_header, make_header
 from email.message import EmailMessage
 
@@ -145,6 +149,21 @@ def read_headers(days, limit, out):
         return {"status": "blocked_imap_transport", "detail": type(exc).__name__}
 
 def send(subject, body_file, to, in_reply_to="", references=""):
+    # 单一出口：非 relay 调用方不允许建立 SMTP 连接，一律降级为排队（卡片或 outbox 文件）。
+    decision = mail_egress.egress_decision()
+    if not decision["allowed"]:
+        try:
+            with open(body_file, encoding="utf-8") as fh:
+                body = fh.read()
+        except Exception as exc:  # noqa: BLE001
+            return {"status": "blocked_body_unreadable", "detail": type(exc).__name__}
+        queued = mail_egress.enqueue_mail(
+            seat=os.environ.get("MAIL_FROM_SEAT", "unspecified"),
+            to=to, subject=subject, body=body,
+            in_reply_to=in_reply_to, references=references,
+            env=os.environ,
+        )
+        return {**queued, "egress_reason": decision["reason"]}
     c = _smtp_env()
     if not c["user"] or not c["password"] or not to:
         return {"status": "blocked_missing_credentials", "required": ["MAIL_SMTP_USER", "MAIL_SMTP_PASSWORD", "recipient"]}
@@ -191,9 +210,12 @@ def main():
     ps.add_argument("--to", required=True)
     ps.add_argument("--in-reply-to", default="")
     ps.add_argument("--references", default="")
+    sub.add_parser("check-egress")
     a = p.parse_args()
     if a.cmd == "read":
         _out(read_headers(a.days, a.limit, a.out))
+    elif a.cmd == "check-egress":
+        _out({"schema": "ltzzz.mail-egress.v1", **mail_egress.egress_decision()})
     else:
         _out(send(a.subject, a.body_file, a.to, a.in_reply_to, a.references))
 

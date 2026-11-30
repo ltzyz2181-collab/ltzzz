@@ -21,6 +21,9 @@ import smtplib
 import sys
 import traceback
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
+import mail_egress  # noqa: E402  # 单一出口闸
+
 SCHEMA = 'ltzzz.mail-send.v1'
 META_SCHEMA = 'ltzzz.deep-superagent.email-meta.v1'
 DEFAULT_HOST = 'smtp.qq.com'
@@ -177,6 +180,34 @@ def run(meta_path, body_path=None, receipt_path=None, dry_run=False, env=None, s
         write_receipt(receipt_path, payload)
         return 0, payload
 
+    # 单一出口：只有 seat-mail relay 才能直连 SMTP；其他调度（日报/辩论/巡检）改为排队，
+    # 由 relay 30 分钟内发出。凭据即使出现在环境里也不再被这一步使用。
+    decision = mail_egress.egress_decision(env)
+    if not decision['allowed']:
+        queued = mail_egress.enqueue_mail(
+            seat=env.get('MAIL_FROM_SEAT', 'unspecified'),
+            to=','.join(recipients),
+            subject=subject,
+            body=body,
+            dedupe_key=str(meta.get('dedupe_key') or ''),
+            env=env,
+            repo_dir=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        )
+        ok = str(queued.get('status', '')).startswith('queued')
+        extra = {
+            'channel': 'seat_mail_relay_queue',
+            'egress': queued.get('egress'),
+            'egress_reason': decision['reason'],
+            'queue_transport': queued.get('transport'),
+            'queue_id': queued.get('id') or queued.get('issue'),
+            'queue_reason': None if ok else (queued.get('issue') or queued.get('file') or queued.get('reason')),
+        }
+        payload = receipt(queued.get('status', 'blocked_no_egress_transport'),
+                          reason='single_egress: queued for relay' if ok else 'single_egress: no queue transport',
+                          **digest, **extra)
+        write_receipt(receipt_path, payload)
+        return 0 if ok else 3, payload
+
     missing = [name for name, value in (
         ('MAIL_SMTP_USER', user), ('MAIL_SMTP_AUTH_CODE', password),
         ('MAIL_FROM', from_addr), ('AUTOLOOP_MAIL_TO', recipients),
@@ -216,7 +247,8 @@ def main(argv=None):
     code, payload = run(args.meta, args.body_file, args.receipt, args.dry_run)
     # 只打印状态与哈希，绝不打印授权码或正文。
     print(json.dumps({key: payload.get(key) for key in (
-        'status', 'reason', 'smtp_code', 'message_id', 'body_sha256', 'recipients_count')}, ensure_ascii=False))
+        'status', 'reason', 'smtp_code', 'message_id', 'body_sha256', 'recipients_count',
+        'egress', 'queue_transport', 'queue_id')}, ensure_ascii=False))
     return code
 
 

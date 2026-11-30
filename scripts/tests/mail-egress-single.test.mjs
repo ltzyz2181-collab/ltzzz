@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import {audit} from '../check-mail-egress.mjs';
+import {drainOutbox, listOutbox, OUTBOX_RELATIVE_PATH, OUTBOX_REJECTED_PATH} from '../seat-mail.mjs';
+
+const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+
+function tempRepo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ltzzz-egress-'));
+  return dir;
+}
+
+function writeOutbox(cwd, id, entry = {}) {
+  const dir = path.join(cwd, OUTBOX_RELATIVE_PATH);
+  fs.mkdirSync(dir, {recursive: true});
+  const file = path.join(dir, id + '.json');
+  fs.writeFileSync(file, JSON.stringify({
+    schema: 'ltzzz.seat-mail.outbox.v1',
+    id,
+    seat: 'external-reviewer-demo',
+    to: 'ltzyz2181@gmail.com',
+    subject: '[LTZZZ] 单一出口自测',
+    body: 'single egress smoke body',
+    ...entry,
+  }), 'utf8');
+  return file;
+}
+
+test('audit: 当前仓库只有 relay 持有可发送的 SMTP 面，零违规', () => {
+  const result = audit(REPO);
+  assert.equal(result.ok, true);
+  assert.equal(result.violations.length, 0);
+  assert.equal(result.relay.length, 1);
+  assert.equal(result.relay[0].workflow, 'seat-mail.yml');
+  // 历史欠账必须被显式登记，不能悄悄消失。
+  assert.ok(result.legacy_debt.length >= 4);
+});
+
+test('audit: 新工作流再挂 MAIL_SMTP 凭据会立刻判违规', () => {
+  const cwd = tempRepo();
+  fs.mkdirSync(path.join(cwd, '.github/workflows'), {recursive: true});
+  fs.writeFileSync(path.join(cwd, '.github/workflows/rogue-send.yml'), [
+    'name: Rogue send',
+    'jobs:',
+    '  send:',
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    '      - run: python3 scripts/send-mail.py --meta m.json',
+    '        env:',
+    '          MAIL_SMTP_USER: ${{ secrets.MAIL_SMTP_USER }}',
+  ].join('\n'), 'utf8');
+  const result = audit(cwd);
+  assert.equal(result.ok, false);
+  assert.equal(result.violations[0].kind, 'workflow_holds_smtp_secret');
+});
+
+test('drainOutbox: 非 apply 只列计划，不动文件', () => {
+  const cwd = tempRepo();
+  const file = writeOutbox(cwd, 'plan-only');
+  const result = drainOutbox({cwd, apply: false, ledger: {schema: 'ltzzz.seat-mail-ledger.v1', entries: []}});
+  assert.equal(result.results.length, 1);
+  assert.equal(result.results[0].status, 'planned');
+  assert.equal(result.results[0].seat, 'external-reviewer-demo');
+  assert.ok(fs.existsSync(file));
+});
+
+test('drainOutbox: 席位被禁时文件移入 outbox-rejected，不尝试发送', () => {
+  const cwd = tempRepo();
+  writeOutbox(cwd, 'blocked-one', {seat: 'xai-demo'});
+  fs.mkdirSync(path.join(cwd, 'config'), {recursive: true});
+  fs.writeFileSync(path.join(cwd, 'config/seat-mail-registry.json'), JSON.stringify({
+    schema: 'ltzzz.seat-mail-registry.v1',
+    seats: [{id: 'xai-demo', address: 'xai@example.com'}],
+    relay_permissions: {default: {enabled: true}, seats: {'xai-demo': {enabled: false}}},
+  }), 'utf8');
+  const result = drainOutbox({cwd, apply: true, ledger: {schema: 'ltzzz.seat-mail-ledger.v1', entries: []}});
+  assert.equal(result.results[0].status, 'blocked');
+  assert.equal(result.results[0].reason, 'seat_not_permitted');
+  assert.equal(listOutbox(cwd).length, 0);
+  assert.ok(fs.readdirSync(path.join(cwd, OUTBOX_REJECTED_PATH)).includes('blocked-one.json'));
+});

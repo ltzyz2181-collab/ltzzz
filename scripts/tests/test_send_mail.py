@@ -79,6 +79,7 @@ class SendMailTest(unittest.TestCase):
             'MAIL_FROM': 'sender@qq.com',
             'AUTOLOOP_MAIL_TO': 'owner@example.com,deputy@example.org',
             'AUTOLOOP_SEND_MAIL': 'true',
+            'MAIL_EGRESS_SCOPE': 'relay',
         }
         base.update(overrides)
         return base
@@ -179,6 +180,26 @@ class SendMailTest(unittest.TestCase):
         self.assertNotIn(AUTH_CODE, raw)
 
 
+    def test_non_relay_caller_is_queued_never_sends(self):
+        """单一出口：没有 relay 标记的调度不许直连 SMTP，两条排队通道都不通时 fail-closed。"""
+        env = self.env(MAIL_EGRESS_SCOPE='', MAIL_EGRESS_REPO_DIR=self.tmp.name)
+        env.pop('GITHUB_TOKEN', None)
+        env.pop('GH_TOKEN', None)
+        code, payload = sm.run(self.meta, receipt_path=self.receipt, env=env, smtp_factory=FakeSMTP)
+        self.assertEqual(code, 3)
+        self.assertEqual(payload['status'], 'blocked_no_egress_transport')
+        self.assertEqual(payload['egress'], 'blocked')
+        self.assertEqual(payload['egress_reason'], 'egress_scope_required')
+        self.assertEqual(FakeSMTP.instances, [])
+
+    def test_relay_marker_still_sends(self):
+        """relay 身份照常发送：单一出口不是停发，只是收敛发送者。"""
+        code, payload = sm.run(self.meta, receipt_path=self.receipt,
+                               env=self.env(MAIL_EGRESS_SCOPE='relay'), smtp_factory=FakeSMTP)
+        self.assertEqual(code, 0)
+        self.assertEqual(payload['status'], 'sent')
+
+
 class SourceDisciplineTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -197,6 +218,7 @@ class SourceDisciplineTest(unittest.TestCase):
         self.assertIn('body_persisted', self.source)
         self.assertNotRegex(self.source, r"payload\['body'\]")
         self.assertNotIn("'body': body", self.source)
+
 
 
 if __name__ == '__main__':
