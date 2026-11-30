@@ -1,0 +1,59 @@
+{
+  "schema": "ltzzz.deep-superagent.review.v1",
+  "date": "2026-12-01",
+  "run_id": "46539764036",
+  "task_id": "DEEP-SUPERAGENT-20261201-DAILY-2",
+  "seat_output_parse": "model_json_invalid（席位输出 ROUTE 行非 JSON，worker 终止于 C1 前截断；plan_source=deterministic_fallback，job status=needs_gpt_decision，model_calls=3）",
+  "items": [
+    {
+      "ref": "A1",
+      "seat_route": "blocked_evidence_needed",
+      "recheck": "不成立。knowledge/results/dispatch/oversight/latest.json 内 backlog 段含 302 条 warnings（每条 task_id/assigned_to/missing_stage/evidence 路径），不是「只有汇总计数」；但 302 条均由协调员无权关闭，需治理裁决。",
+      "final_route": "needs_gpt_decision",
+      "ask": "GPT 裁决 302 条未复核积压是否按责任席位下压+只读复核窗口，或改变监督口径"
+    },
+    {
+      "ref": "A2",
+      "seat_route": "blocked_evidence_needed",
+      "recheck": "证据存在：GitHub API 复核 run 46504242867 conclusion=failure，hub job 失败步骤「按评论证据校正标签」20:16:05Z 起，head e0d02e1；只是没有仓库内回执文件，不是无法核验。",
+      "final_route": "needs_gpt_decision",
+      "ask": "GPT 裁决是否授权改 task-hub 标签校正步骤（仓库内代码+测试）并派 Deep 修复"
+    },
+    {
+      "ref": "B1",
+      "seat_route": "coordinator_close_with_receipt",
+      "recheck": "命中：mail-intake/latest.json 落盘、status=ok、sha256 已取；无需执行动作。",
+      "final_route": "coordinator_close_with_receipt",
+      "ask": null
+    },
+    {
+      "ref": "B2",
+      "seat_route": "coordinator_close_with_receipt",
+      "recheck": "部分命中：回执在盘，但消费闸 3 条需先写 rulings-consumed 才能算关闭；本轮已落盘 rulings-consumed-2026-12-01.json（consumed_count=3）后才可关闭。",
+      "final_route": "coordinator_close_with_receipt",
+      "ask": null,
+      "condition": "已补 rulings-consumed-2026-12-01.json"
+    },
+    {
+      "ref": "C1",
+      "seat_route": "coordinator_close_（输出截断）",
+      "recheck": "上一队列回执 46346993482-attempt-1.json 存在但 status=no_new_queue_cards、items=[]；本卡原写 items=1 有误，已在日回执 review 段更正。",
+      "final_route": "coordinator_close_with_receipt",
+      "ask": null,
+      "correction": "任务卡 C1 描述 items=1 不实，实为 no_new_queue_cards/items=0；以回执为准"
+    },
+    {
+      "ref": "C2",
+      "seat_route": "未返回（截断）",
+      "recheck": "未判：席位未输出 C2 路由，按纪律 15 记未判，不以其他项顶替；协调员只读复核 daily-merge/latest.json 存在且 counts 可核。",
+      "final_route": "coordinator_close_with_receipt",
+      "ask": null,
+      "note": "席位未判，本席仅只读核验回执存在，不据此关闭任何执行动作"
+    }
+  ],
+  "upgrades": [
+    "A1 blocked_evidence_needed → needs_gpt_decision",
+    "A2 blocked_evidence_needed → needs_gpt_decision"
+  ],
+  "writes_performed_review": 2
+}

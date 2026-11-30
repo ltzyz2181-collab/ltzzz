@@ -1,0 +1,277 @@
+{
+  "schema": "ltzzz.deep-superagent.daily.v1",
+  "date": "2026-12-01",
+  "generated_at_utc": "2026-11-30T23:55:18Z",
+  "seat": "deep",
+  "repo": "ltzyz2181-collab/ltzzz",
+  "branch": "main",
+  "mail_intake": {
+    "path": "knowledge/results/deep-superagent/mail-intake/latest.json",
+    "status": "ok",
+    "agent_mail": {
+      "status": "ok",
+      "count": 49,
+      "open_count": 7
+    },
+    "gmail_fullbox": {
+      "status": "ok",
+      "count": 1914,
+      "open_count": 1840,
+      "full_box_total": 6390,
+      "full_box_unseen": 5493,
+      "provider": "gmail_imap",
+      "bodies_read": 50
+    },
+    "qq": {
+      "status": "not_configured",
+      "skipped": true,
+      "reason": "blocked_missing_credentials"
+    },
+    "open_items": 200,
+    "duplicates": 808
+  },
+  "gpt_ruling_received": {
+    "status": "ok",
+    "received": true,
+    "today_count": 2,
+    "last_received_at_utc": "2026-11-30T20:00:41Z",
+    "days_since_last_ruling": 0,
+    "severity": "normal"
+  },
+  "ruling_tracker": {
+    "path": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+    "counts": {
+      "threads": 31,
+      "answered": 15,
+      "pending_no_reply": 16,
+      "answered_but_unread": 5,
+      "pending_over_24h": 14,
+      "consume_gate": 3
+    },
+    "consumed_file": "knowledge/results/deep-superagent/rulings-consumed-2026-12-01.json",
+    "consumed_count": 3,
+    "wording": "收到了但没配对/没读/未消费；本日 3 条 answered_but_unread 已读正文并消费，剩余由下轮 tracker 重算"
+  },
+  "repo_observation": {
+    "oversight": {
+      "path": "knowledge/results/dispatch/oversight/latest.json",
+      "open_warning_cases": 302,
+      "unique_original_tasks": 302,
+      "not_rechecked_in_current_window": 255,
+      "by_responsible_seat": {
+        "qianwen": 88,
+        "doubao": 66,
+        "grok": 45,
+        "deepseek": 81,
+        "gpt": 22
+      }
+    },
+    "failed_runs_24h": [
+      {
+        "run": 46504242867,
+        "workflow": "Task Hub (任务中心 · 每 15 分钟)",
+        "conclusion": "failure",
+        "at": "2026-11-30T20:16:01Z",
+        "failed_step": "按评论证据校正标签",
+        "head": "e0d02e1"
+      }
+    ],
+    "open_pr_count": 0
+  },
+  "dispatch": {
+    "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261201-DAILY-2.json",
+    "card_commit": "27fa9f0da",
+    "route_set": [
+      "coordinator_close_with_receipt",
+      "needs_gpt_decision",
+      "needs_owner_decision",
+      "blocked_evidence_needed",
+      "deploy_confirm_only"
+    ],
+    "void_card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261201-DAILY-1.json（含 created_at_utc/created_by 额外字段，触发 unknown_job_field，未删除，留痕）"
+  },
+  "queue_run": {
+    "failed_predecessor": {
+      "run": 46539309792,
+      "status": "queue_blocked",
+      "error": "unknown_job_field"
+    },
+    "run_id": "46539764036",
+    "attempt": 1,
+    "status": "queue_results_verified",
+    "job_status": "needs_gpt_decision",
+    "model_calls": 3,
+    "plan_source": "deterministic_fallback",
+    "parse_error": "model_json_invalid",
+    "receipt": "knowledge/results/deep-superagent/queue-46539764036-attempt-1.json"
+  },
+  "review_conclusion": {
+    "path": "knowledge/results/deep-superagent/review-2026-12-01.json",
+    "seat_routes": {
+      "A1": "blocked_evidence_needed",
+      "A2": "blocked_evidence_needed",
+      "B1": "coordinator_close_with_receipt",
+      "B2": "coordinator_close_with_receipt",
+      "C1": "输出截断未判",
+      "C2": "未判"
+    },
+    "final_routes": {
+      "A1": "needs_gpt_decision",
+      "A2": "needs_gpt_decision",
+      "B1": "coordinator_close_with_receipt",
+      "B2": "coordinator_close_with_receipt",
+      "C1": "coordinator_close_with_receipt",
+      "C2": "coordinator_close_with_receipt"
+    },
+    "upgrades": [
+      "A1 blocked→needs_gpt_decision：回执文件内 backlog.warnings 302 条含逐项 task_id/evidence，不是只有汇总计数",
+      "A2 blocked→needs_gpt_decision：GitHub API 已核 run 46504242867 failure 失败步骤，只是无仓库内回执文件"
+    ],
+    "corrections": [
+      "任务卡 C1 写 items=1，实测上一队列回执 status=no_new_queue_cards/items=0，以回执为准"
+    ],
+    "unjudged": [
+      "C1/C2 席位输出截断未给 route，按纪律 15 记未判，本席仅只读核实回执存在"
+    ]
+  },
+  "patrol": {
+    "path": "knowledge/results/patrol/2026-12-01.json",
+    "item6": "ok（补跑 run 46540226642 success）",
+    "item7": "skipped（owner_paused_20261123）",
+    "disabled": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "note": "任务口径要求补记三数，但 MERGED-PATROL-INSTRUCTIONS 2026-11-28 已停用该项，按最新生效口径记 skipped，未把前一日数据写成当日"
+  },
+  "monthly_skill_iteration": {
+    "triggered": true,
+    "reason": "CST 2026-12-01 为每月 1 日，且 knowledge/results/skill-iteration/2026-12.json 不存在",
+    "proposals_file": "knowledge/results/skill-iteration/2026-12-proposal.json",
+    "card": "ops/deep-superagent/tasks/DEEP-SKILL-ITER-202612-01.json",
+    "proposal_count": 3,
+    "deep_review": "未返回有效复核（job parse invalid_deepseek_plan，worker 回 planner 空骨架 {\"summary\":\"\",\"tasks\":[]}，model_calls=3）",
+    "queue_run": "46540524726",
+    "report": "knowledge/results/skill-iteration/2026-12.json",
+    "status": "awaiting_gpt_decision",
+    "report_message_id": "msg_J6SeawiWffb-sFFIj_OA-JF4_-BxCIVHYooinUyKATf4DA"
+  },
+  "writes_performed": 6,
+  "merges_performed": 0,
+  "deploys_performed": 0,
+  "financial_actions": 0,
+  "model_calls_spent_on_deep_queue": 6,
+  "sections": {
+    "done": [
+      {
+        "item": "邮件双箱摄入刷新",
+        "evidence": "knowledge/results/deep-superagent/mail-intake/latest.json：agent 49/open 7；gmail ok 1914/open 1840/全箱 6390；qq not_configured"
+      },
+      {
+        "item": "3 条 answered_but_unread 读正文并消费",
+        "evidence": "knowledge/results/deep-superagent/rulings-consumed-2026-12-01.json（GOVERNANCE-ALIGNMENT / AIHIRE-XAI / 每日巡检回信）"
+      },
+      {
+        "item": "当日 DAILY-2 卡落库并被队列消费",
+        "evidence": "commit 27fa9f0da；queue run 46539764036；execution_id 155cfaf5-7d45-4ecb-a695-f25b46c9813d；model_calls 3"
+      },
+      {
+        "item": "席位判定复核并升级两项",
+        "evidence": "knowledge/results/deep-superagent/review-2026-12-01.json：A1/A2 判不成立，升级 needs_gpt_decision"
+      },
+      {
+        "item": "协调员收尾 4 项回执补写",
+        "evidence": "knowledge/results/deep-superagent/closes-2026-12-01.json：B1/B2/C1/C2 附 sha256"
+      },
+      {
+        "item": "日课补跑与巡检落盘",
+        "evidence": "knowledge/results/patrol/2026-12-01.json；deep-superagent-daily run 46540226642 success"
+      },
+      {
+        "item": "月度 skill 迭代提案与复核卡",
+        "evidence": "knowledge/results/skill-iteration/2026-12-proposal.json；queue run 46540524726"
+      }
+    ],
+    "awaiting_decision": {
+      "gpt": [
+        {
+          "item": "A1 监督积压 302 例（未复核 255）",
+          "blocker": "协调员无权关闭，规则 4 不成立（回执内 302 条 warnings 均有 task_id/evidence）",
+          "if_not": "积压继续按周累积（昨日 293→今日 302）",
+          "can_deep_do_part": "可先按责任席位导出只读清单，不改状态"
+        },
+        {
+          "item": "A2 Task Hub 失败步骤修复授权",
+          "blocker": "run 46504242867 步骤「按评论证据校正标签」失败，需裁决是否授权仓库内代码+测试修复",
+          "if_not": "Task Hub 每 15 分钟继续带失败点运行",
+          "can_deep_do_part": "可先定位失败分支并写复现测试草稿，不合并不部署"
+        },
+        {
+          "item": "月度 skill 迭代 P1/P2/P3",
+          "blocker": "Deep 复核未返回（invalid_deepseek_plan），提案未获第三方复核",
+          "if_not": "本月 skill 文件保持不动，提案挂起",
+          "can_deep_do_part": "可先修卡输出契约再重派复核（属 P2 本身证据）"
+        }
+      ],
+      "owner": [
+        {
+          "item": "OPENAI_API_KEY 无效（HTTP 401）",
+          "blocker": "密钥所有者需在安全渠道更新；不得经邮件传密钥",
+          "if_not": "OpenAI 通道继续不可用",
+          "can_deep_do_part": "更新后复测与回读，本席不触碰密钥"
+        }
+      ]
+    },
+    "next_immediate": [
+      {
+        "item": "A1 只读导出 302 例按席位清单",
+        "criteria": "清单每条带 task_id/missing_stage/evidence 路径，且不改任何状态"
+      },
+      {
+        "item": "A2 失败分支复现测试草稿",
+        "criteria": "本地 node --test 可跑通复现，不合并、不部署"
+      },
+      {
+        "item": "重派 skill 复核卡（修 JSON 输出契约后）",
+        "criteria": "回执 coordinator_parse 无 invalid_deepseek_plan"
+      }
+    ],
+    "later": [
+      {
+        "item": "#653 幂等派单修复与 #608 治理文档 append-only 修正",
+        "depends": "GPT 已给适用范围，仍待按 decision_id 落地并回读"
+      },
+      {
+        "item": "月度 skill 部署",
+        "depends": "GPT approve 回执 + verify-skill-iteration-decision.mjs exit 0 + ≥2 原生 activation 证据"
+      },
+      {
+        "item": "OpenAI 通道复测",
+        "depends": "密钥所有者更新 key"
+      }
+    ]
+  },
+  "push_note": "日回执与相关回执随本轮 commit 推送 main；卡片推送被拒时 rebase 重试，最终 local=remote",
+  "plain_summary": {
+    "done": [
+      "邮件双箱：Agent 49 封、Gmail 全箱 6390",
+      "3 封裁决回信读完并消费；当日卡已派并被消费",
+      "A1/A2 误判已升级 GPT，4 项回执已补写"
+    ],
+    "awaiting": [
+      "GPT：302 例监督积压处置口径",
+      "GPT：Task Hub 失败步骤修复授权",
+      "Owner：OPENAI_API_KEY 需私下更新（非资金）"
+    ]
+  },
+  "daily_mail": {
+    "to": "ltzyz2181@gmail.com",
+    "from": "qingqizhu6502@agent.qq.com",
+    "subject": "[LTZZZ][每日] Deep 巡检与分流 2026-12-01",
+    "message_id": "msg_ix8oEHqSseqGNFOUZ-MjQx6AtHBRCxcdOWFRrkYf8dSg9g",
+    "sent_at_utc": "2026-11-30T23:55:33Z"
+  }
+}

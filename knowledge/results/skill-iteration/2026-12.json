@@ -1,0 +1,107 @@
+{
+  "schema": "ltzzz.skill-iteration.monthly.v1",
+  "month": "2026-12",
+  "generated_at_utc": "2026-11-30T23:56:04Z",
+  "status": "awaiting_gpt_decision",
+  "scope": [
+    "skills/ltzzz-task-execution",
+    ".github/skills/ltzzz-task-execution",
+    ".claude/skills/ltzzz-task-execution",
+    ".agents/skills/ltzzz-task-execution"
+  ],
+  "proposal_file": "knowledge/results/skill-iteration/2026-12-proposal.json",
+  "proposal_sha256": "08371b78dca2b65e05e8fae5ba51ac0a391df1ccf54bb8b750c583d61c1b5cde",
+  "proposal_count": 3,
+  "proposals": [
+    {
+      "id": "P1",
+      "title": "任务卡字段白名单前置校验",
+      "status_now": "卡只允许 task_id/package_id/prompt/data_classification/platform（+importance/seats/source_task_ids 由队列剥离），但 references/task-card.md 未写该限制；操作者按日常习惯补 created_at_utc/created_by 即整轮 queue_blocked。",
+      "evidence_refs": [
+        "knowledge/results/deep-superagent/queue-46539309792-attempt-1.json（status=queue_blocked, error=unknown_job_field）",
+        "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261201-DAILY-1.json（含 2 个额外字段）",
+        "workers/deep-superagent/index.js:118 允许键表"
+      ],
+      "change": "在 references/task-card.md 增「字段白名单/禁止附加字段」小节，并在 scripts/check-card-contract.mjs 增加未知字段告警（不阻断历史卡）。",
+      "benefit": "减少整轮 queue_blocked 重跑（本次浪费 1 次 run + 1 张废卡）。",
+      "risk": "若白名单过严会拒绝未来合法扩展；以允许键常量单一来源缓解。",
+      "rollback": "回退该 commit；校验为 warn 级时可单独关闭。",
+      "changes_behavior": true
+    },
+    {
+      "id": "P2",
+      "title": "worker 输出契约与解析对齐",
+      "status_now": "卡 prompt 要求纯文本 ROUTE/ASK 行，而运行期按 JSON 解析 coordinator 输出，导致 model_json_invalid、plan_source=deterministic_fallback、job 停在 needs_gpt_decision。",
+      "evidence_refs": [
+        "knowledge/results/deep-superagent/queue-46539764036-attempt-1.json（coordinator_parse.error=model_json_invalid, model_calls=3）",
+        "knowledge/results/deep-superagent/queue-46539309792-attempt-1.json"
+      ],
+      "change": "卡 prompt 模板统一要求 {routes:[{ref,route,reason,ask}]} JSON（附最小示例）；解析器对纯文本 ROUTE 行保留兼容降级并记录 parse_mode。",
+      "benefit": "席位结果可直接入库，避免 deterministic_fallback 掩盖真实判定。",
+      "risk": "老卡仍输出文本；靠兼容分支与 parse_mode 留痕，不改历史回执。",
+      "rollback": "回退解析器兼容分支即恢复现状。",
+      "changes_behavior": true
+    },
+    {
+      "id": "P3",
+      "title": "负面授权条款显式声明为「非路由规则」",
+      "status_now": "历史多次出现把 rule 6（授权负面条款）当分流理由，把应裁决项判成可关闭；本月卡已人工加段，但 SKILL.md/references 未固化该口径。",
+      "evidence_refs": [
+        "knowledge/results/deep-superagent/deep-daily-sweep-20261110.json:100",
+        "knowledge/results/deep-superagent/queue-44490754007-attempt-1.json:198",
+        "knowledge/results/deep-superagent/review-2026-12-01.json"
+      ],
+      "change": "在 skills/ltzzz-task-execution/SKILL.md 与 references/task-card.md 增加一条固定口径：授权负面条款不得作为 route 理由，命中即视为误判需复核。",
+      "benefit": "降低把待裁决项误判为可关闭的比例。",
+      "risk": "纯文档口径，可能与既有卡模板措辞不完全一致，需同步适配目录。",
+      "rollback": "回退文档 diff，无运行时影响。",
+      "changes_behavior": false
+    }
+  ],
+  "skills_without_proposal": [
+    {
+      "skill": "ltzzz-task-execution references/runtime-contract.md",
+      "reason": "本月无失败证据指向运行契约，仅 P1/P3 涉及模板与口径"
+    }
+  ],
+  "deep_review": {
+    "card": "ops/deep-superagent/tasks/DEEP-SKILL-ITER-202612-01.json",
+    "queue_run": "46540524726",
+    "receipt": "knowledge/results/deep-superagent/queue-46540524726-attempt-1.json",
+    "result": "not_returned",
+    "parse_error": "invalid_deepseek_plan",
+    "raw_preview": "planner 空骨架 {\"summary\":\"\",\"tasks\":[],\"needs_gpt_decision\":false}，model_calls=3",
+    "note": "按纪律 15 记未判，不用其他席位结果顶替；该失败本身构成 P2 的追加证据"
+  },
+  "mail": {
+    "to": "ltzyz2181@gmail.com",
+    "from": "qingqizhu6502@agent.qq.com",
+    "subject": "[LTZZZ][技能迭代] 2026-12 提案待裁决",
+    "message_id": "msg_J6SeawiWffb-sFFIj_OA-JF4_-BxCIVHYooinUyKATf4DA",
+    "sent_at_utc": "2026-11-30T23:55:56Z"
+  },
+  "writes_to_skills": 0,
+  "merges": 0,
+  "deploys": 0,
+  "financial_actions": 0,
+  "decision_gate": {
+    "verifier": "node scripts/verify-skill-iteration-decision.mjs <decision> <proposal>",
+    "requires": [
+      "approver=gpt",
+      "approver_kind=gpt_decision_seat",
+      "approved=true",
+      "proposal_sha256 一致",
+      "批准范围仅在 skill 目录内"
+    ]
+  },
+  "next_if_approved": [
+    "verify 校验 exit 0",
+    "改 skill 文件",
+    "补 ≥2 原生 provider activation 证据",
+    "node scripts/run-ltzzz-skill-distribution.mjs build",
+    "node --test 与 distribution check",
+    "commit+push main",
+    "写 deployed 记录（decision_id/commit/core_sha256/证据路径/时间）"
+  ],
+  "note": "未获 GPT 裁决前不改任何 SKILL.md 或 references，不合并、不部署、不自签回执。"
+}
