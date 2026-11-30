@@ -276,3 +276,14 @@ owner 2026-11-23 指令：**同意开 mail:send relay 限权给 Meta，不给 PA
 - **实测（2026-11-29）**：run `46229713465`（`mail-intake-phase2`，`workflow_dispatch` + `mode=read-only-intake`）→ `qq=ok`，30 天窗口 86 封，全箱 3168 封，`window_truncated=false`；同跑 `gmail=ok` 1874 封；合并 `unified=1960`、`open_or_dispatch=200`、`duplicates_removed=839`、`ruling_conflicts=0`；产物提交 `5ca71dfc7`。
 - **状态口径**：`status=ok_deferred_channels` 表示已配置的两条 IMAP 通道为 ok、`agent_mail` 与 `ruling_tracker` 因 CI 无 `agently-cli` 记为 `deferred_to=vm_seat`。这是**延迟**，不是失败，也不能写成"已读取 Agent Mail"。
 - **桌面补充**：桌面本机另实测同通道 `qq=ok`（2 天窗口 59 封），说明凭据在桌面侧也可用；差异只在窗口天数与运行环境。
+
+
+## 十四、刷屏折叠（burst folding，2026-11-30 部署）
+
+- **问题**：2026-11-29 13:23–13:36 (America/Los_Angeles)，`ltzyz2181@gmail.com` 在 13 分钟内发出 26 封 `[seat:xai]` 催办信，逐次改标题措辞（「补充确认」「变体补发」「精简催办」…）。`seat-mail.mjs` 的去重键是「同收件人+同标题+同正文」，改标题即可绕过。
+- **为什么三层去重挡不住**：IMAP 没有 threadId，采集器用 `References` 根归并线程；这批邮件各自是新的 Message-ID 且多数没有 `References`，26 封碎成 14 个线程根，`message_id` / `thread_id` / `task_id` 三层都只命中个别几条。
+- **后果**：待办按时间倒序取 200 条，同一诉求把上限占满，真正的派单被挤出 `open_items`。
+- **判据**（`scripts/mail/burst.mjs`，三者同时成立才折叠）：① 同一发件人（采集器新写入 `from_sha256`＝地址哈希，**不落原始地址**）；② 同一主题族（前导 `[标签]` 相同，如 `[seat:xai]`；无标签时退回词元相似度 ≥0.6）；③ 同一编号组（`#609/#645` 这类 issue 号集合相同；任一方无编号视为通配）。窗口 15 分钟、≥5 封才折叠。
+- **永不折叠**：带 `decision_id`、`rulings`（历史裁决继承）或 `ruling_status=conflict` 的条目既不被吸收，也不当种子。
+- **只合并不删除**：intake 产物新增 `burst.groups` / `burst.suppressed`（含每条原始 `ref`、时间、短标题、指向的 `burst_ref`）；被折叠条目仍完整保留在 `mail-fullbox*/latest.json` 原始采集产物里。代表条目带 `suppressed_burst=true`、`burst_count`、`burst` 元数据。
+- **不入外发**：`from_sha256` 只用于聚类，不写进日报邮件、任务卡 prompt 或任何外部模型输入。

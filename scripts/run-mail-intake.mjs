@@ -19,6 +19,7 @@ import {spawnSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {dedupeMessages, extractTaskIds, normalizeThreadKey} from './mail/dedupe.mjs';
+import {collapseBursts} from './mail/burst.mjs';
 import {TRACKER_SCHEMA, extractDecisionIds, redactSubject} from './track-gpt-rulings.mjs';
 
 // Gmail 里的 GPT 裁决回信只按主题元数据识别，不读正文；这条通道独立于
@@ -329,7 +330,10 @@ export function buildIntake({
   ], tracker);
 
   const dedupe = dedupeMessages(unified);
-  const openClusters = dedupe.items.filter((item) => (
+  // 刷屏折叠：同一发件人短时间变标题重发同一诉求时，三层去重折不掉（thread 根碎成多个），
+  // 会把 200 条待办上限占满。这里在去重之后、取待办之前按时间窗折叠，原始记录不删。
+  const burst = collapseBursts(dedupe.items, {windowMinutes: 15, minCount: 5});
+  const openClusters = burst.items.filter((item) => (
     item.status === 'open'
     || item.status === 'unknown'
     || item.has_dispatch_wording
@@ -425,6 +429,7 @@ export function buildIntake({
       verdict: ruling.verdict,
     })),
     merged_count: item.merged_count,
+    burst_count: item.burst_count ?? null,
     layers: item.layers,
     history: item.history.map((entry) => entry.ref),
     ruling_unread: item.ruling_unread,
@@ -522,7 +527,19 @@ export function buildIntake({
       unified: unified.length,
       open_or_dispatch: openItems.length,
       duplicates_removed: dedupe.duplicates.length,
+      burst_suppressed: burst.suppressed.length,
+      burst_groups: burst.bursts.length,
       ruling_conflicts: dedupe.conflicts.length,
+    },
+    burst: {
+      version: burst.version,
+      window_minutes: burst.options.window_minutes,
+      min_count: burst.options.min_count,
+      groups: burst.bursts.length,
+      suppressed: burst.suppressed.length,
+      // 只列前 20 组摘要，完整 refs 在 bursts 里；被折叠条目仍在原始采集产物中。
+      items: burst.bursts.slice(0, 20),
+      suppressed_items: burst.suppressed.slice(0, 50),
     },
     open_items: openItems,
     run: {

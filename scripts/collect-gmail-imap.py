@@ -380,6 +380,9 @@ def main():
                 'ref': sha256(message_id)[:16],
                 'date': as_text(msg.get('Date', ''))[:40],
                 'from_domain': domain,
+                # 刷屏折叠要判「同一发件人」，但不能把原始地址写进公开产物：
+                # 只落地址的 sha256，跨日稳定可比，不含可读个人信息。
+                'from_sha256': sha256(address) if address else None,
                 'subject_short': redact(subject),
                 'subject_sha256': sha256(subject),
                 # 与头同批返回 FLAGS；只读判定，不发 STORE。

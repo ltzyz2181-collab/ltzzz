@@ -72,6 +72,8 @@ function normalizeItem(raw, index) {
     at: raw.at || raw.date || raw.created_at || null,
     age_days: raw.age_days ?? null,
     subject_short: raw.subject_short || '',
+    // 发件人哈希：由采集器写入，只给刷屏折叠用，不进任何外发内容。
+    from_key: raw.from_key || raw.from_sha256 || null,
     has_dispatch_wording: raw.has_dispatch_wording === true,
     ruling: raw.ruling || null,
     rulings: Array.isArray(raw.rulings) ? raw.rulings : [],
@@ -246,6 +248,8 @@ export function dedupeMessages(messages) {
       ruling_unread: rulings.length > 0 && members.some((m) => m.unread && (m.ruling || m.rulings.length)),
       merged_refs: mergedRefs,
       merged_count: members.length,
+      // 整簇的发件人哈希集合：刷屏折叠只在「单一发件人」时生效。
+      from_keys: [...new Set(members.map((m) => m.from_key).filter(Boolean))].sort(),
       layers: [...layerSet].sort(),
       history,
     };
