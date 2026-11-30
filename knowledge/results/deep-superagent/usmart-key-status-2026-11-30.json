@@ -1,0 +1,106 @@
+{
+  "schema": "ltzzz.usmart.key-status.v1",
+  "date": "2026-11-30",
+  "at_utc": "2026-11-30T04:02:44Z",
+  "question": "盈立(uSMART)新加坡/香港 OpenAPI Key 是否下发",
+  "key_received": false,
+  "answer": "未下发。两个邮箱自 11-25 起没有任何 OpenAPI 开通/密钥邮件。",
+  "mail_evidence": {
+    "agent_mail": {
+      "box": "qingqizhu6502@agent.qq.com",
+      "query_uSMART": 0,
+      "query_盈立": 1,
+      "only_hit": "2026-11-27T01:44:43Z 本席自己发出的 [seat:xai][派单请求]（不是券商来信）"
+    },
+    "gmail": {
+      "box": "ltzyz2181@gmail.com",
+      "folder": "INBOX",
+      "total": 6353,
+      "from_usmart_since_2026_11_25": 16,
+      "classification": "全部为 promotion@service.usmart.sg 的营销/行情通知、statement@mailservice3.usmart.sg 的日结单",
+      "latest_usmart_mail": "2026-11-27T15:34:11Z 【uSMART】行情變更通知",
+      "openapi_or_key_mail": 0,
+      "other_senders_since_2026_11_28_checked": true
+    }
+  },
+  "application": {
+    "submitted_at_local": "2026-11-26 17:24",
+    "account": "盈立 8535160615",
+    "portal_status_last_verified": "审核中（2026-11-27 官网个人中心）",
+    "portal_status_today": "未复核（本机无券商门户登录凭据，未做任何登录尝试）"
+  },
+  "credential_slot": {
+    "path": "/home/user/.ltzzz-secrets/usmart/hk-api.env",
+    "exists": false,
+    "dir_mode": "0700",
+    "example_file": "hk-api.env.example（仅变量名，无值）"
+  },
+  "executor": {
+    "service": "/home/user/paper-broker",
+    "health": "ok",
+    "gate_probes": [
+      {
+        "case": "无 ruling_id",
+        "http": 403,
+        "code": "ruling_required"
+      },
+      {
+        "case": "有 ruling_id 缺 client_order_id",
+        "http": 403,
+        "code": "client_order_id_required"
+      },
+      {
+        "case": "ruling_id 不存在",
+        "http": 403,
+        "code": "ruling_not_found"
+      }
+    ],
+    "key_gate": "executor.load_key() 返回 None → 503 usmart_key_not_configured（不消耗裁决）",
+    "gateway": "usmart_gateway.py 未创建（缺官方下单接口文档）→ 501 gateway_not_implemented"
+  },
+  "paper_broker": {
+    "url": "http://127.0.0.1:8848",
+    "status": "running",
+    "seats": [
+      "main",
+      "deep",
+      "claude",
+      "gpt",
+      "qwen",
+      "workbuddy"
+    ],
+    "smoke": {
+      "deep_account": "三币种各 100 万/10 万/50 万，持仓空",
+      "gpt_quote_usAAPL": "358.54 USD"
+    }
+  },
+  "prepare_deploy": {
+    "installer": "/home/user/paper-broker/tools/usmart_key_install.py",
+    "self_test": "用合成 key 跑通 install→load_key 复核→0600→拒绝覆盖；测试后已删除，现为 not_configured",
+    "future_step": "key 到位后 --source <env> 安装，再跑 --check 必须 exit 0 才算上线"
+  },
+  "counters": {
+    "writes_performed": 2,
+    "merges_performed": 0,
+    "deploys_performed": 0,
+    "notes": "paper-broker 为本地服务，重启/启动记 local_service_started，不计入生产部署"
+  },
+  "local_service_started": true,
+  "adjudication_mail": {
+    "to": "qwe2181@126.com",
+    "subject": "[LTZZZ][裁决请求][USMART-LIVE-20261130-01] 实盘Key未下发 · 模拟盘已恢复 · 请裁席位实盘/模拟盘分工",
+    "message_id": "msg_CbRvaiYbwQtHUBID46dGg4lyIJdwnVDmzPPJNaUMVNtoqQ",
+    "sent_at_utc": "2026-11-30T04:03:05Z",
+    "asks": [
+      "A 席位实盘权限范围与额度口径",
+      "B 模拟盘分工与演练判据",
+      "C key 到位后的上线闸门与冒烟金额"
+    ]
+  },
+  "not_done": [
+    "未伪造任何 GPT 裁决文件",
+    "未使用任何测试 key 触发真实请求",
+    "未登录券商门户",
+    "未创建交易网关"
+  ]
+}
