@@ -11,6 +11,9 @@ import {
   isDuplicate,
   parseLedger,
   serializeLedger,
+  DEFAULT_RATE_WINDOW_MINUTES,
+  DEFAULT_SAME_TOPIC_LIMIT,
+  isRateLimited,
 } from './lib/mail-thread.mjs';
 
 export const SCHEMA = 'ltzzz.seat-mail.v1';
@@ -159,6 +162,24 @@ export async function drainQueue({token, env = process.env, cwd = process.cwd(),
       const closure = issueClosure('duplicate');
       if (closure) await client.api(`issues/${issue.number}`, {method: 'PATCH', body: closure});
       out.push({number: issue.number, seat: mail.seat, to: mail.to, status: 'duplicate', reason: dup.reason});
+
+    // Owner 2026-11-30：xai 发信通道「限流，不停席位」。
+    // 同一席位对同一收件人、同一诉求（主题里的 issue 号集合）60 分钟内已发满 3 封，
+    // 第 4 封起进冷却；卡片保留 mail:send 标签，冷却结束后下一轮自动重试。
+    // 不关闭卡片：把「暂时压住」写成「不需要发」会丢掉真实待办。
+    const rate = isRateLimited(ledger, {
+      seat: mail.seat,
+      to: mail.to,
+      subject: mail.subject,
+      now: Date.now(),
+      windowMinutes: Number(env.SEAT_MAIL_RATE_WINDOW_MINUTES) || DEFAULT_RATE_WINDOW_MINUTES,
+      maxPerTopic: Number(env.SEAT_MAIL_RATE_MAX_PER_TOPIC) || DEFAULT_SAME_TOPIC_LIMIT,
+    });
+    if (rate.limited) {
+      await client.comment(issue.number, `[mail-rate-limited] seat=${mail.seat} to=${mail.to} topic=${rate.topic || 'none'} sent_in_window=${rate.count}/${rate.max} window_minutes=${rate.window_minutes} retry_after=${rate.retry_after_utc || 'unknown'} reason=same_topic_burst`);
+      out.push({number: issue.number, seat: mail.seat, to: mail.to, status: 'rate_limited', topic: rate.topic, sent_in_window: rate.count, retry_after_utc: rate.retry_after_utc});
+      continue;
+    }
       continue;
     }
 

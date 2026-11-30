@@ -287,3 +287,18 @@ owner 2026-11-23 指令：**同意开 mail:send relay 限权给 Meta，不给 PA
 - **永不折叠**：带 `decision_id`、`rulings`（历史裁决继承）或 `ruling_status=conflict` 的条目既不被吸收，也不当种子。
 - **只合并不删除**：intake 产物新增 `burst.groups` / `burst.suppressed`（含每条原始 `ref`、时间、短标题、指向的 `burst_ref`）；被折叠条目仍完整保留在 `mail-fullbox*/latest.json` 原始采集产物里。代表条目带 `suppressed_burst=true`、`burst_count`、`burst` 元数据。
 - **不入外发**：`from_sha256` 只用于聚类，不写进日报邮件、任务卡 prompt 或任何外部模型输入。
+
+
+## 十五、席位发信限流（Owner 2026-11-30：限流，不停席位）
+
+- **触发**：2026-11-29 13:21–13:36 (America/Los_Angeles)，xai 席位 13 分钟发出 33 封同一诉求的催办，每封都改标题措辞；`seat-mail` 的「同收件人+同标题+同正文」与 `dedupe_key` 都拦不住。
+- **裁决**：限流，不停席位。停席位会连正常回信一起断掉，代价大于收益。
+- **规则**（`scripts/lib/mail-thread.mjs` 的 `isRateLimited`，在 `scripts/seat-mail.mjs` 的 `drainQueue` 里生效）：
+  - 同席位 + 同收件人 + 同诉求（主题里的 `#NNN` 集合），60 分钟内已发满 **3 封** → 第 4 封起进冷却，回执带 `retry_after`。
+  - 无编号的邮件共用一个空桶，改标题或删编号都逃不掉。
+  - 兜底总配额：同席位 + 同收件人，60 分钟内不论议题最多 **12 封**。用来堵「有编号 / 无编号」交替的绕过。
+  - 不同 Task 的派单各带不同 issue 号，落在不同桶里，不会被互相挤占（派单循环不受影响）。
+- **冷却期行为**：只评论 `[mail-rate-limited] ... reason=same_topic_burst`，**不摘 `mail:send` 标签、不关闭卡片**；冷却结束后下一轮自动重试。把「暂时压住」写成「不需要发」会丢真实待办。
+- **只计真发出去的**：没有 `smtp_message_id` 的条目不计入配额，避免失败重试把自己锁死。
+- **可调**：环境变量 `SEAT_MAIL_RATE_WINDOW_MINUTES`（默认 60）、`SEAT_MAIL_RATE_MAX_PER_TOPIC`（默认 3）。总配额常量见 `DEFAULT_TOTAL_LIMIT`。
+- **覆盖不到的路径**：席位若绕过 `seat-mail` 直接用 owner 的 SMTP 发信，本限流不生效；那条路径由读侧「刷屏折叠」（第十四节）兜底，产物里记 `suppressed_burst`。

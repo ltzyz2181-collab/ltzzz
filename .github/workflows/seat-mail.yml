@@ -55,7 +55,7 @@ jobs:
           node --check scripts/seat-mail.mjs
           node --check scripts/lib/mail-thread.mjs
       - name: Unit tests (pure logic, no network)
-        run: node --test scripts/tests/seat-mail.test.mjs scripts/tests/mail-thread.test.mjs
+        run: node --test scripts/tests/seat-mail.test.mjs scripts/tests/mail-thread.test.mjs scripts/tests/seat-mail-rate-limit.test.mjs
 
   relay:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -73,7 +73,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - name: Verify contracts
-        run: node --check scripts/seat-mail.mjs && node --test scripts/tests/seat-mail.test.mjs scripts/tests/mail-thread.test.mjs
+        run: node --check scripts/seat-mail.mjs && node --test scripts/tests/seat-mail.test.mjs scripts/tests/mail-thread.test.mjs scripts/tests/seat-mail-rate-limit.test.mjs
       - name: Drain queue
         run: node scripts/seat-mail.mjs --queue --apply
       - name: Persist receipt
