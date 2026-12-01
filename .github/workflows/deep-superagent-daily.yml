@@ -164,4 +164,9 @@ jobs:
             echo "already sent for ${DATE}; no duplicate email"
             exit 0
           fi
-          python3 scripts/send-mail.py --meta "$META" --receipt "$RECEIPT"
+          python3 scripts/send-mail.py --meta "$META" --receipt "$RECEIPT" || true
+          # 回执必须落 main：01:07 的 daily-ops-report 在全新 checkout 里要靠它判重，
+          # 否则同一天会再发一封。
+          if [ -f "$RECEIPT" ]; then
+            node tools/push-receipt-commit.mjs --recreate "$RECEIPT" --message "daily mail receipt ${DATE}" || true
+          fi
