@@ -1,0 +1,61 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261201-mail-egress-closeout",
+  "target": "mail-single-egress-closeout",
+  "platform": "github-actions",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "30fd24c895f49b0e34ff5c0b62f8facc12a72210",
+  "code_path": ".github/workflows",
+  "deployed_at": "2026-12-01T09:26:54Z",
+  "deployment_status": "committed_and_ci_green_no_runtime_secret_change",
+  "task_id": "DEEP-MAIL-TRIAGE-20261201",
+  "gpt_decision_id": "GPT-EXEC-BLOCKERS-20261201-01",
+  "gpt_decision_status": "issued",
+  "deployed_by": "deep desktop seat (Git Data API push)",
+  "owner_instruction": "USMART key 还没下来 先只跑模拟盘；workflow Secret 收口 做。",
+  "file_sha256": {
+    ".github/workflows/agent-debate-cycle.yml": "3b5f8fcfce38db2a4f0c798b595ff73c3a9aa87b2c292ab0d41268b2ca0ef61e",
+    ".github/workflows/daily-autoloop.yml": "ba1b031ca2a74509fd36c43226c2f5807dd5983662ba3495e6b40764198820a2",
+    ".github/workflows/deep-superagent-queue.yml": "8ffcb665c24679980392124444c3d653653ee3b99a6351ae30bce97f78ee9236",
+    ".github/workflows/daily-ops-report.yml": "b95440b1984a2763d46fe669dad82897939c743f040f6f3360f1ff60c2eec463",
+    ".github/workflows/deep-superagent-daily.yml": "b57011b251bd550424009d65fe8863fdff4b1a9f2b4df03181d79d1118556b72",
+    ".github/workflows/mail-intake-phase2.yml": "7630589939d1325d1bcf74528715e52057fc2d9a0e6781d51621adf435b02614",
+    "scripts/check-mail-egress.mjs": "496278543acac4e60e62377e451f3fb4293c1ca0d8e563afa282d9ec556b31f0",
+    "scripts/tests/mail-egress-single.test.mjs": "29eecbf85a9a95e1728d3fc88d0653880f1e524d8d041489745a314c736c3a13",
+    "knowledge/results/deep-superagent/owner-decision-2026-12-01-usmart-paper-only.json": "fb610ca6fa368adc66fc43f0d4ad1debc5bd42902d3d17ef254fda0ff1fcbc09"
+  },
+  "verified": [
+    {
+      "kind": "ci_push_runs",
+      "result": "ok",
+      "evidence": "head 30fd24c: #46616183911 Deep Superagent queue success、#46616183854 small-payment success、#46616183902 Pages success"
+    },
+    {
+      "kind": "static_audit",
+      "result": "ok",
+      "evidence": "node scripts/check-mail-egress.mjs → ok=true, relay=[seat-mail.yml], scoped_daily=2, legacy_debt=[], violations=[]"
+    },
+    {
+      "kind": "node_tests",
+      "result": "ok",
+      "evidence": "autoloop+seat-mail+mail-egress-single = 44 pass / 0 fail"
+    },
+    {
+      "kind": "python_sender_tests",
+      "result": "ok",
+      "evidence": "scripts/tests/test_send_mail.py = 15 tests OK"
+    },
+    {
+      "kind": "yaml_parse",
+      "result": "ok",
+      "evidence": "6 个改动/受影响 YAML 全部 yaml.safe_load 通过"
+    }
+  ],
+  "blockers": [],
+  "next_action": null,
+  "notes": [
+    "seat-mail relay 仍持有 MAIL_SMTP_*（唯一允许的发信面），本提交未改它、未改任何 Secret 值。",
+    "QQ IMAP 改用独立 QQ_IMAP_USER/QQ_IMAP_PASSWORD；两者已确认存在于仓库 Secrets。",
+    "剩余凭据动作：Owner 在 QQ 邮箱后台轮换 SMTP 授权码（凭据族，Deep 不代做）。"
+  ]
+}
