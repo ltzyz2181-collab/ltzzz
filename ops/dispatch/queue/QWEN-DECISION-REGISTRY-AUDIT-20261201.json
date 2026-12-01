@@ -1,0 +1,13 @@
+{
+  "id": "QWEN-DECISION-REGISTRY-AUDIT-20261201",
+  "agent": "qianwen",
+  "model": "qwen-plus",
+  "max_tokens": 2600,
+  "original_task_id": "LTZZZ-DECISION-REGISTRY-AUDIT-QWEN-20261201",
+  "prompt": "你是千问独立 CI / 证据复核席。只读核验，不改仓库、不改裁决。\n\n对象（main 最新）：\n1) knowledge/results/decisions/registry.jsonl —— 17 条裁决链（16 条为 2026-12-01 新登记）\n2) knowledge/results/deep-superagent/rulings-consumed-2026-12-01.json —— 19 封未读邮件的逐封处置\n3) docs/SEATS-AND-GOVERNANCE-CURRENT.md 末尾新增的「2026-12-01 裁决登记与失效规则更正」段\n4) scripts/tests/decision-registry.test.mjs —— 今日修改过（原先把 now 钉死在 2026-11-29）\n\n请逐项核验并给结论：\n1. 16 条新登记是否与邮件原 Task ID / decision_id 一一对应，有无漏、重、错配。\n2. 每条是否满足零资金不变量：amount_usd=0、paid=false、financial_execution=false。\n3. 证据字段是否都是可回读的原始 Message-ID 或 GitHub 链接；有没有占位符、编造 ID、或把建议写成裁决。\n4. 测试改动是否属于「为了让测试通过而放宽标准」：说明改前改后分别会在什么情况下失败。\n5. 治理页那段有没有与原文冲突，或把“已登记”写成“已部署/已验收”。\n\n输出要求：\n- 【结论】三行以内：通过 / 有条件通过 / 不通过。\n- 【逐项核验】编号对应上面 5 项，每项写 证据（文件+行号或字段名）+ 判定。\n- 【反例/风险】列出你发现的具体反例；没有就写 none，不要写空话。\n- 禁止编造行号、commit、run 号；核不到就写 unavailable 并说明原因。\n- 不要给金额、不要碰资金/退款/签名/私钥/钱包/凭据。",
+  "required_sections": [
+    "【结论】",
+    "【逐项核验】",
+    "【反例/风险】"
+  ]
+}

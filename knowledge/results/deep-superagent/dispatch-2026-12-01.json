@@ -1,0 +1,164 @@
+{
+  "schema": "ltzzz.deep.dispatch.v1",
+  "dispatch_id": "DEEP-DISPATCH-20261201-01",
+  "dispatched_at_utc": "2026-12-01T09:29:58.892Z",
+  "dispatcher": "deep (qwe2181@126.com)",
+  "basis": "GPT-EXEC-BLOCKERS-20261201-01 D2：Deep 是唯一分流/协调席，按原 Task ID 去重分诊；普通工程直接推进，五类保留上抛 GPT。",
+  "principle": "按席位强项派单，不是 Deep 全包；每单必须带 Task ID、交付物、验收判据、期限、回报格式。",
+  "items": [
+    {
+      "task_id": "LTZZZ-MAILEGRESS-REVERIFY-20261201",
+      "seat": "doubao",
+      "channel": "agent_mail",
+      "to": "qingqizhu6502@agent.qq.com",
+      "message_id": "<179611734878.335.10396535755280941250@126.com>",
+      "strength": "自己部署过单一出口，最懂闸的边界；异源复核避免了 Deep 自证",
+      "deliverable": "只读复核结论 + 反例清单",
+      "acceptance": "三个发送点确认走队列；日报 daily_report 出口可用；有红叉项列出",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-USMART-PAPER-DRILL-20261201",
+      "seat": "doubao",
+      "channel": "agent_mail",
+      "to": "qingqizhu6502@agent.qq.com",
+      "message_id": "<179611734878.335.10396535755280941250@126.com>",
+      "strength": "本地 paper-broker 在跑，六席位模拟盘可用",
+      "deliverable": "每席位 1 笔 simulated 成交 + order_id 回执",
+      "acceptance": "amount_real=0；无策略席位可交空仓观察+理由",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-DECISION-REGISTRY-AUDIT-20261201",
+      "seat": "relay_claude",
+      "channel": "shared_mailbox",
+      "to": "306122054@qq.com",
+      "message_id": "<179611735125.335.18223388769169479774@126.com>",
+      "strength": "长上下文结构化复核，专挑自相矛盾",
+      "deliverable": "逐条通过/不通过表 + 依据行",
+      "acceptance": "16 条无漏无重；无建议被写成裁决；funds_related 标注正确",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-DECISION-BOUNDARY-20261201",
+      "seat": "relay_gpt",
+      "channel": "shared_mailbox",
+      "to": "306122054@qq.com",
+      "message_id": "<179611735244.335.17409266207443271325@126.com>",
+      "strength": "口径与边界判断，不接手执行",
+      "deliverable": "自动/须上抛边界清单 + USMART 三项建议口径",
+      "acceptance": "明确标出五类保留；不给金额、不签 decision_id",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-ANS-P1-01-FIX-20261201",
+      "seat": "desktop_claude",
+      "channel": "shared_mailbox",
+      "to": "306122054@qq.com",
+      "message_id": "<179611735544.335.3805129653243183570@126.com>",
+      "strength": "代码实现与测试编写；GPT 已 APPROVE",
+      "deliverable": "分支 + PR + 四类错误分桶回归测试",
+      "acceptance": "四类 sync_reason 可区分；网络不可达只标 unknown；不自动重提",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-REGISTRY-ZH-CONSISTENCY-20261201",
+      "seat": "kimi_cn",
+      "channel": "shared_mailbox",
+      "to": "306122054@qq.com",
+      "message_id": "<179611735634.335.12196189781212142360@126.com>",
+      "strength": "中文措辞与引用校对，防下游抄错路由",
+      "deliverable": "逐条 原文→建议→理由",
+      "acceptance": "不改仓库；指出歧义与“已登记/已部署”混用",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-WEP3-LEDGER-CHALLENGE-20261201",
+      "seat": "xai",
+      "channel": "shared_mailbox",
+      "to": "306122054@qq.com",
+      "message_id": "<179611735928.335.2191814441711293035@126.com>",
+      "strength": "WEP3 安全/幂等/账本对抗审查",
+      "deliverable": "三项最高风险 + 复现方式",
+      "acceptance": "纯离线合成数据；不调用付费接口；不碰真实资金",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-UUMIT-CRUISE-CONTINUE-20261201",
+      "seat": "workbuddy",
+      "channel": "agent_mail",
+      "to": "sgii7122@agent.qq.com",
+      "message_id": "<179611736199.335.17181521723186121723@126.com>",
+      "strength": "本机凭据+定时巡航+幂等交付",
+      "deliverable": "巡航 run 号 / #473 lease_until / 改派卡清单",
+      "acceptance": "一行回执即可，未跑就写 not_run + 原因",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-ISSUE-TRIAGE-20261201",
+      "seat": "meta",
+      "channel": "shared_mailbox",
+      "to": "306122054@qq.com",
+      "message_id": "<179611736502.335.16602467588731551063@126.com>",
+      "strength": "只有 Issues 权限，正好做存量归并（最小权限）",
+      "deliverable": "16 个 open issue 的归并表 + 每单一条 [triage] 评论",
+      "acceptance": "不关单、不删、不改代码",
+      "status": "sent_pending_reply"
+    },
+    {
+      "task_id": "LTZZZ-DECISION-REGISTRY-AUDIT-QWEN-20261201",
+      "seat": "qianwen",
+      "channel": "dispatch_queue",
+      "to": "ops/dispatch/queue/QWEN-DECISION-REGISTRY-AUDIT-20261201.json",
+      "message_id": null,
+      "strength": "独立 CI/证据核验席，复核测试改动是否放宽标准",
+      "deliverable": "【结论】+【逐项核验】+【反例/风险】",
+      "acceptance": "5 项逐条给证据；核不到写 unavailable",
+      "status": "queued"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "seat": "qianwen_mailbox",
+      "reason": "seat-mail-registry 中 qianwen.address=null（unverified）；只能用 dispatch 队列，不能邮件唤醒。若要邮件直呼，需 Owner 提供可核实邮箱后登记。"
+    }
+  ],
+  "prior_wake_evidence": [
+    {
+      "seat": "workbuddy",
+      "message_id": "<tencent_A115DF673C68DBA68BA38BACEA7B1BB13406@qq.com>",
+      "received_at": "2026-11-30T10:06:37+08:00",
+      "content": "席位强项自述（回应 11-30 唤醒）"
+    },
+    {
+      "seat": "doubao",
+      "message_id": "<tencent_BF4E39E2694AFEA3BA021783BB00DD8E6306@qq.com>",
+      "received_at": "2026-11-30T12:03:05+08:00",
+      "content": "USMART 实盘/模拟盘分工裁决请求"
+    },
+    {
+      "seat": "doubao",
+      "message_id": "<tencent_39017706BA4C47CCF2CC5380FC21F530AE07@qq.com>",
+      "received_at": "2026-11-30T15:41:11+08:00",
+      "content": "#742 spend-external 回退与对账口径"
+    },
+    {
+      "seat": "doubao",
+      "message_id": "<tencent_07EA7D5CE7EEF374048E44E500A71EF99308@qq.com>",
+      "received_at": "2026-11-30T16:09:38+08:00",
+      "content": "单一出口已部署 + 两条残余"
+    }
+  ],
+  "follow_up": {
+    "deadline": "2026-12-02T12:00:00Z",
+    "auto_reassign": "task-hub 每 15 分钟扫描；24h 未认领自动改派 + 邮件叫醒",
+    "next_check": "2026-12-02 08:30 Asia/Shanghai 日报里按 Task ID 汇总各席回执；未回的进 blocked_evidence_needed"
+  },
+  "writes_performed": [
+    "ops/dispatch/queue/QWEN-DECISION-REGISTRY-AUDIT-20261201.json",
+    "knowledge/results/deep-superagent/dispatch-2026-12-01.json"
+  ],
+  "merges_performed": 0,
+  "deploys_performed": 0,
+  "funds_actions": 0
+}
