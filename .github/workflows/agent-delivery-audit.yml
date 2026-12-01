@@ -6,6 +6,7 @@ on:
       - 'schemas/agent-delivery-audit-pack.v1.json'
       - 'scripts/lib/delivery-audit.mjs'
       - 'scripts/agent-delivery-audit.mjs'
+      - 'scripts/export-audit-bundle.js'
       - 'scripts/tests/delivery-audit.test.mjs'
       - 'fixtures/delivery-audit/**'
       - 'docs/AGENT-DELIVERY-AUDIT-PACK.md'
@@ -15,6 +16,7 @@ on:
       - 'schemas/agent-delivery-audit-pack.v1.json'
       - 'scripts/lib/delivery-audit.mjs'
       - 'scripts/agent-delivery-audit.mjs'
+      - 'scripts/export-audit-bundle.js'
       - 'scripts/tests/delivery-audit.test.mjs'
       - 'fixtures/delivery-audit/**'
       - 'docs/AGENT-DELIVERY-AUDIT-PACK.md'
@@ -29,8 +31,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: node --check scripts/agent-delivery-audit.mjs
+      - run: node --check scripts/export-audit-bundle.js
       - run: node --check scripts/lib/delivery-audit.mjs
       - run: node --test scripts/tests/delivery-audit.test.mjs
+      - name: Legacy entry forwards to the same verifier
+        run: |
+          node scripts/export-audit-bundle.js export --fixture complete --out "$RUNNER_TEMP/legacy.json"
+          node scripts/agent-delivery-audit.mjs verify --bundle "$RUNNER_TEMP/legacy.json" --expected-source-sha 0123456789abcdef0123456789abcdef01234567
       - name: Export and verify the synthetic bundle
         run: |
           node scripts/agent-delivery-audit.mjs export --fixture complete --out "$RUNNER_TEMP/audit.json"

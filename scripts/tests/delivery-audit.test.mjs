@@ -222,3 +222,14 @@ test('bundle schema identity is stable', () => {
   assert.equal(bundle.schema, BUNDLE_SCHEMA);
   assert.equal(validateSchema(bundle, SCHEMA).length, 0);
 });
+
+test('the legacy export-audit-bundle entry forwards to the new CLI', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ltzzz-audit-legacy-'));
+  const out = path.join(dir, 'legacy.json');
+  const run = spawnSync(process.execPath, ['scripts/export-audit-bundle.js', 'export', '--fixture', 'complete', '--out', out], {cwd: ROOT, encoding: 'utf8'});
+  assert.equal(run.status, 0, run.stderr + run.stdout);
+  assert.ok(fs.existsSync(out));
+  const check = spawnSync(process.execPath, ['scripts/agent-delivery-audit.mjs', 'verify', '--bundle', out], {cwd: ROOT, encoding: 'utf8'});
+  assert.equal(check.status, 0, check.stderr + check.stdout);
+  assert.match(check.stdout, /verdict: PASS/);
+});

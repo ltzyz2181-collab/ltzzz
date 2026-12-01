@@ -18,6 +18,7 @@
 | JSON Schema | `schemas/agent-delivery-audit-pack.v1.json` |
 | 库 | `scripts/lib/delivery-audit.mjs` |
 | CLI | `scripts/agent-delivery-audit.mjs` |
+| 兼容入口 | `scripts/export-audit-bundle.js`（旧 47 行 stub 已改为转发）；不带参数时导出 complete 到 `knowledge/results/agent-delivery-audit/` |
 | 完整合成样例 | `fixtures/delivery-audit/complete.json` |
 | 缺证据合成样例 | `fixtures/delivery-audit/incomplete.json` |
 | 测试 | `scripts/tests/delivery-audit.test.mjs` |
