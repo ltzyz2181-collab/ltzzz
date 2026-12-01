@@ -160,13 +160,19 @@ jobs:
           META="knowledge/results/deep-superagent/daily-merge/email-${DATE}.meta.json"
           RECEIPT="knowledge/results/deep-superagent/daily-merge/send-${DATE}.json"
           if [ ! -f "$META" ]; then echo "::warning::no mail body for ${DATE}"; exit 0; fi
-          if [ -f "$RECEIPT" ] && node -e "process.exit(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).status==='sent'?0:1)" "$RECEIPT"; then
+          if [ -f "$RECEIPT" ] && node -e '
+          const fs=require("fs"),c=require("crypto");
+          const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+          const m=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
+          const h=c.createHash("sha256").update(String(m.subject||""),"utf8").digest("hex");
+          process.exit(r.status==="sent" && r.subject_sha256===h ? 0 : 1);
+          ' "$RECEIPT" "$META"; then
             echo "already sent for ${DATE}; no duplicate email"
             exit 0
           fi
           python3 scripts/send-mail.py --meta "$META" --receipt "$RECEIPT" || true
           # 回执必须落 main：01:07 的 daily-ops-report 在全新 checkout 里要靠它判重，
-          # 否则同一天会再发一封。
+          # 否则同日同主题会再发一封（主题变化则允许再发，见 MAIL-AND-WAKE-PROTOCOL 第 9 节）。
           if [ -f "$RECEIPT" ]; then
             node tools/push-receipt-commit.mjs --recreate "$RECEIPT" --message "daily mail receipt ${DATE}" || true
           fi

@@ -5,7 +5,8 @@
 
 ## 1. 收发是硬指标，不是可选项
 
-- 业务日必须有**至少一封主通道外发**（Agent Mail `qingqizhu6502@agent.qq.com`）。旁路（Gmail SMTP 自寄、Issue 评论、站内消息）只能记为 `fallback_only`，**不得**写 `delivered`。
+- 业务日必须有**至少一封主通道外发**，发件地址用该席位登记的项目邮箱：Deep=`qwe2181@126.com`，豆包=`qingqizhu6502@agent.qq.com`。旁路（Issue 评论、站内消息）只能记为 `fallback_only`，**不得**写 `delivered`。
+- 邮件**不限量**：裁决请求、派单、唤醒、回执回复各自按需发送；唯一去重是「同一份日报内容不要被两个工作流各发一次」，判据是主题哈希，主题里的完成/待裁决/阻塞数字变了就应当再发。
 - 主通道当天未发出即视为当日交付失败：日回执 `email.status` 只能是 `failed` 或 `fallback_only`，并在邮件/回执里写明断点与影响。
 - 收件同样是硬指标：`seat:` 前缀邮件到达后 **24 小时内**必须读正文并在同一线程回复 ACK 或结论；未读的席位邮件要进日回执 `mail_unhandled`，不能静默。
 
@@ -68,3 +69,11 @@ status_tag:    [NEEDS_DEPLOY] / [NEEDS_SMOKE] / [NEEDS_SIGN]
 4. 若 CI 里显式提供了 `AGENTLY_CLI_SESSION` 却仍失败，按真实故障判 partial/failed，不得借延后语义掩盖。
 5. `ok_deferred_channels` 的 CI 快照只有部分通道覆盖，**不落库**，只留 step summary 与 artifact，禁止覆盖云主机席位的全通道 `mail-intake/latest.json`。
 6. 裁决跟踪（tracker）只在 Agent Mail 本身被延后时随之延后；Agent Mail 跑通而 tracker 读不到，是真故障。
+
+## 9. 日报发送契约（2026-12-01 起，GPT decision GPT-SKILL-ITERATION-20261201-01）
+
+1. 每日项目摘要必须**尝试发送**；发送失败也要产生明确失败回执，不得静默。
+2. 判据只有一条：`knowledge/results/deep-superagent/daily-merge/send-<date>.json` 的 `status=sent`。SMTP 250 只表示服务器接收，不等于 inbox delivered/read。
+3. 同日去重按**主题哈希**：主题相同才跳过；完成数、待裁决数、阻塞数任一变化即视为新版本，应再发一封。
+4. 日报只发 Owner 登记邮箱与共享信箱，不群发；正文不含邮件原文、金额、凭据、客户数据。
+5. 两个工作流互为兜底：`deep-superagent-daily`（00:30Z）与 `daily-ops-report`（01:07Z + workflow_run）。任一成功即视为当日已发。

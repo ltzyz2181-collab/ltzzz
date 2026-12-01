@@ -140,7 +140,13 @@ jobs:
             node scripts/daily-ops-summary.mjs --date "$REPORT_DATE" || true
           fi
           RECEIPT="knowledge/results/deep-superagent/daily-merge/send-${REPORT_DATE}.json"
-          if [ -f "$RECEIPT" ] && node -e "process.exit(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).status==='sent'?0:1)" "$RECEIPT"; then
+          if [ -f "$RECEIPT" ] && node -e '
+          const fs=require("fs"),c=require("crypto");
+          const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+          const m=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
+          const h=c.createHash("sha256").update(String(m.subject||""),"utf8").digest("hex");
+          process.exit(r.status==="sent" && r.subject_sha256===h ? 0 : 1);
+          ' "$RECEIPT" "$META"; then
             echo "already sent for ${REPORT_DATE}; no duplicate email"
             echo "SEND_EXIT=0" >> "$GITHUB_ENV"
             exit 0
