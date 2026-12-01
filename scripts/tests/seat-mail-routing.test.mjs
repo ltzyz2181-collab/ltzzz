@@ -49,5 +49,7 @@ test('the repository registry routes desktop-claude and deep deterministically',
   const real = loadSeatMailRegistry(process.cwd());
   assert.ok(Array.isArray(real.seats) && real.seats.length > 0);
   assert.equal(seatMailRoute('desktop-claude', {registry: real}).delivery, 'seat_mailbox');
-  assert.equal(seatMailRoute('deep', {registry: real}).delivery, 'shared_mailbox_fallback');
+  // owner 2026-11-30: Deep 有自己的 126 邮箱，不再借用共享 QQ 箱的 [seat:deep] 回落。
+  assert.equal(seatMailRoute('deep', {registry: real}).delivery, 'seat_mailbox');
+  assert.equal(seatMailRoute('deep', {registry: real}).to, 'qwe2181@126.com');
 });

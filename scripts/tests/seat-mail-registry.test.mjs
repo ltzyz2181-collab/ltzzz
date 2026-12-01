@@ -48,7 +48,9 @@ test('seat mail registry declares every seat without storing credentials', () =>
   }
 
   assert.equal(seats.get('doubao').address, 'qingqizhu6502@agent.qq.com');
-  assert.equal(seats.get('deep').address, 'qingqizhu6502@agent.qq.com', 'Deep uses Agent Mail, not the shared QQ mailbox');
+  // owner 2026-11-30: Deep 改用 qwe2181@126.com；此前与豆包共用 qingqizhu6502 导致 Deep 的信从豆包邮箱发出。
+  assert.equal(seats.get('deep').address, 'qwe2181@126.com', 'Deep sends from its own 126 mailbox, not the doubao Agent Mail box');
+  assert.notEqual(seats.get('deep').address, seats.get('doubao').address, 'Deep and doubao must not share one mailbox again');
   assert.equal(seats.get('qianwen').address, null, 'Qianwen has no verified mailbox');
   assert.equal(seats.get('qianwen').status, 'unavailable');
   assert.notEqual(seats.get('deep').address, '306122054@qq.com');
@@ -111,4 +113,5 @@ test('mail allowlist only lists known addresses and caps recipients', () => {
   }
   assert.ok(allowlist.addresses.some((entry) => entry.address === 'qingqizhu6502@agent.qq.com'));
   assert.ok(allowlist.addresses.some((entry) => entry.address === '306122054@qq.com'));
+  assert.ok(allowlist.addresses.some((entry) => entry.address === 'qwe2181@126.com'), 'Deep 126 mailbox must be allowlisted');
 });

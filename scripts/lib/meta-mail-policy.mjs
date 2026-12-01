@@ -12,7 +12,7 @@ export const RECIPIENTS = {
   owner: 'ltzyz2181@gmail.com',
   doubao: 'qingqizhu6502@agent.qq.com',
   workbuddy: 'sgii7122@agent.qq.com',
-  deep: 'qingqizhu6502@agent.qq.com',
+  deep: 'qwe2181@126.com',
   'desktop-gpt': '306122054@qq.com',
   'desktop-claude': '306122054@qq.com',
   'relay-gpt': '306122054@qq.com',

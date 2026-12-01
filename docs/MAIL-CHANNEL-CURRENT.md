@@ -17,9 +17,16 @@
 
 ## 二、发信（已具备能力）
 
-- 通道：腾讯 Agent Mail `agently-cli`，发件 `qingqizhu6502@agent.qq.com` → 收件 `ltzyz2181@gmail.com`。
+- 通道：腾讯 Agent Mail `agently-cli`，发件 `qingqizhu6502@agent.qq.com` → 收件 `ltzyz2181@gmail.com`。（**2026-11-30 起此通道只代表豆包**；Deep 改用下一节的 126 邮箱。）
 - 两段式确认：第二步带 `confirmation_token`；发后从发件箱回读 `message_id`。
 - 正文纯文本；不写金额、凭据、邮件原文。
+
+### 2.0 Deep 专用（2026-11-30 起默认）
+
+- 通道：`smtp.126.com:465` SSL，发件 `qwe2181@126.com` → 收件 `ltzyz2181@gmail.com`（派单/唤醒可抄送席位列）。
+- 凭据：`~/.config/ltzzz/net126.env`（600，仓库外）。
+- 实测：2026-11-30 当日连发 3 封（HIRE 验收通知、R-1..R-5 裁决请求、装备论唤醒信），均从 126 发件箱回读确认主题、收件人与正文关键字段。
+- IMAP 读回：126 需先发 `ID` 命令，否则 `Unsafe Login`；发件箱为 `&XfJT0ZAB-`（"已发送"）。
 
 ### 2.1 桌面席位（2026-11-17 实测可用）：owner QQ 邮箱 SMTP
 
@@ -197,8 +204,9 @@ owner 2026-11-20 指令：Gmail+QQ 专用密码由各席位**自行从仓库找�
 | 席位 | 地址 | 传输 |
 | --- | --- | --- |
 | owner | `ltzyz2181@gmail.com` | SMTP / IMAP |
-| 共享邮箱（deep / qianwen / kimi_cn / xai / relay_gpt / relay_claude / desktop_claude / desktop_gpt / meta） | `306122054@qq.com`，主题前缀 `[seat:<seat>]` | seat-mail relay / SMTP |
-| 豆包 | `qingqizhu6502@agent.qq.com` | Agent Mail |
+| 共享邮箱（kimi_cn / xai / relay_gpt / relay_claude / desktop_claude / desktop_gpt / meta） | `306122054@qq.com`，主题前缀 `[seat:<seat>]` | seat-mail relay / SMTP |
+| 豆包 | `qingqizhu6502@agent.qq.com` | Agent Mail（2026-11-30 起仅豆包） |
+| Deep | `qwe2181@126.com` | SMTP 126（2026-11-30 owner 指令） |
 | WorkBuddy | `sgii7122@agent.qq.com`（owner 2026-11-20 确认） | Agent Mail |
 
 WorkBuddy 地址已于 2026-11-20 由 owner 确认：`sgii7122@agent.qq.com`；此前口述的 `gii7122`（无 s）记为笔误。只保留一个地址，避免同一席位出现两个身份。

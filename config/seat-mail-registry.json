@@ -1,50 +1,7 @@
 {
-  "single_egress": {
-      "effective_date": "2026-11-30",
-      "owner_instruction": "ai 直发通道：回收席位 SMTP 凭据，改成单一出口发送（owner 2026-11-30 点头）",
-      "relay": {
-        "workflow": "seat-mail.yml",
-        "name": "Seat mail relay (any seat to any seat)",
-        "marker": "MAIL_EGRESS_SCOPE=relay"
-      },
-      "queue_transports": [
-        {
-          "name": "issue",
-          "label": "mail:send",
-          "requires": "issues:write"
-        },
-        {
-          "name": "file",
-          "path": "knowledge/results/seat-mail/outbox",
-          "requires": "contents:write"
-        }
-      ],
-      "gate": {
-        "module": "scripts/lib/mail_egress.py",
-        "enforced_in": [
-          "scripts/autoloop-mail.py",
-          "scripts/send-mail.py",
-          "scripts/task-hub-mail.mjs",
-          "scripts/seat-mail.mjs"
-        ],
-        "audit": "scripts/check-mail-egress.mjs"
-      },
-      "legacy_debt": [
-        "agent-debate-cycle.yml",
-        "daily-autoloop.yml",
-        "daily-ops-report.yml",
-        "deep-superagent-queue.yml",
-        "deep-superagent-daily.yml",
-        "mail-intake-phase2.yml"
-      ],
-      "residual": [
-        "QQ SMTP 授权码轮换需 owner 在邮箱侧操作，代码闸不能废止已流出到本机的旧授权码",
-        "YAML 里残留的 secrets.MAIL_SMTP_* 需 workflow scope 才能删除"
-      ]
-    },
   "schema": "ltzzz.seat-mail-registry.v1",
-  "effective_date": "2026-11-20",
-  "source": "owner instruction 2026-11-20 + config/deep-superagent.json + config/mail-allowlist-20261119.json",
+  "effective_date": "2026-11-30",
+  "source": "owner instruction 2026-11-30（Deep 改用 qwe2181@126.com） + 2026-11-20 seat registry",
   "repo_visibility": "public",
   "principle": "仓库只存地址、传输方式和凭据名称，不存密码/授权码/PAT。席位通过 seat-mail relay 发信，不需要各自持有 SMTP 凭据。",
   "shared_mailbox": {
@@ -104,6 +61,16 @@
         "GITHUB_TOKEN"
       ],
       "where": "仅本地进程 env；用 scripts/seat-token-env.sh|ps1 --exec 注入，不落盘",
+      "value_in_repo": false
+    },
+    "smtp_net126": {
+      "env": [
+        "NET126_SMTP_HOST",
+        "NET126_SMTP_PORT",
+        "NET126_USER",
+        "NET126_AUTH_CODE"
+      ],
+      "where": "桌面 ~/.config/ltzzz/net126.env（chmod 600，仓库外）；不进仓库、不进 CI 日志",
       "value_in_repo": false
     }
   },
@@ -186,11 +153,11 @@
     {
       "id": "deep",
       "display": "DeepSeek",
-      "address": "qingqizhu6502@agent.qq.com",
-      "kind": "agent_mail",
-      "transport": "agently_cli",
-      "status": "confirmed_by_owner_thread",
-      "note": "GPT 2026-11-22 按三十年项目线程核实：Deep 与豆包使用 qingqizhu6502@agent.qq.com；306122054@qq.com 不是 Deep 独立邮箱"
+      "address": "qwe2181@126.com",
+      "kind": "own_mailbox",
+      "transport": "smtp_net126",
+      "status": "verified_by_owner_20261130",
+      "note": "owner 2026-11-30 指令：Deep 派单与日报一律从 qwe2181@126.com 发出。历史上 Deep 与豆包共用 qingqizhu6502@agent.qq.com（GPT 2026-11-22 核实），导致 Deep 的信实际从豆包邮箱发出；该口径自本日起失效，仅作历史记录保留。"
     },
     {
       "id": "qianwen",
