@@ -16,7 +16,7 @@
 
 ## 没做到的部分（不找借口）
 
-1. **5 条 answered_but_unread 没有逐条消费**。原因：消费需要读原线程正文，本机 Gmail IMAP 连续 timeout，云上 intake 只做采集与标记；“读了但没写 awaiting_decision”这件事今天确实没做。
+1. **5 条 answered_but_unread 没有逐条消费**。这 5 条在 Agent Mail 通道（`msg_` 前缀），消费需要 `agently-cli`；本机和 GitHub CI 都没有这个 CLI，只有云主机有。今天直连 Gmail IMAP 是通的（login OK，INBOX 6408 封），所以 Gmail 侧不是瓶颈；瓶颈是 Agent Mail 侧的读取工具不在本机。
 2. **月度迭代的 Deep 复核没拿到结果**。`DEEP-SKILL-ITER-202612-01` 的 worker 返回空骨架（`invalid_deepseek_plan`，model_calls=3），按纪律记为 not_returned，没有拿别的席位顶替。这是执行失败，不是没派。
 3. **#749 的“开工”还差一步**：卡已派出，Deep 路由判为 `needs_gpt_decision`，需要 GPT 一句“按提案直接实现”。判定逻辑层面已修掉关键词误挡（新增 45 条回归，含 #749 原卡面）。
 

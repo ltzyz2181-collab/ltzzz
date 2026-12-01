@@ -21,7 +21,8 @@
 | 服务号开放标签真机扫码 | 必须人扫码 |
 | WorkBuddy 提审回执 | 等平台 |
 | 修改 skill 并部署 | 必须 GPT 裁决 + verifier 通过 |
-| 读 Gmail 全箱（本机） | 本机到 Gmail IMAP 超时；云上可读，今天 gmail=ok |
+| 读 Gmail 全箱 | 可用：今天本机 IMAP 直连成功（INBOX 6408 封）；CI 侧 gmail=ok |
+| 消费 Agent Mail 回信（agently-cli） | 本机/CI 无此 CLI，只有云主机有；5 条未消费即卡在这里 |
 
 ## 一句话
 
