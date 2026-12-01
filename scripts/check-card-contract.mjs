@@ -22,6 +22,20 @@ export const REVIEWER_RE = /复核席[^\n]{0,14}(?:输出|逐条|复核|给)|rev
 // 【给 <seat> 的任务】块是两层契约：规划席只读外层，worker 只读块内，不算角色混写。
 export const NESTED_WORKER_RE = /【给\s*(?:qianwen|deepseek|kimi|grok|doubao)\s*的任务】/;
 
+// 2026-12-01 实测（queue-46539309792-attempt-1）：卡里多写 created_at_utc/created_by
+// 会被 workers/deep-superagent/index.js 的 normalizeJob 判 unknown_job_field，整轮
+// queue_blocked。importance/seats/autonomy/source_task_ids 由派单桥在入队前剥离，
+// 属于合法元数据。这里只告警历史卡，不阻断。
+export const CARD_ALLOWED_KEYS = Object.freeze([
+  'task_id', 'package_id', 'prompt', 'data_classification', 'platform',
+  'importance', 'seats', 'autonomy', 'source_task_ids'
+]);
+
+export function unknownCardFields(card) {
+  if (!card || typeof card !== 'object' || Array.isArray(card)) return [];
+  return Object.keys(card).filter(key => !CARD_ALLOWED_KEYS.includes(key)).sort();
+}
+
 export function analyzeCardPrompt(prompt) {
   const text = String(prompt || '');
   const hasPlanner = PLANNER_RE.test(text);
@@ -56,22 +70,26 @@ export function checkDir(dir) {
       rows.push({file: name, error: 'invalid_json'});
       continue;
     }
-    rows.push({file: name, task_id: card.task_id || null, ...analyzeCardPrompt(card.prompt)});
+    rows.push({file: name, task_id: card.task_id || null, unknown_fields: unknownCardFields(card), ...analyzeCardPrompt(card.prompt)});
   }
   return rows;
 }
 
 export function main(argv = process.argv.slice(2)) {
   const strict = argv.includes('--strict');
+  const strictUnknown = argv.includes('--strict-unknown');
   const dirArg = argv.includes('--dir') ? argv[argv.indexOf('--dir') + 1] : 'ops/deep-superagent/tasks';
   const rows = checkDir(dirArg);
   const mixed = rows.filter(r => r.mixed);
+  const unknownRows = rows.filter(r => (r.unknown_fields || []).length);
   for (const r of rows) {
     if (r.error) { console.log(`${r.file}\tERROR\t${r.error}`); continue; }
     if (r.mixed) console.log(`${r.file}\tMIXED\t${r.reasons.join('+')} refs=${r.refs}\t${r.task_id || ''}`);
+    if ((r.unknown_fields || []).length) console.log(`${r.file}\tWARN_UNKNOWN_FIELDS\t${r.unknown_fields.join(',')}\t${r.task_id || ''}`);
   }
-  console.log(`cards=${rows.length}; mixed=${mixed.length}`);
+  console.log(`cards=${rows.length}; mixed=${mixed.length}; unknown_field_cards=${unknownRows.length}`);
   if (strict && mixed.length) return 1;
+  if (strictUnknown && unknownRows.length) return 1;
   return 0;
 }
 

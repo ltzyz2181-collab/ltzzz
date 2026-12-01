@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analyzeCardPrompt} from '../check-card-contract.mjs';
+import {analyzeCardPrompt, unknownCardFields, CARD_ALLOWED_KEYS} from '../check-card-contract.mjs';
 
 const PLANNER = '- Planner deepseek: return ONLY JSON {"summary":"x","tasks":[]}';
 const WORKER = '- Worker (each seat): return ONLY one line per ref, pipe separated';
@@ -84,4 +84,34 @@ test('a reviewer-only card passes', () => {
   assert.equal(r.has_reviewer, true);
   assert.equal(r.has_coordinator, false);
   assert.equal(r.mixed, false);
+});
+
+
+test('unknown top-level fields are reported but allowed metadata stays allowed', () => {
+  const card = {
+    task_id: 'DEEP-TEST-1',
+    package_id: 'pkg',
+    prompt: 'x',
+    data_classification: 'public_distributable',
+    platform: 'internal',
+    importance: 'p1',
+    seats: ['deep'],
+    autonomy: {mode: 'auto'},
+    source_task_ids: ['A-1'],
+    created_at_utc: '2026-12-01T00:00:00Z',
+    created_by: 'me'
+  };
+  assert.deepEqual(unknownCardFields(card), ['created_at_utc', 'created_by']);
+});
+
+test('the allowed key list matches the worker job body plus stripped metadata', () => {
+  assert.deepEqual([...CARD_ALLOWED_KEYS].sort(), [
+    'autonomy', 'data_classification', 'importance', 'package_id', 'platform',
+    'prompt', 'seats', 'source_task_ids', 'task_id'
+  ]);
+});
+
+test('a card with no extra fields is clean', () => {
+  assert.deepEqual(unknownCardFields({task_id: 'DEEP-X-1', prompt: 'x'}), []);
+  assert.deepEqual(unknownCardFields(null), []);
 });
