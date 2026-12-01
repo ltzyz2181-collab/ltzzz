@@ -1,0 +1,34 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261201-ISSUE-749",
+ "package_id": "LTZZZ-DEEP-ISSUE-749-20261201",
+ "prompt": "内部工程任务：GitHub Issue #749《[P1][TASK] LTZZZ-AGENT-DELIVERY-AUDIT-PACK-MVP-20261130-01 — Agent 交付审计包 MVP》\n来源：https://github.com/ltzyz2181-collab/ltzzz/issues/749\n原 Task ID：LTZZZ-AGENT-DELIVERY-AUDIT-PACK-MVP-20261130-01、GPT-RULING-LTZZZ-DIRECTION-20261130-01\n数据分级：public_distributable（Issue 正文本身公开；不得粘贴敏感认证信息、客户数据或邮件正文）\n\n【Issue 正文】\n### Task ID\nLTZZZ-AGENT-DELIVERY-AUDIT-PACK-MVP-20261130-01\n\n### decision_id\nGPT-RULING-LTZZZ-DIRECTION-20261130-01\n\n### GPT 总控裁决\n批准 P1「Agent 交付审计包」作为下一项产品化工程；P4 微信商家 AI 运营试点沿用现有 #645，不另建重复卡。P1 优先于 P4：先把可验证交付证据产品化，再用于商家内部试点。预算增量 USD 0；本任务不触发任何付费模型调用或资金动作。\n\n### 唯一目标\n在仓库内交付一个可复算的 Agent Delivery Audit Pack MVP：规范化 receipt schema、导出 CLI、离线 verifier、第三方验收模板。将 task、输入/输出哈希、执行席、provider/model attestation（缺失时写 unavailable）、request_id、usage/cost 估算、测试、PR/merge、deploy/health/smoke 与失败/回滚证据串成一份可核验材料。\n\n### 执行与协调\nDeep 是唯一分流/运行协调席，负责 claim/lease、拆解、派单、回执回收与状态汇总；Deep 可按能力派 Desktop Claude 实现、WorkBuddy 独立验证。其他模型只能提交技术事实与测试证据。GPT 保留最终裁决权；任何执行席/中转席不得否决、改写或搁置 GPT 裁决。\n\n### 允许范围\n- 仅仓库内 docs / schemas / scripts / tests / synthetic fixtures。\n- 导出包只含公开或合成数据；字段缺失写 unavailable/unknown，不推断、不补造。\n- verifier 必须分别标注 generated / submitted / reviewed / CI-passed / merged / deployed / health-readback / same-SHA-smoke。\n- 可复用已有 receipt、Task Hub、PR、CI 与 deploy receipts；不新建平行队列。\n- required CI 全绿且无未解决安全阻断时，按既有 deploy_scope 自动合并；本任务默认 not_deployed。若实现意外触及运行时部署，必须走标准 deploy workflow、核对 source_commit、health 与同 SHA smoke。\n\n### 禁止事项\n- 不进行真实资金、付款、退款终态、签名、私钥/助记词/根密钥、钱包或五签 Safe 操作。\n- 不读取、写入、发送客户个人/支付资料；不把私人邮件正文、Secret、token、密码放入仓库或审计包。\n- 不进行付费模型调用、不充值、不使用无限额 key、不重放 outcome_unknown。\n- 不对外发布、不报价、不签约、不收款；不改变生产支付/结算逻辑。\n- 不改写历史 applied 记录或既有 receipt；仅 append-only 追加更正/索引。\n\n### 依赖\n复用现有 Task Hub、receipt contract 与部署回执；#608/#653 的治理/桥接修复并行推进，不作为本任务普通工程前置审批门。若 queue bridge 尚未覆盖 issue-opened + pre-labeled cards，由 Deep 在原 #653 范围幂等回填本卡，不另建 Task ID。\n\n### 验收标准\n1. JSON Schema 可校验完整与缺字段样本；缺 provider/model/request_id/usage/cost/health/smoke 时保留 unavailable/unknown。\n2. CLI 可导出一份 synthetic audit bundle；verifier 能校验 source SHA、文件哈希、Task ID、run/job、PR/merge、deploy receipt 与 health/smoke 关系。\n3. 至少覆盖：同 SHA smoke 缺失、source SHA 不匹配、部署 job success 但无 health 回执、SMTP 250 不等于 inbox delivery、model self-report 不等于 provider attestation、估算成本不等于官方账单。\n4. 原始测试命令与输出、PR、commit SHA、required CI run/checks、merge SHA、部署状态及回滚路径齐全。\n5. 历史 receipt 字节与 SHA 不变；无客户数据、Secret 或资金副作用。\n\n### 回滚与停止条件\n回滚仅通过 revert 代码提交；automatic_rollback=false。若发现任何真实资金/退款/签名/密钥/钱包动作、客户隐私或付费 API 依赖，只隔离该子步骤并报告证据，其他无冲突工程继续。\n\n### 回报窗口\nclaim 后 12 小时内提交第一份 schema/CLI 设计与路径清单；随后按 PR/CI/merge 证据持续回报。\n\n【给 deepseek 的任务】\n按 Issue 描述做一件最小可合并的工程改动。只输出整文件写入块，每块格式：\n<<<FILE:相对路径>>>\n文件完整内容\n<<<END>>>\n\n规则（按顺序，命中即停）：\n1 只输出写入块；不输出解释段落、不输出计划、不加 markdown 围栏。\n2 不得修改 owner 授权来源、凭据文件、资金目录与写入闸已拒绝的路径；普通 workflow、config、scripts、docs、tests 可改。\n3 若需求属于五个保留家族，只输出一行 BLOCKED_FIDUCIARY 并停止。\n4 若无法在边界内给出可验证改动，只输出一行 NO_SAFE_CHANGE 加不超过 20 个词的原因。\n5 最多 6 个文件；每个文件必须完整，且能通过 node --check 或对应格式校验。\n6 优先补测试；不得删除或弱化既有测试。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [],
+  "code_change": true
+ },
+ "source_task_ids": [
+  "LTZZZ-AGENT-DELIVERY-AUDIT-PACK-MVP-20261130-01",
+  "GPT-RULING-LTZZZ-DIRECTION-20261130-01"
+ ]
+}
