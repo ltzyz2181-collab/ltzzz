@@ -36,8 +36,11 @@ test('audit: 当前仓库只有 relay 持有可发送的 SMTP 面，零违规', 
   assert.equal(result.violations.length, 0);
   assert.equal(result.relay.length, 1);
   assert.equal(result.relay[0].workflow, 'seat-mail.yml');
+  // 日报受限出口必须被单独登记，不能混进 relay，也不能算历史欠账。
+  const scoped = result.scoped_daily.map((item) => item.workflow).sort();
+  assert.deepEqual(scoped, ['daily-ops-report.yml', 'deep-superagent-daily.yml']);
   // 历史欠账必须被显式登记，不能悄悄消失。
-  assert.ok(result.legacy_debt.length >= 4);
+  assert.ok(result.legacy_debt.length >= 3);
 });
 
 test('audit: 新工作流再挂 MAIL_SMTP 凭据会立刻判违规', () => {
@@ -52,6 +55,24 @@ test('audit: 新工作流再挂 MAIL_SMTP 凭据会立刻判违规', () => {
     '      - run: python3 scripts/send-mail.py --meta m.json',
     '        env:',
     '          MAIL_SMTP_USER: ${{ secrets.MAIL_SMTP_USER }}',
+  ].join('\n'), 'utf8');
+  const result = audit(cwd);
+  assert.equal(result.ok, false);
+  assert.equal(result.violations[0].kind, 'workflow_holds_smtp_secret');
+});
+
+test('audit: 日报工作流缺 daily_report 标记仍按违规处理', () => {
+  const cwd = tempRepo();
+  fs.mkdirSync(path.join(cwd, '.github/workflows'), {recursive: true});
+  fs.writeFileSync(path.join(cwd, '.github/workflows/daily-ops-report.yml'), [
+    'name: Daily ops merge and report mail',
+    'jobs:',
+    '  report:',
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    '      - run: python3 scripts/send-mail.py --meta m.json',
+    '        env:',
+    '          MAIL_SMTP_USER: ${{ secrets.NET126_USER }}',
   ].join('\n'), 'utf8');
   const result = audit(cwd);
   assert.equal(result.ok, false);

@@ -27,6 +27,14 @@ import urllib.request
 
 RELAY_WORKFLOW_NAME = 'Seat mail relay (any seat to any seat)'
 RELAY_MARKER = 'relay'
+# 2026-12-01 owner 部署令：日报必须每天自动发出，不能只依赖 30 分钟 relay cron
+# （GitHub schedule 会丢触发；11-30 日报排队后 relay 连续 0 条，owner 收不到信）。
+# 日报工作流是固定发件人 + 固定收件人的受限出口：允许带显式 scope 标记直发。
+DAILY_REPORT_MARKER = 'daily_report'
+DAILY_REPORT_WORKFLOWS = frozenset({
+    'Daily ops merge and report mail',
+    'Deep Superagent daily evidence supervision',
+})
 QUEUE_LABEL = 'mail:send'
 DEFAULT_REPO = 'ltzyz2181-collab/ltzzz'
 OUTBOX_RELATIVE = 'knowledge/results/seat-mail/outbox'
@@ -34,7 +42,7 @@ GITHUB_API = 'https://api.github.com'
 
 
 def egress_decision(env=None):
-    """返回 {'allowed': bool, 'scope': 'relay'|'queued_only', 'reason': str}。"""
+    """返回 {'allowed': bool, 'scope': 'relay'|'daily_report'|'queued_only', 'reason': str}。"""
     env = dict(os.environ if env is None else env)
     marker = str(env.get('MAIL_EGRESS_SCOPE', '')).strip().lower()
     workflow = str(env.get('GITHUB_WORKFLOW', '')).strip()
@@ -42,6 +50,8 @@ def egress_decision(env=None):
         return {'allowed': True, 'scope': 'relay', 'reason': 'explicit_relay_marker'}
     if workflow == RELAY_WORKFLOW_NAME:
         return {'allowed': True, 'scope': 'relay', 'reason': 'relay_workflow_name'}
+    if marker == DAILY_REPORT_MARKER and workflow in DAILY_REPORT_WORKFLOWS:
+        return {'allowed': True, 'scope': 'daily_report', 'reason': 'scoped_daily_report_workflow'}
     return {'allowed': False, 'scope': 'queued_only', 'reason': 'egress_scope_required',
             'required': {'MAIL_EGRESS_SCOPE': RELAY_MARKER}}
 

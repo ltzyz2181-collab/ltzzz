@@ -117,17 +117,28 @@ jobs:
           if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
           JS
 
+      # 2026-12-01 owner 部署令：不管依赖是否齐、上游是否失败，每天至少发一封日报。
+      # 缺证据时 daily-ops-summary 写 unknown 而不是编造；发送按当日回执幂等，不会重发。
       - name: Send report mail (idempotent per UTC day)
         id: send
-        if: env.READY == '1'
+        if: always()
         env:
-          MAIL_SMTP_HOST: ${{ vars.MAIL_SMTP_HOST }}
-          MAIL_SMTP_USER: ${{ secrets.MAIL_SMTP_USER }}
-          MAIL_SMTP_AUTH_CODE: ${{ secrets.MAIL_SMTP_PASSWORD }}
-          MAIL_FROM: ${{ secrets.MAIL_SMTP_USER }}
-          AUTOLOOP_MAIL_TO: ${{ vars.AUTOLOOP_MAIL_TO }}
+          MAIL_SMTP_HOST: ${{ secrets.NET126_SMTP_HOST || vars.MAIL_SMTP_HOST || 'smtp.126.com' }}
+          MAIL_SMTP_PORT: ${{ secrets.NET126_SMTP_PORT || 465 }}
+          MAIL_SMTP_USER: ${{ secrets.NET126_USER }}
+          MAIL_SMTP_AUTH_CODE: ${{ secrets.NET126_AUTH_CODE }}
+          MAIL_FROM: ${{ secrets.NET126_USER }}
+          MAIL_EGRESS_SCOPE: daily_report
+          AUTOLOOP_MAIL_TO: ${{ vars.AUTOLOOP_MAIL_TO || 'ltzyz2181@gmail.com' }}
+          AUTOLOOP_MAIL_CC: '306122054@qq.com'
           AUTOLOOP_SEND_MAIL: ${{ vars.AUTOLOOP_SEND_MAIL }}
         run: |
+          REPORT_DATE="${REPORT_DATE:-$(date -u +%F)}"
+          echo "REPORT_DATE=$REPORT_DATE" >> "$GITHUB_ENV"
+          META="knowledge/results/deep-superagent/daily-merge/email-${REPORT_DATE}.meta.json"
+          if [ ! -f "$META" ]; then
+            node scripts/daily-ops-summary.mjs --date "$REPORT_DATE" || true
+          fi
           RECEIPT="knowledge/results/deep-superagent/daily-merge/send-${REPORT_DATE}.json"
           if [ -f "$RECEIPT" ] && node -e "process.exit(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).status==='sent'?0:1)" "$RECEIPT"; then
             echo "already sent for ${REPORT_DATE}; no duplicate email"
@@ -135,19 +146,16 @@ jobs:
             exit 0
           fi
           set +e
-          python3 scripts/send-mail.py \
-            --meta "knowledge/results/deep-superagent/daily-merge/email-${REPORT_DATE}.meta.json" \
-            --receipt "$RECEIPT"
+          python3 scripts/send-mail.py --meta "$META" --receipt "$RECEIPT"
           code=$?
           set -e
           echo "SEND_EXIT=$code" >> "$GITHUB_ENV"
           exit 0
 
-      - name: Deferred when dependencies are not ready
+      - name: Note when dependencies are not ready
         if: env.READY != '1'
         run: |
-          echo "::notice::Dependencies for ${REPORT_DATE} are not complete (queue/daily/intake). No email sent; a later workflow_run or the 01:07 UTC schedule will retry."
-          echo "SEND_EXIT=0" >> "$GITHUB_ENV"
+          echo "::notice::Dependencies for ${REPORT_DATE} are not complete (queue/daily/intake); the report is still sent with unknown markers."
 
       - name: Preserve merge receipt, ruling requests and send receipt
         if: always()
@@ -173,7 +181,7 @@ jobs:
           retention-days: 30
 
       - name: Fail when sending did not complete
-        if: env.READY == '1' && env.SEND_EXIT != '0'
+        if: env.SEND_EXIT != '0'
         run: |
           echo "::error::Report mail exited ${SEND_EXIT}; see the send receipt. Do not claim the report was delivered."
           exit 1

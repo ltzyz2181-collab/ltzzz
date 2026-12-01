@@ -138,3 +138,30 @@ jobs:
           # 回执是本次 run 独有的派生产物：走重建提交（在最新 origin/main 上只替换这个文件），
           # 不再依赖 rebase。run 46329367260 就是因为 rebase 失败（且没有 unmerged path）丢掉了回执。
           node tools/push-receipt-commit.mjs --recreate "knowledge/results/deep-superagent/daily-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}.json" --message "Deep Superagent daily receipt ${GITHUB_RUN_ID}"
+
+      # 2026-12-01：00:30 的这张日报不再等 01:07 的 daily-ops-report 或 30 分钟 relay cron
+      # （GitHub schedule 会丢触发，11-30 日报排队后 relay 连续 0 条）。
+      # 两个工作流共用 send-<date>.json 幂等回执：当天已 sent 就跳过，绝不重复发。
+      - name: Send the daily report mail (fallback sender, idempotent per UTC day)
+        if: always()
+        continue-on-error: true
+        env:
+          MAIL_SMTP_HOST: ${{ secrets.NET126_SMTP_HOST || 'smtp.126.com' }}
+          MAIL_SMTP_PORT: ${{ secrets.NET126_SMTP_PORT || 465 }}
+          MAIL_SMTP_USER: ${{ secrets.NET126_USER }}
+          MAIL_SMTP_AUTH_CODE: ${{ secrets.NET126_AUTH_CODE }}
+          MAIL_FROM: ${{ secrets.NET126_USER }}
+          MAIL_EGRESS_SCOPE: daily_report
+          AUTOLOOP_MAIL_TO: ${{ vars.AUTOLOOP_MAIL_TO || 'ltzyz2181@gmail.com' }}
+          AUTOLOOP_MAIL_CC: '306122054@qq.com'
+        run: |
+          DATE=$(date -u +%F)
+          node scripts/daily-ops-summary.mjs --date "$DATE" || true
+          META="knowledge/results/deep-superagent/daily-merge/email-${DATE}.meta.json"
+          RECEIPT="knowledge/results/deep-superagent/daily-merge/send-${DATE}.json"
+          if [ ! -f "$META" ]; then echo "::warning::no mail body for ${DATE}"; exit 0; fi
+          if [ -f "$RECEIPT" ] && node -e "process.exit(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).status==='sent'?0:1)" "$RECEIPT"; then
+            echo "already sent for ${DATE}; no duplicate email"
+            exit 0
+          fi
+          python3 scripts/send-mail.py --meta "$META" --receipt "$RECEIPT"

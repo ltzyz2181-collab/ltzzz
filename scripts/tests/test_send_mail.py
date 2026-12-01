@@ -180,6 +180,39 @@ class SendMailTest(unittest.TestCase):
         self.assertNotIn(AUTH_CODE, raw)
 
 
+    def test_cc_is_delivered_but_never_persisted(self):
+        env = self.env(AUTOLOOP_MAIL_CC='306122054@qq.com,owner@example.com')
+        code, payload = sm.run(self.meta, receipt_path=self.receipt,
+                               env=env, smtp_factory=FakeSMTP)
+        self.assertEqual(code, 0)
+        self.assertEqual(payload['status'], 'sent')
+        # 显式收件人 2 + 新抄送 1；抄送里重复的 owner 地址不重复计数。
+        self.assertEqual(payload['recipients_count'], 3)
+        conn = FakeSMTP.instances[0]
+        sent = [call[1] for call in conn.calls if call[0] == 'send_message'][0]
+        self.assertEqual(sent['Cc'], '306122054@qq.com')
+        raw = open(self.receipt, encoding='utf-8').read()
+        self.assertNotIn('306122054@qq.com', raw)
+
+    def test_daily_report_scope_only_for_named_workflow(self):
+        ok_env = self.env(MAIL_EGRESS_SCOPE='daily_report',
+                          GITHUB_WORKFLOW='Daily ops merge and report mail')
+        code, payload = sm.run(self.meta, receipt_path=self.receipt,
+                               env=ok_env, smtp_factory=FakeSMTP)
+        self.assertEqual(code, 0)
+        self.assertEqual(payload['status'], 'sent')
+
+    def test_daily_report_scope_rejected_for_other_workflow(self):
+        env = self.env(MAIL_EGRESS_SCOPE='daily_report', GITHUB_WORKFLOW='Rogue sender',
+                       MAIL_EGRESS_REPO_DIR=self.tmp.name)
+        env.pop('GITHUB_TOKEN', None)
+        env.pop('GH_TOKEN', None)
+        code, payload = sm.run(self.meta, receipt_path=self.receipt,
+                               env=env, smtp_factory=FakeSMTP)
+        self.assertEqual(code, 3)
+        self.assertEqual(payload['status'], 'blocked_no_egress_transport')
+        self.assertEqual(FakeSMTP.instances, [])
+
     def test_non_relay_caller_is_queued_never_sends(self):
         """单一出口：没有 relay 标记的调度不许直连 SMTP，两条排队通道都不通时 fail-closed。"""
         env = self.env(MAIL_EGRESS_SCOPE='', MAIL_EGRESS_REPO_DIR=self.tmp.name)

@@ -16,6 +16,13 @@ import {pathToFileURL} from 'node:url';
 
 export const RELAY_WORKFLOWS = new Set(['seat-mail.yml']);
 
+// 日报受限出口（owner 2026-12-01 部署令）：固定发件人 + 固定收件人，必须同时带
+// MAIL_EGRESS_SCOPE: daily_report 才允许持有 NET126 凭据；缺标记仍按违规处理。
+export const SCOPED_DAILY_SENDERS = new Map([
+  ['daily-ops-report.yml', 'MAIL_EGRESS_SCOPE: daily_report'],
+  ['deep-superagent-daily.yml', 'MAIL_EGRESS_SCOPE: daily_report'],
+]);
+
 // 历史欠账：workflow YAML 里还写着 secrets.MAIL_SMTP_*，但对应发送器已经被
 // scripts/lib/mail_egress.py 的闸挡住（非 relay 一律排队）。删 YAML 需要
 // workflow scope，当前 OAuth 无此权限，登记为待清理而不是假装已清理。
@@ -37,7 +44,7 @@ export const SMTP_JS_ALLOWLIST = new Set([
   'scripts/task-hub-mail.mjs',
 ]);
 
-const SECRET_RE = /MAIL_SMTP_(USER|PASSWORD|AUTH_CODE)/;
+const SECRET_RE = /(?:MAIL_SMTP|NET126)_(USER|PASSWORD|AUTH_CODE)/;
 const SENDER_RE = /send-mail\.py|autoloop-mail\.py|task-hub-mail\.mjs/;
 const JS_SMTP_RE = /AUTH LOGIN|nodemailer/;
 
@@ -60,6 +67,7 @@ export function audit(cwd = process.cwd()) {
   const workflows = [];
   const violations = [];
   const legacy = [];
+  const scoped = [];
 
   const workflowDir = path.join(cwd, '.github/workflows');
   for (const file of walk(workflowDir, (name) => name.endsWith('.yml') || name.endsWith('.yaml'))) {
@@ -67,6 +75,11 @@ export function audit(cwd = process.cwd()) {
     if (!SECRET_RE.test(text)) continue;
     const name = path.basename(file);
     if (RELAY_WORKFLOWS.has(name)) { workflows.push({file: 'relay', workflow: name}); continue; }
+    if (SCOPED_DAILY_SENDERS.has(name)) {
+      if (text.includes(SCOPED_DAILY_SENDERS.get(name))) scoped.push({workflow: name, scope: 'daily_report'});
+      else violations.push({kind: 'workflow_holds_smtp_secret', file: rel(file)});
+      continue;
+    }
     if (LEGACY_WORKFLOW_DEBT.has(name)) { legacy.push({workflow: name, reason: 'workflow_scope_locked_code_gate_queues'}); continue; }
     // 只把同一授权码借给 IMAP 读信的工作流（没有调用任何发送器）：仍是凭据复用面，
     // 记为欠账而不是违规——它没有直发能力，但要跟着授权码轮换一起清。
@@ -94,6 +107,7 @@ export function audit(cwd = process.cwd()) {
     schema: 'ltzzz.mail-egress-audit.v1',
     ok: violations.length === 0,
     relay: workflows,
+    scoped_daily: scoped,
     legacy_debt: legacy,
     violations,
   };

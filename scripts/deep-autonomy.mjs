@@ -248,7 +248,7 @@ export function fiduciaryHit({prompt = '', outputs = []} = {}) {
 // Issue 卡的范围声明经常出现「No changes to ... wallets/signing/payment」这类排除句。
 // 它们不是资金指令，按整行或分句剔除后再判断；有对比转折（但/but/however）时只剔除
 // 否定分句，否定词不能遮住后半句的真实指令。只用于卡面指令；模型输出仍按原文严格扫描。
-const NEGATION_LEAD_RE = /^\s*(?:[-*]\s*)?(?:no|not|never|without|excluding|except|neither|nor)\b|^\s*(?:[-*]\s*)?(?:不得|不要|不涉及|不修改|不改动|不改|禁止|无需|无须|不含|不包括|排除|不处理|不动)/i;
+const NEGATION_LEAD_RE = /^\s*(?:[-*]\s*)?(?:no|not|never|without|excluding|except|neither|nor)\b|^\s*(?:[-*]\s*)?(?:不得|不要|不涉及|不修改|不改动|不改|禁止|无需|无须|不含|不包括|排除|不处理|不动|不进行|不做|不执行|不发起|不操作|不调用|不读取|不写入|不发送|不触发|不使用|不改变|不采集|不保存|不外发|不新增|不引入)/i;
 const CONTRAST_RE = /但|但是|然而|不过|\bbut\b|\bhowever\b|\byet\b/i;
 const CLAUSE_SPLIT_RE = /[，,；;。]|\.\s+/;
 // 分类/测试语境里的词不是执行指令（#640）：「“sign”不等于执行签名」「退款人工终判

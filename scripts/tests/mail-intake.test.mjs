@@ -58,7 +58,10 @@ test('open items carry only desensitized fields', () => {
     // Phase 2 新增：三层去重与裁决继承的审计字段，全部是可公开的标识而非正文。
     'thread_id', 'task_ids', 'ruling_status', 'decision_id', 'rulings',
     'merged_count', 'layers', 'history', 'ruling_unread',
+    // burst 抑制只带计数/引用/时间窗口等元数据，不含正文（scripts/mail/burst.mjs）。
+    'suppressed_burst', 'burst', 'burst_count',
   ]);
+  const burstFields = new Set(['version', 'count', 'refs', 'first_at', 'last_at', 'window_minutes']);
   const rulingFields = new Set(['message_id', 'at', 'decision_id', 'verdict']);
   for (const item of doc.open_items || []) {
     for (const key of Object.keys(item)) assert.ok(allowed.has(key), `多余字段 ${key}：待办项只允许脱敏字段`);
@@ -69,6 +72,7 @@ test('open items carry only desensitized fields', () => {
       assert.ok(!String(ruling.verdict || '').includes('\n'), '裁决词不得含换行正文');
       assert.ok(String(ruling.verdict || '').length <= 320, '裁决词必须是短结论，不是正文');
     }
+    for (const key of Object.keys(item.burst || {})) assert.ok(burstFields.has(key), `burst 多余字段 ${key}`);
     for (const taskId of item.task_ids || []) assert.match(taskId, /^[A-Z0-9-]+$/);
     for (const ref of item.history || []) assert.equal(typeof ref, 'string');
   }

@@ -55,10 +55,12 @@ def recipient_fingerprint(recipients):
     }
 
 
-def build_message(from_addr, recipients, subject, body):
+def build_message(from_addr, recipients, subject, body, cc=None):
     message = email.message.EmailMessage()
     message['From'] = from_addr
     message['To'] = ', '.join(recipients)
+    if cc:
+        message['Cc'] = ', '.join(cc)
     message['Subject'] = subject
     message['Date'] = email.utils.formatdate(localtime=False)
     message['Message-ID'] = email.utils.make_msgid(domain=from_addr.split('@')[-1] or 'ltzzz.local')
@@ -160,6 +162,9 @@ def run(meta_path, body_path=None, receipt_path=None, dry_run=False, env=None, s
     password = env.get('MAIL_SMTP_AUTH_CODE') or env.get('MAIL_SMTP_PASSWORD', '')
     from_addr = env.get('MAIL_FROM', user).strip()
     recipients = parse_recipients(env.get('AUTOLOOP_MAIL_TO') or env.get('MAIL_TO'))
+    # 抄送只用于「同一天同一封日报同时到 owner 与共享信箱」；不改变收件人判定，
+    # 投递对象 = to + cc，被拒收任一地址仍按 refused 处理。
+    cc = [addr for addr in parse_recipients(env.get('AUTOLOOP_MAIL_CC') or env.get('MAIL_CC')) if addr not in recipients]
 
     try:
         meta, subject, body, raw, body_file = load_inputs(meta_path, body_path)
@@ -217,8 +222,8 @@ def run(meta_path, body_path=None, receipt_path=None, dry_run=False, env=None, s
         write_receipt(receipt_path, payload)
         return 3, payload
 
-    message = build_message(from_addr, recipients, subject, body)
-    base = dict(digest, **recipient_fingerprint(recipients))
+    message = build_message(from_addr, recipients, subject, body, cc=cc)
+    base = dict(digest, **recipient_fingerprint(recipients + cc))
     try:
         result = send_via_smtp(host, port, user, password, message, smtp_factory=smtp_factory)
     except Exception as exc:  # noqa: BLE001
