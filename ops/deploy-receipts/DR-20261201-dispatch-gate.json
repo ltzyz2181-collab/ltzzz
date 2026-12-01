@@ -1,0 +1,54 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261201-dispatch-gate",
+  "target": "deep-dispatch-coverage-gate",
+  "platform": "github-actions",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "3f384f4c6e162792af495a4834ecabaa94984532",
+  "code_path": "scripts",
+  "deployed_at": "2026-12-01T09:35:20Z",
+  "deployment_status": "committed_ci_green_enforced_in_daily_workflow",
+  "task_id": "DEEP-DISPATCH-20261201-02",
+  "gpt_decision_id": "GPT-EXEC-BLOCKERS-20261201-01",
+  "gpt_decision_status": "issued",
+  "deployed_by": "deep desktop seat (Git Data API push)",
+  "owner_instruction": "同样的问题天天说、天天不改；把「分流=派单」写进进化，别明天再来一遍。",
+  "file_sha256": {
+    "scripts/lib/dispatch-coverage.mjs": "18399ec54626a199a40f329f255e765c67cdd4021bd47fa8afaf5951b9892997",
+    "scripts/check-dispatch-coverage.mjs": "4eab8f0a68b322ba973169544ab78dc57594f066be4247513d09b22b9044e595",
+    "scripts/tests/dispatch-coverage.test.mjs": "b98c81e3a18e25bddb5148697395d52a4120fb60d58c3b7c35bffa1cf95ac07a",
+    "knowledge/results/deep-superagent/dispatch-2026-12-01.json": "eff250df0b7157e32ae10096a7b4c80650625fcfc68621b20b8df0e03925e576",
+    "knowledge/evolution/2026-12-01-evolution-entries.json": "ab1e039d3c3ae9d3f7e4d595fbf73f548fd076031ae6dc042343bad6bbfe3143",
+    "ops/deep-superagent/DAILY-RECEIPT-CONTRACT.md": "04e433dbe0844958dc155c6ff0a2786f05f9c89588cbad60ee970bee9120973b",
+    ".github/workflows/deep-superagent-daily.yml": "fff9412c7500e748df251c67cd49f7fddd169d893ad1387d9ba340321cb8abae"
+  },
+  "verified": [
+    {
+      "kind": "unit_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/dispatch-coverage.test.mjs = 10 pass / 0 fail（正反两面）"
+    },
+    {
+      "kind": "checker_on_today",
+      "result": "ok",
+      "evidence": "check-dispatch-coverage --date 2026-12-01 → ok=true, actionable=72, items=10, replies=4"
+    },
+    {
+      "kind": "ci_push_runs",
+      "result": "ok",
+      "evidence": "head 3f384f4: Pages / Deep Superagent queue / small-payment 三个工作流 success"
+    },
+    {
+      "kind": "workflow_yaml",
+      "result": "ok",
+      "evidence": "deep-superagent-daily.yml yaml.safe_load 通过；新增 gate 与 D-1 判红两步"
+    }
+  ],
+  "blockers": [],
+  "next_action": null,
+  "notes": [
+    "判红用 D-1：当天派单在 00:30 前未必落盘，避免误报；昨天只登记不派单则必红。",
+    "发信不阻断：缺口只记录到 step summary 与日报，邮件照发。",
+    "未改任何 Secret、未动资金。"
+  ]
+}
