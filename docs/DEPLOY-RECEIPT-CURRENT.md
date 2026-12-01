@@ -37,3 +37,4 @@ node scripts/deploy-receipt.mjs list                  # 全部回执摘要
 - `DR-20261118-deep-superagent-liveness`：Deep 超级代理队列容错修复（PR #420）已合入 `af53df22` 并部署到 Cloudflare Worker，GREEN（部署工作流 success + 生产 health/auth 回读 + 定向测试 158/158 + 中转裁决证据四条）。**只到运行时 deployed；部署后的真实队列 run（submitted）与 platform_accepted 未发生**；Gmail 每日定时按中转裁决 Q2 保持关闭。
 - `DR-20261125-ruling-deploy-qq-intake`：放款 HOLD 落地 + QQ 快照自动落库（PR #643 `303caa86`、PR #644 `2a72461f`），**Gmail+QQ 已 verified，Agent Mail/ruling_tracker 仍 deferred_to=vm_seat，因此回执整体为 BLOCKED(1) 而非 GREEN**；资金动作仍为 0，mainnet 保持 HOLD。
 - `DR-20261125-relay-lifetime-spend`：relay 项目累计预算修复（PR #641 `1608651c`）已合并并自动部署到 `ltzzz-relay-proxy`，GREEN（PR CI + 部署 run 45738155498 + 401 鉴权 smoke + 35/35 测试）；未提高任何预算上限，未发生模型调用或资金动作。
+- `DR-20261201-gpt-rulings-registry`：2026-12-01 GPT 重发 16 条裁决登记入 `knowledge/results/decisions/registry.jsonl`，治理页补“失效规则更正”，GREEN（定向测试 31/31 + 17 条裁决链全量零资金校验 + main 推送回读 `017e21c`）。**仓库态 committed；未发生运行时部署、未合并 PR、未动资金**。
