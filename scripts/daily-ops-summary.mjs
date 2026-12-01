@@ -452,7 +452,9 @@ export function buildSummary({date, now = new Date(), evidence}) {
 }
 
 export function buildEmail(summary) {
-  const subject = `[LTZZZ日报] ${summary.date} 完成=${summary.counts.done} 待GPT裁决=${summary.counts.needs_gpt_decision} 阻塞=${summary.counts.blocked}`;
+  // 同日去重按主题哈希，所以主题必须覆盖「新邮件/新回信」会改变的计数：
+  // 只比完成/待裁决/阻塞会漏掉“待办换了一条但总数没变”的情况。
+  const subject = `[LTZZZ日报] ${summary.date} 完成=${summary.counts.done} 待GPT裁决=${summary.counts.needs_gpt_decision} 阻塞=${summary.counts.blocked} 邮件待办=${summary.counts.todo_open_items ?? 'unknown'} 超24h=${summary.counts.todo_over_24h ?? 'unknown'}`;
   // owner 只看结果：邮件开头必须先答「做了什么 / 等谁裁决 / 下一步」，
   // 明细四段保留在下面，不替代白话段，也不把“已判定”写成“已完成”。
   const gptCount = (summary.needs_gpt_decision || []).length;

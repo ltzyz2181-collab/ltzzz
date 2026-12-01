@@ -74,6 +74,6 @@ status_tag:    [NEEDS_DEPLOY] / [NEEDS_SMOKE] / [NEEDS_SIGN]
 
 1. 每日项目摘要必须**尝试发送**；发送失败也要产生明确失败回执，不得静默。
 2. 判据只有一条：`knowledge/results/deep-superagent/daily-merge/send-<date>.json` 的 `status=sent`。SMTP 250 只表示服务器接收，不等于 inbox delivered/read。
-3. 同日去重按**主题哈希**：主题相同才跳过；完成数、待裁决数、阻塞数任一变化即视为新版本，应再发一封。
+3. 同日去重按**主题哈希**：主题相同才跳过；完成数、待裁决数、阻塞数、邮件待办数、超 24h 数任一变化即视为新版本，应再发一封。新邮件/新回信只要改变待办计数，主题就会变，不会被“同日只发一封”压住。
 4. 日报只发 Owner 登记邮箱与共享信箱，不群发；正文不含邮件原文、金额、凭据、客户数据。
 5. 两个工作流互为兜底：`deep-superagent-daily`（00:30Z）与 `daily-ops-report`（01:07Z + workflow_run）。任一成功即视为当日已发。
