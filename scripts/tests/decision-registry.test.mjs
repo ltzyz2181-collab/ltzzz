@@ -48,7 +48,12 @@ test('the shipped registry is valid and every dispatch ref is fail-closed', () =
   const text = fs.readFileSync(new URL('../../knowledge/results/decisions/registry.jsonl', import.meta.url), 'utf8');
   const parsed = parseRegistry(text);
   assert.equal(parsed.ok, true);
-  assert.equal(validateRegistry(parsed.entries, {now: NOW}).ok, true);
+  // The shipped registry grows over time; pinning it to a fixed past clock made
+  // every later append fail as "timestamp in future". Derive the boundary from
+  // the committed data instead (still deterministic, no wall clock).
+  const shippedNow = new Date(Math.max(...parsed.entries.map(e => Date.parse(e.at))) + 1000).toISOString();
+  const shipped = validateRegistry(parsed.entries, {now: shippedNow});
+  assert.equal(shipped.ok, true, JSON.stringify(shipped));
   const ok = validateDecisionRef({decision_id: DECISION, status: 'issued', entries: parsed.entries});
   assert.equal(ok.ok, true);
   assert.equal(ok.latest.task_id, TASK);
