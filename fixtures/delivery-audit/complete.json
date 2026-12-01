@@ -1,0 +1,122 @@
+{
+  "schema": "ltzzz.agent-delivery-audit-pack.v1",
+  "bundle_id": "synthetic-complete-20261201",
+  "generated_at_utc": "2026-12-01T09:00:00Z",
+  "task": {
+    "task_id": "LTZZZ-AGENT-DELIVERY-AUDIT-PACK-MVP-20261130-01",
+    "decision_id": "GPT-AGENT-DELIVERY-AUDIT-PACK-20261201-01",
+    "title": "Agent 交付审计包 MVP（合成样例）",
+    "seat": "deep",
+    "platform": "internal",
+    "data_classification": "public_distributable"
+  },
+  "source": {
+    "repo": "ltzyz2181-collab/ltzzz",
+    "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+    "tree_sha": "89abcdef0123456789abcdef0123456789abcdef",
+    "branch": "main"
+  },
+  "inputs": [
+    {"name": "task-card", "path": "synthetic/task-card.json", "sha256": null, "bytes": null, "content": "{\"task_id\":\"LTZZZ-AGENT-DELIVERY-AUDIT-PACK-MVP-20261130-01\"}\n"}
+  ],
+  "outputs": [
+    {"name": "audit-summary", "path": "synthetic/audit-summary.md", "sha256": null, "bytes": null, "content": "# Synthetic audit bundle\n\nNo customer data. No secrets.\n"},
+    {"name": "verifier-output", "path": "synthetic/verifier.json", "sha256": null, "bytes": null, "content": "{\"ok\":true}\n"}
+  ],
+  "provider": {
+    "logical_seat": "deep",
+    "client": "github-actions",
+    "actual_provider": "deepseek",
+    "model": "deepseek-v4-pro",
+    "attestation_source": "provider_response",
+    "request_id": "req-synthetic-0001",
+    "usage": {
+      "input_tokens": 1200,
+      "output_tokens": 300,
+      "total_tokens": 1500,
+      "cost_estimate_usd": 0.0042,
+      "cost_source": "estimated"
+    }
+  },
+  "review": {
+    "status": "complete",
+    "reviewer_seat": "qianwen",
+    "actual_provider": "aliyun_dashscope",
+    "verdict": "approve",
+    "evidence_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "reviewed_at_utc": "2026-12-01T08:30:00Z"
+  },
+  "tests": [
+    {
+      "command": "node --test scripts/tests/delivery-audit.test.mjs",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-01T08:40:00Z",
+      "finished_at_utc": "2026-12-01T08:40:09Z",
+      "output_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "output_excerpt": "pass 12 / fail 0"
+    }
+  ],
+  "vcs": {
+    "pr": {
+      "number": 750,
+      "url": "https://github.com/ltzyz2181-collab/ltzzz/pull/750",
+      "state": "merged",
+      "head_sha": "0123456789abcdef0123456789abcdef01234567",
+      "merge_sha": "abcdef0123456789abcdef0123456789abcdef01",
+      "merged_at_utc": "2026-12-01T08:45:00Z"
+    },
+    "commits": [
+      {"sha": "0123456789abcdef0123456789abcdef01234567", "message": "feat(audit): synthetic bundle"}
+    ]
+  },
+  "ci": {
+    "runs": [
+      {
+        "run_id": 46600000001,
+        "job": "verify",
+        "conclusion": "success",
+        "head_sha": "0123456789abcdef0123456789abcdef01234567",
+        "url": "https://github.com/ltzyz2181-collab/ltzzz/actions/runs/46600000001"
+      }
+    ],
+    "required_checks": [
+      {"name": "node --test", "conclusion": "success"},
+      {"name": "node --check", "conclusion": "success"}
+    ]
+  },
+  "deploy": {
+    "status": "deployed",
+    "job_conclusion": "success",
+    "source_sha": "0123456789abcdef0123456789abcdef01234567",
+    "target": "github-pages-static",
+    "deployed_at_utc": "2026-12-01T08:50:00Z",
+    "receipt_path": "knowledge/results/deploy/synthetic-20261201.json",
+    "health": {
+      "status": "ok",
+      "source_sha": "0123456789abcdef0123456789abcdef01234567",
+      "checked_at_utc": "2026-12-01T08:51:00Z",
+      "evidence": "https://example.invalid/healthz 200"
+    },
+    "smoke": {
+      "status": "ok",
+      "source_sha": "0123456789abcdef0123456789abcdef01234567",
+      "evidence": "same-SHA smoke: /healthz contains commit 0123456"
+    },
+    "rollback": "revert abcdef0123456789abcdef0123456789abcdef01"
+  },
+  "email": {
+    "smtp_code": 250,
+    "delivery_status": "inbox_confirmed",
+    "message_id": "<synthetic-0001@ltzzz.invalid>",
+    "note": "合成样例：仅演示字段关系，不代表真实投递。"
+  },
+  "claims": {
+    "merged": true,
+    "deployed": true,
+    "health_ok": true,
+    "same_sha_smoke": true,
+    "email_inbox_delivered": true,
+    "provider_attested": true,
+    "cost_official_bill": false
+  }
+}

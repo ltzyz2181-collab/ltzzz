@@ -1,0 +1,37 @@
+name: Agent delivery audit pack
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'schemas/agent-delivery-audit-pack.v1.json'
+      - 'scripts/lib/delivery-audit.mjs'
+      - 'scripts/agent-delivery-audit.mjs'
+      - 'scripts/tests/delivery-audit.test.mjs'
+      - 'fixtures/delivery-audit/**'
+      - 'docs/AGENT-DELIVERY-AUDIT-PACK.md'
+      - '.github/workflows/agent-delivery-audit.yml'
+  pull_request:
+    paths:
+      - 'schemas/agent-delivery-audit-pack.v1.json'
+      - 'scripts/lib/delivery-audit.mjs'
+      - 'scripts/agent-delivery-audit.mjs'
+      - 'scripts/tests/delivery-audit.test.mjs'
+      - 'fixtures/delivery-audit/**'
+      - 'docs/AGENT-DELIVERY-AUDIT-PACK.md'
+      - '.github/workflows/agent-delivery-audit.yml'
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node --check scripts/agent-delivery-audit.mjs
+      - run: node --check scripts/lib/delivery-audit.mjs
+      - run: node --test scripts/tests/delivery-audit.test.mjs
+      - name: Export and verify the synthetic bundle
+        run: |
+          node scripts/agent-delivery-audit.mjs export --fixture complete --out "$RUNNER_TEMP/audit.json"
+          node scripts/agent-delivery-audit.mjs verify --bundle "$RUNNER_TEMP/audit.json" --expected-source-sha 0123456789abcdef0123456789abcdef01234567
