@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 import {audit} from '../check-mail-egress.mjs';
 import {drainOutbox, listOutbox, OUTBOX_RELATIVE_PATH, OUTBOX_REJECTED_PATH} from '../seat-mail.mjs';
 
-const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 function tempRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ltzzz-egress-'));
@@ -39,8 +40,11 @@ test('audit: 当前仓库只有 relay 持有可发送的 SMTP 面，零违规', 
   // 日报受限出口必须被单独登记，不能混进 relay，也不能算历史欠账。
   const scoped = result.scoped_daily.map((item) => item.workflow).sort();
   assert.deepEqual(scoped, ['daily-ops-report.yml', 'deep-superagent-daily.yml']);
-  // 历史欠账必须被显式登记，不能悄悄消失。
-  assert.ok(result.legacy_debt.length >= 3);
+  // 2026-12-01 收口后：不再允许“YAML 里还挂着 MAIL_SMTP_*”的历史欠账。
+  // 任何 legacy 项只能是“只读 IMAP 复用授权码”，不能是直发面。
+  for (const item of result.legacy_debt) {
+    assert.equal(item.reason, 'imap_read_reuse_only', JSON.stringify(item));
+  }
 });
 
 test('audit: 新工作流再挂 MAIL_SMTP 凭据会立刻判违规', () => {

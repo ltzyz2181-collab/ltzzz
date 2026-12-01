@@ -7,8 +7,7 @@
 //
 // 三类结果：
 //   relay      —— 唯一允许持有 SMTP 凭据的工作流（seat-mail.yml）
-//   legacy     —— 历史工作流仍写着 secrets.MAIL_SMTP_*，但代码闸已把发送改成排队；
-//                 清理这些 YAML 需要 workflow scope（OAuth 目前没有），列为已知欠账。
+//   legacy     —— 仅保留“只借授权码读 IMAP、没有发送器”的复用面（目前为零）。
 //   violation  —— 既不在 relay 也不是已知欠账：新出现的直发面，直接失败。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,12 +25,10 @@ export const SCOPED_DAILY_SENDERS = new Map([
 // 历史欠账：workflow YAML 里还写着 secrets.MAIL_SMTP_*，但对应发送器已经被
 // scripts/lib/mail_egress.py 的闸挡住（非 relay 一律排队）。删 YAML 需要
 // workflow scope，当前 OAuth 无此权限，登记为待清理而不是假装已清理。
-export const LEGACY_WORKFLOW_DEBT = new Set([
-  'agent-debate-cycle.yml',
-  'daily-autoloop.yml',
-  'daily-ops-report.yml',
-  'deep-superagent-queue.yml',
-]);
+// 2026-12-01：agent-debate-cycle / daily-autoloop / daily-ops-report /
+// deep-superagent-queue 的 secrets.MAIL_SMTP_* 已删除（改为 mail:send 队列），
+// 工作日重新出现即判违规，不再有“历史欠账”豁免。
+export const LEGACY_WORKFLOW_DEBT = new Set([]);
 
 // 允许 import smtplib 的 Python 文件（都内置单一出口闸）。
 export const SMTP_PY_ALLOWLIST = new Set([

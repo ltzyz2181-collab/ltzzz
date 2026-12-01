@@ -40,7 +40,6 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      HAS_MAIL_SECRET: ${{ secrets.MAIL_SMTP_USER != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -113,15 +112,12 @@ jobs:
           gh issue comment "${{ steps.board.outputs.number }}" --body-file report.md
 
       - name: Send weekly mail (Gmail + QQ)
-        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.send_mail)) && steps.board.outputs.number != '' && env.HAS_MAIL_SECRET == 'true'
+        if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.send_mail)) && steps.board.outputs.number != ''
         env:
           AUTOLOOP_SEND_MAIL: 'true'
-          AUTOLOOP_MAIL_TO: ltzyz2181@gmail.com,${{ secrets.MAIL_SMTP_USER }}
-          MAIL_FROM: ${{ secrets.MAIL_SMTP_USER }}
-          MAIL_SMTP_HOST: smtp.qq.com
-          MAIL_SMTP_PORT: '465'
-          MAIL_SMTP_USER: ${{ secrets.MAIL_SMTP_USER }}
-          MAIL_SMTP_PASSWORD: ${{ secrets.MAIL_SMTP_PASSWORD }}
+          # 单一出口：本步不再持有 SMTP 凭据，发送器会把周报降级为 mail:send 队列，
+          # 由 seat-mail relay 发出（scripts/lib/mail_egress.py）。
+          AUTOLOOP_MAIL_TO: ltzyz2181@gmail.com
         run: |
           if [ ! -f report.md ]; then
             echo "no report; skip mail"

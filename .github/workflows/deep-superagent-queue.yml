@@ -118,16 +118,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           AUTOLOOP_MAIL_TO: ${{ vars.AUTOLOOP_MAIL_TO }}
           AUTOLOOP_SEND_MAIL: ${{ vars.AUTOLOOP_SEND_MAIL }}
-          MAIL_SMTP_HOST: ${{ vars.MAIL_SMTP_HOST }}
-          MAIL_SMTP_USER: ${{ secrets.MAIL_SMTP_USER }}
-          MAIL_SMTP_AUTH_CODE: ${{ secrets.MAIL_SMTP_PASSWORD }}
-          MAIL_FROM: ${{ secrets.MAIL_SMTP_USER }}
           GMAIL_IMAP_USER: ${{ secrets.GMAIL_IMAP_USER }}
           GMAIL_IMAP_APP_PASSWORD: ${{ secrets.GMAIL_IMAP_APP_PASSWORD }}
-          # QQ 共享项目信箱 306122054@qq.com：run-mail-intake.mjs 只认 QQ_IMAP_*，
-          # 缺失时回退到已在用的 MAIL_SMTP_*（同一邮箱授权码）。秘密值不进日志。
-          QQ_IMAP_USER: ${{ secrets.QQ_IMAP_USER || secrets.MAIL_SMTP_USER }}
-          QQ_IMAP_PASSWORD: ${{ secrets.QQ_IMAP_PASSWORD || secrets.MAIL_SMTP_PASSWORD }}
+          # QQ 共享项目信箱 306122054@qq.com：只用独立 QQ_IMAP_* 凭据（不再借用 MAIL_SMTP_*）。
+          QQ_IMAP_USER: ${{ secrets.QQ_IMAP_USER }}
+          QQ_IMAP_PASSWORD: ${{ secrets.QQ_IMAP_PASSWORD }}
         run: node scripts/run-deep-superagent-queue.mjs
       - uses: actions/upload-artifact@v4
         if: always()
