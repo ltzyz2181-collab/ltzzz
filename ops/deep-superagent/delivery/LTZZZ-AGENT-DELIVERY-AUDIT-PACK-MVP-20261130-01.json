@@ -1,0 +1,59 @@
+{
+  "schema": "ltzzz.delivery-receipt.v1",
+  "task_id": "LTZZZ-AGENT-DELIVERY-AUDIT-PACK-MVP-20261130-01",
+  "decision_id": "GPT-AGENT-DELIVERY-AUDIT-PACK-20261201-01",
+  "status": "delivered_repository_only",
+  "delivered_at_utc": "2026-12-01T09:01:12.962Z",
+  "implementation_commit": "e9e0cc5e939a9436f57fb31c855094af176a36a5",
+  "implementation_commits": [
+    {
+      "sha": "347a44a2bc2ee8d70400a89cb8736835e9a10ea4",
+      "summary": "schema + CLI + verifier + fixtures + docs + CI"
+    },
+    {
+      "sha": "d8de2a38a02ba18812680a52488d272700e39881",
+      "summary": "P1 卡契约未知字段告警"
+    },
+    {
+      "sha": "3052d1fd4698c8d8c434648b3b2430e48ef4c01f",
+      "summary": "日报去重主题覆盖新邮件计数"
+    },
+    {
+      "sha": "e9e0cc5e939a9436f57fb31c855094af176a36a5",
+      "summary": "旧导出 stub 改为转发新 CLI"
+    }
+  ],
+  "tests": [
+    {
+      "command": "node --test scripts/tests/delivery-audit.test.mjs",
+      "result": "21 pass / 0 fail"
+    },
+    {
+      "command": "node --test scripts/tests/check-card-contract.test.mjs",
+      "result": "13 pass / 0 fail"
+    },
+    {
+      "command": "node --test scripts/tests/daily-ops-summary.test.mjs",
+      "result": "26 pass / 0 fail"
+    }
+  ],
+  "ci": {
+    "workflow": "Agent delivery audit pack",
+    "run_id": 46612095098,
+    "conclusion": "success",
+    "head_sha": "e9e0cc5e939a9436f57fb31c855094af176a36a5",
+    "url": "https://github.com/ltzyz2181-collab/ltzzz/actions/runs/46612095098"
+  },
+  "deploy": {
+    "status": "not_deployed",
+    "reason": "纯仓库代码/文档/测试；未接运行时，未改生产 Worker，未触发付费调用"
+  },
+  "rollback": "git revert e9e0cc5e939a9436f57fb31c855094af176a36a5（仅回退接入提交；历史回执不改）",
+  "boundaries": {
+    "financial_actions": 0,
+    "signatures": 0,
+    "secrets_written": 0,
+    "production_deploys": 0,
+    "customer_data": 0
+  }
+}
