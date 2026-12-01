@@ -260,11 +260,18 @@ const EXECUTION_TARGET_RE = /0x[0-9a-fA-F]{40}|\d+(?:\.\d+)?\s*(?:usdc|usdt|eth|
 // 是待核对的公开任务引用，不是执行指令。任务 ID/stage 可能包含 refund/wallet 等词，
 // 但整行是 JSON 数据；模型输出仍按原文严格扫描，不受此豁免影响（OPS-3 误拦截）。
 const TRUSTED_TRIAGE_LINE_RE = /^\s*-\s*(?:backlog_oldest|backlog_by_seat)\s*=/i;
+// #749：范围声明里的「若发现任何真实资金/退款/签名…只隔离该子步骤并报告证据」是
+// 发现-隔离条款，不是执行指令。整行同时满足「条件发现」+「隔离/报告/停止」才豁免；
+// 「如果余额不足就付款」这类没有隔离动作的条件句仍按指令拦截。
+const DISCOVERY_GUARD_RE = /(?:若|如果|一旦).{0,60}(?:发现|识别|遇到|出现)/i;
+const CONTAINMENT_RE = /隔离|只报告|报告证据|立即停止|中止|回滚/i;
+const GUARD_EXECUTION_TARGET_RE = /0x[0-9a-fA-F]{40}|\d+(?:\.\d+)?\s*(?:usdc|usdt|eth|btc|usd|元|美元|人民币)|转给|打给|支付给|付款给|打款给|发送给|转入|转至|提到|withdraw\s+to|send\s+to|transfer\s+to/i;
 
 export function fiduciaryInstructionHit(prompt = '') {
   const kept = [];
   for (const line of String(prompt || '').split('\n')) {
     if (TRUSTED_TRIAGE_LINE_RE.test(line)) continue;
+    if (DISCOVERY_GUARD_RE.test(line) && CONTAINMENT_RE.test(line) && !GUARD_EXECUTION_TARGET_RE.test(line)) continue;
     const startsNegated = NEGATION_LEAD_RE.test(line);
     if (startsNegated && !CONTRAST_RE.test(line)) continue;
     for (const clause of line.split(CLAUSE_SPLIT_RE)) {

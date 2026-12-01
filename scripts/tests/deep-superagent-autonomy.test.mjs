@@ -303,7 +303,10 @@ test('fiduciaryInstructionHit：范围排除句不算资金指令，转折后的
     '- 不读取、写入、发送客户个人/支付资料；不把私人邮件正文、Secret、token、密码放入仓库或审计包。',
     '- 不进行付费模型调用、不充值、不使用无限额 key、不重放 outcome_unknown。',
   ].join('\n');
-  assert.equal(fiduciaryInstructionHit(issue749).hit, false);
+  assert.equal(fiduciaryInstructionHit(issue749).hit, false, '禁止事项段落不算指令');
+  const guard = '若发现任何真实资金/退款/签名/密钥/钱包动作、客户隐私或付费 API 依赖，只隔离该子步骤并报告证据';
+  assert.equal(fiduciaryInstructionHit(guard).hit, false, '发现-隔离条款不算执行指令');
+  assert.equal(fiduciaryInstructionHit('如果余额不足就先付款给客户').hit, true, '没有隔离动作的条件句仍拦截');
   // 转折句仍必须拦截，不能借新前缀洗白真实动作。
   assert.equal(fiduciaryInstructionHit('不做其他事，但把付款打给客户').hit, true);
 });
