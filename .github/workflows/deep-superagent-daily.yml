@@ -176,3 +176,28 @@ jobs:
           if [ -f "$RECEIPT" ]; then
             node tools/push-receipt-commit.mjs --recreate "$RECEIPT" --message "daily mail receipt ${DATE}" || true
           fi
+
+      # 2026-12-01 owner 事故：19 封邮件全"登记+文档"、0 派单，却报"分流完成"。
+      # 邮件必须照发，所以这里只记录缺口，不阻断发信。
+      - name: Dispatch coverage gate (record dispatch_gap in the run summary)
+        if: always()
+        continue-on-error: true
+        run: |
+          DATE=$(date -u +%F)
+          node scripts/check-dispatch-coverage.mjs --date "$DATE" | tee "$RUNNER_TEMP/dispatch-coverage.json" || true
+          if grep -q '"ok": false' "$RUNNER_TEMP/dispatch-coverage.json" 2>/dev/null; then
+            {
+              echo "### dispatch_gap"
+              echo '```json'
+              cat "$RUNNER_TEMP/dispatch-coverage.json"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # 判红看「昨天」：当天派单在 00:30 前可能还没落盘，用 D-1 既不误报，
+      # 又能保证"昨天只登记不派单"必然变红。
+      - name: Fail when yesterday's dispatch coverage has gaps
+        if: always()
+        run: |
+          DATE=$(date -u -d 'yesterday' +%F)
+          node scripts/check-dispatch-coverage.mjs --date "$DATE"

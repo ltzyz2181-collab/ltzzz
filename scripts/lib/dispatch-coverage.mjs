@@ -1,0 +1,94 @@
+// Dispatch coverage: 每日巡检的第二道闸。
+//
+// 2026-12-01 事故：Deep 把 19 封未读邮件全部“登记 + 写文档”就宣布完成，
+// 一封也没派给其他席位。owner 当天指出：这不是分流，是把 Deep 变成瓶颈。
+// 2026-11-27 也曾写过“进化四条”，但全是“要提前规划/注意格式”的模板话，
+// 没有任何可执行判据，所以第二天照旧。
+//
+// 本模块把“必须派单”变成可判定的数据规则，而不是一段承诺：
+//   R1 有 open_items 就必须有派单项（否则 dispatch_required）
+//   R2 每个派单项必须带 task_id/seat/deliverable/acceptance/deadline/channel
+//   R3 seat 必须在 seat-mail-registry 里登记过（防拼错、防派给不存在的人）
+//   R4 邮件通道必须有 Message-ID；队列通道必须有 ops/dispatch/queue/ 路径
+//   R5 已回信的席位必须被某个派单项接手，或显式写进 not_dispatched 并给理由
+//   R6 deadline 必须是合法 ISO 且晚于派单时间
+//
+// 纯函数：不读写文件、不联网，便于用固定时钟测正反两面。
+
+export const REQUIRED_ITEM_FIELDS = Object.freeze(['task_id','seat','deliverable','acceptance','deadline','channel']);
+const MAIL_CHANNELS = new Set(['agent_mail','shared_mailbox','own_mailbox']);
+const MESSAGE_ID_RE = /^<[^<>@\s]+@[^<>\s]+>$/;
+
+// “需要动手”的邮件才逼出派单：已收到裁决、带派单措辞、或带 decision_id。
+// 纯营销/系统通知堆在 open_items 里不构成“必须派单”的理由，否则每天都会红。
+export function isActionable(item) {
+  if (!item || typeof item !== 'object') return false;
+  return item.ruling_status === 'received' || item.has_dispatch_wording === true || Boolean(item.decision_id);
+}
+
+export function auditDispatch({openItems = [], dispatch = null, seats = [], now = new Date().toISOString()} = {}) {
+  const problems = [];
+  const items = Array.isArray(dispatch?.items) ? dispatch.items : [];
+  const open = Array.isArray(openItems) ? openItems : [];
+  const actionable = open.filter(isActionable);
+
+  if (actionable.length > 0 && items.length === 0 && !dispatch?.dispatch_not_required_reason) {
+    problems.push({
+      code: 'dispatch_required',
+      detail: 'mail-intake 有 ' + actionable.length + ' 条需要动手的邮件，但派单为 0；只登记不派单视为未分流',
+    });
+  }
+
+  const seatIds = new Set((seats || []).map(s => s && s.id).filter(Boolean));
+  const taskIds = new Set();
+
+  for (const item of items) {
+    for (const field of REQUIRED_ITEM_FIELDS) {
+      const value = item?.[field];
+      if (value === undefined || value === null || !String(value).trim()) {
+        problems.push({code: 'item_field_missing', task_id: item?.task_id ?? null, field});
+      }
+    }
+    if (item?.task_id) taskIds.add(item.task_id);
+    if (item?.seat && seatIds.size > 0 && !seatIds.has(item.seat)) {
+      problems.push({code: 'unknown_seat', seat: item.seat, task_id: item.task_id ?? null});
+    }
+    if (MAIL_CHANNELS.has(item?.channel) && !MESSAGE_ID_RE.test(String(item?.message_id || ''))) {
+      problems.push({code: 'mail_message_id_missing', task_id: item?.task_id ?? null, channel: item.channel});
+    }
+    if (item?.channel === 'dispatch_queue' && !String(item?.to || '').startsWith('ops/dispatch/queue/')) {
+      problems.push({code: 'queue_path_missing', task_id: item?.task_id ?? null, to: item?.to ?? null});
+    }
+    if (item?.deadline) {
+      const deadline = Date.parse(item.deadline);
+      if (Number.isNaN(deadline)) problems.push({code: 'deadline_invalid', task_id: item.task_id});
+      else if (Date.parse(now) > deadline) problems.push({code: 'deadline_passed_at_dispatch', task_id: item.task_id});
+    }
+  }
+
+  const exempt = new Set((dispatch?.not_dispatched || [])
+    .map(entry => entry && entry.message_id)
+    .filter(Boolean));
+  for (const reply of dispatch?.seat_replies || []) {
+    if (reply?.handled_by_task_id && taskIds.has(reply.handled_by_task_id)) continue;
+    if (reply?.message_id && exempt.has(reply.message_id)) continue;
+    problems.push({
+      code: 'seat_reply_unhandled',
+      seat: reply?.seat ?? null,
+      message_id: reply?.message_id ?? null,
+      detail: '席位已回信但没有对应派单项，也没写进 not_dispatched；这就是“唤醒了不跟进”',
+    });
+  }
+
+  return {
+    schema: 'ltzzz.dispatch-coverage.v1',
+    ok: problems.length === 0,
+    problems,
+    counts: {
+      open_items: open.length,
+      actionable_items: actionable.length,
+      dispatch_items: items.length,
+      seat_replies: Array.isArray(dispatch?.seat_replies) ? dispatch.seat_replies.length : 0,
+    },
+  };
+}

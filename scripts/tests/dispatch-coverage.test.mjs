@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {auditDispatch} from '../lib/dispatch-coverage.mjs';
+
+const NOW = '2026-12-01T10:00:00Z';
+const SEATS = [{id: 'deep'}, {id: 'doubao'}, {id: 'relay_gpt'}, {id: 'qianwen'}];
+
+function item(overrides = {}) {
+  return {
+    task_id: 'T-1',
+    seat: 'doubao',
+    deliverable: '只读复核结论',
+    acceptance: '三条判据全中',
+    deadline: '2026-12-02T12:00:00Z',
+    channel: 'agent_mail',
+    message_id: '<abc@126.com>',
+    ...overrides,
+  };
+}
+const open = [{ref: 'r1', ruling_status: 'received'}];
+
+test('有 open item 且派单项完整 → 通过', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item()]}, seats: SEATS, now: NOW});
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.ok, true);
+});
+
+test('只登记不派单 → dispatch_required', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: []}, seats: SEATS, now: NOW});
+  assert.equal(r.ok, false);
+  assert.equal(r.problems[0].code, 'dispatch_required');
+});
+
+test('缺验收判据 → item_field_missing', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item({acceptance: ''})]}, seats: SEATS, now: NOW});
+  assert.ok(r.problems.some(p => p.code === 'item_field_missing' && p.field === 'acceptance'));
+});
+
+test('派给未登记席位 → unknown_seat', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item({seat: 'ghost_seat'})]}, seats: SEATS, now: NOW});
+  assert.ok(r.problems.some(p => p.code === 'unknown_seat'));
+});
+
+test('邮件通道没有 Message-ID → mail_message_id_missing', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item({message_id: ''})]}, seats: SEATS, now: NOW});
+  assert.ok(r.problems.some(p => p.code === 'mail_message_id_missing'));
+});
+
+test('队列通道路径不对 → queue_path_missing', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item({channel: 'dispatch_queue', to: 'ops/other/x.json', message_id: ''})]}, seats: SEATS, now: NOW});
+  assert.ok(r.problems.some(p => p.code === 'queue_path_missing'));
+});
+
+test('期限已过 → deadline_passed_at_dispatch', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item({deadline: '2026-12-01T09:00:00Z'})]}, seats: SEATS, now: NOW});
+  assert.ok(r.problems.some(p => p.code === 'deadline_passed_at_dispatch'));
+});
+
+test('席位回信但没派单项也没豁免 → seat_reply_unhandled', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item()], seat_replies: [{seat: 'relay_gpt', message_id: '<x@qq.com>'}]},
+    seats: SEATS, now: NOW,
+  });
+  assert.ok(r.problems.some(p => p.code === 'seat_reply_unhandled'));
+});
+
+test('回信被派单项接手或在 not_dispatched 里写明理由 → 通过', () => {
+  const handled = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item()], seat_replies: [{seat: 'doubao', message_id: '<y@qq.com>', handled_by_task_id: 'T-1'}]},
+    seats: SEATS, now: NOW,
+  });
+  assert.deepEqual(handled.problems, []);
+  const exempted = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item()], seat_replies: [{seat: 'relay_gpt', message_id: '<z@qq.com>'}], not_dispatched: [{message_id: '<z@qq.com>', reason: 'GPT 已裁决，无执行面'}]},
+    seats: SEATS, now: NOW,
+  });
+  assert.deepEqual(exempted.problems, []);
+});
+
+test('显式声明本次不需要派单 → 允许为空', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [], dispatch_not_required_reason: '全部为已闭环通知'}, seats: SEATS, now: NOW});
+  assert.deepEqual(r.problems, []);
+});

@@ -132,3 +132,17 @@ owner 2026-11-17 明确要求：每日巡检如果**没收到 GPT 回复的裁�
 - `received=false` 但当天是休息日/无待裁决事项时，仍要写出来，`note` 说明「当日无待裁决项」，不得整段省略。
 - 收件箱读不到（`agent_mail.status` 非 ok）：本段记 `received='unknown'`、`severity='unknown'`，并附失败原因，**不得**默认写成"没收到"。
 - 只报事实与计数，不替 GPT 补裁决、不因缺回信自行推进 `keep_blocked` / `needs_decision` 项。
+
+## 第五段：派单与唤醒（2026-12-01 起，硬要求）
+
+只写「已分流」不算分流。每天必须落一份 `knowledge/results/deep-superagent/dispatch-<YYYY-MM-DD>.json`，并且：
+
+1. 每个派单项必须有 `task_id / seat / deliverable / acceptance / deadline / channel`；
+2. 邮件/共享邮箱通道必须有 `message_id`；队列通道 `to` 必须以 `ops/dispatch/queue/` 开头；
+3. `seat` 必须在 `config/seat-mail-registry.json` 里登记；
+4. 已回信的席位列进 `seat_replies[]`，并用 `handled_by_task_id` 指到某个派单项；接不了的写进 `not_dispatched[]` 并给理由；
+5. 当天执行 `node scripts/check-dispatch-coverage.mjs --date <日期>` 必须 exit 0。
+
+判据来源：`scripts/lib/dispatch-coverage.mjs`；测试 `scripts/tests/dispatch-coverage.test.mjs`；工作流 `.github/workflows/deep-superagent-daily.yml` 的 「Dispatch coverage gate」与「Fail when dispatch coverage has gaps」。
+
+失败表现：存在需要动手的邮件（已收裁决 / 带派单措辞 / 带 decision_id）而派单为 0，或席位回信无人接手时，该日作业判红，日报写 `dispatch_gap`，不得计为已交接。

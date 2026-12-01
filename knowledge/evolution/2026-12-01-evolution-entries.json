@@ -1,0 +1,54 @@
+[
+  {
+    "date": "2026-12-01",
+    "evolution_id": "EVO-20261201-01",
+    "fact": "2026-12-01，Deep 把 126 邮箱 61 封（19 封未读，含 16 条 GPT 裁决）读完后，只做了登记+文档+两推 main，一封也没派给其他席位，却对外宣称「分流完成」。owner 指出：这不是分流，是把 Deep 变成瓶颈，其他 AI 白养。",
+    "lesson": "分流 = 派单，不是归档。每一条需要动手的邮件、每一封席位回信，必须在当天落到某个席位的任务上（task_id + 交付物 + 验收判据 + 期限 + 通道），否则视为未分流。",
+    "checklist": [
+      "跑 node scripts/check-dispatch-coverage.mjs --date <今天>，必须 exit 0",
+      "每个派单项带 task_id/seat/deliverable/acceptance/deadline/channel，邮件通道带 Message-ID",
+      "席位回信必须 handled_by_task_id 指到某个派单项，或写进 not_dispatched 并给理由",
+      "派给谁的依据写 strength 字段，不能只写「按需安排」"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-dispatch-coverage.mjs",
+      "tests": "scripts/tests/dispatch-coverage.test.mjs",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "存在 actionable 邮件但派单为 0 → 作业红，日报里写 dispatch_gap"
+    }
+  },
+  {
+    "date": "2026-12-01",
+    "evolution_id": "EVO-20261201-02",
+    "fact": "2026-11-27 写过 knowledge/evolution/2026-11-27-evolution-entries.json 四条（按时交付、格式一致、边界测试、敏感信息），全是通用模板话，没有任何判据，第二天行为完全没变；owner 反复说「要你写进进化也不写」。",
+    "lesson": "进化条目必须绑定一个可执行检查（命令 + 判据 + 失败表现）。只有形容词、没有检查项的条目不算进化，只能算感想。",
+    "checklist": [
+      "每条进化必须写 enforced_by.checker（脚本路径）与 failure_mode",
+      "没有自动检查的条目，至少写一条可复现的人工核验命令",
+      "每月技能迭代巡检时，先核对上个月进化条目是否真的被执行（看 CI 是否曾红过）"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-dispatch-coverage.mjs",
+      "tests": "scripts/tests/dispatch-coverage.test.mjs",
+      "workflow": "ops/deep-superagent/DAILY-RECEIPT-CONTRACT.md",
+      "failure_mode": "条目无 checker 字段 → 月度巡检标 invalid_evolution_entry"
+    }
+  },
+  {
+    "date": "2026-12-01",
+    "evolution_id": "EVO-20261201-03",
+    "fact": "11-30 发出的唤醒确实有回信（豆包 3 封、WorkBuddy 1 封），但 12-01 之前没有任何一条被转成任务；回信在邮箱里躺了一整天，owner 看到的是「唤醒了没后续」。",
+    "lesson": "唤醒与派单必须同一条链：message_id → task_id → 回执。只发唤醒不建任务，等于没唤醒。",
+    "checklist": [
+      "派单台账里写 seat_replies[]，每条带 handled_by_task_id",
+      "不能接的回信写 not_dispatched[] 并给理由（例如 GPT 已裁决、无执行面）",
+      "第二天日报按 Task ID 汇总回执；未回的进 blocked_evidence_needed"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-dispatch-coverage.mjs",
+      "tests": "scripts/tests/dispatch-coverage.test.mjs",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "seat_reply_unhandled → 作业红"
+    }
+  }
+]
