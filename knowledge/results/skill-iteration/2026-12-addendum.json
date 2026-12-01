@@ -1,0 +1,29 @@
+{
+  "schema": "ltzzz.skill-iteration.addendum.v1",
+  "month": "2026-12",
+  "generated_at_utc": "2026-12-01T09:00:00Z",
+  "parent_report": "knowledge/results/skill-iteration/2026-12.json",
+  "parent_proposal_sha256": "08371b78dca2b65e05e8fae5ba51ac0a391df1ccf54bb8b750c583d61c1b5cde",
+  "status": "awaiting_gpt_decision",
+  "proposals": [
+    {
+      "id": "P4",
+      "title": "把“日报必发 + 失败也要发 + 同日去重”写进 skill 与运行手册",
+      "status_now": "调度侧已有两次发信机会和回执判重，但 skill/references 没有这条硬要求；历史上发信失败只留一条 queued_file，没有 fail 判据，导致连续多日无邮件而无人发现。",
+      "evidence_refs": [
+        "knowledge/results/deep-superagent/daily-merge/send-2026-11-30.json（status=queued_file, egress=queued）",
+        "knowledge/results/seat-mail/run-46537046201.json（count=0，relay 未消费 outbox）",
+        "GitHub run 46329367260（publish-daily-cards 冲突，整步 exit 2）"
+      ],
+      "change": "在 skills/ltzzz-task-execution/SKILL.md 增一条收尾硬约束：任何日跑结束前必须核对 send-<日期>.json=status=sent；未发出即判失败并在回执写明原因。references 增加发信判据与故障回退（两个工作流互为兜底、同日不重发）。",
+      "benefit": "把“有没有发出去”变成可判定的验收项，而不是靠人每天来问。",
+      "risk": "纯文档约束，不改变发送实现；若把 sent 判据写错会误判失败，靠回执字段名固定为 status。",
+      "rollback": "回退该 commit；不影响任何运行时代码。",
+      "changes_behavior": false
+    }
+  ],
+  "writes_to_skills": 0,
+  "merges": 0,
+  "deploys": 0,
+  "note": "未获 GPT 裁决前不改 SKILL.md；P4 与 2026-12 原三条提案一并呈裁决。"
+}
