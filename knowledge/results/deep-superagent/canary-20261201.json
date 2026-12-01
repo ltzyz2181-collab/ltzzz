@@ -1,0 +1,52 @@
+{
+  "schema": "ltzzz.deep-superagent.canary.v1",
+  "task_id": "DEEP-SUPERAGENT-20261201-CANARY-1",
+  "decision_id": "GPT-DEEP-LIVENESS-20261201-01",
+  "generated_at_utc": "2026-12-01T09:15:00Z",
+  "run_id": "46612859507",
+  "run_attempt": "1",
+  "source_commit": "91ebf89dec9673db9303a5fd55e2b95064709a5c",
+  "queue_receipt": "knowledge/results/deep-superagent/queue-46612859507-attempt-1.json",
+  "queue_status": "queue_results_verified",
+  "job_status": "completed_pending_external_acceptance",
+  "submitted": true,
+  "platform_accepted": false,
+  "health": {
+    "target": "https://ltzzz-deep-superagent.ltzyz2181.workers.dev/health",
+    "observed_from": "ops/deploy-receipts/DR-20261118-deep-superagent-liveness.json",
+    "deployed_code_commit": "af53df22c1447c51bd2ec59fb52b8c1d638d8f29",
+    "health_ok": true,
+    "note": "health.ok=true 对应已部署版本 af53df22；canary 运行桥 source_commit 是 91ebf89d。两个 SHA 不同，不合并叙述。"
+  },
+  "outputs": [
+    {
+      "seat": "qianwen",
+      "actual_provider": "aliyun_dashscope",
+      "request_id": "15253b14-8f81-45b5-8103-03f51747c8d2",
+      "sha256": "08c1685c178c6d7880f879091e106236126679afc7eb3f195a08d07f85c01e3f",
+      "excerpt": "本次 canary 由 Deep 队列自动执行并会回写公开回执。"
+    },
+    {
+      "seat": "doubao",
+      "actual_provider": "volcengine_ark",
+      "request_id": "8e3f636a-c9c9-441b-8905-6f94ebb83d89",
+      "sha256": "3b56a71c485a72ee72fe59af848e16bf944cbc600d3c406bc1ecbd68a237cd78",
+      "excerpt": "source_commit=af53df22，health.ok=true"
+    }
+  ],
+  "providers": ["aliyun_dashscope", "volcengine_ark"],
+  "model_calls_reported": 4,
+  "model_calls_note": "worker 报告的 logical model calls；不等于账单或平台验收",
+  "writes_performed": 0,
+  "merges_performed": 0,
+  "deploys_performed": 0,
+  "financial_execution": false,
+  "paid": false,
+  "tx_hash": null,
+  "rollback": "revert canary card commit 91ebf89dec9673db9303a5fd55e2b95064709a5c；不改历史队列回执",
+  "not_verified": [
+    "platform_accepted 未发生：队列终态是 completed_pending_external_acceptance，不等于平台接受",
+    "health 是部署回执里的只读值，不是本次 canary 新发起的线上探测",
+    "模型成本未与官方账单核对"
+  ]
+}
