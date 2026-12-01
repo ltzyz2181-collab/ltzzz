@@ -453,7 +453,31 @@ export function buildSummary({date, now = new Date(), evidence}) {
 
 export function buildEmail(summary) {
   const subject = `[LTZZZ日报] ${summary.date} 完成=${summary.counts.done} 待GPT裁决=${summary.counts.needs_gpt_decision} 阻塞=${summary.counts.blocked}`;
+  // owner 只看结果：邮件开头必须先答「做了什么 / 等谁裁决 / 下一步」，
+  // 明细四段保留在下面，不替代白话段，也不把“已判定”写成“已完成”。
+  const gptCount = (summary.needs_gpt_decision || []).length;
+  const ownerCount = (summary.needs_owner_decision || []).length;
+  const gptIds = (summary.needs_gpt_decision || []).slice(0, 3).map((item) => item.task_id).filter(Boolean);
+  const ownerIds = (summary.needs_owner_decision || []).slice(0, 3).map((item) => item.task_id).filter(Boolean);
+  const mail = summary.mail || {};
+  const head = [
+    '【做了什么】',
+    `1. 今日 Deep 终态回执 ${summary.counts?.done ?? 'unknown'} 条；派单卡 ${summary.dispatch?.card_count ?? 'unknown'} 张。`,
+    `2. 邮件摄入：Gmail=${mail.gmail_status ?? 'unknown'}，QQ=${mail.qq_status ?? 'unknown'}，Agent Mail=${mail.agent_mail_status ?? 'unknown'}。`,
+    '3. 本封日报由 Deep 专用信箱 qwe2181@126.com 自动发出（126 SMTP，已抄送共享信箱）。',
+    '【等你裁决】',
+    `- GPT：${gptCount} 条${gptIds.length ? '（' + gptIds.join('、') + '）' : ''}`,
+    `- Owner：${ownerCount} 条${ownerIds.length ? '（' + ownerIds.join('、') + '）' : ''}`,
+    '- 资金/退款终态/签名/私钥/钱包（含五签 Safe）/凭据仍只走 GPT 决策席，本邮件不代办。',
+    '【下一步】',
+    summary.counts?.todo_over_24h
+      ? `- 先消费已回未读裁决 ${summary.counts.todo_consume_gate ?? 'unknown'} 条，再处理超 24h 待回 ${summary.counts.todo_over_24h} 条。`
+      : '- 无超 24h 待回；按今日待办顺序继续分流与派单。',
+    '- 其余明细见下方四段；未完成的事项不会写成已完成。',
+    '',
+  ];
   const lines = [
+    ...head,
     `LTZZZ 每日合并 ${summary.date}（UTC）`,
     '',
     '一、今天完成了什么',

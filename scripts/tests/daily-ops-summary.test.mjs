@@ -102,6 +102,9 @@ test('每日合并只汇总公开回执并生成三段式邮件', () => {
   assert.match(summary.email.body, /qq=ok/);
   assert.match(summary.email.subject, /完成=2/);
   assert.match(summary.email.subject, /待GPT裁决=1/);
+  assert.match(summary.email.body, /【做了什么】/);
+  assert.match(summary.email.body, /【等你裁决】/);
+  assert.match(summary.email.body, /【下一步】/);
   assert.match(summary.email.body, /一、今天完成了什么/);
   assert.match(summary.email.body, /三、需要 GPT 裁决/);
   assert.match(summary.email.body, /四、下一步/);
