@@ -1,0 +1,62 @@
+name: Dispatch Receipt Check
+
+# 确定性检查：谁做了、谁没做、谁只被自己的派单邮件回流。
+# 不调模型、不发邮件、不改派单台账；只把四态回执写回 main。
+on:
+  schedule:
+    - cron: '0 0 * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: dispatch-receipt-check
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run receipt checker tests
+        run: node --test scripts/tests/dispatch-receipts.test.mjs
+
+      - name: Check yesterday and today (Asia/Shanghai)
+        id: check
+        shell: bash
+        run: |
+          set -u
+          TODAY=$(TZ=Asia/Shanghai date +%F)
+          YESTERDAY=$(TZ=Asia/Shanghai date -d 'yesterday' +%F)
+          status=0
+          for day in "$YESTERDAY" "$TODAY"; do
+            echo "== checking $day =="
+            node scripts/check-dispatch-receipts.mjs --date "$day" || status=$?
+          done
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Commit receipt state
+        shell: bash
+        run: |
+          git config user.name "ltzzz-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add knowledge/results/deep-superagent/dispatch-receipts-*.json
+          if git diff --cached --quiet; then
+            echo "no receipt changes"
+          else
+            git commit -m "chore(dispatch-receipts): update receipt state [skip ci]"
+            git push
+          fi
+
+      - name: Fail on overdue
+        if: steps.check.outputs.exit_code != '0'
+        run: |
+          echo "overdue dispatch receipts detected; see dispatch-receipts-*.json"
+          exit 1
