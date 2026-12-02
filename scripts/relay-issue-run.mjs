@@ -36,11 +36,116 @@ export function extractPrompt(body, {maxChars = MAX_PROMPT_CHARS} = {}) {
   return {prompt: capped, truncated: capped.length < text.length, chars: capped.length};
 }
 
-export function buildPromptFile(issue, {seat, maxChars = MAX_PROMPT_CHARS} = {}) {
+// 中转席位可在 Issue 正文写一行 `files: path/a.mjs, path/b.md`，由工作流把
+// git 已追踪的仓库文件内联进 prompt。安全限制硬编码，不靠提示词。
+export const FILES_LINE_RE = /^\s*files:\s*(.+?)\s*$/gim;
+export const ALLOWED_PREFIXES = Object.freeze(['scripts/', 'docs/', 'config/', 'knowledge/results/', 'ops/']);
+export const DENY_PATTERNS = Object.freeze([
+  /(^|\/)\.env(\.|$|\/)/i,
+  /(^|\/)secrets(\/|$)/i,
+  /\.key$/i,
+  /\.pem$/i,
+  /\.p12$/i,
+  /(^|\/)credentials(\/|$)/i,
+  /(^|\/)wallet(\/|$)/i,
+  /\.secrets-local/i,
+  /(^|\/)\.git(\/|$)/i,
+  /(^|\/)id_rsa/i,
+  /token/i,
+]);
+export const MAX_FILE_BYTES = 20 * 1024;
+export const MAX_TOTAL_BYTES = 60 * 1024;
+const TRUNCATED_MARK = '\n[TRUNCATED]\n';
+
+export function parseFileDeclarations(body) {
+  const text = String(body ?? '');
+  const paths = [];
+  for (const match of text.matchAll(FILES_LINE_RE)) {
+    for (const part of match[1].split(',')) {
+      const value = part.trim();
+      if (value && !paths.includes(value)) paths.push(value);
+    }
+  }
+  return paths;
+}
+
+function fileSkipReason(rel) {
+  if (!rel) return 'empty';
+  if (rel.includes('\0')) return 'invalid_path';
+  if (path.posix.isAbsolute(rel) || /^[A-Za-z]:[\\/]/.test(rel) || rel.startsWith('\\')) return 'absolute_path';
+  const parts = rel.replace(/\\/g, '/').split('/');
+  if (parts.includes('..')) return 'path_traversal';
+  // 黑名单先于白名单：.env / wallet / token 类路径即使落在允许前缀下也必须拒绝。
+  if (DENY_PATTERNS.some(re => re.test(rel))) return 'blacklist';
+  if (!ALLOWED_PREFIXES.some(prefix => rel.startsWith(prefix))) return 'prefix_not_allowed';
+  return null;
+}
+
+function isGitTracked(root, rel) {
+  const result = spawnSync('git', ['-C', root, 'ls-files', '--error-unmatch', '--', rel], {encoding: 'utf8'});
+  return result.status === 0;
+}
+
+// 返回 {blocks, files_included, files_skipped, bytes}；不把内容放进 evidence。
+export function loadDeclaredFiles(body, {root = process.cwd(), isTracked = null, readFile = null} = {}) {
+  const tracked = isTracked || ((rel) => isGitTracked(root, rel));
+  const reader = readFile || ((file) => fs.readFileSync(file));
+  const included = [];
+  const skipped = [];
+  const blocks = [];
+  let total = 0;
+  for (const rel of parseFileDeclarations(body)) {
+    const reason = fileSkipReason(rel);
+    if (reason) {
+      skipped.push({path: rel, reason});
+      continue;
+    }
+    const abs = path.resolve(root, rel);
+    if (abs !== path.resolve(root) && !abs.startsWith(path.resolve(root) + path.sep)) {
+      skipped.push({path: rel, reason: 'path_traversal'});
+      continue;
+    }
+    let stat;
+    try { stat = fs.lstatSync(abs); } catch { skipped.push({path: rel, reason: 'not_found'}); continue; }
+    if (stat.isSymbolicLink()) { skipped.push({path: rel, reason: 'symlink'}); continue; }
+    if (!stat.isFile()) { skipped.push({path: rel, reason: 'not_a_file'}); continue; }
+    if (!tracked(rel)) { skipped.push({path: rel, reason: 'untracked'}); continue; }
+    let bytes;
+    try { bytes = reader(abs); } catch { skipped.push({path: rel, reason: 'read_failed'}); continue; }
+    let buffer = Buffer.isBuffer(bytes) ? bytes : Buffer.from(String(bytes), 'utf8');
+    let truncated = false;
+    if (buffer.length > MAX_FILE_BYTES) {
+      buffer = buffer.subarray(0, MAX_FILE_BYTES);
+      truncated = true;
+    }
+    const remaining = MAX_TOTAL_BYTES - total;
+    if (remaining <= 0) {
+      skipped.push({path: rel, reason: 'total_size_limit'});
+      continue;
+    }
+    if (buffer.length > remaining) {
+      buffer = buffer.subarray(0, remaining);
+      truncated = true;
+    }
+    total += buffer.length;
+    const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
+    const text = buffer.toString('utf8');
+    included.push({path: rel, sha256, bytes: buffer.length, truncated});
+    blocks.push(
+      '--- FILE: ' + rel + ' (sha256:' + sha256 + ' bytes:' + buffer.length + (truncated ? ' truncated' : '') + ') ---\n' +
+      text + (truncated ? TRUNCATED_MARK : '\n') +
+      '--- END FILE ---'
+    );
+  }
+  return {blocks, files_included: included, files_skipped: skipped, bytes: total};
+}
+
+export function buildPromptFile(issue, {seat, maxChars = MAX_PROMPT_CHARS, root = process.cwd(), isTracked = null, readFile = null, loadFiles = true} = {}) {
   const {prompt, truncated, chars} = extractPrompt(issue?.body, {maxChars});
   if (!prompt) return {error: 'relay_issue_body_empty'};
   const route = SEAT_MODELS[seat];
   if (!route) return {error: 'relay_issue_seat_unknown'};
+  const files = loadFiles ? loadDeclaredFiles(issue?.body, {root, isTracked, readFile}) : {blocks: [], files_included: [], files_skipped: [], bytes: 0};
   const header = [
     '你是 LTZZZ 的中转 ' + (seat === 'relay_gpt' ? 'GPT 席（口径与边界裁决，非资金）' : 'Claude 席（长上下文结构性复核）') + '。',
     '本请求来自 Issue #' + issue.number + '，请求方席位由卡片声明；你只做文本判断，不改文件、不派单、不宣称已执行。',
@@ -49,9 +154,13 @@ export function buildPromptFile(issue, {seat, maxChars = MAX_PROMPT_CHARS} = {})
     '',
     '=== 请求正文 ===',
     prompt,
+    files.blocks.length ? '\n=== 仓库文件上下文（只读内联；未列出即未提供） ===' : '',
+    files.blocks.join('\n\n'),
+    files.files_skipped.length ? '\n（以下文件未内联：' + files.files_skipped.map(item => item.path + '（' + item.reason + '）').join('；') + '）' : '',
   ].filter(Boolean).join('\n');
-  return {header, route, truncated, chars};
+  return {header, route, truncated, chars, files_included: files.files_included, files_skipped: files.files_skipped, files_bytes: files.bytes};
 }
+
 
 // relay-seat.mjs 用 pretty JSON 打印，整段解析；退化时才取最后一行，避免把 "}" 当成结果。
 export function parseRelayOutput(raw) {
@@ -91,7 +200,7 @@ export async function main({env = process.env, cwd = process.cwd()} = {}) {
     await gh.comment(issueNumber, '[relay-skipped] reason=seat_label_missing 需要 seat:relay_gpt 或 seat:relay_claude 标签');
     return {ok: false, error: 'seat_label_missing'};
   }
-  const built = buildPromptFile(issue, {seat});
+  const built = buildPromptFile(issue, {seat, root: cwd});
   if (built.error) {
     await gh.comment(issueNumber, '[relay-skipped] reason=' + built.error);
     return {ok: false, error: built.error};
@@ -110,18 +219,58 @@ export async function main({env = process.env, cwd = process.cwd()} = {}) {
     call?.ok ? call.reply_text : ('[relay-failed] ' + (call?.http_error || call?.failure || call?.error || 'unparseable_output') + ' sent_http_request=' + (call?.sent_http_request ?? 'unknown')),
     '',
     '本结论由中转席位产出，属受限判断记录，不等同 GPT 裁决或 owner 授权；资金/退款终态/签名/私钥/钱包事项已排除。',
+    '',
+    '[relay-files] included=' + built.files_included.length + ' skipped=' + built.files_skipped.length + ' bytes=' + built.files_bytes,
+    JSON.stringify({included: built.files_included, skipped: built.files_skipped}),
   ];
   await gh.comment(issueNumber, lines.join('\n'));
-  return {ok: Boolean(call?.ok), seat, model, issueNumber, cost_usd: call?.cost_usd ?? null, evidence: call?.evidence || null};
+  return {
+    ok: Boolean(call?.ok),
+    seat,
+    model,
+    issueNumber,
+    cost_usd: call?.cost_usd ?? null,
+    evidence: call?.evidence || null,
+    files_included: built.files_included,
+    files_skipped: built.files_skipped,
+    files_bytes: built.files_bytes,
+  };
 }
 
 const invokedDirectly = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (invokedDirectly) {
-  main().then((out) => {
-    process.stdout.write(JSON.stringify({schema: SCHEMA, ...out}) + '\n');
-    if (!out.ok) process.exitCode = 1;
-  }).catch((error) => {
-    process.stdout.write(JSON.stringify({schema: SCHEMA, ok: false, error: String(error?.message || error)}) + '\n');
-    process.exitCode = 1;
-  });
+  const argv = process.argv.slice(2);
+  if (argv.includes('--print-prompt')) {
+    // 试运模式：只构建并统计 prompt，不联网、不调模型、不计费。
+    const valueOf = (name, fallback) => {
+      const index = argv.indexOf(name);
+      return index >= 0 && argv[index + 1] ? argv[index + 1] : fallback;
+    };
+    const bodyFile = valueOf('--body-file', process.env.RELAY_ISSUE_BODY_FILE || null);
+    const body = bodyFile ? fs.readFileSync(path.resolve(bodyFile), 'utf8') : (process.env.RELAY_ISSUE_BODY || '');
+    const seat = valueOf('--seat', 'relay_claude');
+    const issue = {number: Number(valueOf('--issue', 0)), body};
+    const built = buildPromptFile(issue, {seat, root: process.cwd()});
+    process.stdout.write(JSON.stringify({
+      schema: SCHEMA,
+      mode: 'print_prompt',
+      ok: !built.error,
+      error: built.error || null,
+      seat,
+      chars: built.header ? built.header.length : 0,
+      files_included: built.files_included || [],
+      files_skipped: built.files_skipped || [],
+      files_bytes: built.files_bytes ?? 0,
+      model_called: false,
+    }) + '\n');
+    if (built.error) process.exitCode = 1;
+  } else {
+    main().then((out) => {
+      process.stdout.write(JSON.stringify({schema: SCHEMA, ...out}) + '\n');
+      if (!out.ok) process.exitCode = 1;
+    }).catch((error) => {
+      process.stdout.write(JSON.stringify({schema: SCHEMA, ok: false, error: String(error?.message || error)}) + '\n');
+      process.exitCode = 1;
+    });
+  }
 }
