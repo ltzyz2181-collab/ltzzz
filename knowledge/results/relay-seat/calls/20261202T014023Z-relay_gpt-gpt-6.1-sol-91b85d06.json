@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-02T01:40:23.069Z",
+  "requested_at": "2026-12-02T01:39:51.430Z",
+  "responded_at": "2026-12-02T01:40:23.069Z",
+  "request_id": "20261202013951806664118FMaQ8QP7",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_gpt",
+  "purpose": "adjudication",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "gpt-6.1-sol",
+  "model_served": "gpt-6.1-sol",
+  "model_tier": "gpt",
+  "model_class": "gpt",
+  "routing": {
+    "requested_model": "gpt-6.1-sol",
+    "served_model": "gpt-6.1-sol",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 900,
+  "batch": false,
+  "prompt": {
+    "chars": 6362,
+    "estimated_input_tokens": 1785,
+    "sha256": "91b85d0653adf4be14d6426a7a0115b29c79f23f0f122247bc204908271f028d"
+  },
+  "http": 200,
+  "duration_ms": 31638,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 1591,
+    "prompt_tokens_billed": 1591,
+    "usage_source": "reported",
+    "completion_tokens": 1520,
+    "total_tokens": 3111
+  },
+  "cost_usd": 0.014547,
+  "balance_before_usd": 12.385171,
+  "balance_after_usd": 12.370624,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 31638,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 2247,
+    "preview": "【结论】\n\n针对 Issue #766、原 Task ID `LTZZZ-DECISION-REGISTRY-AUDIT-20261201`，仅依据所附 17 条摘要进行只读审计，不作裁决。未读取 registry.jsonl 原文件、邮件原件或外部证据。\n\n摘要中未发现重复 `decision_id`；共同字段名均有",
+    "text": "【结论】\n\n针对 Issue #766、原 Task ID `LTZZZ-DECISION-REGISTRY-AUDIT-20261201`，仅依据所附 17 条摘要进行只读审计，不作裁决。未读取 registry.jsonl 原文件、邮件原件或外部证据。\n\n摘要中未发现重复 `decision_id`；共同字段名均有列出，但完整字段值、零资金声明及证据可回读性无法核实，均为 unavailable。不能据此认定登记簿完整、证据充分或通过审计。\n\n【逐条】\n\n1. **重复、缺字段及日期**\n   - 17 个可见 `decision_id` 互不重复；原文件是否存在其他记录或重复项：unavailable。\n   - 全部摘要均列出 `seq、decision_id、task_id、seat、from_status、to_status、at、evidence、note、amount_usd、paid、financial_execution`。这只能证明摘要声明存在这些键，不能证明其值完整、有效。\n   - `gpt-2026-11-28-authority-structure` 的键清单未列 `funds_related`，其余 16 条均列出。是否属于必填字段：unavailable，不能直接判定为必填字段缺失。\n   - 4 条可见完整 `at`：`GPT-EXEC-BLOCKERS-20261201-01`、`GPT-LINEAR-ACCESS-20261201-01`、`GPT-RELAY-SEATS-20261201-01`、`GPT-ANS-P1-01-20261201-01`；均显示完整 UTC 时间戳。\n   - 其余 13 条的 `at` 值被截断或未展示，完整日期为 unavailable；不能将摘要截断认定为原记录日期缺失。ID 中的日期不能替代 `at`。\n   - 可见片段中 17 条均为 `seq:1`。这不是重复 `decision_id` 的证据；是否符合序号规则，需依据未提供的编号规范核对。\n\n2. **零资金字段声明**\n   - 17 条键清单均包含 `amount_usd、paid、financial_execution`。\n   - 摘要未展示这三个字段的实际值。所要求的零资金取值、`paid=false`、`financial_execution=false` 是否明确写入：17 条均为 unavailable。\n   - 字段名存在不足以证明零资金约束已满足；`funds_related` 也不能替代上述字段的取值核验。\n\n3. **证据可回读性**\n   - 17 条均列出 `evidence` 键，但没有展示完整证据引用。\n   - `GPT-ANS-P1-01-20261201-01` 可见 `message-id:<C` 前缀，引用已截断，无法定位或回读。\n   - 其余 16 条未展示可用的完整 Message-ID、链接或 run id，证据类型、完整性及可回读性均为 unavailable。\n   - 未见足够内容判断原证据是否包含占位符或纯文字断言；不能把“未展示”直接判为“原记录无证据”。若实际内容仅为占位符或文字断言，仍属于证据缺口，不能计为可回读引用。\n\n【缺口清单】\n\n- **完整记录缺口：**缺少 17 条完整记录，无法验证字段实际值、数据类型、空值及原始 JSONL 有效性。\n- **字段规范缺口：**未提供必填字段、`funds_related` 适用范围及 `seq` 编号规则，无法判断相关差异是否违规。\n- **日期缺口：**13 条完整 `at` unavailable；首条 ID 日期与可见 `at` 日期前缀不同，但没有日期语义规则，不能据此判错。\n- **零资金声明缺口：**17 条相关字段实际取值 unavailable。\n- **证据缺口：**17 条完整可定位引用 unavailable；其中 1 条仅有被截断的 Message-ID 前缀。证据是否支持对应记录内容同样 unavailable。\n- **边界依据缺口：**未提供各条 `note`、完整裁决内容及既有保留家族定义，无法逐条确认授权范围或归属。\n\n【边界清单】\n\n以下仅列审计所用的边界分类，不构成新授权、派单或裁决；记录标题本身不能证明工程执行已获授权。\n\n| 普通工程可直接推进 | 必须上抛 GPT 保留家族 |\n|---|---|\n| 在既有授权内，只读核对字段、日期、重复项及序号一致性 | 新设、变更或解释裁决效力、席位权限、授权链及保留家族范围 |\n| 在既有访问权限内，核对完整 Message-ID、链接、run id 是否可定位、可回读 | 以占位符或纯文字断言替代证据，并据此认可裁决或完成状态 |\n| 列出缺口、标记 unavailable、整理待核对事项 | 将缺失或截断的信息认定为已核验，或据此变更治理终态 |\n| 在明确授权范围内处理普通代码、配置及测试问题；本次仅作文本分类 | 涉及资金、退款终态、签名、私钥或钱包的请求；本席仅标记边界，不处理、不授权 |\n| 依据现有明确规则检查工程记录是否一致 | 扩大应用权限、改变安全边界、授予部署权限或豁免既有治理要求 |\n\n上抛标记不等于 GPT 已批准，也不构成本席可执行上述事项的依据。"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
