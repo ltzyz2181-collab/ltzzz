@@ -1,16 +1,16 @@
 {
   "schema": "ltzzz.deep.dispatch-status.v1",
   "date": "2026-12-01",
-  "generated_at_utc": "2026-12-02T01:26:53.034Z",
+  "generated_at_utc": "2026-12-02T01:30:19.984Z",
   "source_intake": {
     "file": "knowledge/results/deep-superagent/mail-intake/latest.json",
     "at": "2026-12-01T16:13:00.583Z"
   },
   "summary": {
-    "dispatched": 12,
+    "dispatched": 13,
     "acknowledged": 0,
-    "no_reply": 12,
-    "note": "intake 里能匹配到 task_id 的条目，全部是本席自己发出的派单邮件回流（self-echo），没有任何一封是席位回执。"
+    "no_reply": 13,
+    "note": "intake 里能匹配 task_id 的条目，全部是本席自己发出的派单邮件回流（self-echo），没有任何一封是席位回执。"
   },
   "items": {
     "LTZZZ-MAILEGRESS-REVERIFY-20261201": {
@@ -168,12 +168,25 @@
       "ack_state": "no_reply",
       "next_check": "2026-12-02T00:00:00Z",
       "escalate_if_silent": "2026-12-02T12:00:00Z 后改派 + 邮件叫醒 + 记 blocked_evidence_needed"
+    },
+    "LTZZZ-DISPATCH-RECEIPT-CHECKER-20261201": {
+      "seat": "desktop_claude",
+      "channel": "shared_mailbox",
+      "to": "306122054@qq.com",
+      "message_id": "<179617501074.339.4370101403172404341@126.com>",
+      "deadline": "2026-12-02T12:00:00Z",
+      "status": "sent_pending_reply",
+      "self_echo_in_intake": 0,
+      "reply_candidates": 0,
+      "ack_state": "no_reply",
+      "next_check": "2026-12-02T00:00:00Z",
+      "escalate_if_silent": "2026-12-02T12:00:00Z 后改派 + 邮件叫醒 + 记 blocked_evidence_needed"
     }
   },
-  "defect": "派单只有 deadline，没有中途 ack 检查；且自产派单邮件会被 intake 当回待办，导致“谁做了谁没做”看不出来。",
+  "defect": "派单只有 deadline，没有中途 ack 检查；且自产派单邮件会被 intake 当回待办，导致“谁做了谁没做”看不出来。已派 LTZZZ-DISPATCH-RECEIPT-CHECKER-20261201 把它做成确定性检查器。",
   "next_actions": [
-    "2026-12-02 00:00Z：按 task_id 扫一遍回信，有回执的登记进 seat_replies",
-    "2026-12-02 12:00Z：到期未回 -> 改派 + 邮件叫醒 + 记 blocked_evidence_needed",
-    "每次巡检把 dispatch-status 与 intake 对账，不再用 self-echo 充当回执"
+    "LTZZZ-DISPATCH-RECEIPT-CHECKER-20261201 交付后，由 workflow 在 00:00Z/12:00Z 自动扫描并提交结果",
+    "到期未回 -> 改派 + 邮件叫醒 + 记 blocked_evidence_needed",
+    "每次巡检只读检查器产出，不靠模型记忆"
   ]
 }
