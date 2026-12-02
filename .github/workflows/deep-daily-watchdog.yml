@@ -1,0 +1,52 @@
+name: Deep daily watchdog (catch-up only)
+
+# 兜底，不是第二主触发源。
+# GitHub schedule 会丢触发（11-30 就发生过主工作流没跑、靠人手动补）。
+# 每天 10:00 Asia/Shanghai 检查当天 UTC 是否已有成功的 deep-superagent-daily.yml run；
+# 已有则跳过，没有才补跑一次。concurrency 防止重复补跑。
+
+on:
+  schedule:
+    - cron: '0 2 * * *'   # 10:00 Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: ltzzz-deep-daily-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check today's deep-superagent-daily run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TODAY="$(date -u +%F)"
+          echo "UTC date: $TODAY"
+          RUNS="$(gh run list --repo "$GITHUB_REPOSITORY" \
+            --workflow deep-superagent-daily.yml --limit 100 \
+            --json conclusion,status,createdAt,event,url)"
+          SUCCESSES="$(printf '%s' "$RUNS" | jq --arg d "$TODAY" \
+            '[.[] | select((.createdAt | startswith($d)) and .conclusion == "success")] | length')"
+          ACTIVE="$(printf '%s' "$RUNS" | jq --arg d "$TODAY" \
+            '[.[] | . as $r | select(($r.createdAt | startswith($d)) and ((["in_progress","queued","requested","waiting","pending"] | index($r.status)) != null))] | length')"
+          echo "successful runs today: $SUCCESSES"
+          echo "active runs today: $ACTIVE"
+          if [ "$SUCCESSES" -gt 0 ]; then
+            echo "skip: deep-superagent-daily.yml already succeeded today (UTC $TODAY)"
+            exit 0
+          fi
+          if [ "$ACTIVE" -gt 0 ]; then
+            echo "skip: a deep-superagent-daily.yml run is already active today (UTC $TODAY)"
+            exit 0
+          fi
+          echo "missing: no successful deep-superagent-daily.yml run for UTC $TODAY; dispatching catch-up"
+          gh workflow run deep-superagent-daily.yml --ref main
+          echo "dispatched deep-superagent-daily.yml on main"

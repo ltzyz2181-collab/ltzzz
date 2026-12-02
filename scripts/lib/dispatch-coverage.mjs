@@ -19,6 +19,26 @@ export const REQUIRED_ITEM_FIELDS = Object.freeze(['task_id','seat','deliverable
 const MAIL_CHANNELS = new Set(['agent_mail','shared_mailbox','own_mailbox']);
 const MESSAGE_ID_RE = /^<[^<>@\s]+@[^<>\s]+>$/;
 
+// 派单闸 2026-12-01 才上线。拿它去判更早的日期属于「用新闸判旧账」：
+// 那些日期本来就没有 dispatch-<date>.json，硬判会把没要求派单的历史日期误报成缺口。
+// 所以生效日之前的日期只能报 not_measured，既不能说「已通过」，也不能判红。
+export const GATE_EFFECTIVE_FROM = '2026-12-01';
+
+// 返回 {measured, reason}。R1-R6 判据不在这里，只决定本次是否值得判。
+//   date 合法且 >= 生效日 → {measured:true, reason:null}
+//   date 合法但 < 生效日 → {measured:false, reason:'before_gate_effective_from'}
+//   date 非法          → {measured:false, reason:'date_invalid'}
+export function gateStatus(date) {
+  const value = String(date ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return {measured: false, reason: 'date_invalid'};
+  const ms = Date.parse(value + 'T00:00:00Z');
+  if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== value) {
+    return {measured: false, reason: 'date_invalid'};
+  }
+  if (value < GATE_EFFECTIVE_FROM) return {measured: false, reason: 'before_gate_effective_from'};
+  return {measured: true, reason: null};
+}
+
 // “需要动手”的邮件才逼出派单：已收到裁决、带派单措辞、或带 decision_id。
 // 纯营销/系统通知堆在 open_items 里不构成“必须派单”的理由，否则每天都会红。
 export function isActionable(item) {
