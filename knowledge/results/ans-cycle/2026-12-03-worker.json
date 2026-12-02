@@ -1,0 +1,14 @@
+{
+  "finding": "syncDailyBoard 在 syncFailedSeat 阻塞后继续循环时，generation_unknown_no_repurchase 状态不会被同步到远端失败，导致 hasUnverifiedBoard 始终为 true，任务永远卡死。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "workers/pulse-worker/tasks.js"
+  ],
+  "minimal_patch": "修改 scripts/lib/daily-task-board.mjs 的 syncDailyBoard 循环，在 seat.status === 'generation_unknown_no_repurchase' 时尝试恢复不可变 artifact；若仍无法恢复，则生成 synthetic unknown 证据（路径：knowledge/results/daily-board/artifacts/<date>-<agent>-unknown-<hash>.json）并调用 syncFailedSeat 将该状态通过 fail_task 传至远端。validateArtifact 必须允许 unknown- 前缀路径，避免补丁自身触发校验失败。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "node --test scripts/tests/reflection-harness.test.mjs"
+  ],
+  "remaining_blocker": "未实际执行上述节点检查与测试；unknown 证据需下一轮 sync 才能完成远端失败闭环；需确认 fail_task 在远端任务状态仍为 claimed 时方可生效。"
+}
