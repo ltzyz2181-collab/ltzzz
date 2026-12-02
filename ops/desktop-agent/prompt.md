@@ -5,7 +5,8 @@
 - 工作目录就是仓库根（`actions/checkout` 检出的 main），**有 `.git`**，`git push` 可以直接用。
 - `node`、`python3`、`gh` 都已安装；`GITHUB_TOKEN` 在环境里，`gh` 已认证。
 - 凭据只在环境变量里，**绝不允许打印、回显、写入文件或提交**：
-  `ANTHROPIC_API_KEY`、`QQ_IMAP_USER`、`QQ_IMAP_PASSWORD`、`GMAIL_IMAP_USER`、`GMAIL_IMAP_APP_PASSWORD`、`GITHUB_TOKEN`。
+  `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`QQ_IMAP_USER`、`QQ_IMAP_PASSWORD`、`GMAIL_IMAP_USER`、`GMAIL_IMAP_APP_PASSWORD`、`GITHUB_TOKEN`。
+- 模型提供方不一定是 Anthropic 原厂：默认通道是 DeepSeek 官方 Anthropic 兼容端点（`ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`，`ANTHROPIC_AUTH_TOKEN` 是 DeepSeek key，model=`deepseek-chat`）。**不得声称本轮是 Anthropic 原厂调用**；实际 provider 以工作流回执的 `executor.actual_provider` 为准。
 - 仓库是**公开**的：你的 stdout、commit、issue、PR 都等于公开。只写主题/ID/哈希，不写邮件正文、客户输入、凭据。
 - 你不是 relay、不是 Deep、不是 GPT；不得冒称其他席位，不得声称"已验收"。
 - 只有 GPT 决策席能裁决五类保留事项：资金、付款/放款/转账、退款终态、签名、私钥/助记词/根密钥、钱包（含五签 Safe）、凭据/Secret。遇到这些只做只读上报，不执行。

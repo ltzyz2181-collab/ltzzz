@@ -7,6 +7,10 @@ name: Desktop Claude daily inspection (cloud)
 # 幂等：每个上海日期最多一次成功模型调用（knowledge/results/desktop-agent/<date>.json
 # 已 success 就跳过）。第二个 cron 只在当天还没有成功回执时补跑。
 # 邮件：席位不持 SMTP 凭据，发信降级进 mail:send 队列，由 seat-mail relay 发出。
+# 模型通道（owner 2026-12-02 授权改走已充值通道）：默认 DeepSeek 官方 Anthropic 兼容端点
+# （ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic，ANTHROPIC_AUTH_TOKEN=secrets.DEEPSEEK_API_KEY，
+# model=deepseek-chat）；原厂 Anthropic 通道保留为 dispatch 选项，余额问题解决前不可用。
+# 因此回执里的 actual_provider 必须记 deepseek，不能写成 Anthropic 原厂调用。
 
 on:
   schedule:
@@ -18,6 +22,13 @@ on:
         description: '忽略当日成功回执再跑一次（会产生额外模型费用）'
         type: boolean
         default: false
+      channel:
+        description: '模型通道：deepseek=已充值 DeepSeek Anthropic 兼容端点；anthropic=原厂（余额不足）'
+        type: choice
+        options:
+          - deepseek
+          - anthropic
+        default: deepseek
   pull_request:
     paths:
       - 'ops/desktop-agent/**'
@@ -61,7 +72,8 @@ jobs:
     env:
       TZ: Asia/Shanghai
       CI: 'true'
-      ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+      # owner 2026-12-02 授权：改走已充值通道。默认 deepseek；schedule 事件没有 inputs 时也落到 deepseek。
+      DESKTOP_AGENT_CHANNEL: ${{ inputs.channel || 'deepseek' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -100,8 +112,10 @@ jobs:
         id: agent
         if: steps.guard.outputs.skip != 'true'
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          CHANNEL: ${{ env.DESKTOP_AGENT_CHANNEL }}
+          ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          ANTHROPIC_MODEL_OVERRIDE: ${{ vars.ANTHROPIC_MODEL }}
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
           QQ_IMAP_USER: ${{ secrets.QQ_IMAP_USER }}
@@ -110,8 +124,41 @@ jobs:
           GMAIL_IMAP_APP_PASSWORD: ${{ secrets.GMAIL_IMAP_APP_PASSWORD }}
         run: |
           set +e
-          MODEL_ARG=""
-          if [ -n "${ANTHROPIC_MODEL:-}" ]; then MODEL_ARG="--model $ANTHROPIC_MODEL"; fi
+          MODEL="${ANTHROPIC_MODEL_OVERRIDE:-}"
+          if [ "$CHANNEL" = "deepseek" ]; then
+            # DeepSeek 官方 Anthropic 兼容端点：Claude Code CLI 原样使用，只是上游提供方变成 DeepSeek。
+            # 文档依据 docs/2026-11-14-三通道接入与LTZZZ职能重排提案.md §1.2（实测 exit 0）。
+            if [ -z "${DEEPSEEK_KEY:-}" ]; then
+              echo "::error::DEEPSEEK_API_KEY 未配置，无法走已充值通道"
+              exit 1
+            fi
+            export ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"
+            export ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_KEY"
+            export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+            MODEL="${MODEL:-deepseek-chat}"
+            export ANTHROPIC_SMALL_FAST_MODEL="$MODEL"
+            unset ANTHROPIC_API_KEY
+            PROVIDER=deepseek
+          elif [ "$CHANNEL" = "anthropic" ]; then
+            if [ -z "${ANTHROPIC_KEY:-}" ]; then
+              echo "::error::ANTHROPIC_API_KEY 未配置"
+              exit 1
+            fi
+            export ANTHROPIC_API_KEY="$ANTHROPIC_KEY"
+            PROVIDER=anthropic
+          else
+            echo "::error::未知模型通道 $CHANNEL"
+            exit 1
+          fi
+          if [ -n "$MODEL" ]; then
+            export ANTHROPIC_MODEL="$MODEL"
+            MODEL_ARG="--model $MODEL"
+          else
+            MODEL_ARG=""
+          fi
+          echo "model=${MODEL:-cli_default}" >> "$GITHUB_OUTPUT"
+          echo "provider=$PROVIDER" >> "$GITHUB_OUTPUT"
+          echo "::notice::model channel=$CHANNEL provider=$PROVIDER model=${MODEL:-cli_default}"
           # shellcheck disable=SC2086
           claude -p "执行系统提示里的桌面巡检步骤 1-7，最后按第 7 节结构输出中文报告。" \
             --append-system-prompt-file ops/desktop-agent/prompt.md \
@@ -143,7 +190,8 @@ jobs:
             --run-id "${{ github.run_id }}" \
             --run-attempt "${{ github.run_attempt }}" \
             --main-sha "${{ steps.guard.outputs.main_sha }}" \
-            --model "${ANTHROPIC_MODEL:-cli_default}" \
+            --model "${{ steps.agent.outputs.model || 'cli_default' }}" \
+            --provider "${{ steps.agent.outputs.provider || 'unknown' }}" \
             --workflow "${{ github.workflow }}" \
             --started-at "${{ steps.guard.outputs.started_at }}" \
             --finished-at "${{ steps.agent.outputs.finished_at || '' }}" \
@@ -170,6 +218,8 @@ jobs:
             echo "- date: ${{ steps.guard.outputs.date }}"
             echo "- skipped: ${{ steps.guard.outputs.skip }}"
             echo "- exit_code: ${{ steps.agent.outputs.exit_code }}"
+            echo "- channel: ${{ env.DESKTOP_AGENT_CHANNEL }} / provider: ${{ steps.agent.outputs.provider }}"
+            echo "- model: ${{ steps.agent.outputs.model }}"
             echo "- main_sha: ${{ steps.guard.outputs.main_sha }}"
             echo "- run: ${{ github.run_id }}"
             echo
