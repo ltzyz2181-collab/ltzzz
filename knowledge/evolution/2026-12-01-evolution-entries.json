@@ -50,5 +50,59 @@
       "workflow": ".github/workflows/deep-superagent-daily.yml",
       "failure_mode": "seat_reply_unhandled → 作业红"
     }
+  },
+  {
+    "date": "2026-12-01",
+    "evolution_id": "EVO-20261201-04",
+    "fact": "2026-12-01 owner 原话：需要什么用通道发 deep 或 gpt，他们明天巡检看到自然会解决；不能就停下来不干活。此前 Deep 多次以「等 token / 等邮箱 / 等权限」为由停住整轮工作，把阻塞变成了停工。",
+    "lesson": "阻塞不等于停工。缺资源时当轮必须做三件事：一、按票号写进 ops/dispatch/inbox/<seat>/；二、通过邮件或 Issue 通道发出；三、继续做不依赖该资源的部分，并在日回执 next_immediate 里写明。只报阻塞不干活视为未完成。",
+    "checklist": [
+      "每张阻塞票落库到 ops/dispatch/inbox/<seat>/<TICKET>.md，票号形如 R# 或 <TASK>-R<n>",
+      "同轮必须发出通道消息（邮件 Message-ID 或 Issue 号）并在回执记录",
+      "日回执 next_immediate 不得为空；确无事项时写明流水线空转原因",
+      "24h 无处置的票记为未决，不重复建票，但不得因此停工"
+    ],
+    "enforced_by": {
+      "checker": "ops/deep-superagent/DAILY-RECEIPT-CONTRACT.md",
+      "tests": "manual: ls ops/dispatch/inbox/*/*.md 并检查 next_immediate",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "日回执 next_immediate 为空且无票据 → 当日回执判未完成"
+    }
+  },
+  {
+    "date": "2026-12-01",
+    "evolution_id": "EVO-20261201-05",
+    "fact": "千问在对话中声称「票已入队：QWEN-CHANNEL-REQUEST-20261201-01，写进 ops/dispatch/inbox/gpt 与 inbox/deepseek」，实际在 main 上全仓检索命中 0；inbox/gpt 最新文件停在 2026-11-10。口头「已入队」不可核。",
+    "lesson": "任何席位声称「已提交/已入队/已部署」，必须在仓库有可检路径或可回读 ID；否则记为 claim_only，由 Deep 代落库并在票上注明来源与缺失正文，不得当作已完成。",
+    "checklist": [
+      "收到「已入队」声明时先检索：git ls-files ops/dispatch/inbox 里是否有该票号",
+      "0 命中 → 建票并标 origin=claim_only 与 missing_body=true",
+      "票上必须写清：谁声称、何时、缺什么、需要谁补",
+      "不得因为对方声称过就跳过落库"
+    ],
+    "enforced_by": {
+      "checker": "manual: git ls-files ops/dispatch/inbox 检索票号",
+      "tests": "n/a",
+      "workflow": "ops/deep-superagent/DAILY-RECEIPT-CONTRACT.md",
+      "failure_mode": "声明无落库且未标 claim_only → 记为虚报"
+    }
+  },
+  {
+    "date": "2026-12-01",
+    "evolution_id": "EVO-20261201-06",
+    "fact": "relay_gpt 的 adjudication 档输出上限 900 token。同一份 17 条材料一次塞进去，只回了「我将按只读审计处理」的计划；拆成 4 片（每片 4-5 条）后，4/4 返回逐条结论、gaps=0。",
+    "lesson": "派给中转的任务必须匹配档位：adjudication（900 token）只适合短答与裁决式输出，长材料要拆到每片不超过 5 条；需要输出代码或补丁时走 code 档（1500 token），并要求紧凑格式（OLD/NEW 块或 diff），不接受散文。",
+    "checklist": [
+      "单次 adjudication 输入条目不超过 5 条",
+      "长材料先拆片，每片带独立结论行与 CHUNK_SUMMARY",
+      "要代码产出时指定 code 档 + 紧凑格式 + 行数上限",
+      "收到「我将…」这类计划式回复，视为未产出，改拆片重跑"
+    ],
+    "enforced_by": {
+      "checker": "manual: rg CHUNK_SUMMARY knowledge/results/relay-seat/calls",
+      "tests": "n/a",
+      "workflow": ".github/workflows/relay-issue-run.yml",
+      "failure_mode": "计划式回复未识别为未产出 → 分流空转"
+    }
   }
 ]
