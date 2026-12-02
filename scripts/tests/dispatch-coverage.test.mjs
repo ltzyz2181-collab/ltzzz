@@ -105,3 +105,53 @@ test('非法日期 → date_invalid', () => {
   assert.deepEqual(gateStatus('not-a-date'), {measured: false, reason: 'date_invalid'});
   assert.deepEqual(gateStatus(''), {measured: false, reason: 'date_invalid'});
 });
+
+// F1：豁免理由只有空白，等于没写，不能放行
+test('F1 空白 dispatch_not_required_reason → dispatch_required', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [], dispatch_not_required_reason: '   '}, seats: SEATS, now: NOW});
+  assert.ok(r.problems.some(p => p.code === 'dispatch_required'));
+  assert.equal(r.ok, false);
+});
+
+// F2：字段类型不对（数组/数字）不能靠 String() 蒙混过关
+test('F2 字段不是字符串 → item_field_missing', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item({acceptance: ['三条判据'], deadline: 1764667200000})]},
+    seats: SEATS, now: NOW,
+  });
+  assert.ok(r.problems.some(p => p.code === 'item_field_missing' && p.field === 'acceptance'));
+  assert.ok(r.problems.some(p => p.code === 'item_field_missing' && p.field === 'deadline'));
+});
+
+// F3：席位注册表为空时，任何 seat 都无法核对，必须报错而不是静默跳过
+test('F3 空注册表 → unknown_seat', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item()]}, seats: [], now: NOW});
+  assert.ok(r.problems.some(p => p.code === 'unknown_seat' && p.seat === 'doubao'));
+});
+
+// F4：拼错的通道名不能被当成“不是邮件通道”就放过
+test('F4 非法通道 → unknown_channel', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item({channel: 'agent_mail_typo'})]},
+    seats: SEATS, now: NOW,
+  });
+  assert.ok(r.problems.some(p => p.code === 'unknown_channel' && p.channel === 'agent_mail_typo'));
+});
+
+// F5：同一个派单项被两封回信同时声称接手，说明有人重复领功或回执错绑
+test('F5 重复 handled_by_task_id → duplicate_handled_by_task_id', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {
+      items: [item()],
+      seat_replies: [
+        {seat: 'doubao', message_id: '<a@qq.com>', handled_by_task_id: 'T-1'},
+        {seat: 'relay_gpt', message_id: '<b@qq.com>', handled_by_task_id: 'T-1'},
+      ],
+    },
+    seats: SEATS, now: NOW,
+  });
+  assert.ok(r.problems.some(p => p.code === 'duplicate_handled_by_task_id' && p.handled_by_task_id === 'T-1'));
+});
