@@ -1,0 +1,25 @@
+{
+ "task_id": "DEEP-CLI-ANYTHING-20261202-01",
+ "package_id": "LTZZZ-CLI-ANYTHING-20261202-01",
+ "prompt": "【任务】把 CLI-Anything（HKUDS 开源项目，把任意软件/代码库/API 生成 agent 原生命令行工具）接入 LTZZZ 执行体系，并按「分流」方式部署落地。【来源】官网 https://clianything.org/zh 与 https://clianything.net/ ；GitHub 仓库 hkuds/cli-anything。能力要点：一条斜杠命令对目标代码库/软件跑 7 阶段流水线（Analyze→Design→Implement→Plan Tests→Write Tests→Document→Package 装到 PATH），产出 Click CLI + 交互 REPL + 每条命令 --json 结构化输出 + --help 自省 + SKILL.md；兼容 Claude Code / Codex / OpenCode 等 agent 运行时；依赖 Python 3.10+。【交付要求】1) 落地验证：在云主机（及需要时桌面环境）安装 CLI-Anything，对低风险只读样例（优先 LibreOffice 文档转换或本仓 scripts 的只读封装）跑通 生成→--help→--json 实际调用，留存命令与真实输出证据，禁止只贴官网宣称。2) 分流规则：产出 docs/ 下可执行的分流方案，明确哪些任务交给 CLI-Anything 生成的 CLI（GUI 软件批量操作、零散 API 统一封装、可脚本化的重复流程），哪些维持现有通道（资金/退款/签名/5 签 Safe、凭据读写、对外发信与客户口径、需登录态的浏览器操作）；写清调用入口与拒绝条件，生成的 CLI 统一安置到 skills 目录供席位调用。3) fail-closed 边界：一律先 dry-run 后执行；不接资金与凭据链；不改动裁决席位与 5 签 Safe；不覆盖、不删除既有工具链；出现权限或依赖缺失时停下报 blockers。4) 回执：按 ops/deploy-receipts 规范落部署回执（绑定 code_commit 与代码哈希、写 blockers/next_action），并在 docs/2026-11-16-已闭环事项登记与勿重复清单.md 追加一行指向 receipt_id。5) lessons_considered 记录 L-20261117-005 与 L-20261117-006。【验收】生成的 CLI 能被 agent 真实调用且返回合法 JSON；分流规则文档可执行、拒绝条件明确；部署回执已提交 main。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ]
+}
