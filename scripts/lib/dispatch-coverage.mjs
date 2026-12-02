@@ -52,7 +52,7 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
   const open = Array.isArray(openItems) ? openItems : [];
   const actionable = open.filter(isActionable);
 
-  if (actionable.length > 0 && items.length === 0 && !dispatch?.dispatch_not_required_reason) {
+  if (actionable.length > 0 && items.length === 0 && !String(dispatch?.dispatch_not_required_reason ?? '').trim()) {
     problems.push({
       code: 'dispatch_required',
       detail: 'mail-intake 有 ' + actionable.length + ' 条需要动手的邮件，但派单为 0；只登记不派单视为未分流',
@@ -65,12 +65,12 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
   for (const item of items) {
     for (const field of REQUIRED_ITEM_FIELDS) {
       const value = item?.[field];
-      if (value === undefined || value === null || !String(value).trim()) {
+      if (value === undefined || value === null || typeof value !== 'string' || !value.trim()) {
         problems.push({code: 'item_field_missing', task_id: item?.task_id ?? null, field});
       }
     }
     if (item?.task_id) taskIds.add(item.task_id);
-    if (item?.seat && seatIds.size > 0 && !seatIds.has(item.seat)) {
+    if (item?.seat && !seatIds.has(item.seat)) {
       problems.push({code: 'unknown_seat', seat: item.seat, task_id: item.task_id ?? null});
     }
     if (MAIL_CHANNELS.has(item?.channel) && !MESSAGE_ID_RE.test(String(item?.message_id || ''))) {
@@ -78,6 +78,9 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
     }
     if (item?.channel === 'dispatch_queue' && !String(item?.to || '').startsWith('ops/dispatch/queue/')) {
       problems.push({code: 'queue_path_missing', task_id: item?.task_id ?? null, to: item?.to ?? null});
+    }
+    if (item?.channel && !MAIL_CHANNELS.has(item.channel) && item.channel !== 'dispatch_queue') {
+      problems.push({code: 'unknown_channel', task_id: item?.task_id ?? null, channel: item.channel});
     }
     if (item?.deadline) {
       const deadline = Date.parse(item.deadline);
@@ -89,8 +92,22 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
   const exempt = new Set((dispatch?.not_dispatched || [])
     .map(entry => entry && entry.message_id)
     .filter(Boolean));
+  const usedHandledByIds = new Set();
   for (const reply of dispatch?.seat_replies || []) {
-    if (reply?.handled_by_task_id && taskIds.has(reply.handled_by_task_id)) continue;
+    if (reply?.handled_by_task_id && taskIds.has(reply.handled_by_task_id)) {
+      if (usedHandledByIds.has(reply.handled_by_task_id)) {
+        problems.push({
+          code: 'duplicate_handled_by_task_id',
+          handled_by_task_id: reply.handled_by_task_id,
+          seat: reply?.seat ?? null,
+          message_id: reply?.message_id ?? null,
+          detail: '同一 handled_by_task_id 被多封回信重复使用',
+        });
+      } else {
+        usedHandledByIds.add(reply.handled_by_task_id);
+      }
+      continue;
+    }
     if (reply?.message_id && exempt.has(reply.message_id)) continue;
     problems.push({
       code: 'seat_reply_unhandled',
