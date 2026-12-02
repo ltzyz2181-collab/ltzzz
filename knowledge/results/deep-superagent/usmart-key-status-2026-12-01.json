@@ -4,7 +4,7 @@
   "at_utc": "2026-12-02T02:54:36Z",
   "question": "盈立(uSMART)新加坡/香港 OpenAPI Key 是否下发；如下发则保存并部署",
   "key_received": false,
-  "answer": "未下发。今日 owner 书面指令明确「key 还没下来，只跑模拟盘」；本地凭据槽仍为 absent，无 key 可保存，因此本次没有任何密钥部署动作。",
+  "answer": "未下发，且不是'审核中'——后台申请记录显示 2026.11.26 17:24 提交的 OpenAPI 申请结果为「审核不通过」。无私钥、无 AppKey，无任何可保存或部署的凭据。",
   "evidence": {
     "owner_mail": {
       "id": "msg_4UGVKa3WMq3wyeWhSbkLf0CSLvfaSiK53yJUMX4YcVQKKA",
@@ -58,16 +58,20 @@
       "mail_id": "msg_OCYkAfoVGZIKfs9cTsiMGdEPKWNzfHV9iGwwGOHmvhceTw"
     }
   },
-  "actions_performed": [],
+  "actions_performed": [
+    "在用户桌面上用已登录会话核查盈立香港个人中心 → 我的API，读取申请记录"
+  ],
   "not_done": [
     "未创建/未写入任何 key",
     "未部署任何密钥到执行器或云端",
     "未登录券商门户",
     "未启动 paper-broker",
-    "未用测试 key 发真实请求"
+    "未用测试 key 发真实请求",
+    "未重新申请（需先备齐签字评估表与系统用户手册）",
+    "未联系客服确认驳回原因"
   ],
   "counters": {
-    "writes_performed": 1,
+    "writes_performed": 2,
     "merges_performed": 0,
     "deploys_performed": 0,
     "financial_actions": 0
@@ -80,5 +84,22 @@
     "启动 paper-broker 并跑一次只读 smoke",
     "落 deployed 回执后再谈实盘，实盘仍需 GPT 资金/签名裁决"
   ],
-  "note": "若后续收到 key，保存只写本机 0600 凭据槽，不进仓库；部署需回读 --check 与 health 才记 deployed。"
+  "note": "若后续收到 key，保存只写本机 0600 凭据槽，不进仓库；部署需回读 --check 与 health 才记 deployed。",
+  "portal_check": {
+    "checked_at_utc": "2026-12-02T03:08:35Z",
+    "method": "desktop Chrome (cu) 已登录会话，用户本人会话；个人中心 → 我的API",
+    "site": "https://hk.usmartglobal.com/zh-cn/sta-login/api",
+    "account_holder": "李天柱 (+86 13424479743)",
+    "apply_time": "2026.11.26 17:24",
+    "apply_result": "审核不通过",
+    "rejection_reason_visible": false,
+    "required_materials": [
+      "《API接入交易用户评估表》填写并签字（公司主体需盖章）上传扫描件",
+      "《系统用户手册》"
+    ],
+    "material_upload_slots_empty": true,
+    "sg_site": "https://www.usmart.sg/cn/sta-login/api 返回 404，且 SG 站未登录（无独立 SG 申请记录）",
+    "contact": "+852 94713557",
+    "inference": "驳回原因页面未文字披露；申请资料弹窗两项必交材料均无已上传文件，推断为材料缺失/未签字导致审核不通过，需以券商书面说明为准"
+  }
 }
