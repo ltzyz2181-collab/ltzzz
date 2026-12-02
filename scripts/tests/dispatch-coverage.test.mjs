@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {auditDispatch} from '../lib/dispatch-coverage.mjs';
+import {auditDispatch, gateStatus, GATE_EFFECTIVE_FROM} from '../lib/dispatch-coverage.mjs';
+import {check} from '../check-dispatch-coverage.mjs';
 
 const NOW = '2026-12-01T10:00:00Z';
 const SEATS = [{id: 'deep'}, {id: 'doubao'}, {id: 'relay_gpt'}, {id: 'qianwen'}];
@@ -83,4 +84,24 @@ test('回信被派单项接手或在 not_dispatched 里写明理由 → 通过',
 test('显式声明本次不需要派单 → 允许为空', () => {
   const r = auditDispatch({openItems: open, dispatch: {items: [], dispatch_not_required_reason: '全部为已闭环通知'}, seats: SEATS, now: NOW});
   assert.deepEqual(r.problems, []);
+});
+
+test('生效日之前（2026-11-30）→ not_measured，不判红', () => {
+  assert.equal(GATE_EFFECTIVE_FROM, '2026-12-01');
+  assert.deepEqual(gateStatus('2026-11-30'), {measured: false, reason: 'before_gate_effective_from'});
+  const r = check({date: '2026-11-30', cwd: process.cwd()});
+  assert.equal(r.ok, true);
+  assert.equal(r.status, 'not_measured');
+  assert.equal(r.reason, 'before_gate_effective_from');
+});
+
+test('生效日当天及以后（2026-12-01）→ measured，照常判', () => {
+  assert.deepEqual(gateStatus('2026-12-01'), {measured: true, reason: null});
+  assert.deepEqual(gateStatus('2026-12-02'), {measured: true, reason: null});
+});
+
+test('非法日期 → date_invalid', () => {
+  assert.deepEqual(gateStatus('2026-02-30'), {measured: false, reason: 'date_invalid'});
+  assert.deepEqual(gateStatus('not-a-date'), {measured: false, reason: 'date_invalid'});
+  assert.deepEqual(gateStatus(''), {measured: false, reason: 'date_invalid'});
 });

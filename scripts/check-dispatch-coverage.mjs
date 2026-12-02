@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {auditDispatch} from './lib/dispatch-coverage.mjs';
+import {auditDispatch, gateStatus, GATE_EFFECTIVE_FROM} from './lib/dispatch-coverage.mjs';
 
 function arg(argv, name, fallback) {
   const i = argv.indexOf(name);
@@ -14,6 +14,19 @@ function arg(argv, name, fallback) {
 }
 
 export function check({cwd = process.cwd(), date = new Date().toISOString().slice(0, 10), dispatchPath = null, openPath = null, seatsPath = null} = {}) {
+  // 生效日之前的日期不判：输出 not_measured 而不是 ok:false，避免日报把「没测」当「已通过」。
+  const gate = gateStatus(date);
+  if (!gate.measured) {
+    return {
+      schema: 'ltzzz.dispatch-coverage.v1',
+      ok: true,
+      status: 'not_measured',
+      reason: gate.reason,
+      date,
+      gate: {effective_from: GATE_EFFECTIVE_FROM, measured: false},
+    };
+  }
+
   const openFile = openPath || path.join(cwd, 'knowledge/results/deep-superagent/mail-intake/latest.json');
   const dispatchFile = dispatchPath || path.join(cwd, 'knowledge/results/deep-superagent/dispatch-' + date + '.json');
   const seatsFile = seatsPath || path.join(cwd, 'config/seat-mail-registry.json');
@@ -41,6 +54,8 @@ export function check({cwd = process.cwd(), date = new Date().toISOString().slic
 
   return {
     ...result,
+    status: 'measured',
+    gate: {effective_from: GATE_EFFECTIVE_FROM, measured: true},
     files: {
       open: path.relative(cwd, openFile),
       dispatch: path.relative(cwd, dispatchFile),
