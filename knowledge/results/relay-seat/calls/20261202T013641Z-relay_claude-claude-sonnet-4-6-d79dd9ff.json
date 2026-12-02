@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-02T01:36:41.234Z",
+  "requested_at": "2026-12-02T01:36:20.335Z",
+  "responded_at": "2026-12-02T01:36:41.234Z",
+  "request_id": "20261202013621230615303JkHpkeWq",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_claude",
+  "purpose": "code",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "claude-sonnet-4-6",
+  "model_served": "claude-sonnet-4-6",
+  "model_tier": "claude",
+  "model_class": "claude",
+  "routing": {
+    "requested_model": "claude-sonnet-4-6",
+    "served_model": "claude-sonnet-4-6",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 1500,
+  "batch": false,
+  "prompt": {
+    "chars": 6823,
+    "estimated_input_tokens": 2155,
+    "sha256": "d79dd9ffc4d40b3065c545710f7c4288fd748c2cc0ddb890796d1b8d4492003c"
+  },
+  "http": 200,
+  "duration_ms": 20898,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 0,
+    "prompt_tokens_billed": 2155,
+    "usage_source": "estimated_floor",
+    "completion_tokens": 1323,
+    "total_tokens": 1323
+  },
+  "cost_usd": 0.021048,
+  "balance_before_usd": 12.430608,
+  "balance_after_usd": 12.40956,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 20898,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 2642,
+    "preview": "## 【结论】\n\nR1–R6 核心逻辑基本正确，但存在三处实质漏判：R1 可被空理由字符串绕过，R5 可被重复 `handled_by_task_id` 绕过，R6 缺失字段时静默跳过。CLI 层对无效 JSON 的处理在 `dispatch` 文件上与 `intake`/`registry` 不一致，可能掩盖真实错误",
+    "text": "## 【结论】\n\nR1–R6 核心逻辑基本正确，但存在三处实质漏判：R1 可被空理由字符串绕过，R5 可被重复 `handled_by_task_id` 绕过，R6 缺失字段时静默跳过。CLI 层对无效 JSON 的处理在 `dispatch` 文件上与 `intake`/`registry` 不一致，可能掩盖真实错误。无误判。\n\n---\n\n## 【逐条】\n\n**R1 — 有 open_items 就必须有派单项**\n\n- 位置：`auditDispatch`，第一个 `if` 块\n- 问题类型：可绕过\n- 反例：传入 `dispatch_not_required_reason: \"   \"`（纯空白字符串），条件 `!dispatch?.dispatch_not_required_reason` 为 `false`，R1 检查被跳过，不产生任何报错。`String(value).trim()` 的空白过滤只用在了 R2 的字段校验上，R1 本身没有对理由做非空验证。\n\n**R2 — 每个派单项必须带六个字段**\n\n- 位置：`for (const field of REQUIRED_ITEM_FIELDS)` 循环\n- 问题类型：漏判\n- 反例：`item.task_id = 0`（数字零）或 `item.deadline = false`（布尔假）。`value === undefined || value === null` 两条件都不成立，`String(false).trim()` 是 `\"false\"` 非空，所以字段被视为合法填写通过，但这些值在下游解析时会引发错误。\n\n**R3 — seat 必须在注册表里**\n\n- 位置：`if (item?.seat && seatIds.size > 0 && !seatIds.has(item.seat))`\n- 问题类型：可绕过\n- 反例：`seats` 传入空数组（或 `seatsFile` 文件不存在时 `registry` 为 `null`，`check()` 会把 `seats` 传成 `[]`）。`seatIds.size > 0` 为 `false`，R3 整体跳过，派给任意字符串的 seat 都不会被检出。文件缺失时 `missing` 数组会记录，但 `auditDispatch` 本身不产生 `unknown_seat` 错误，audit 结果仍可能是 `ok: true`。\n\n**R4 — 通道格式校验**\n\n- 位置：`MAIL_CHANNELS.has(item?.channel)` 和 `item?.channel === 'dispatch_queue'` 两段\n- 问题类型：漏判\n- 反例：`item.channel` 既不在 `MAIL_CHANNELS` 里、也不等于 `'dispatch_queue'`（例如拼写成 `'email'` 或 `'queue'`），两段校验都不命中，非法通道字符串静默通过。R2 只检查 `channel` 字段是否为空，不检查其合法值域。\n\n**R5 — 已回信席位必须被接手或豁免**\n\n- 位置：`seat_replies` 循环，`reply?.handled_by_task_id && taskIds.has(reply.handled_by_task_id)` 条件\n- 问题类型：可绕过（自产回声识别）\n- 反例：两条不同的 `seat_reply` 都填写同一个合法 `handled_by_task_id`，均通过检查。一个派单项在逻辑上只应接手一条回信，但代码允许任意多条回信共享同一 `task_id`，实质上是用同一张派单\"报销\"多封回信。\n\n**R6 — deadline 合法且晚于派单时间**\n\n- 位置：`if (item?.deadline)` 块\n- 问题类型：漏判\n- 反例：`item.deadline` 为 `undefined`、`null` 或空字符串时，`if` 条件为假，整块跳过。R2 会检查 `deadline` 字段是否存在，但如果 `deadline` 值是空字符串（`\"\"`），R2 报 `item_field_missing`，而 R6 因为 `if (item?.deadline)` 为假也跳过，两者报的是同一问题但 R6 没有补充验证。更关键的是：`deadline` 为 `null` 时 R2 报错但 R6 静默，不影响 R6 本身，属于防御性冗余缺失。\n\n---\n\n## 【最小修复建议】\n\n- **R1**：将 `!dispatch?.dispatch_not_required_reason` 改为 `!String(dispatch?.dispatch_not_required_reason ?? '').trim()`，拒绝空白理由。\n- **R2**：在字段值判断中增加 `typeof value === 'boolean' || typeof value === 'number'` 时按字面值处理，或明确要求所有字段为非空字符串（排除非字符串类型）。\n- **R3**：当 `seats` 为空数组时产生 `seats_registry_empty` 警告（而非静默跳过 R3），或在 `check()` 中将 registry 缺失单独升级为 `problem` 而非仅记入 `missing`。\n- **R4**：在 R2 的字段校验之后或单独添加通道合法值域检查：`channel` 必须属于 `MAIL_CHANNELS ∪ {'dispatch_queue'}`，否则报 `unknown_channel`。\n- **R5**：用 `Map<task_id, count>` 记录每个 `task_id` 被引用的次数，超过一次时报 `task_id_handles_multiple_replies`，或要求 `seat_reply` 侧有唯一键与派单项一对一绑定。\n- **R6**：将 `if (item?.deadline)` 改为先由 R2 保证字段存在，R6 段无条件执行（去掉外层 `if` 守卫，或在 `item_field_missing` 之外仍继续验证格式），避免空值导致 R6 静默退出。"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
