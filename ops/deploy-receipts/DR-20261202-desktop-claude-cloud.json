@@ -1,0 +1,57 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261202-desktop-claude-cloud",
+  "target": "desktop-claude-daily-inspection-cloud",
+  "platform": "github-actions",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": null,
+  "pr": null,
+  "code_path": "ops/desktop-agent + scripts/desktop-agent-cloud.mjs",
+  "deployed_at": null,
+  "deployment_status": "pr_open",
+  "task_id": "OWNER-2026-12-02-DESKTOP-TO-CLOUD",
+  "decision_id": null,
+  "deployed_by": "desktop-claude seat",
+  "owner_instruction": "owner 2026-12-02：桌面巡检要求本机开机加用户登录，休眠/注销/断网会漏跑——决定改云端跑并部署。",
+  "file_sha256": {
+    ".github/workflows/desktop-claude-daily-cloud.yml": "71cef656bc3544c5a49269f82c2b856278fe0431e25eefa9e1e4e70be3af9518",
+    "ops/desktop-agent/prompt.md": "0a5cb10b09d737a5e820d62963d88b675724f937459fb940d36e90e4e07a3ddc",
+    "ops/desktop-agent/README.md": "97950657afdea669a6f6b07faf50aa963958c8364e0ae41d9a6c37c323cba64e",
+    "scripts/desktop-agent-cloud.mjs": "221e7980b85926a7aad78e8874c8e77604b69a808d8539eb0a26ae98ba7556b7",
+    "scripts/tests/desktop-agent-cloud.test.mjs": "556c3ec97e2838e02a2a7975d5d1169b6873ca698a0ab18ff05eae8c07b7ffac"
+  },
+  "verified": [
+    {
+      "kind": "unit_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/desktop-agent-cloud.test.mjs = 6 pass / 0 fail"
+    },
+    {
+      "kind": "yaml_parse",
+      "result": "ok",
+      "evidence": "PyYAML safe_load 通过；run job 9 steps；schedule 45 1 / 45 4 UTC"
+    },
+    {
+      "kind": "cli_flags_present",
+      "result": "ok",
+      "evidence": "本机 claude 2.1.332 --help 含 --append-system-prompt-file / --permission-mode / --max-budget-usd / --output-format；--max-turns 未在帮助中，故改用 --max-budget-usd 12"
+    },
+    {
+      "kind": "mail_egress_policy",
+      "result": "ok",
+      "evidence": "工作流不持有 SMTP 凭据；发信走 scripts/autoloop-mail.py send → scripts/lib/mail_egress.py 降级为 mail:send 队列"
+    },
+    {
+      "kind": "idempotency",
+      "result": "ok",
+      "evidence": "同上海日期已有 success 回执则两个 cron 都跳过；失败回执不阻塞兜底重试"
+    }
+  ],
+  "blockers": [],
+  "next_action": "合并后手动 workflow_dispatch 首跑一次验证真实链路；成功后停用 Windows 计划任务 LTZZZ-Desktop-Claude-Daily，避免双跑重复发信。",
+  "notes": [
+    "云端席位不读 126（无 IMAP 凭据），126 回读状态仍为 not_verified_no_126_mailbox_access。",
+    "回执只落指标与报告哈希，不落报告正文；报告经邮件回 Deep。",
+    "未改 Secret 值、未动资金、未碰五类。"
+  ]
+}
