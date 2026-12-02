@@ -4,21 +4,21 @@
   "target": "desktop-claude-daily-inspection-cloud",
   "platform": "github-actions",
   "env_id": "ltzyz2181-collab/ltzzz@main",
-  "code_commit": "fcdd978fb45be9041402cd21aab9a4957631e2f6",
-  "pr": "https://github.com/ltzyz2181-collab/ltzzz/pull/779",
+  "code_commit": "123103f53eeb3d68815716718ef41b490ed098f7",
+  "pr": "https://github.com/ltzyz2181-collab/ltzzz/pull/780",
   "code_path": "ops/desktop-agent + scripts/desktop-agent-cloud.mjs",
   "deployed_at": "2026-12-02T03:20:20Z",
-  "deployment_status": "merged_workflow_active_first_run_blocked_anthropic_credits",
+  "deployment_status": "merged_workflow_active_verified_on_funded_channel_deepseek",
   "task_id": "OWNER-2026-12-02-DESKTOP-TO-CLOUD",
   "decision_id": null,
   "deployed_by": "desktop-claude seat",
   "owner_instruction": "owner 2026-12-02：桌面巡检要求本机开机加用户登录，休眠/注销/断网会漏跑——决定改云端跑并部署。",
   "file_sha256": {
-    ".github/workflows/desktop-claude-daily-cloud.yml": "71cef656bc3544c5a49269f82c2b856278fe0431e25eefa9e1e4e70be3af9518",
-    "ops/desktop-agent/prompt.md": "0a5cb10b09d737a5e820d62963d88b675724f937459fb940d36e90e4e07a3ddc",
-    "ops/desktop-agent/README.md": "97950657afdea669a6f6b07faf50aa963958c8364e0ae41d9a6c37c323cba64e",
-    "scripts/desktop-agent-cloud.mjs": "221e7980b85926a7aad78e8874c8e77604b69a808d8539eb0a26ae98ba7556b7",
-    "scripts/tests/desktop-agent-cloud.test.mjs": "556c3ec97e2838e02a2a7975d5d1169b6873ca698a0ab18ff05eae8c07b7ffac"
+    ".github/workflows/desktop-claude-daily-cloud.yml": "bbd07ae5bbabaafd022927941e970379d14ca3c73684112981d4aad197b1550c",
+    "ops/desktop-agent/prompt.md": "9a521fd033444762c780df72debfcb031b7628e8a5c1ddca23a97ff70b50f6ae",
+    "ops/desktop-agent/README.md": "5d45714b1485a8eb20ec7b8a6f02282d421cdbffd7849a465a0b12667b5470b2",
+    "scripts/desktop-agent-cloud.mjs": "8f513b293b4d60acd80ba3b0f2fbb5a9e4fd9da4f112b119cb4d823a2e30e13b",
+    "scripts/tests/desktop-agent-cloud.test.mjs": "f12ee17ac581ea10c5ec023f0170b9c1e359f2a882f269982a24e46b215671db"
   },
   "verified": [
     {
@@ -60,25 +60,69 @@
       "kind": "desktop_fallback_guard",
       "result": "ok",
       "evidence": "本机 run-daily.ps1 增 2.5/2.6 双跑守卫：同上海日期云端回执 status=success 则跳过；云端 workflow 存在 queued/in_progress run（6 小时内）则跳过。判定由 tools/cloud_runs.py 输出 ASCII 标记（NONE / ACTIVE <id> <status> / ERROR <code>），避免 PS 5.1 用本地代码页解码 27KB UTF-8 JSON 失败。回放验证：NONE→继续桌面、ACTIVE→跳过、ERROR→继续桌面（fail-open）；2.5 已对真实回执实测（status=claude_cli_failed → 继续桌面）。"
+    },
+    {
+      "kind": "funded_channel_code",
+      "result": "ok",
+      "evidence": "PR #780：workflow 新增 channel choice（schedule 固定 deepseek）；agent step 按通道注入 ANTHROPIC_BASE_URL/AUTH_TOKEN/SMALL_FAST_MODEL 并 unset ANTHROPIC_API_KEY；receipt 新增 --provider → executor.actual_provider"
+    },
+    {
+      "kind": "funded_channel_local_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/desktop-agent-cloud.test.mjs = 6 pass / 0 fail；假 CLI 注入验证 deepseek 通道 base/token/model 正确、ANTHROPIC_API_KEY 已 unset、--model 生效；缺 DEEPSEEK_API_KEY 时 exit 1"
+    },
+    {
+      "kind": "funded_channel_pr_ci",
+      "result": "ok",
+      "evidence": "PR #780 check-runs：verify / bootstrap / observe / offline success，run skipped（PR 不跑付费步骤）"
+    },
+    {
+      "kind": "funded_channel_first_run",
+      "result": "ok",
+      "evidence": "workflow_dispatch channel=deepseek，run 46825885231 success：exit 0、terminal_reason=completed、num_turns=82、duration=297s、total_cost_usd=1.6794、report_bytes=4206、report_sha256=c025437c…；回执 model=deepseek-chat、executor.actual_provider=deepseek"
+    },
+    {
+      "kind": "agent_side_effects_observed",
+      "result": "ok",
+      "evidence": "同一轮巡检：认领/推进 #713 并开 PR #781（github-actions[bot]，CI conclusion=action_required 待人工批准）；126 回复经出口闸排队为 issue #782（label mail:send）；邮件回执 commit f8f690b（delivery=queued_via_seat_mail_relay，readback=not_verified_no_126_mailbox_access）"
+    },
+    {
+      "kind": "idempotency_after_success",
+      "result": "ok",
+      "evidence": "对 main 上的成功回执执行 guard --date 2026-12-02 → skip=true / already_succeeded / previous_run_id=46825885231；桌面兜底 2.5 同口径"
     }
   ],
   "blockers": [
     {
       "kind": "anthropic_credits_exhausted",
+      "scope": "anthropic_channel_only",
+      "status": "not_blocking_cloud_runs",
       "decision_owner": "GPT / Owner",
-      "detail": "ANTHROPIC_API_KEY 可列模型但无法生成（insufficient_credits）。充值或换付费主体属于资金事项，本席零执行。",
-      "evidence": "run 46801988350 terminal_reason=api_error cost=0；probe 2026-11-11 insufficient_credits"
+      "detail": "原厂 Anthropic 余额仍不足，只影响 channel=anthropic 选项目前不可用；云端默认已走 DeepSeek，不再被它挡住。",
+      "evidence": "run 46801988350 api_error/insufficient_credits；run 46825885231 在 deepseek 通道成功"
     }
   ],
-  "next_action": "GPT/Owner 充值 Anthropic 余额或授权改用已充值通道；充值后云端 09:45 CST 的定时 run 会自动重试，无需改代码。桌面计划任务保持启用作为兜底。",
+  "next_action": "1) 复核 PR #781 与 issue #782 的 relay 投递（本席无法验证 126 收件箱）；2) 决定是否停用桌面计划任务 LTZZZ-Desktop-Claude-Daily（当前保留兜底，守卫会自动跳过）；3) 如仍要用原厂 Anthropic，需先解决余额；否则无需改动。",
   "notes": [
     "云端席位不读 126（无 IMAP 凭据），126 回读状态仍为 not_verified_no_126_mailbox_access。",
     "回执只落指标与报告哈希，不落报告正文；报告经邮件回 Deep。",
     "未改 Secret 值、未动资金、未碰五类。",
-    "回执更新时间 2026-12-02T03:31:41Z。"
+    "实际模型提供方是 DeepSeek（Anthropic 兼容端点），不是 Anthropic 原厂；回执按 actual_provider=deepseek 记录。",
+    "上游改为 api.deepseek.com 后，巡检读到的邮件信头等上下文会经过 DeepSeek；仓库公开与正文/凭据边界不变。",
+    "total_cost_usd 由 CLI 自报，第三方模型定价可能不准；真实兜底是 job timeout 70 分钟与 DeepSeek 账户余额。",
+    "回执更新时间 2026-12-02T06:43:31Z。"
   ],
   "desktop_guard_sha256": {
     "C:/ltzzz-daily-agent/run-daily.ps1": "3caffe5056a7a26984864124d18eef8bd32baf02bb04bb33cae8b3b11b99667b",
     "C:/ltzzz-daily-agent/tools/cloud_runs.py": "f22d325e58aabd83c9e75793e56ec570fe65ae5e224615d0aa715e3fd3a0c1ac"
+  },
+  "channel_deployed_at": "2026-12-02T06:35:38Z",
+  "channel": {
+    "name": "deepseek",
+    "base_url": "https://api.deepseek.com/anthropic",
+    "model": "deepseek-chat",
+    "credential_secret": "DEEPSEEK_API_KEY",
+    "secret_value_read_or_printed": false,
+    "fallback_channel": "anthropic（原厂，余额未解决，保留为 dispatch 选项）"
   }
 }
