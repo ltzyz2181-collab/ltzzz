@@ -1,0 +1,84 @@
+{
+  "schema": "ltzzz.usmart.key-status.v1",
+  "date": "2026-12-01",
+  "at_utc": "2026-12-02T02:54:36Z",
+  "question": "盈立(uSMART)新加坡/香港 OpenAPI Key 是否下发；如下发则保存并部署",
+  "key_received": false,
+  "answer": "未下发。今日 owner 书面指令明确「key 还没下来，只跑模拟盘」；本地凭据槽仍为 absent，无 key 可保存，因此本次没有任何密钥部署动作。",
+  "evidence": {
+    "owner_mail": {
+      "id": "msg_4UGVKa3WMq3wyeWhSbkLf0CSLvfaSiK53yJUMX4YcVQKKA",
+      "at_utc": "2026-12-01T09:29:12Z",
+      "from": "qwe2181@126.com",
+      "quote": "Owner 指令：key 还没下来，只跑模拟盘（OWNER-20261201-USMART-PAPER-ONLY）。不做：不装 key、不签名、不连真实下单接口。"
+    },
+    "agent_mail_search": {
+      "query_usmart": 3,
+      "usmart_from_broker": 0,
+      "note": "命中均为本席/owner 项目线程，无券商 OpenAPI 开通或密钥邮件"
+    },
+    "gmail": {
+      "channel": "mail-fullbox intake 2026-11-30T23:42Z",
+      "usmart_hits": 0,
+      "note": "采集器只保留项目渠道域名；营销/结单邮件不在窗口内；直连 IMAP 复核本次失败"
+    },
+    "imap_probe": {
+      "host": "imap.gmail.com:993",
+      "ipv4": "108.177.98.108",
+      "result": "timeout",
+      "status": "unknown",
+      "note": "本机当前出口到 IMAP 993 不通，按纪律记 unknown，不据此断言无信"
+    },
+    "credential_slot": {
+      "path": "/home/user/.ltzzz-secrets/usmart/hk-api.env",
+      "exists": false,
+      "dir_mode": "0700",
+      "only": [
+        "hk-api.env.example"
+      ]
+    },
+    "installer_check": {
+      "cmd": "python3 tools/usmart_key_install.py --check",
+      "result": "not_configured（503 usmart_key_not_configured）",
+      "variables": [
+        "USMART_API_KEY",
+        "USMART_API_SECRET",
+        "USMART_ACCOUNT_ID",
+        "USMART_API_BASE"
+      ]
+    },
+    "executor": {
+      "service_path": "/home/user/paper-broker",
+      "health": "no_service（127.0.0.1:8848 无响应，本轮未启动）",
+      "gate": "load_key()=None → 503 key_not_configured；usmart_gateway.py 未建 → 501"
+    },
+    "ruling": {
+      "decision_id": "GPT-EXEC-BLOCKERS-20261201-01",
+      "scope": "D4 APPROVE：模拟盘全链路演练，amount_real=0，不签名、不广播、不连真实下单接口；实盘另裁",
+      "mail_id": "msg_OCYkAfoVGZIKfs9cTsiMGdEPKWNzfHV9iGwwGOHmvhceTw"
+    }
+  },
+  "actions_performed": [],
+  "not_done": [
+    "未创建/未写入任何 key",
+    "未部署任何密钥到执行器或云端",
+    "未登录券商门户",
+    "未启动 paper-broker",
+    "未用测试 key 发真实请求"
+  ],
+  "counters": {
+    "writes_performed": 1,
+    "merges_performed": 0,
+    "deploys_performed": 0,
+    "financial_actions": 0
+  },
+  "next_when_key_arrives": [
+    "按 owner/券商下发渠道收 key（不得经邮件正文传递明文）",
+    "写入 /home/user/.ltzzz-secrets/usmart/hk-api.env（0600）",
+    "python3 tools/usmart_key_install.py --source <env> 安装",
+    "--check 必须 exit 0",
+    "启动 paper-broker 并跑一次只读 smoke",
+    "落 deployed 回执后再谈实盘，实盘仍需 GPT 资金/签名裁决"
+  ],
+  "note": "若后续收到 key，保存只写本机 0600 凭据槽，不进仓库；部署需回读 --check 与 health 才记 deployed。"
+}
