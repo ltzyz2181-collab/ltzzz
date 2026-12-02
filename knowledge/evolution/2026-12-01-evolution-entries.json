@@ -104,5 +104,23 @@
       "workflow": ".github/workflows/relay-issue-run.yml",
       "failure_mode": "计划式回复未识别为未产出 → 分流空转"
     }
+  },
+  {
+    "date": "2026-12-01",
+    "evolution_id": "EVO-20261201-07",
+    "fact": "owner 2026-12-01 原话：以后这些工程问题不要问我，直接分流或者部署；其他 AI 有阻塞直接分流让有能力的帮解决，不要停下来，也不需要问我。此前 Deep 把闸门 bug、通道不通、测试失败这类工程问题不是上抛 owner，就是停在 needs_owner_decision 等回复。",
+    "lesson": "工程问题一律不上抛。只有五类保留（资金、付款/放款/转账、退款终态、签名/私钥/助记词、钱包含五签 Safe）才上抛 GPT；其余当场分流给能力匹配的席位并继续推进。任何席位报阻塞，Deep 必须在 24h 内转派或自己接手，不得原样挂着，也不得拿它去问 owner。",
+    "checklist": [
+      "needs_owner_decision 只允许出现在五类保留；其余改 needs_gpt_decision 或直接派单",
+      "席位报阻塞 → 24h 内必须产生转派任务或接手记录，写进 dispatch 台账",
+      "日回执 next_immediate 不得为空，不得写「等待 owner」作为唯一动作",
+      "每周抽查 needs_owner_decision 条目，五类保留占比必须 100%"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-owner-escalation.mjs",
+      "tests": "scripts/tests/check-owner-escalation.test.mjs",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "出现非五类上抛 owner → 作业红并在日报写 owner_escalation_violation"
+    }
   }
 ]
