@@ -51,3 +51,107 @@ test('完全不可解析时返回 null，不伪造成功', () => {
   assert.equal(parseRelayOutput(''), null);
   assert.equal(parseRelayOutput('Segmentation fault'), null);
 });
+
+// 2026-12-01 派单 LTZZZ-RELAY-FILE-CONTEXT-20261201：
+// Issue 正文 `files:` 行只内联 git 已追踪的仓库文件；安全限制硬编码，不靠提示词。
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+function tempRepo(t){
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'relay-files-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>spawnSync('git',['-C',root,...args],{encoding:'utf8'});
+  assert.equal(git('init','-q').status,0,'git init');
+  git('config','user.email','test@example.com');git('config','user.name','Relay Test');
+  const write=(rel,content)=>{const file=path.join(root,rel);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,content);return rel;};
+  const track=(...rels)=>{const r=git('add','--',...rels);assert.equal(r.status,0,r.stderr);};
+  const commit=()=>{const r=git('commit','-qm','fixture');assert.equal(r.status,0,r.stderr);};
+  return {root,write,track,commit};
+}
+
+test('F1 正常内联：git 已追踪文件按 sha256/bytes 进入 prompt 与证据', t=>{
+  const repo=tempRepo(t);
+  repo.write('docs/ctx.md','# 背景\n这是上下文。\n');
+  repo.write('scripts/a.mjs','export const a=1;\n');
+  repo.track('docs/ctx.md','scripts/a.mjs');repo.commit();
+  const built=buildPromptFile({number:9,body:'files: docs/ctx.md, scripts/a.mjs\n请复核实现。'},{seat:'relay_claude',root:repo.root});
+  assert.equal(built.error,undefined);
+  assert.match(built.header,/=== 仓库文件上下文/);
+  assert.match(built.header,/这是上下文。/);
+  assert.match(built.header,/export const a=1;/);
+  assert.equal(built.files_included.length,2);
+  assert.equal(built.files_included[0].path,'docs/ctx.md');
+  assert.match(built.files_included[0].sha256,/^[a-f0-9]{64}$/);
+  assert.equal(built.files_included[0].bytes,Buffer.byteLength('# 背景\n这是上下文。\n'));
+  assert.deepEqual(built.files_skipped,[]);
+});
+
+test('F2 路径穿越/绝对路径被拒，不读取仓库外文件', t=>{
+  const repo=tempRepo(t);
+  repo.write('docs/ok.md','ok');repo.track('docs/ok.md');repo.commit();
+  fs.writeFileSync(path.join(repo.root,'..','outside-relay.md'),'SECRET');
+  const built=buildPromptFile({number:10,body:'files: ../outside-relay.md, /etc/passwd, docs/../../x.md, docs/ok.md'},{seat:'relay_claude',root:repo.root});
+  const reasons=Object.fromEntries(built.files_skipped.map(item=>[item.path,item.reason]));
+  assert.equal(reasons['../outside-relay.md'],'path_traversal');
+  assert.equal(reasons['/etc/passwd'],'absolute_path');
+  assert.equal(reasons['docs/../../x.md'],'path_traversal');
+  assert.equal(built.files_included.length,1);
+  assert.equal(built.header.includes('SECRET'),false);
+});
+
+test('F3 黑名单命中：.env/credentials/wallet/token 一律不进 prompt', t=>{
+  const repo=tempRepo(t);
+  for(const rel of ['.env','config/credentials/x.json','wallet/addresses.md','docs/token-note.md','docs/key.pem'])repo.write(rel,'SECRET');
+  repo.track('.env','config/credentials/x.json','wallet/addresses.md','docs/token-note.md','docs/key.pem');repo.commit();
+  const built=buildPromptFile({number:11,body:'files: .env, config/credentials/x.json, wallet/addresses.md, docs/token-note.md, docs/key.pem'},{seat:'relay_claude',root:repo.root});
+  assert.equal(built.files_included.length,0);
+  assert.equal(built.files_skipped.length,5);
+  assert.equal(built.files_skipped.every(item=>item.reason==='blacklist'),true);
+  assert.equal(built.header.includes('SECRET'),false);
+});
+
+test('F4 未追踪或不存在：untracked / not_found 写进 files_skipped', t=>{
+  const repo=tempRepo(t);
+  repo.write('docs/tracked.md','tracked');repo.track('docs/tracked.md');repo.commit();
+  repo.write('docs/untracked.md','untracked');
+  const built=buildPromptFile({number:12,body:'files: docs/untracked.md, docs/missing.md, docs/tracked.md'},{seat:'relay_claude',root:repo.root});
+  const reasons=Object.fromEntries(built.files_skipped.map(item=>[item.path,item.reason]));
+  assert.equal(reasons['docs/untracked.md'],'untracked');
+  assert.equal(reasons['docs/missing.md'],'not_found');
+  assert.equal(built.files_included.length,1);
+});
+
+test('F5 超限截断：单文件 20KB、合计 60KB，超限写 [TRUNCATED]', t=>{
+  const repo=tempRepo(t);
+  const big=Array.from({length:4},(_,i)=>`docs/big${i}.md`).map((rel,i)=>{repo.write(rel,`${i}`.repeat(25000));return rel;});
+  repo.track(...big);repo.commit();
+  const built=buildPromptFile({number:13,body:'files: '+big.join(', ')},{seat:'relay_claude',root:repo.root});
+  // 单文件先截到 20KB；合计到 60KB 后剩余文件不再内联，显式记 total_size_limit。
+  assert.equal(built.files_included.length,3);
+  assert.equal(built.files_bytes,60*1024);
+  assert.equal(built.files_included[0].bytes,20*1024);
+  assert.equal(built.files_included[0].truncated,true);
+  assert.equal(built.files_included[2].truncated,true);
+  assert.equal(built.files_skipped.some(item=>item.path==='docs/big3.md'&&item.reason==='total_size_limit'),true);
+  assert.match(built.header,/\[TRUNCATED\]/);
+});
+
+test('F6 --print-prompt：只打印统计，不调模型、不写临时 prompt 文件', t=>{
+  const repo=tempRepo(t);
+  repo.write('docs/ctx.md','只读上下文');repo.track('docs/ctx.md');repo.commit();
+  const bodyFile=path.join(repo.root,'issue-body.txt');
+  fs.writeFileSync(bodyFile,'files: docs/ctx.md\n请复核。');
+  const scriptPath=fileURLToPath(new URL('../relay-issue-run.mjs',import.meta.url));
+  const run=spawnSync(process.execPath,[scriptPath,'--print-prompt','--seat','relay_claude','--body-file',bodyFile],{cwd:repo.root,encoding:'utf8',timeout:30000});
+  assert.equal(run.status,0,run.stderr);
+  const out=JSON.parse(run.stdout.trim());
+  assert.equal(out.mode,'print_prompt');
+  assert.equal(out.ok,true);
+  assert.equal(out.model_called,false);
+  assert.equal(out.files_included.length,1);
+  assert.equal(out.files_included[0].path,'docs/ctx.md');
+  assert.equal(fs.existsSync(path.join(repo.root,'.tmp-relay-issue-0.txt')),false);
+});
