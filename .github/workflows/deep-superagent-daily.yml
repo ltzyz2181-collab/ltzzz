@@ -26,6 +26,13 @@ on:
       - 'scripts/tests/dispatch-wiring.test.mjs'
       - 'scripts/tests/push-receipt-commit.test.mjs'
       - 'tools/push-receipt-commit.mjs'
+      - 'scripts/check-owner-escalation.mjs'
+      - 'scripts/check-blocker-handoff.mjs'
+      - 'scripts/check-claim-only.mjs'
+      - 'scripts/tests/check-owner-escalation.test.mjs'
+      - 'scripts/tests/check-blocker-handoff.test.mjs'
+      - 'scripts/tests/check-claim-only.test.mjs'
+      - 'ops/dispatch/inbox/**'
       - '.github/workflows/deep-superagent-daily.yml'
       - 'config/deep-superagent.json'
 permissions: {contents: read}
@@ -52,6 +59,9 @@ jobs:
           node --check scripts/publish-daily-cards.mjs &&
           node --check scripts/dispatch-daily.mjs &&
           node --check tools/push-receipt-commit.mjs &&
+          node --check scripts/check-owner-escalation.mjs &&
+          node --check scripts/check-blocker-handoff.mjs &&
+          node --check scripts/check-claim-only.mjs &&
           node --test scripts/tests/deep-superagent-daily.test.mjs
           scripts/tests/deep-superagent-queue.test.mjs
           scripts/tests/deep-superagent.test.mjs
@@ -61,6 +71,9 @@ jobs:
           scripts/tests/publish-daily-cards.test.mjs
           scripts/tests/dispatch-wiring.test.mjs
           scripts/tests/push-receipt-commit.test.mjs
+          scripts/tests/check-owner-escalation.test.mjs
+          scripts/tests/check-blocker-handoff.test.mjs
+          scripts/tests/check-claim-only.test.mjs
   execute:
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.repository == 'ltzyz2181-collab/ltzzz'
     runs-on: ubuntu-latest
@@ -201,3 +214,16 @@ jobs:
         run: |
           DATE=$(date -u -d 'yesterday' +%F)
           node scripts/check-dispatch-coverage.mjs --date "$DATE"
+
+      # 2026-12-02 C/B 段：工程问题不得上抛 owner；阻塞不得原样挂着；千问代落库缺正文必须限时补齐。
+      # 只读检查，放在发信之后：失败只把 run 判红，不阻断当天发信。
+      - name: Owner escalation / blocker handoff / claim-only checks
+        if: always()
+        run: |
+          TODAY=$(date -u +%F)
+          YESTERDAY=$(date -u -d 'yesterday' +%F)
+          STATUS=0
+          node scripts/check-owner-escalation.mjs --date "$YESTERDAY" --date "$TODAY" || STATUS=1
+          node scripts/check-blocker-handoff.mjs --date "$YESTERDAY" --date "$TODAY" || STATUS=1
+          node scripts/check-claim-only.mjs || STATUS=1
+          exit "$STATUS"
