@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-02T01:38:58.072Z",
+  "requested_at": "2026-12-02T01:37:53.924Z",
+  "responded_at": "2026-12-02T01:38:58.072Z",
+  "request_id": "20261202013754737483008hXn17O8q",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_gpt",
+  "purpose": "adjudication",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "gpt-6.1-sol",
+  "model_served": "gpt-6.1-sol",
+  "model_tier": "gpt",
+  "model_class": "gpt",
+  "routing": {
+    "requested_model": "gpt-6.1-sol",
+    "served_model": "gpt-6.1-sol",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 900,
+  "batch": false,
+  "prompt": {
+    "chars": 9590,
+    "estimated_input_tokens": 3320,
+    "sha256": "56d5acf8c3ca9565f9ba1bf41c7ee0d9a6bbfe2d8f79c21375fcc59bd3b1c8e0"
+  },
+  "http": 200,
+  "duration_ms": 64148,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 2398,
+    "prompt_tokens_billed": 2398,
+    "usage_source": "reported",
+    "completion_tokens": 2599,
+    "total_tokens": 4997
+  },
+  "cost_usd": 0.024389,
+  "balance_before_usd": 12.40956,
+  "balance_after_usd": 12.385171,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 64148,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 5361,
+    "preview": "{\n  \"seq\": 1,\n  \"decision_id\": \"LTZZZ-DECISION-REGISTRY-AUDIT-20261201\",\n  \"task_id\": \"LTZZZ-DECISION-REGISTRY-AUDIT-20261201\",\n  \"seat\": \"gpt\",\n  \"from_status\"",
+    "text": "{\n  \"seq\": 1,\n  \"decision_id\": \"LTZZZ-DECISION-REGISTRY-AUDIT-20261201\",\n  \"task_id\": \"LTZZZ-DECISION-REGISTRY-AUDIT-20261201\",\n  \"seat\": \"gpt\",\n  \"from_status\": null,\n  \"to_status\": \"audit_only\",\n  \"at\": \"unavailable\",\n  \"evidence\": [\n    \"用户在 Issue #766 请求正文中粘贴的 knowledge/results/decisions/registry.jsonl 全文；未读取仓库文件、邮件原件或外部链接。\"\n  ],\n  \"note\": \"【结论】\\n仅对提供的 registry.jsonl 文本做独立、只读审计，不形成新裁决，不修改文件、不派单。共17条记录，decision_id 均不重复；每条均有 at，均采用含秒和 UTC 标记的日期时间格式。每条均显式写明 amount_usd、paid、financial_execution，且均符合题定零资金声明。此处只确认字段声明，不证明实际资金行为。\\n17条均有 seq、decision_id、task_id、seat、from_status、to_status、at、evidence、note，未见这些共同字段缺失。首条未含 funds_related，其余均有；该字段是否必填 unavailable，缺少正式 schema。全部 seq 相同，其唯一性要求也需 schema 才能判断。\\n证据引用外形均可作为定位线索：首条为 GitHub issue 链接，其余均含具体 Message-ID，末条另有 GitHub issue 链接。未见证据数组使用明显占位符或仅以纯文字断言替代引用。外部证据是否存在、可访问、与 note 相符均为 unavailable：本次只有粘贴文本，没有邮件原件、GitHub 页面内容或读取结果。\\n本审计实际完成时间 unavailable，未提供可信时钟；不得据此判断是否满足期限。\\n\\n【逐条】\\n下列“齐全”仅指共同字段及 at 存在；不代表符合未提供的正式 schema。“零资金齐全”指题定三项字段声明全部满足。重复检查仅覆盖本次17条。\\n\\n| decision_id | at 日期字段 | 重复 id | 明显缺字段／异常 | 零资金声明 | 证据外形及核验 |\\n|---|---|---|---|---|---|\\n| gpt-2026-11-28-authority-structure | 2026-11-29T03:21:14Z，存在且格式完整 | 无 | 共同字段齐全；缺 funds_related，是否必填 unavailable；ID日期与 at 日期不同 | 齐全 | GitHub #720 链接可定位；内容 unavailable |\\n| GPT-EXEC-BLOCKERS-20261201-01 | 2026-12-01T08:59:37Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-MINIPROGRAM-RECON-20261201-01 | 2026-12-01T08:59:39Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-MINIPROGRAM-REFUND-20261201-01 | 2026-12-01T08:59:42Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-LINEAR-ACCESS-20261201-01 | 2026-12-01T08:59:44Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-MINIPROGRAM-RECEIPT-20261201-01 | 2026-12-01T08:59:47Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-WECHAT-SIGNING-20261201-01 | 2026-12-01T08:59:49Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-MINIPROGRAM-DEPLOY-GOVERNANCE-20261201-01 | 2026-12-01T08:59:51Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-HIRE-PHASE1-SECURITY-20261201-01 | 2026-12-01T08:59:54Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-CLAUDE-APP-PERMISSIONS-20261201-01 | 2026-12-01T08:59:56Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-DEEPSEEK-CHANNEL-20261201-01 | 2026-12-01T08:59:59Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-WECHAT-CUSTOMER-SERVICE-20261201-01 | 2026-12-01T09:00:01Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-RELAY-SEATS-20261201-01 | 2026-12-01T09:00:04Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-DOUBAO-ORCHESTRATOR-20261201-01 | 2026-12-01T09:00:06Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-ANS-P1-01-20261201-01 | 2026-12-01T09:00:08Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-PROVIDER-MODEL-CONFIG-20261201-01 | 2026-12-01T09:00:11Z，存在且格式完整 | 无 | 未见共同字段缺失 | 齐全 | 具体 Message-ID；mailbox 为辅助线索；原件 unavailable |\\n| GPT-RULING-AIHIRE-XAI-20261130-01 | 2026-11-30T20:00:35Z，存在且格式完整 | 无 | 未见共同字段缺失；排列位置不按 at 升序 | 齐全 | 具体 Message-ID及 GitHub #742 链接可定位；内容 unavailable |\\n\\n【缺口清单】\\n1. 原始证据核验：17条均 unavailable。缺各 Message-ID 对应的邮件原件或可信导出，以及两处 GitHub 链接的实际页面内容。Message-ID 是定位标识，本身不能证明发件人身份、授权、正文或引用准确性；mailbox 仅是邮箱位置线索，不能单独定位具体邮件。\\n2. 正式字段契约：unavailable。缺 schema、字段必填规则、seq 作用域和日期字段定义。因此不能将首条缺 funds_related、全部 seq 相同、from_status 为 null 或没有其他日期字段直接判为违规。\\n3. 日期语义：首条 decision_id 内日期与 at 日期相差一天；缺裁决时间与登记时间的定义或原件，无法判定为错误。末条时间早于前面的记录；缺排序约定，不能据此认定登记错误。全部 at 的格式完整，但时间真实性 unavailable。\\n4. 前置裁决与替代关系：部分 note 提及旧前提被替代、另一 Phase1 裁决及既有授权；未附相关裁决全文或直接证据定位，继承范围与替代链 unavailable。尤其 GPT-MINIPROGRAM-DEPLOY-GOVERNANCE-20261201-01 引用的 GPT-HIRE-PHASE1-20261116-01 不在本次全文中。\\n5. 工程结果证据：note 内有关测试通过、平台审核、实际可用路由、隐私清理及其他验收条件，没有对应 CI run、PR、平台回执或清理记录可供本次核验。是否满足这些条件 unavailable；邮件引用的存在不能替代执行证据。\\n6. 占位符与纯断言：evidence 数组中未发现明确占位符或纯文字断言。note 属摘要文本，不能当成独立回读证据。没有 run id 本身不构成必然缺字段，但涉及测试或执行结果时，缺对应回读材料形成核验缺口。\\n7. 零资金字段缺口：本批未发现。funds_related 与 financial_execution 含义不同，前者为真不自动与后者为假冲突。\\n\\n【边界清单】\\n以下仅摘录和归纳给定文本的边界，不授予新权限，也不确认条件已经满足。标为 GPT 保留的事项仅表示应向有权席位上抛，本席本次不处理资金、退款终态、签名、私钥或钱包。\\n\\n| 普通工程可直接推进 | 必须上抛 GPT 保留家族 |\\n|---|---|\\n| 已有范围内的分支、PR、标准 CI、安全修复；只读发现与文档整理 | 裁决权变更、转授、席位治理变更；自动入册或扩大已有授权 |\\n| ANS 错误分桶；网络不可达记 unknown；真实证据冲突保持 fail-closed；保留历史回执 | 放宽证据门槛、覆盖历史证据、冲突后改变裁决口径 |\\n| 显式 provider 配置；记录 requested/actual model、degraded、reason；未配置返回 unavailable；禁止同席自审 | 改变默认模型或身份口径、解除真实性限制、扩大敏感数据外发范围 |\\n| 在既有许可范围内整理最小字段的只读材料、补齐证据索引；遵守禁止明文入库要求 | 退款终态及订单终态变更；资金执行、结算指令及相关边界变更 |\\n| 实现已有范围内的鉴权、限流、管理员白名单和 deny-by-default；在对应 issue 整理协调证据 | 预算闸门、付费调用 HOLD 的解除、额度规则或付费方案变更 |\\n| 保持已有路由；未配置席位明确报告 unavailable；保留禁止重复上传等工程约束 | 签名、私钥、钱包及执行密钥相关事项；本席不接触或执行 |\\n| 根据现有材料准备隐私清理证据、审核回执和发布条件核对表；实际满足既有条件的标准生命周期按原授权执行 | 生产部署禁令的解除、越过条件发布、扩大账号或应用权限；涉及 Owner 确认的事项仍须 Owner 确认 |\\n| 按现有口径整理客服窗口说明、只读对账草稿和隔离环境设计材料 | 对外联系方式 HOLD 的解除、人工确认环节的替代，以及任何既有禁止项或 HOLD 的解除 |\\n\\n凭据轮换、受保护 Secret 注入和平台人工扫码虽在部分 note 中有安排，本次审计不将其归为可由本席直接执行的普通工程；不推断它们都属于新增 GPT 裁决事项，具体执行主体及授权证据仍需原始材料确认。\",\n  \"amount_usd\": 0,\n  \"paid\": false,\n  \"financial_execution\": false}"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
