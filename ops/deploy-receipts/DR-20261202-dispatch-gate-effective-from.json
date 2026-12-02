@@ -1,0 +1,61 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261202-dispatch-gate-effective-from",
+  "target": "deep-dispatch-coverage-gate",
+  "platform": "github-actions",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "b954364da853d91f0e4f3c33fe93adbf402ddb50",
+  "pr": "https://github.com/ltzyz2181-collab/ltzzz/pull/765",
+  "code_path": "scripts",
+  "deployed_at": "2026-12-02T01:21:05Z",
+  "deployment_status": "committed_merged_workflow_dispatched_run_green",
+  "task_id": "LTZZZ-DEEP-DAILY-SELFHEAL-20261201",
+  "decision_id": null,
+  "deployed_by": "desktop-claude seat (Git Data API push)",
+  "owner_instruction": "2026-12-01 08:30 CST 定时巡检 run 46690488816 第 14 步失败；派单闸 2026-12-01 才上线，不应判 11-30 的旧账。",
+  "file_sha256": {
+    "scripts/lib/dispatch-coverage.mjs": "a68fa60aba718c1c95e26e225958a86d8f16c6b876bc7fcbf3e46861508f5841",
+    "scripts/check-dispatch-coverage.mjs": "993f415850e2f9e85428110120f8dff5ecca007b6a11c2ff4c62c160fa833f43",
+    "scripts/tests/dispatch-coverage.test.mjs": "4d7f41b13344580b8264055bc070d32321c73c14d8d48620304d5d1ad7f6602d",
+    ".github/workflows/deep-daily-watchdog.yml": "c5871d41e8941f6e2ee9b12eb0ff22a4097185aedee3d0a908726969be9206eb"
+  },
+  "verified": [
+    {
+      "kind": "unit_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/dispatch-coverage.test.mjs = 13 pass / 0 fail"
+    },
+    {
+      "kind": "checker_before_effective_from",
+      "result": "ok",
+      "evidence": "check-dispatch-coverage --date 2026-11-30 → exit 0, status=not_measured, reason=before_gate_effective_from"
+    },
+    {
+      "kind": "checker_on_effective_from",
+      "result": "ok",
+      "evidence": "check-dispatch-coverage --date 2026-12-01 → exit 0, status=measured, ok=true"
+    },
+    {
+      "kind": "checker_invalid_date",
+      "result": "ok",
+      "evidence": "check-dispatch-coverage --date 2026-02-30 → exit 0, status=not_measured, reason=date_invalid"
+    },
+    {
+      "kind": "workflow_registered",
+      "result": "ok",
+      "evidence": "Actions workflow id 437729522, path .github/workflows/deep-daily-watchdog.yml, state=active"
+    },
+    {
+      "kind": "workflow_dispatch_run",
+      "result": "ok",
+      "evidence": "run 46786527134 on b954364: completed success; step 13 dispatch coverage gate success; step 14 Fail when yesterday's dispatch coverage has gaps success"
+    }
+  ],
+  "blockers": [],
+  "next_action": "建议后续把 scripts/tests/dispatch-coverage.test.mjs 接入任一 pull_request 触发的工作流；本轮按派单要求未改其他工作流。",
+  "notes": [
+    "本次只改生效日判定与补跑兜底；R1-R6 判据未动。",
+    "PR 的 4 个改动路径未被现有 pull_request 工作流覆盖，check-runs=0（未触发，非失败）。",
+    "未改 Secret、未动资金、未碰五类。"
+  ]
+}
