@@ -55,6 +55,11 @@
       "kind": "desktop_fallback_kept",
       "result": "ok",
       "evidence": "云端首跑未绿，未停用 Windows 计划任务 LTZZZ-Desktop-Claude-Daily；避免云端不可用时两头都空"
+    },
+    {
+      "kind": "desktop_fallback_guard",
+      "result": "ok",
+      "evidence": "本机 run-daily.ps1 增 2.5/2.6 双跑守卫：同上海日期云端回执 status=success 则跳过；云端 workflow 存在 queued/in_progress run（6 小时内）则跳过。判定由 tools/cloud_runs.py 输出 ASCII 标记（NONE / ACTIVE <id> <status> / ERROR <code>），避免 PS 5.1 用本地代码页解码 27KB UTF-8 JSON 失败。回放验证：NONE→继续桌面、ACTIVE→跳过、ERROR→继续桌面（fail-open）；2.5 已对真实回执实测（status=claude_cli_failed → 继续桌面）。"
     }
   ],
   "blockers": [
@@ -70,6 +75,10 @@
     "云端席位不读 126（无 IMAP 凭据），126 回读状态仍为 not_verified_no_126_mailbox_access。",
     "回执只落指标与报告哈希，不落报告正文；报告经邮件回 Deep。",
     "未改 Secret 值、未动资金、未碰五类。",
-    "回执更新时间 2026-12-02T03:26:31Z。"
-  ]
+    "回执更新时间 2026-12-02T03:31:41Z。"
+  ],
+  "desktop_guard_sha256": {
+    "C:/ltzzz-daily-agent/run-daily.ps1": "3caffe5056a7a26984864124d18eef8bd32baf02bb04bb33cae8b3b11b99667b",
+    "C:/ltzzz-daily-agent/tools/cloud_runs.py": "f22d325e58aabd83c9e75793e56ec570fe65ae5e224615d0aa715e3fd3a0c1ac"
+  }
 }
