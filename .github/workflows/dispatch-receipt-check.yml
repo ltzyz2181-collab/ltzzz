@@ -52,7 +52,8 @@ jobs:
             echo "no receipt changes"
           else
             git commit -m "chore(dispatch-receipts): update receipt state [skip ci]"
-            git push
+            # actions/checkout 是 detached HEAD，裸 git push 会报 not currently on a branch。
+            git push origin HEAD:main
           fi
 
       - name: Fail on overdue
