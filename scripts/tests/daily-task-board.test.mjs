@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {prepareDailyBoard,runReservedSeat,syncDailyBoard,syncReviewedSeats,readLedger,saveLedger,hasUnverifiedBoard} from '../lib/daily-task-board.mjs';
+import {prepareDailyBoard,runReservedSeat,syncDailyBoard,syncReviewedSeats,readLedger,saveLedger,hasUnverifiedBoard,classifySyncFailure} from '../lib/daily-task-board.mjs';
 import {taskCommand,seedTasks} from '../../workers/pulse-worker/tasks.js';
 import {control as pulseControl} from '../../workers/pulse-worker/engine.js';
 import {spawnSync} from 'node:child_process';
@@ -404,4 +404,84 @@ test('tampered review evidence still degrades to review_unknown under syncReview
   assert.equal(final.status,'review_unknown');
   assert.equal(final.review_verified,false);
   assert.equal(final.accepted,false);
+});
+
+// ANS P1-01 四类失败分桶回归（2026-12-01 派单 LTZZZ-ANS-P1-01-FIX-20261201）：
+// 远端暂时不可达 / 产物缺失 / 产物或回执 hash 被替换 / 语义或 Task ID 或 seat 不匹配，
+// 必须落的 sync_reason 各不相同；网络不可达只标 unknown，不得伪装成证据冲突。
+test('F0 classifySyncFailure 四类映射与鉴权/未知异常保持稳定',()=>{
+ assert.equal(classifySyncFailure(Object.assign(new Error('upstream 503'),{status:503})).outcome,'remote_unavailable');
+ assert.equal(classifySyncFailure(Object.assign(new Error('timeout'),{name:'TimeoutError'})).outcome,'remote_unavailable');
+ assert.equal(classifySyncFailure(Object.assign(new Error('reset'),{code:'ECONNRESET'})).outcome,'remote_unavailable');
+ assert.equal(classifySyncFailure(Object.assign(new Error('missing'),{code:'not_committed'})).outcome,'artifact_missing');
+ assert.equal(classifySyncFailure(new Error('artifact_hash_mismatch')).outcome,'evidence_replaced');
+ assert.equal(classifySyncFailure(new Error('board_conflict')).outcome,'semantic_mismatch');
+ assert.equal(classifySyncFailure(Object.assign(new Error('SECRET_TEXT'),{status:401})).outcome,'auth_blocked');
+ assert.equal(classifySyncFailure(new Error('WEIRD_SECRET_TEXT')).outcome,'internal_error');
+});
+
+async function submittedFixture(t){
+ const f=fixture(t);
+ await prepareDailyBoard(f.options);await f.generate();f.commit();await syncDailyBoard(f.options);
+ const seat=readLedger(f.options.root,date).seats[agent];
+ assert.equal(seat.status,'submitted_pending_review');
+ return {f,seat};
+}
+
+test('F1 远端 5xx → sync_unknown_remote_unavailable，不当证据冲突',async t=>{
+ const {f}=await submittedFixture(t);
+ await syncDailyBoard({...f.options,readRemote:async()=>{throw Object.assign(new Error('upstream 503'),{status:503});}});
+ const after=readLedger(f.options.root,date).seats[agent];
+ assert.equal(after.status,'sync_unknown');
+ assert.equal(after.sync_reason,'sync_unknown_remote_unavailable');
+ assert.equal(after.sync_failure_class,'remote_unavailable');
+ assert.equal(after.review_conflict,undefined);
+});
+
+test('F2 产物缺失 → sync_unknown_artifact_missing，与网络失败可区分',async t=>{
+ const {f,seat}=await submittedFixture(t);
+ f.remote.delete(seat.artifact.path);
+ await syncDailyBoard(f.options);
+ const after=readLedger(f.options.root,date).seats[agent];
+ assert.equal(after.status,'sync_unknown');
+ assert.equal(after.sync_reason,'sync_unknown_artifact_missing');
+ assert.equal(after.sync_failure_class,'artifact_missing');
+});
+
+test('F3 产物字节被替换 → sync_unknown_evidence_replaced，不是 remote_artifact_not_persisted',async t=>{
+ const {f,seat}=await submittedFixture(t);
+ f.remote.set(seat.artifact.path,Buffer.from('{"tampered":true}\n'));
+ await syncDailyBoard(f.options);
+ const after=readLedger(f.options.root,date).seats[agent];
+ assert.equal(after.status,'sync_unknown');
+ assert.equal(after.sync_reason,'sync_unknown_evidence_replaced');
+ assert.equal(after.sync_failure_class,'evidence_replaced');
+});
+
+test('F4 任务板 seat/归属不匹配 → sync_unknown_semantic_mismatch',async t=>{
+ const {f,seat}=await submittedFixture(t);
+ const hijacked=structuredClone(f.state);
+ hijacked.task_board.find(task=>task.id===seat.assignment.id).claimed_by='doubao';
+ await syncDailyBoard({...f.options,snapshot:async()=>({available:true,...hijacked})});
+ const after=readLedger(f.options.root,date).seats[agent];
+ assert.equal(after.status,'sync_unknown');
+ assert.equal(after.sync_reason,'sync_unknown_semantic_mismatch');
+ assert.equal(after.sync_failure_class,'semantic_mismatch');
+});
+
+test('F5 review 回执 hash 被替换 → review_unknown_evidence_replaced，且不泄露异常原文',async t=>{
+ const f=fixture(t);
+ await prepareDailyBoard(f.options);await f.generate();f.commit();await syncDailyBoard(f.options);
+ const seat=readLedger(f.options.root,date).seats[agent];
+ const reviewBytes=Buffer.from(JSON.stringify(verdictFor(seat)));
+ const {digest}=await import('../lib/daily-task-board.mjs');
+ const reviewPath='knowledge/results/f5-review.json';
+ f.remote.set(reviewPath,reviewBytes);
+ const reviewed=taskCommand(f.state,{action:'review_task',task_id:seat.assignment.id,agent:'doubao',accepted:true,reviewed_sha256:seat.artifact.sha256,scope:'engineering_draft_only',worker_actual_provider:'deepseek',reviewer_actual_provider:'doubao',review_evidence_path:reviewPath,review_evidence_sha256:digest(reviewBytes)},'qianwen',[agent,'doubao'],now).state;
+ f.remote.set(reviewPath,Buffer.from('{}'));
+ await syncReviewedSeats({...f.options,snapshot:async()=>({available:true,...reviewed})});
+ const after=readLedger(f.options.root,date).seats[agent];
+ assert.equal(after.status,'review_unknown');
+ assert.equal(after.sync_reason,'review_unknown_evidence_replaced');
+ assert.equal(after.sync_failure_class,'evidence_replaced');
 });

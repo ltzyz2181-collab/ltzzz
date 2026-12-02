@@ -112,10 +112,12 @@ export async function prepareDailyBoard({root, date, runKey, sourceCommit, agent
         seat.status = 'reserved';
         seat.reason = 'existing_role_without_board_assignment';
       }
-    } catch {
+    } catch (error) {
       seat.status = 'blocked';
       // Remote exception text may include credentials; persist only a stable code.
+      // reason 保持既有枚举以兼容既有台账，具体失败类别另记 claim_failure_class。
       seat.reason = 'claim_or_snapshot_blocked';
+      seat.claim_failure_class = classifySyncFailure(error).outcome;
     }
     saveLedger(root, record);
   }
@@ -200,7 +202,10 @@ async function syncFailedSeat({root,record,agent,seat,snapshot,command,readRemot
   const a=seat.artifact;
   if(!a||!/^[a-f0-9]{64}$/.test(a.sha256)||a.path!==`knowledge/results/daily-board/artifacts/${record.date}-${agent}-${a.sha256}.json`)throw Error('failure_artifact_required');
   const bytes=fs.readFileSync(path.join(root,a.path)),body=JSON.parse(bytes);
-  if(digest(bytes)!==a.sha256||digest(await readRemote(a.path))!==a.sha256||body.status!=='incomplete_or_failed'||body.date!==record.date||body.run_key!==record.run_key||body.task_id!==seat.assignment.id||body.logical_seat!==agent||body.source_commit!==record.source_commit)throw Error('failure_binding_invalid');
+  if(digest(bytes)!==a.sha256||body.status!=='incomplete_or_failed'||body.date!==record.date||body.run_key!==record.run_key||body.task_id!==seat.assignment.id||body.logical_seat!==agent||body.source_commit!==record.source_commit)throw Error('failure_binding_invalid');
+  const remoteFailureBytes=await readRemote(a.path);
+  if(remoteFailureBytes==null)throw Error('failure_artifact_required');
+  if(digest(remoteFailureBytes)!==a.sha256)throw Error('artifact_hash_mismatch');
   const matches=t=>t?.status==='failed_no_repurchase'&&t.claimed_by===agent&&t.failure?.evidence_path===a.path&&t.failure?.evidence_sha256===a.sha256;
   let observed=await snapshot();if(!fresh(observed,agent,now))throw Error('snapshot_unavailable');
   if(!matches(taskFor(observed,seat.assignment.id))){
@@ -211,7 +216,14 @@ async function syncFailedSeat({root,record,agent,seat,snapshot,command,readRemot
   }
   if(!matches(taskFor(observed,seat.assignment.id)))throw Error('failure_readback_unverified');
   seat.status='failed_no_repurchase';seat.failure_verified=true;seat.failure_receipt={...taskFor(observed,seat.assignment.id).failure,observed_at:observed.ran_at};seat.accepted=false;
- }catch{seat.status='failure_sync_unknown';seat.failure_verified=false;}
+ }catch(error){
+  const classified=classifySyncFailure(error);
+  seat.status='failure_sync_unknown';
+  seat.failure_verified=false;
+  // 四类失败分别落固定枚举，不把网络抖动与证据冲突压成同一个原因。
+  seat.sync_reason='failure_sync_unknown_'+classified.outcome;
+  seat.sync_failure_class=classified.outcome;
+ }
  saveLedger(root,record);
 }
 
@@ -221,6 +233,7 @@ async function syncFailedSeat({root,record,agent,seat,snapshot,command,readRemot
 const FINAL_STATUSES = ['completed_draft_review','rejected_draft_review'];
 const REVALIDATION_CONFLICT_ERRORS = new Set([
   'remote_artifact_not_persisted',
+  'artifact_hash_mismatch',
   'review_artifact_hash_mismatch',
   'review_artifact_semantic_mismatch',
   'review_artifact_unparsable',
@@ -254,6 +267,74 @@ export function classifyRevalidationFailure(error) {
   if (Number.isInteger(status) && status >= 500 && status < 600) return { outcome: 'unavailable', reason: 'remote_io_unavailable' };
   return { outcome: 'internal_error', reason: 'internal_error' };
 }
+
+// 非终态同步的 catch 分桶。四类失败必须可区分，不能全部压成
+// `remote_submission_or_evidence_unverified`：
+//   remote_unavailable —— 远端暂时不可达（网络/超时/429/5xx）：只能标 unknown，
+//                          不得当成证据冲突，也不得据此清掉历史结论；
+//   artifact_missing   —— 产物不存在/未落盘：可重试的读取缺口；
+//   evidence_replaced  —— 产物或 review receipt 的 hash 与台账不符：真实证据被替换；
+//   semantic_mismatch  —— task_id/seat/date/run_key/状态/归属对不上：真实冲突。
+// 其他异常统一 internal_error，异常原文一律不落账。
+const SYNC_ARTIFACT_MISSING_ERRORS = new Set([
+  'remote_artifact_not_persisted',
+  'artifact_not_found',
+  'failure_artifact_required',
+  'not_committed',
+]);
+const SYNC_EVIDENCE_REPLACED_ERRORS = new Set([
+  'artifact_hash_mismatch',
+  'review_artifact_hash_mismatch',
+  'review_artifact_unparsable',
+]);
+const SYNC_SEMANTIC_MISMATCH_ERRORS = new Set([
+  'artifact_binding_invalid',
+  'artifact_path_invalid',
+  'review_binding_invalid',
+  'review_artifact_semantic_mismatch',
+  'review_status_mismatch',
+  'board_conflict',
+  'board_unavailable_or_wrong_owner',
+  'final_review_state_conflict',
+  'final_review_evidence_conflict',
+  'failure_binding_invalid',
+  'failure_owner_conflict',
+  'task_not_available_for_date',
+]);
+const SYNC_NETWORK_CODES = new Set([
+  'ECONNREFUSED','ECONNRESET','ENOTFOUND','EAI_AGAIN','ETIMEDOUT','EPIPE','EHOSTUNREACH','ENETUNREACH',
+]);
+const SYNC_NETWORK_MESSAGE = /(ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EPIPE|EHOSTUNREACH|ENETUNREACH|socket hang up|network error|fetch failed|timed? ?out)/i;
+export function classifySyncFailure(error) {
+  const code = typeof error?.code === 'string' && /^[a-z0-9_]{1,80}$/.test(error.code) ? error.code : '';
+  const message = typeof error?.message === 'string' ? error.message : '';
+  const token = code || message;
+  if (REVALIDATION_AUTH_ERRORS.has(token)) return { outcome: 'auth_blocked', reason: 'auth_blocked' };
+  const status = error?.status;
+  if (status === 401 || status === 403) return { outcome: 'auth_blocked', reason: 'auth_blocked' };
+  if (status === 429 || error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+    return { outcome: 'remote_unavailable', reason: 'remote_temporarily_unavailable' };
+  }
+  if (Number.isInteger(status) && status >= 500 && status < 600) {
+    return { outcome: 'remote_unavailable', reason: 'remote_temporarily_unavailable' };
+  }
+  if (SYNC_NETWORK_CODES.has(error?.code) || SYNC_NETWORK_MESSAGE.test(message)) {
+    return { outcome: 'remote_unavailable', reason: 'remote_temporarily_unavailable' };
+  }
+  if (REVALIDATION_UNAVAILABLE_ERRORS.has(token)) {
+    return { outcome: 'remote_unavailable', reason: 'remote_temporarily_unavailable' };
+  }
+  if (SYNC_ARTIFACT_MISSING_ERRORS.has(token) || error?.code === 'ENOENT') {
+    return { outcome: 'artifact_missing', reason: 'artifact_missing' };
+  }
+  if (SYNC_EVIDENCE_REPLACED_ERRORS.has(token)) {
+    return { outcome: 'evidence_replaced', reason: 'evidence_replaced' };
+  }
+  if (SYNC_SEMANTIC_MISMATCH_ERRORS.has(token)) {
+    return { outcome: 'semantic_mismatch', reason: 'semantic_or_binding_mismatch' };
+  }
+  return { outcome: 'internal_error', reason: 'internal_error' };
+}
 async function readBoundRemote(readRemote, target) {
   let bytes;
   try { bytes = await readRemote(target); }
@@ -268,7 +349,8 @@ async function readBoundRemote(readRemote, target) {
 async function recheckBoundFinalReview({root,record,agent,seat,snapshot,readRemote,now}){
   try{
     const bytes = validateArtifact(root, record, agent, seat);
-    if (digest(await readBoundRemote(readRemote, seat.artifact.path)) !== digest(bytes)) throw new RevalidationFailure('remote_artifact_not_persisted');
+    // 读不到（异常）走 unavailable；读到了但字节不同才是证据被替换。
+    if (digest(await readBoundRemote(readRemote, seat.artifact.path)) !== digest(bytes)) throw new RevalidationFailure('artifact_hash_mismatch');
     const observed = await snapshot();
     if (observed?.available !== true) throw new RevalidationFailure('snapshot_unavailable');
     const task = taskFor(observed, seat.assignment.id);
@@ -344,9 +426,13 @@ export async function syncDailyBoard({root, date, snapshot, command, readRemote,
     seat.accepted = false;
     try {
       const bytes = validateArtifact(root, record, agent, seat);
-      if (digest(await readRemote(seat.artifact.path)) !== digest(bytes)) throw Error('remote_artifact_not_persisted');
+      const remoteBytes = await readRemote(seat.artifact.path);
+      if (remoteBytes == null) throw Error('remote_artifact_not_persisted');
+      if (digest(remoteBytes) !== digest(bytes)) throw Error('artifact_hash_mismatch');
       const before = await snapshot(), task = taskFor(before, seat.assignment.id);
-      if (!fresh(before, agent, now) || task?.date !== date || task?.claimed_by !== agent) throw Error('board_unavailable_or_wrong_owner');
+      // 快照不可用/过期属于远端暂时不可达；task/seat 对不上才是真实冲突。
+      if (!fresh(before, agent, now)) throw Error('snapshot_unavailable');
+      if (task?.date !== date || task?.claimed_by !== agent) throw Error('board_conflict');
       const finalStatuses = ['completed_draft_review','rejected_draft_review'];
       const matches = t => ['submitted_pending_review',...finalStatuses].includes(t?.status) && t.date === date && t.claimed_by === agent && t.evidence_path === seat.artifact.path && t.evidence_sha256 === seat.artifact.sha256 && t.paid === false;
       let observed = before;
@@ -390,7 +476,15 @@ export async function syncDailyBoard({root, date, snapshot, command, readRemote,
       // A committed historical draft can fail a newer delivery rule before any
       // network read. Keep the reservation and report that boundary accurately.
       const localFailure=['artifact_delivery_missing_required_section','artifact_delivery_incomplete','artifact_delivery_unverified','artifact_delivery_invalid_delivery_requirements'];
-      seat.sync_reason = localFailure.includes(error?.message)?error.message:'remote_submission_or_evidence_unverified';
+      if (localFailure.includes(error?.message)) {
+        seat.sync_reason = error.message;
+      } else {
+        const classified = classifySyncFailure(error);
+        // 四类分开落：remote_unavailable / artifact_missing / evidence_replaced / semantic_mismatch。
+        // 网络不可达只标 unknown，不当成证据冲突；真实冲突仍 fail-closed。
+        seat.sync_failure_class = classified.outcome;
+        seat.sync_reason = 'sync_unknown_' + classified.outcome;
+      }
     }
     saveLedger(root, record);
   }
@@ -408,9 +502,13 @@ export async function syncReviewedSeats({root, date, snapshot, command, readRemo
     // submission; a review that is not yet on the board is left pending.
     try {
       const bytes = validateArtifact(root, record, agent, seat);
-      if (digest(await readRemote(seat.artifact.path)) !== digest(bytes)) throw Error('remote_artifact_not_persisted');
+      const remoteBytes = await readRemote(seat.artifact.path);
+      if (remoteBytes == null) throw Error('remote_artifact_not_persisted');
+      if (digest(remoteBytes) !== digest(bytes)) throw Error('artifact_hash_mismatch');
       const before = await snapshot(), task = taskFor(before, seat.assignment.id);
-      if (!fresh(before, agent, now) || task?.date !== date || task?.claimed_by !== agent) throw Error('board_unavailable_or_wrong_owner');
+      // 快照不可用/过期属于远端暂时不可达；task/seat 对不上才是真实冲突。
+      if (!fresh(before, agent, now)) throw Error('snapshot_unavailable');
+      if (task?.date !== date || task?.claimed_by !== agent) throw Error('board_conflict');
       const finalStatuses = ['completed_draft_review','rejected_draft_review'];
       const matches = t => ['submitted_pending_review',...finalStatuses].includes(t?.status) && t.date === date && t.claimed_by === agent && t.evidence_path === seat.artifact.path && t.evidence_sha256 === seat.artifact.sha256 && t.paid === false;
       if (!matches(task) || !finalStatuses.includes(task.status)) {
@@ -440,12 +538,15 @@ export async function syncReviewedSeats({root, date, snapshot, command, readRemo
       seat.revalidation = 'verified';
       seat.revalidation_reason = 'final_review_revalidated_stable';
     } catch (error) {
+      const classified = classifySyncFailure(error);
       seat.status = 'review_unknown';
       seat.review_verified = false;
       seat.accepted = false;
       seat.revalidation = undefined;
       seat.revalidation_reason = undefined;
-      seat.sync_reason = error?.message || 'review_readback_unverified';
+      // 不再把异常原文写进台账（可能含 URL/凭据片段），只落固定枚举。
+      seat.sync_failure_class = classified.outcome;
+      seat.sync_reason = 'review_unknown_' + classified.outcome;
     }
     saveLedger(root, record);
   }
