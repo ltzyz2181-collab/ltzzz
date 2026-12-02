@@ -1,0 +1,85 @@
+{
+ "schema": "ltzzz.deploy.receipt.v1",
+ "receipt_id": "DR-20261202-desktop-claude-dispatch-batch",
+ "target": "dispatch-receipt-checker + relay-file-context + bc-governance-checks",
+ "platform": "github-actions",
+ "env_id": "ltzyz2181-collab/ltzzz@main",
+ "code_commit": "94046cca21f7ec82cac814f47af07aad87f97abb",
+ "prs": [
+  "https://github.com/ltzyz2181-collab/ltzzz/pull/773",
+  "https://github.com/ltzyz2181-collab/ltzzz/pull/774",
+  "https://github.com/ltzyz2181-collab/ltzzz/pull/775",
+  "https://github.com/ltzyz2181-collab/ltzzz/pull/776",
+  "https://github.com/ltzyz2181-collab/ltzzz/pull/777",
+  "https://github.com/ltzyz2181-collab/ltzzz/pull/778"
+ ],
+ "code_path": "scripts",
+ "deployed_at": "2026-12-02T03:06:08Z",
+ "deployment_status": "merged_workflows_active_receipt_run_green",
+ "task_ids": [
+  "LTZZZ-ANS-P1-01-FIX-20261201",
+  "LTZZZ-DEEP-DAILY-SELFHEAL-20261201",
+  "LTZZZ-DISPATCH-RECEIPT-CHECKER-20261201",
+  "LTZZZ-RELAY-FILE-CONTEXT-20261201",
+  "LTZZZ-DISPATCH-GATE-FIX-AND-QIANWEN-CHANNEL-20261201"
+ ],
+ "decision_id": null,
+ "deployed_by": "desktop-claude seat (Git Data API push)",
+ "file_sha256": {
+  "scripts/lib/dispatch-receipts.mjs": "90b24d830f7968bd03c894cca991b834435f2d27a48374e2c141968839e6d9ff",
+  "scripts/check-dispatch-receipts.mjs": "f51768b87ea1ee23b77cbe5b16752e53bb0b2c9bfdef4bef4f9611b0de08f14d",
+  "scripts/tests/dispatch-receipts.test.mjs": "b013721bbc4fcf9938e09b05800fe9a5d9e1d635b9f3ffd21a03546cc06c2b07",
+  ".github/workflows/dispatch-receipt-check.yml": "0ba8eba6b7a5dfc37a2898c6f673a1c6338cd68e3c0abd25280fcbdb1724eed3",
+  "scripts/relay-issue-run.mjs": "4f04b54d82f4f22692680f840b8ab5a49f6505f47527c1345baf4f88d51eb4f4",
+  "scripts/tests/relay-issue-run.test.mjs": "968aab7a2a2b526f484e3ea9eff48969f34be17f9b3605f028295a96df37b075",
+  "scripts/check-owner-escalation.mjs": "3907fb517370250b42b11475ab1e54d1e763ba70adbfb6bc7954346a992d903a",
+  "scripts/check-blocker-handoff.mjs": "cd7a0e55035f5842cc180e307f96447b7dd9bade9e433e10e5e0c60849b8af41",
+  "scripts/check-claim-only.mjs": "8eb645dbcccf31c5b29491b13379bb74fe0fa79b1da1fee6abcc6099049977f3",
+  ".github/workflows/deep-superagent-daily.yml": "cbee33d6f4dd12e2650ccfb6a1929da9f477bcb8e11dba3401e35aa80b95da02"
+ },
+ "verified": [
+  {
+   "kind": "unit_tests",
+   "result": "ok",
+   "evidence": "dispatch-receipts 8/8; relay-issue-run 14/14; owner-escalation/blocker-handoff/claim-only 16/16; dispatch-coverage 18/18; daily-task-board 60/60"
+  },
+  {
+   "kind": "receipt_checker_existing_ledger",
+   "result": "ok",
+   "evidence": "check-dispatch-receipts --date 2026-12-01 → 台账 12 单 / 11 单邮件通道判定 / 0 ack / 0 overdue / exit 0"
+  },
+  {
+   "kind": "receipt_checker_injected_clock",
+   "result": "ok",
+   "evidence": "--now 2026-12-02T13:00:00Z → overdue=11 / exit 1"
+  },
+  {
+   "kind": "owner_escalation_manual_counterexample",
+   "result": "ok",
+   "evidence": "reason=测试失败 → status=owner_escalation_violation / exit 1"
+  },
+  {
+   "kind": "workflow_registered",
+   "result": "ok",
+   "evidence": "Actions workflow id 437786913, path .github/workflows/dispatch-receipt-check.yml, state=active"
+  },
+  {
+   "kind": "workflow_dispatch_run",
+   "result": "ok",
+   "evidence": "run 46799645345 completed success; step 6 Commit receipt state success; pushed 94046cca"
+  },
+  {
+   "kind": "daily_workflow_wiring",
+   "result": "ok",
+   "evidence": "PR #777 merged; PR verify jobs success; 每日 run 将在下一次 schedule 生效"
+  }
+ ],
+ "blockers": [],
+ "next_action": "观察下一次每日 run 中三项只读检查的真实结论；把 QWEN 缺正文票落到 ops/dispatch/inbox/qianwen/。",
+ "notes": [
+  "回执检查器首次 workflow_dispatch run 46798649480 因 detached HEAD 下裸 git push 失败；PR #778 修复后重跑成功。",
+  "relay 文件内联只用 git 已追踪文件与硬编码白/黑名单，证据只记 path/sha256/bytes。",
+  "B 段现有 inbox 无千问票，check-claim-only 输出 no_tickets；未伪造票。",
+  "未改 Secret、未动资金、未碰五类。"
+ ]
+}
