@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-02T01:52:11.102Z",
+  "requested_at": "2026-12-02T01:52:00.546Z",
+  "responded_at": "2026-12-02T01:52:11.102Z",
+  "request_id": "20261202015203751891729KMPURAEh",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_claude",
+  "purpose": "code",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "claude-sonnet-4-6",
+  "model_served": "claude-sonnet-4-6",
+  "model_tier": "claude",
+  "model_class": "claude",
+  "routing": {
+    "requested_model": "claude-sonnet-4-6",
+    "served_model": "claude-sonnet-4-6",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 1500,
+  "batch": false,
+  "prompt": {
+    "chars": 8188,
+    "estimated_input_tokens": 2683,
+    "sha256": "f32e52460f515754ab0cf215e7865cb1015612845c23d7b5720072aa91b80de3"
+  },
+  "http": 200,
+  "duration_ms": 10529,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 0,
+    "prompt_tokens_billed": 2683,
+    "usage_source": "estimated_floor",
+    "completion_tokens": 776,
+    "total_tokens": 776
+  },
+  "cost_usd": 0.015751,
+  "balance_before_usd": 12.358068,
+  "balance_after_usd": 12.342317,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 10529,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 2554,
+    "preview": "FILE: scripts/lib/dispatch-coverage.mjs\nOLD:\n  if (actionable.length > 0 && items.length === 0 && !dispatch?.dispatch_not_required_reason) {\nNEW:\n  if (actionab",
+    "text": "FILE: scripts/lib/dispatch-coverage.mjs\nOLD:\n  if (actionable.length > 0 && items.length === 0 && !dispatch?.dispatch_not_required_reason) {\nNEW:\n  if (actionable.length > 0 && items.length === 0 && !String(dispatch?.dispatch_not_required_reason ?? '').trim()) {\nEND\n\nFILE: scripts/lib/dispatch-coverage.mjs\nOLD:\n    for (const field of REQUIRED_ITEM_FIELDS) {\n      const value = item?.[field];\n      if (value === undefined || value === null || !String(value).trim()) {\n        problems.push({code: 'item_field_missing', task_id: item?.task_id ?? null, field});\n      }\n    }\nNEW:\n    for (const field of REQUIRED_ITEM_FIELDS) {\n      const value = item?.[field];\n      if (value === undefined || value === null || typeof value !== 'string' || !value.trim()) {\n        problems.push({code: 'item_field_missing', task_id: item?.task_id ?? null, field});\n      }\n    }\nEND\n\nFILE: scripts/lib/dispatch-coverage.mjs\nOLD:\n    if (item?.seat && seatIds.size > 0 && !seatIds.has(item.seat)) {\nNEW:\n    if (item?.seat && !seatIds.has(item.seat)) {\nEND\n\nFILE: scripts/lib/dispatch-coverage.mjs\nOLD:\n    if (item?.deadline) {\nNEW:\n    if (item?.channel && !MAIL_CHANNELS.has(item.channel) && item.channel !== 'dispatch_queue') {\n      problems.push({code: 'unknown_channel', task_id: item?.task_id ?? null, channel: item.channel});\n    }\n    if (item?.deadline) {\nEND\n\nFILE: scripts/lib/dispatch-coverage.mjs\nOLD:\n  const exempt = new Set((dispatch?.not_dispatched || [])\n    .map(entry => entry && entry.message_id)\n    .filter(Boolean));\n  for (const reply of dispatch?.seat_replies || []) {\n    if (reply?.handled_by_task_id && taskIds.has(reply.handled_by_task_id)) continue;\n    if (reply?.message_id && exempt.has(reply.message_id)) continue;\nNEW:\n  const exempt = new Set((dispatch?.not_dispatched || [])\n    .map(entry => entry && entry.message_id)\n    .filter(Boolean));\n  const usedHandledByIds = new Set();\n  for (const reply of dispatch?.seat_replies || []) {\n    if (reply?.handled_by_task_id && taskIds.has(reply.handled_by_task_id)) {\n      if (usedHandledByIds.has(reply.handled_by_task_id)) {\n        problems.push({\n          code: 'duplicate_handled_by_task_id',\n          handled_by_task_id: reply.handled_by_task_id,\n          seat: reply?.seat ?? null,\n          message_id: reply?.message_id ?? null,\n          detail: '同一 handled_by_task_id 被多封回信重复使用',\n        });\n      } else {\n        usedHandledByIds.add(reply.handled_by_task_id);\n      }\n      continue;\n    }\n    if (reply?.message_id && exempt.has(reply.message_id)) continue;\nEND"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
