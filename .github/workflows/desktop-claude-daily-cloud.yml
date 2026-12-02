@@ -1,0 +1,177 @@
+name: Desktop Claude daily inspection (cloud)
+
+# owner 2026-12-02 决定：桌面巡检改云端跑。
+# 原来的 Windows 计划任务要求本机开机 + 用户登录，休眠/注销/断网都会漏跑；
+# 这里用 GitHub schedule 跑同一个 playbook（ops/desktop-agent/prompt.md）。
+#
+# 幂等：每个上海日期最多一次成功模型调用（knowledge/results/desktop-agent/<date>.json
+# 已 success 就跳过）。第二个 cron 只在当天还没有成功回执时补跑。
+# 邮件：席位不持 SMTP 凭据，发信降级进 mail:send 队列，由 seat-mail relay 发出。
+
+on:
+  schedule:
+    - cron: '45 1 * * *'   # 09:45 Asia/Shanghai（主跑）
+    - cron: '45 4 * * *'   # 12:45 Asia/Shanghai（兜底，仅当日无成功回执时）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '忽略当日成功回执再跑一次（会产生额外模型费用）'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'ops/desktop-agent/**'
+      - 'scripts/desktop-agent-cloud.mjs'
+      - 'scripts/tests/desktop-agent-cloud.test.mjs'
+      - '.github/workflows/desktop-claude-daily-cloud.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-claude-daily-cloud
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and unit tests
+        run: |
+          node --check scripts/desktop-agent-cloud.mjs
+          node --test scripts/tests/desktop-agent-cloud.test.mjs
+
+  run:
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.repository == 'ltzyz2181-collab/ltzzz'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      contents: write       # 回执、代理自己开的 PR 分支
+      issues: write         # task-hub 认领/交付 + mail:send 队列
+      pull-requests: write  # 代理自己开 PR
+      actions: read         # 读本 PR/工作流 run
+    env:
+      TZ: Asia/Shanghai
+      CI: 'true'
+      ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Preflight guard (one successful run per Shanghai date)
+        id: guard
+        run: |
+          D="$(TZ=Asia/Shanghai date +%F)"
+          echo "date=$D" >> "$GITHUB_OUTPUT"
+          echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "main_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          node scripts/desktop-agent-cloud.mjs guard --date "$D" | tee "$RUNNER_TEMP/guard.json"
+          SKIP="$(node -e 'const g=require(process.argv[1]);process.stdout.write(String(g.skip))' "$RUNNER_TEMP/guard.json")"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            SKIP=false
+            echo "::warning::force=true：忽略当日成功回执"
+          fi
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+
+      - name: Install Claude Code CLI
+        if: steps.guard.outputs.skip != 'true'
+        run: npm install -g @anthropic-ai/claude-code@2.1.334
+
+      - name: One unattended inspection (single paid model session)
+        id: agent
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          QQ_IMAP_USER: ${{ secrets.QQ_IMAP_USER }}
+          QQ_IMAP_PASSWORD: ${{ secrets.QQ_IMAP_PASSWORD }}
+          GMAIL_IMAP_USER: ${{ secrets.GMAIL_IMAP_USER }}
+          GMAIL_IMAP_APP_PASSWORD: ${{ secrets.GMAIL_IMAP_APP_PASSWORD }}
+        run: |
+          set +e
+          MODEL_ARG=""
+          if [ -n "${ANTHROPIC_MODEL:-}" ]; then MODEL_ARG="--model $ANTHROPIC_MODEL"; fi
+          # shellcheck disable=SC2086
+          claude -p "执行系统提示里的桌面巡检步骤 1-7，最后按第 7 节结构输出中文报告。" \
+            --append-system-prompt-file ops/desktop-agent/prompt.md \
+            --output-format json \
+            --permission-mode bypassPermissions \
+            --max-budget-usd 12 \
+            $MODEL_ARG \
+            > "$RUNNER_TEMP/result.json" 2> "$RUNNER_TEMP/stderr.txt"
+          CODE=$?
+          set -e
+          echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "finished_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "::notice::claude exit=$CODE"
+          # stderr 只留行数与哈希：可能含路径等环境信息，不打印原文。
+          if [ -s "$RUNNER_TEMP/stderr.txt" ]; then
+            echo "stderr_lines=$(wc -l < "$RUNNER_TEMP/stderr.txt") stderr_sha256=$(sha256sum "$RUNNER_TEMP/stderr.txt" | cut -d' ' -f1)"
+          fi
+
+      - name: Persist run receipt (metrics only, never the report body)
+        if: always() && steps.guard.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          D="${{ steps.guard.outputs.date }}"
+          OUT="knowledge/results/desktop-agent/${D}.json"
+          node scripts/desktop-agent-cloud.mjs receipt \
+            --date "$D" \
+            --result "$RUNNER_TEMP/result.json" \
+            --exit-code "${{ steps.agent.outputs.exit_code || 1 }}" \
+            --run-id "${{ github.run_id }}" \
+            --run-attempt "${{ github.run_attempt }}" \
+            --main-sha "${{ steps.guard.outputs.main_sha }}" \
+            --model "${ANTHROPIC_MODEL:-cli_default}" \
+            --workflow "${{ github.workflow }}" \
+            --started-at "${{ steps.guard.outputs.started_at }}" \
+            --finished-at "${{ steps.agent.outputs.finished_at || '' }}" \
+            --out "$OUT"
+          git config user.name ltzzz-bot
+          git config user.email bot@ltzzz.com
+          git add "$OUT"
+          if git diff --cached --quiet; then echo "no receipt changes"; exit 0; fi
+          git commit -m "chore(desktop-agent): 云端巡检回执 ${D}（run ${{ github.run_id }}）"
+          node tools/push-receipt-commit.mjs --recreate "$OUT" \
+            --message "chore(desktop-agent): 云端巡检回执 ${D}（run ${{ github.run_id }}）"
+
+      - name: Fail the job when the inspection did not succeed
+        if: always() && steps.guard.outputs.skip != 'true' && steps.agent.outputs.exit_code != '0'
+        run: |
+          echo "::error::云端巡检失败，exit=${{ steps.agent.outputs.exit_code }}；回执已落盘，下一次兜底 cron 会重试。"
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Desktop Claude cloud daily"
+            echo "- date: ${{ steps.guard.outputs.date }}"
+            echo "- skipped: ${{ steps.guard.outputs.skip }}"
+            echo "- exit_code: ${{ steps.agent.outputs.exit_code }}"
+            echo "- main_sha: ${{ steps.guard.outputs.main_sha }}"
+            echo "- run: ${{ github.run_id }}"
+            echo
+            echo "报告正文经邮件回复 Deep；仓库回执只保留指标与哈希。"
+          } >> "$GITHUB_STEP_SUMMARY"
