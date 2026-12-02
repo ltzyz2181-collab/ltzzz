@@ -4,11 +4,11 @@
   "target": "desktop-claude-daily-inspection-cloud",
   "platform": "github-actions",
   "env_id": "ltzyz2181-collab/ltzzz@main",
-  "code_commit": null,
-  "pr": null,
+  "code_commit": "fcdd978fb45be9041402cd21aab9a4957631e2f6",
+  "pr": "https://github.com/ltzyz2181-collab/ltzzz/pull/779",
   "code_path": "ops/desktop-agent + scripts/desktop-agent-cloud.mjs",
-  "deployed_at": null,
-  "deployment_status": "pr_open",
+  "deployed_at": "2026-12-02T03:20:20Z",
+  "deployment_status": "merged_workflow_active_first_run_blocked_anthropic_credits",
   "task_id": "OWNER-2026-12-02-DESKTOP-TO-CLOUD",
   "decision_id": null,
   "deployed_by": "desktop-claude seat",
@@ -24,34 +24,52 @@
     {
       "kind": "unit_tests",
       "result": "ok",
-      "evidence": "node --test scripts/tests/desktop-agent-cloud.test.mjs = 6 pass / 0 fail"
+      "evidence": "node --test scripts/tests/desktop-agent-cloud.test.mjs = 6 pass / 0 fail（本地）；PR #779 verify job success"
     },
     {
-      "kind": "yaml_parse",
+      "kind": "pr_ci",
       "result": "ok",
-      "evidence": "PyYAML safe_load 通过；run job 9 steps；schedule 45 1 / 45 4 UTC"
+      "evidence": "PR #779 check-runs 11：4 success / 7 skipped / 0 failure；workflow 'Desktop Claude daily inspection (cloud)' completed success"
     },
     {
-      "kind": "cli_flags_present",
+      "kind": "workflow_registered",
       "result": "ok",
-      "evidence": "本机 claude 2.1.332 --help 含 --append-system-prompt-file / --permission-mode / --max-budget-usd / --output-format；--max-turns 未在帮助中，故改用 --max-budget-usd 12"
+      "evidence": "Actions workflow id 437813379, path .github/workflows/desktop-claude-daily-cloud.yml, state=active"
     },
     {
-      "kind": "mail_egress_policy",
-      "result": "ok",
-      "evidence": "工作流不持有 SMTP 凭据；发信走 scripts/autoloop-mail.py send → scripts/lib/mail_egress.py 降级为 mail:send 队列"
+      "kind": "workflow_dispatch_first_run",
+      "result": "failed_blocked",
+      "evidence": "run 46801988350 on fcdd978f：guard/npm/CLI/receipt 四步 success；claude 6 秒退出；回执 status=claude_cli_failed, terminal_reason=api_error, is_error=true, total_cost_usd=0"
     },
     {
-      "kind": "idempotency",
+      "kind": "root_cause_existing_billing_state",
+      "result": "blocked",
+      "evidence": "knowledge/results/native-paid-seats/latest.json（2026-11-11 run 42950528406）：claude.generation.error_class=insufficient_credits，原文 'Your credit balance is too low to access the Anthropic API'；catalogue 仍 200，所以不是密钥失效"
+    },
+    {
+      "kind": "idempotency_behavior",
       "result": "ok",
-      "evidence": "同上海日期已有 success 回执则两个 cron 都跳过；失败回执不阻塞兜底重试"
+      "evidence": "失败回执 status != success；同日兜底 cron 会重试，成功后才跳过，不会因失败把当天锁死"
+    },
+    {
+      "kind": "desktop_fallback_kept",
+      "result": "ok",
+      "evidence": "云端首跑未绿，未停用 Windows 计划任务 LTZZZ-Desktop-Claude-Daily；避免云端不可用时两头都空"
     }
   ],
-  "blockers": [],
-  "next_action": "合并后手动 workflow_dispatch 首跑一次验证真实链路；成功后停用 Windows 计划任务 LTZZZ-Desktop-Claude-Daily，避免双跑重复发信。",
+  "blockers": [
+    {
+      "kind": "anthropic_credits_exhausted",
+      "decision_owner": "GPT / Owner",
+      "detail": "ANTHROPIC_API_KEY 可列模型但无法生成（insufficient_credits）。充值或换付费主体属于资金事项，本席零执行。",
+      "evidence": "run 46801988350 terminal_reason=api_error cost=0；probe 2026-11-11 insufficient_credits"
+    }
+  ],
+  "next_action": "GPT/Owner 充值 Anthropic 余额或授权改用已充值通道；充值后云端 09:45 CST 的定时 run 会自动重试，无需改代码。桌面计划任务保持启用作为兜底。",
   "notes": [
     "云端席位不读 126（无 IMAP 凭据），126 回读状态仍为 not_verified_no_126_mailbox_access。",
     "回执只落指标与报告哈希，不落报告正文；报告经邮件回 Deep。",
-    "未改 Secret 值、未动资金、未碰五类。"
+    "未改 Secret 值、未动资金、未碰五类。",
+    "回执更新时间 2026-12-02T03:26:31Z。"
   ]
 }
