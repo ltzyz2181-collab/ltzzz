@@ -79,7 +79,16 @@ test('buildReceipt 只落指标与哈希，不落报告正文', () => {
   assert.equal(receipt.duration_seconds, 900);
   assert.equal(receipt.boundaries.report_body_persisted, false);
   assert.equal(receipt.boundaries.readback_126, 'not_verified_no_126_mailbox_access');
+  assert.equal(receipt.executor.actual_provider, 'unknown');
   assert.ok(!JSON.stringify(receipt).includes('报告正文不应入库'));
+
+  const deepseek = buildReceipt({
+    date: '2026-12-03', claude, provider: 'deepseek', model: 'deepseek-chat',
+    exitCode: 0, startedAt: '2026-12-03T01:45:00Z', finishedAt: '2026-12-03T02:00:00Z',
+  });
+  assert.equal(deepseek.executor.actual_provider, 'deepseek');
+  assert.equal(deepseek.executor.logical_seat, 'desktop-claude');
+  assert.equal(deepseek.model, 'deepseek-chat');
 
   const failedExit = buildReceipt({
     date: '2026-12-03', claude, exitCode: 1,
@@ -115,11 +124,13 @@ test('CLI receipt 写文件并能被 guard 识别为 success', () => {
   const out = path.join(cwd, 'knowledge/results/desktop-agent/2026-12-03.json');
   const r = spawnSync(process.execPath, [CLI, 'receipt', '--date', '2026-12-03',
     '--result', resultFile, '--exit-code', '0', '--run-id', '1',
+    '--model', 'deepseek-chat', '--provider', 'deepseek',
     '--started-at', '2026-12-03T01:45:00Z', '--finished-at', '2026-12-03T02:00:00Z',
     '--out', out], {cwd, encoding: 'utf8'});
   assert.equal(r.status, 0, r.stderr);
   const written = JSON.parse(fs.readFileSync(out, 'utf8'));
   assert.equal(written.status, 'success');
   assert.equal(written.total_cost_usd, 2.5);
+  assert.equal(written.executor.actual_provider, 'deepseek');
   assert.equal(guard({date: '2026-12-03', cwd}).skip, true);
 });

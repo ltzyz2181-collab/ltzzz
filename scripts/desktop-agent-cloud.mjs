@@ -8,6 +8,7 @@
 //   node scripts/desktop-agent-cloud.mjs guard --date 2026-12-03
 //   node scripts/desktop-agent-cloud.mjs receipt --date 2026-12-03 \
 //     --result /tmp/result.json --exit-code 0 --run-id 123 --main-sha abc \
+//     --model deepseek-chat --provider deepseek \
 //     --started-at 2026-12-03T01:45:00Z --finished-at 2026-12-03T02:30:00Z \
 //     --out knowledge/results/desktop-agent/2026-12-03.json
 import fs from 'node:fs';
@@ -71,7 +72,7 @@ export function guard({dir = RECEIPT_DIR, date, cwd = process.cwd()}) {
 }
 
 export function buildReceipt({date, runId, runAttempt = '1', mainSha, claude, exitCode,
-  startedAt, finishedAt, model = null, workflow = null}) {
+  startedAt, finishedAt, model = null, provider = null, workflow = null}) {
   const exit = Number.isInteger(exitCode) ? exitCode : Number(exitCode);
   const start = Date.parse(startedAt);
   const end = Date.parse(finishedAt);
@@ -99,7 +100,10 @@ export function buildReceipt({date, runId, runAttempt = '1', mainSha, claude, ex
     report_sha256: claude.report_sha256,
     report_bytes: claude.report_bytes,
     model,
-    executor: {logical_seat: 'desktop-claude', client: 'github-actions', actual_provider: 'anthropic'},
+    // actual_provider 由工作流按实际通道传入：凭据指向哪家就必须记哪家，
+    // 逻辑席位名（desktop-claude）不等于模型提供方。
+    executor: {logical_seat: 'desktop-claude', client: 'github-actions',
+      actual_provider: provider || 'unknown'},
     boundaries: {
       report_body_persisted: false,
       contains_mail_body: false,
@@ -141,6 +145,7 @@ function main(argv) {
       runAttempt: argValue(argv, '--run-attempt') || '1',
       mainSha: argValue(argv, '--main-sha'),
       model: argValue(argv, '--model'),
+      provider: argValue(argv, '--provider'),
       workflow: argValue(argv, '--workflow'),
       exitCode: Number(argValue(argv, '--exit-code') ?? 0),
       startedAt: argValue(argv, '--started-at'),
