@@ -64,6 +64,7 @@ jobs:
           git config user.name ltzzz-bot
           git config user.email bot@ltzzz.com
           git add knowledge/results/relay-seat 2>/dev/null || true
+          git add knowledge/results/seat-mail/outbox 2>/dev/null || true
           # 共享余额账本会被并发 run 同时改写，rebase 必冲突（#726）；本次只提交 calls/reviews 等唯一文件，账本由聚合任务重建。
           git reset -q -- knowledge/results/relay-seat/balance-ledger.json 2>/dev/null || true
           git checkout -- knowledge/results/relay-seat/balance-ledger.json 2>/dev/null || true

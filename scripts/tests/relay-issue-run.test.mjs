@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {seatRouteFromLabels, extractPrompt, buildPromptFile, parseRelayOutput, SEAT_MODELS, fetchWithRetry} from '../relay-issue-run.mjs';
+import {seatRouteFromLabels, extractPrompt, buildPromptFile, parseRelayOutput, SEAT_MODELS, fetchWithRetry, parseMailDirective, buildOutboxEntry, writeOutboxEntry} from '../relay-issue-run.mjs';
 
 test('按标签路由到两个中转席位', () => {
   assert.equal(seatRouteFromLabels([{name: 'relay:run'}, {name: 'seat:relay_gpt'}]), 'relay_gpt');
@@ -171,4 +171,44 @@ test('fetchWithRetry 对瞬时网络失败重试，成功后不再抛错', async
   } finally {
     globalThis.fetch = original;
   }
+});
+
+// 2026-12-03：中转判词可按 mail_to 指令进入 seat-mail 单出口队列。
+test('mail_to / mail_subject 解析与非法地址拒绝', () => {
+  assert.deepEqual(
+    parseMailDirective('任务正文\nmail_to: ltzyz2181@gmail.com\nmail_subject: 回执'),
+    {to: 'ltzyz2181@gmail.com', subject: '回执'}
+  );
+  assert.equal(parseMailDirective('没有投递指令'), null);
+  assert.equal(parseMailDirective('mail_to: not-an-email').error, 'invalid_mail_to');
+});
+
+test('outbox 条目结构固定且文件可回读', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-outbox-'));
+  try {
+    const entry = buildOutboxEntry({
+      seat: 'relay_gpt', issueNumber: 797, to: 'ltzyz2181@gmail.com',
+      subject: 'Issue #797 回执', replyText: 'RELAY_OK', at: '2026-12-03T03:00:00.000Z',
+    });
+    assert.equal(entry.id, 'relay-797-20261203030000');
+    assert.equal(entry.dedupe_key, 'relay-issue-797-2026-12-03');
+    const file = writeOutboxEntry(entry, dir);
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(saved.seat, 'relay_gpt');
+    assert.equal(saved.to, 'ltzyz2181@gmail.com');
+    assert.equal(saved.body, 'RELAY_OK');
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('mail_to / mail_subject 不进入模型提示词', () => {
+  const built = buildPromptFile(
+    {number: 797, body: '请回执\nmail_to: ltzyz2181@gmail.com\nmail_subject: 回执'},
+    {seat: 'relay_gpt', loadFiles: false}
+  );
+  assert.equal(built.error, undefined);
+  assert.doesNotMatch(built.header, /mail_to/);
+  assert.doesNotMatch(built.header, /ltzyz2181@gmail.com/);
+  assert.match(built.header, /请回执/);
 });

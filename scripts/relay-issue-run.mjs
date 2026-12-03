@@ -57,6 +57,44 @@ export const MAX_FILE_BYTES = 20 * 1024;
 export const MAX_TOTAL_BYTES = 60 * 1024;
 const TRUNCATED_MARK = '\n[TRUNCATED]\n';
 
+// 中转席位的判词默认只贴回 Issue。卡片可加一行 `mail_to: owner@example.com`
+// 让判词同时进入 seat-mail 单出口队列，由 relay 每 30 分钟发出，席位本身不持 SMTP 凭据。
+export const MAIL_TO_RE = /^\s*mail_to\s*[:：]\s*(\S+)\s*$/im;
+export const MAIL_SUBJECT_RE = /^\s*mail_subject\s*[:：]\s*(.+?)\s*$/im;
+export const OUTBOX_REL = 'knowledge/results/seat-mail/outbox';
+
+export function parseMailDirective(body) {
+  const text = String(body ?? '');
+  const to = (text.match(MAIL_TO_RE)?.[1] || '').trim();
+  const subject = (text.match(MAIL_SUBJECT_RE)?.[1] || '').trim();
+  if (!to) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return {error: 'invalid_mail_to'};
+  return {to, subject};
+}
+
+export function buildOutboxEntry({seat, issueNumber, to, subject, replyText, at = new Date().toISOString()}) {
+  const stamp = at.replace(/[-:.TZ]/g, '').slice(0, 14);
+  return {
+    id: 'relay-' + issueNumber + '-' + stamp,
+    seat,
+    to,
+    subject: subject || ('[LTZZZ][relay] Issue #' + issueNumber + ' 回执'),
+    body: String(replyText || ''),
+    dedupe_key: 'relay-issue-' + issueNumber + '-' + at.slice(0, 10),
+    in_reply_to: '',
+    references: '',
+    queued_at_utc: at,
+  };
+}
+
+export function writeOutboxEntry(entry, cwd = process.cwd()) {
+  const dir = path.join(cwd, OUTBOX_REL);
+  fs.mkdirSync(dir, {recursive: true});
+  const file = path.join(dir, entry.id + '.json');
+  fs.writeFileSync(file, JSON.stringify(entry, null, 2) + '\n', 'utf8');
+  return file;
+}
+
 export function parseFileDeclarations(body) {
   const text = String(body ?? '');
   const paths = [];
@@ -141,7 +179,9 @@ export function loadDeclaredFiles(body, {root = process.cwd(), isTracked = null,
 }
 
 export function buildPromptFile(issue, {seat, maxChars = MAX_PROMPT_CHARS, root = process.cwd(), isTracked = null, readFile = null, loadFiles = true} = {}) {
-  const {prompt, truncated, chars} = extractPrompt(issue?.body, {maxChars});
+  // mail_to/mail_subject 是给工作流的投递指令，不进入模型提示词。
+  const requestBody = String(issue?.body ?? '').replace(/^\s*mail_(?:to|subject)\s*[:：].*$/gim, '');
+  const {prompt, truncated, chars} = extractPrompt(requestBody, {maxChars});
   if (!prompt) return {error: 'relay_issue_body_empty'};
   const route = SEAT_MODELS[seat];
   if (!route) return {error: 'relay_issue_seat_unknown'};
@@ -241,6 +281,16 @@ export async function main({env = process.env, cwd = process.cwd()} = {}) {
     '[relay-files] included=' + built.files_included.length + ' skipped=' + built.files_skipped.length + ' bytes=' + built.files_bytes,
     JSON.stringify({included: built.files_included, skipped: built.files_skipped}),
   ];
+  const mail = parseMailDirective(issue?.body);
+  let mailQueued = null;
+  if (mail?.error) {
+    lines.push('', '[relay-mail] blocked reason=' + mail.error);
+  } else if (mail && call?.ok && String(call.reply_text || '').trim()) {
+    const entry = buildOutboxEntry({seat, issueNumber, to: mail.to, subject: mail.subject, replyText: call.reply_text});
+    const file = writeOutboxEntry(entry, cwd);
+    mailQueued = {id: entry.id, to: entry.to, file: path.relative(cwd, file)};
+    lines.push('', '[relay-mail] queued id=' + entry.id + ' to=' + entry.to + ' file=' + mailQueued.file);
+  }
   await gh.comment(issueNumber, lines.join('\n'));
   return {
     ok: Boolean(call?.ok),
@@ -252,6 +302,7 @@ export async function main({env = process.env, cwd = process.cwd()} = {}) {
     files_included: built.files_included,
     files_skipped: built.files_skipped,
     files_bytes: built.files_bytes,
+    mail_queued: mailQueued,
   };
 }
 
