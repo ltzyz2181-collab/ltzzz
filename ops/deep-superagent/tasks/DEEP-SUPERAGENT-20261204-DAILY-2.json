@@ -1,0 +1,33 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261204-DAILY-2",
+ "package_id": "LTZZZ-DEEP-DAILY-20261204-2",
+ "prompt": "内部任务，公开仓库事实，不含客户数据、不含邮件正文、不含金额与凭据。\n\n【任务】2026-12-04 Deep 每日巡检与分流。只做判定与分流，不合并 PR、不生产部署、不动资金。数据分类 public_distributable，文中仅含脱敏状态标签与短标题。\n\n【GROUP A】\nA1 ref=msg_sw5ERldYFwoP-yTvCg28EhI1LXbXINlD0uilzANlyL8YLg age_days=10.8 status=pending_no_reply 短标题=meta 三张 claim 工单待裁决\nA2 ref=msg_ZhWFdtzO9UvJZTdCPDAXA7G8Lzt-u-TcI7xVFp_41FgTXw age_days=7.5 status=pending_no_reply 短标题=模拟盘已上线、实盘归 GPT 裁决\nA3 ref=msg_rwlyKt29oqMHNpX510MuTwJvcAuHE8j6sUsN-djdHzd1pQ age_days=6.9 status=pending_no_reply 短标题=实盘裁决即执行、执行器待 key\nA4 ref=msg_nwfaiQrsRjVm-4yrp5-IfSjAuk9JsItm7KAJW6fTwsO0Qw age_days=6.9 status=pending_no_reply 短标题=Deep 能力评估卡待判\nA5 ref=msg_RNMton0daA7T7Ddyc-WHZzGZiUFl8cKdtHTUy-v7jAlFHA age_days=5.7 status=pending_no_reply 短标题=三项阻塞 + relay 席位重开\nA6 ref=msg_CbRvaiYbwQtHUBID46dGg4lyIJdwnVDmzPPJNaUMVNtoqQ age_days=3.8 status=pending_no_reply 短标题=USMART-LIVE 实盘待 key\nA7 ref=msg_J6SeawiWffb-sFFIj_OA-JF4_-BxCIVHYooinUyKATf4DA age_days=3.0 status=pending_no_reply 短标题=提案待裁决（未回信）\nA8 ref=msg_iwroVEbBfIrNY1Np8L4-C1Eqoz8ykylHvH-3KldVlaQIvw age_days=0.9 status=pending_no_reply 短标题=solcard AI 虚拟卡是否付款测试\nA9 ref=msg_N6su7sGMZLtrqAx8KdMN_pX9J3BPAK4lk3ThpSSiiAL2Rw age_days=0.8 status=superseded_by_owner_order 短标题=Gemini/Veo 代理范围（owner 12-03 已直令取消限制）\n【GROUP B】\nB1 ref=msg_Zev5JBUaI2YxLJFr6sqQvGtCAVEiupFd2tLybhCcMi9rWw age_days=3.0 status=answered_consumed_today 短标题=11-30 日报总控执行回执：无新裁决项\nB2 ref=tracker:latest age_days=0.0 status=answered=26_pending_no_reply=9 短标题=ruling-tracker 今日计数（threads=35）\n【GROUP C】\nC1 ref=workflow:47209756392 age_days=0.1 status=failed 短标题=Deploy LTZZZ WEP3 失败：signer source_commit_mismatch\nC2 ref=pr:781 age_days=7.0 status=open 短标题=治理文档漂移更正待合并\nC3 ref=pr:764 age_days=15.0 status=open 短标题=WB TASK-HUB 探针回执长期未合\nC4 ref=oversight:latest age_days=0.0 status=warning_required=47_tasks=72 短标题=监督台账 47 条 warning\nC5 ref=mail-intake:latest age_days=0.0 status=open_items=41_partial 短标题=Agent Mail 47 封/41 项 open；Gmail 全箱 imap_login_failed\nC6 ref=gemini:worker age_days=0.0 status=blocked_credential 短标题=/chat 已上线但 Key 被 Google 判 Invalid Auth key\n\n【固定 route 集合】coordinator_close_with_receipt | needs_gpt_decision | needs_owner_decision | blocked_evidence_needed | deploy_confirm_only\n\n【六条规则，按顺序生效】\nrule 1：先按 ref 核证一手证据（回执文件、run id、commit、tracker 计数）；无证据不得判可关闭。\nrule 2：coordinator_close_with_receipt 只有当天把回执补写并推送后才成立，否则降级为 next_immediate。\nrule 3：资金、退款终态、签名、私钥/助记词、钱包（含五签 Safe）五类一律 needs_gpt_decision，任何席位不得自行执行；涉及 owner 账户与凭据动作的走 needs_owner_decision。\nrule 4：已有 decision_id 的项只在其授权范围内执行，超范围部分另立 needs_gpt_decision。\nrule 5：证据缺失（附件不可读、文件无哈希、状态前后矛盾）一律 blocked_evidence_needed，不得用文字描述替代。\nrule 6：【授权负面条款】本条只声明本席禁止动作：不得合并 PR、不得生产部署、不得改合约或支付语义、不得发起资金动作、不得改 allowedAgents、不得伪造任何 review receipt；它不是分流规则，不得用 rule 6 作为任何项目的路由理由。\n\n【角色输出格式（按角色分开，禁止回放 plan）】\nplanner 席只输出 JSON：{\"items\":[{\"ref\":\"\",\"route\":\"\",\"reason\":\"\",\"evidence\":[]}],\"rule_hits\":[\"rule1\"]}。\nworker 席只输出 JSON：{\"ref\":\"\",\"route\":\"\",\"executed\":true/false,\"writes\":[],\"evidence_refs\":[]}。\n复核席只输出 JSON：{\"ref\":\"\",\"agree\":true/false,\"corrected_route\":\"\",\"reason\":\"\"}。\n所有席禁止输出 summary、tasks、plan 字段，也不得输出骨架或回放本 prompt 的分组清单。\n\n【边界】不得处理资金及资金处分、退款终态、签名、私钥/助记词/根密钥、钱包操作（含五签）五类；遇到只记录 escalate_to=gpt。不得打印、提交或外发任何秘密值、邮件正文、金额。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+   "knowledge/results/dispatch/oversight/latest.json"
+  ],
+  "code_change": false
+ }
+}
