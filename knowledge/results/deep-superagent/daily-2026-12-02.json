@@ -111,20 +111,20 @@
    764
   ],
   "relay_channel": {
-   "status": "transport_failed_then_patched",
-   "failed_run": 47013161850,
-   "created_at": "2026-12-03T01:37:56Z",
-   "errors": [
-    "ask_seat: fetch failed",
-    "evidence push: balance-ledger.json rebase conflict"
+   "status": "call_ok_evidence_commit_failed_then_fixed",
+   "runs": [
+    47013848946,
+    47013857056
    ],
-   "fix_files": [
-    "scripts/relay-issue-run.mjs",
-    ".github/workflows/relay-issue-run.yml",
-    "scripts/tests/relay-issue-run.test.mjs"
-   ],
-   "tests": "20/20 passed",
-   "rerun_pending": "#793/#794 重新打 relay:run 标签后重跑"
+   "step5": "success (http 200)",
+   "step6": "failed: git pull --rebase with unstaged balance-ledger.json",
+   "fix": "git checkout -- ledger after reset; pushed separately",
+   "outputs": {
+    "relay_gpt": "#793 T13 done, T14 blocked_evidence",
+    "relay_claude": "#794 T11 done, T12 gaps=0"
+   },
+   "cost_usd_total": 0.082228,
+   "evidence_note": "证据文件未入库；判词在 Issue 评论，标为 issue_comment 而非原始 call 文件"
   }
  },
  "dispatch": {
@@ -149,7 +149,7 @@
    "run 47003922023 step5: all_worker_seats_timed_out，kimi upstream_gateway_timeout_504，worker 无产出",
    "run 46978621034 step14: 同一缺文件",
    "12-01 15 项中 5 项已有交付证据但未销账，属于回收缺口而非席位未做",
-   "relay 通道实测失败：run 47013161850 step5 fetch failed，step6 balance-ledger.json rebase 冲突（#726）；已修 fetch 重试/评论失败不抛/账本排除提交，待重跑"
+   "relay 首次 run 47013161850 fetch failed + ledger rebase 冲突；修复后 47013848946/47013857056 step5 成功、判词已回贴，step6 因未暂存 ledger 拒绝；再修 checkout 后待下次 run 验证"
   ],
   "corrections": [
    "补 12-02/12-03 派单台账",
@@ -211,6 +211,14 @@
       "<179626194330.981.8634794812769978891@126.com>"
      ]
     }
+   },
+   {
+    "item": "中转两席已回判词",
+    "evidence": {
+     "relay_gpt": "https://github.com/ltzyz2181-collab/ltzzz/issues/793（T13 三项均判有风险；T14 缺 19 条明细）",
+     "relay_claude": "https://github.com/ltzyz2181-collab/ltzzz/issues/794（T11 10+ 处问题；T12 gaps=0，可关 #772）",
+     "cost_usd_total": 0.082228
+    }
    }
   ],
   "awaiting_decision": {
@@ -259,6 +267,14 @@
    {
     "item": "关闭 #772",
     "done_when": "#794 给逐项确认后按证据关闭"
+   },
+   {
+    "item": "关闭 #772",
+    "done_when": "引用 #794 的 T12-1..T12-5 五项全在证据后关闭"
+   },
+   {
+    "item": "给 #793 补 19 条明细",
+    "done_when": "生成 ruling-backlog-2026-12-02.json（14 超24h + 5 已回未消费），含 Task ID/message_id/正文摘要"
    }
   ],
   "later": [
@@ -288,13 +304,13 @@
     "pre": "截止 2026-12-06T12:00Z"
    },
    {
-    "item": "重跑 relay #793/#794",
-    "dep": "relay 通道补丁推送 + 重新打标签",
-    "pre": "修复提交落 main 后立即重跑"
+    "item": "T14 19 条边界分类",
+    "dep": "Deep 补明细后重派 relay_gpt",
+    "pre": "不得用缺失记录推定普通工程"
    }
   ]
  },
- "writes_performed": 4,
+ "writes_performed": 7,
  "merges_performed": 0,
  "deploys_performed": 0,
  "financial_execution": false,
