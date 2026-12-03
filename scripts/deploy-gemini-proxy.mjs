@@ -44,18 +44,31 @@ export async function deployGeminiProxy({run = 'local', source_commit = null} = 
   }
   row.health = {http: health.http, version: health.body.version, chat_model: health.body.chat?.default_model, gating: health.body.chat?.gating};
 
-  // 真实一次轻量调用，证明 Key 在 Google 侧可用、模型已开通（本探针会计 1 次模型调用）
-  const probe = await fetch(URL_BASE + '/chat', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({model: 'gemini-2.5-flash', messages: [{role: 'user', content: '只回复 OK'}], max_tokens: 16}),
-    signal: AbortSignal.timeout(60000),
-  }).catch(() => null);
-  if (!probe) { row.status = 'deployed_chat_probe_transport_failed'; return row; }
-  const probeBody = await probe.json().catch(() => ({}));
-  row.chat_probe = {http: probe.status, ok: probe.ok, model: probeBody.model || null, content_present: typeof probeBody.choices?.[0]?.message?.content === 'string'};
-  row.model_calls = probe.ok && row.chat_probe.content_present ? 1 : 0;
-  row.status = probe.ok && row.chat_probe.content_present ? 'deployed_health_and_chat_verified' : 'deployed_chat_probe_rejected_' + probe.status;
+  // 真实轻量调用：证明 Key 在 Google 侧可用、模型已开通（成功才记 model_calls=1）
+  const probes = [];
+  for (const [m, maxTokens] of [['gemini-2.5-flash', 256], ['gemini-2.0-flash', 64]]) {
+    const r = await fetch(URL_BASE + '/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({model: m, messages: [{role: 'user', content: '只回复 OK'}], max_tokens: maxTokens}),
+      signal: AbortSignal.timeout(60000),
+    }).catch(() => null);
+    if (!r) { probes.push({model: m, http: null, status: 'transport_failed'}); continue; }
+    const body = await r.json().catch(() => ({}));
+    const content = body.choices?.[0]?.message?.content;
+    probes.push({
+      model: m,
+      http: r.status,
+      ok: r.ok,
+      model_echo: body.model || null,
+      content_present: typeof content === 'string' && content.length > 0,
+      upstream_error: r.ok ? null : String(body.error?.message || body.error?.status || JSON.stringify(body).slice(0, 240)).slice(0, 300),
+    });
+    if (r.ok && typeof content === 'string' && content.length > 0) { row.model_calls = 1; break; }
+  }
+  row.chat_probes = probes;
+  const passed = probes.find((p) => p.ok && p.content_present);
+  row.status = passed ? 'deployed_health_and_chat_verified' : 'deployed_chat_probe_rejected';
 
   fs.mkdirSync('knowledge/results/identity', {recursive: true});
   const file = path.join('knowledge/results/identity', 'gemini-proxy-' + run + '.json');
