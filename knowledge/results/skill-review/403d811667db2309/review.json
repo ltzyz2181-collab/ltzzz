@@ -1,0 +1,190 @@
+{
+  "task_id": "LTZZZ-SKILL-REVIEW-403d811667db2309",
+  "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+  "run_id": "47023880293",
+  "run_attempt": "1",
+  "issue": 803,
+  "source_commit": "70e801bbe3343ca5f8aa1dbd6deb54623a8d11c8",
+  "at_utc": "2026-12-03T02:58:08.319Z",
+  "selected_seats": [
+    "deepseek",
+    "qianwen"
+  ],
+  "status": "native_reviews_finished",
+  "seats": {
+    "deepseek": {
+      "logical_seat": "deepseek",
+      "status": "complete",
+      "model_calls": 1,
+      "started_at_utc": "2026-12-03T02:58:08.390Z",
+      "actual_provider": "deepseek",
+      "provider_source": "fixed_native_adapter",
+      "native_provider_call": true,
+      "provider_response_verified": true,
+      "upstream_attempts": null,
+      "upstream_attempts_known": false,
+      "native_external_client": false,
+      "model": "deepseek-v4-pro",
+      "model_source": "provider_response",
+      "finish_reason": "stop",
+      "provider_status": "success",
+      "http": null,
+      "error": null,
+      "tokens_used": 4377,
+      "request_id": null,
+      "output": "```json\n{\n  \"verdict\": \"revise\",\n  \"risks\": [\n    {\n      \"section\": \"2. 只读当前唯一来源\",\n      \"problem\": \"列出的路径（如 identity/seat-registry.json、config/autonomy-authority.json）若不存在或无读取权限，Skill未规定如何标记“配置缺失/null”与降级读取当前会话事实，导致无工具席可能误以为必须等文件才能继续。\",\n      \"blocking\": false\n    },\n    {\n      \"section\": \"3. 核对真实能力与身份\",\n      \"problem\": \"要求保留 source_commit 和文件哈希，但无工具 AI 无法生成 SHA256；未明确“无执行器时可由下游接力方补录哈希”，造成草稿回执无法闭合 hashes 字段。\",\n      \"blocking\": false\n    },\n    {\n      \"section\": \"4. 按阶段交实物\",\n      \"problem\": \"第4步“让不同实际提供商复核”写成必须完成；无独立复核席时仅能“记待审并接力现有审核席”，但未定义接力失败或审核席不可达时如何结束当前阶段，可能卡住闭环。\",\n      \"blocking\": false\n    }\n  ],\n  \"additions\": [\n    {\n      \"section\": \"2. 只读当前唯一来源\",\n      \"text\": \"增加：当列表路径缺失、无权限或与真实用户指令冲突时，回执写明 null/not_found 与替代依据，不以等待配置为由中断不依赖该文件的步骤。\",\n      \"why\": \"避免把配置读取本身当作阻塞任务执行的新前置条件，确保纯模型席能继续无工具步骤。\"\n    },\n    {\n      \"section\": \"3. 核对真实能力与身份\",\n      \"text\": \"增加：无执行器或纯模型席可留 source_commit/sha256 为 null，并在 limitations 标注“由接力执行器补录”，不得凭空填哈希。\",\n      \"why\": \"与“没有工具只交草稿和接力”一致，防止伪造证据字段。\"\n    },\n    {\n      \"section\": \"4. 按阶段交实物\",\n      \"text\": \"增加：独立复核席不可达时，明确当前阶段状态为 pending_review，并记录已尝试的接力对象与时间；不把待审状态当成失败回执。\",\n      \"why\": \"保留接力点的工程闭环，区分“未复核”与“审核拒绝”，避免漏项直接关闭。\"\n    }\n  ],\n  \"review_end\": true\n}\n```",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "finished_at_utc": "2026-12-03T02:58:21.776Z",
+      "review": {
+        "verdict": "revise",
+        "risks": [
+          {
+            "section": "2. 只读当前唯一来源",
+            "problem": "列出的路径（如 identity/seat-registry.json、config/autonomy-authority.json）若不存在或无读取权限，Skill未规定如何标记“配置缺失/null”与降级读取当前会话事实，导致无工具席可能误以为必须等文件才能继续。",
+            "blocking": false
+          },
+          {
+            "section": "3. 核对真实能力与身份",
+            "problem": "要求保留 source_commit 和文件哈希，但无工具 AI 无法生成 SHA256；未明确“无执行器时可由下游接力方补录哈希”，造成草稿回执无法闭合 hashes 字段。",
+            "blocking": false
+          },
+          {
+            "section": "4. 按阶段交实物",
+            "problem": "第4步“让不同实际提供商复核”写成必须完成；无独立复核席时仅能“记待审并接力现有审核席”，但未定义接力失败或审核席不可达时如何结束当前阶段，可能卡住闭环。",
+            "blocking": false
+          }
+        ],
+        "additions": [
+          {
+            "section": "2. 只读当前唯一来源",
+            "text": "增加：当列表路径缺失、无权限或与真实用户指令冲突时，回执写明 null/not_found 与替代依据，不以等待配置为由中断不依赖该文件的步骤。",
+            "why": "避免把配置读取本身当作阻塞任务执行的新前置条件，确保纯模型席能继续无工具步骤。"
+          },
+          {
+            "section": "3. 核对真实能力与身份",
+            "text": "增加：无执行器或纯模型席可留 source_commit/sha256 为 null，并在 limitations 标注“由接力执行器补录”，不得凭空填哈希。",
+            "why": "与“没有工具只交草稿和接力”一致，防止伪造证据字段。"
+          },
+          {
+            "section": "4. 按阶段交实物",
+            "text": "增加：独立复核席不可达时，明确当前阶段状态为 pending_review，并记录已尝试的接力对象与时间；不把待审状态当成失败回执。",
+            "why": "保留接力点的工程闭环，区分“未复核”与“审核拒绝”，避免漏项直接关闭。"
+          }
+        ],
+        "review_end": true
+      }
+    },
+    "doubao": {
+      "logical_seat": "doubao",
+      "status": "not_requested_this_revision",
+      "model_calls": 0
+    },
+    "qianwen": {
+      "logical_seat": "qianwen",
+      "status": "complete",
+      "model_calls": 1,
+      "started_at_utc": "2026-12-03T02:58:08.421Z",
+      "actual_provider": "aliyun_dashscope",
+      "provider_source": "fixed_native_adapter",
+      "native_provider_call": true,
+      "provider_response_verified": true,
+      "upstream_attempts": null,
+      "upstream_attempts_known": false,
+      "native_external_client": false,
+      "model": "qwen-plus",
+      "model_source": "provider_response",
+      "finish_reason": "stop",
+      "provider_status": "success",
+      "http": 200,
+      "error": null,
+      "tokens_used": 4469,
+      "request_id": "e6b21b4e-59f2-9966-b4ed-01c9de8fee47",
+      "output": "{\"verdict\":\"revise\",\"risks\":[{\"section\":\"1. 从原单开始\",\"problem\":\"声称'QIANWEN-RETURN-*'与'DAILY-*-qianwen'是不同任务，但未提供派单来源定义依据；二者若同属千问席回执体系，该断言缺乏Memory事实边界支撑，属未经验证假设\",\"blocking\":true},{\"section\":\"2. 只读当前唯一来源\",\"problem\":\"将'ltzzz-memory/魄.md'等六文件列为只读来源，但未说明其在`ltzzz-memory/`仓库中的实际存在性、最新commit哈希或晋升状态；若任一文件为空、404或未通过`MEMORY-PROMOTION-SOURCES.md`评审，则构成历史欠项遗漏\",\"blocking\":true},{\"section\":\"5. 成本、资金与长期记忆\",\"problem\":\"要求'有真实付款凭证才写paid=true/tx_hash'，但未绑定具体凭证校验接口或owner签名链路；当前无证据表明该凭证链已在`config/autonomy-authority.json`或`wallet/addresses.md`中实测启用\",\"blocking\":false}],\"additions\":[{\"section\":\"派单卡、分流与授权边界（2026-12 修订）\",\"text\":\"补充：所有`task_id`必须可追溯至`docs/DISPATCH-CHANNELS-CURRENT.md`中登记的原始派单入口，且`ORIGINAL-ID`需匹配`knowledge/results/dispatch/oversight/latest.json`中最近一次欠项对账记录。\",\"why\":\"封堵Task ID伪造风险，强制派单来源与历史欠项对齐\"},{\"section\":\"2. 只读当前唯一来源\",\"text\":\"明确：`ltzzz-memory/`下六文件须在`docs/MEMORY-PROMOTION-SOURCES.md`中标记为`promoted: true`且含`sha256`与`reviewed_at_utc`字段，否则视为未晋升候选，禁止作为执行依据。\",\"why\":\"划定Memory事实边界，防止未评审条目越权参与交付\"},{\"section\":\"5. 成本、资金与长期记忆\",\"text\":\"增加：`paid=true`仅当`tx_hash`通过`wallet/addresses.md`所列地址在对应链上确认≥2区块，且`authorization.source`指向`config/review-delegation.json`中已启用的`settlement_signer`席位。\",\"why\":\"将付款验证锚定到实测可用的权限与链上事实，阻断假设性结算\"}],\"review_end\":true}",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "finished_at_utc": "2026-12-03T02:58:21.782Z",
+      "review": {
+        "verdict": "revise",
+        "risks": [
+          {
+            "section": "1. 从原单开始",
+            "problem": "声称'QIANWEN-RETURN-*'与'DAILY-*-qianwen'是不同任务，但未提供派单来源定义依据；二者若同属千问席回执体系，该断言缺乏Memory事实边界支撑，属未经验证假设",
+            "blocking": true
+          },
+          {
+            "section": "2. 只读当前唯一来源",
+            "problem": "将'ltzzz-memory/魄.md'等六文件列为只读来源，但未说明其在`ltzzz-memory/`仓库中的实际存在性、最新commit哈希或晋升状态；若任一文件为空、404或未通过`MEMORY-PROMOTION-SOURCES.md`评审，则构成历史欠项遗漏",
+            "blocking": true
+          },
+          {
+            "section": "5. 成本、资金与长期记忆",
+            "problem": "要求'有真实付款凭证才写paid=true/tx_hash'，但未绑定具体凭证校验接口或owner签名链路；当前无证据表明该凭证链已在`config/autonomy-authority.json`或`wallet/addresses.md`中实测启用",
+            "blocking": false
+          }
+        ],
+        "additions": [
+          {
+            "section": "派单卡、分流与授权边界（2026-12 修订）",
+            "text": "补充：所有`task_id`必须可追溯至`docs/DISPATCH-CHANNELS-CURRENT.md`中登记的原始派单入口，且`ORIGINAL-ID`需匹配`knowledge/results/dispatch/oversight/latest.json`中最近一次欠项对账记录。",
+            "why": "封堵Task ID伪造风险，强制派单来源与历史欠项对齐"
+          },
+          {
+            "section": "2. 只读当前唯一来源",
+            "text": "明确：`ltzzz-memory/`下六文件须在`docs/MEMORY-PROMOTION-SOURCES.md`中标记为`promoted: true`且含`sha256`与`reviewed_at_utc`字段，否则视为未晋升候选，禁止作为执行依据。",
+            "why": "划定Memory事实边界，防止未评审条目越权参与交付"
+          },
+          {
+            "section": "5. 成本、资金与长期记忆",
+            "text": "增加：`paid=true`仅当`tx_hash`通过`wallet/addresses.md`所列地址在对应链上确认≥2区块，且`authorization.source`指向`config/review-delegation.json`中已启用的`settlement_signer`席位。",
+            "why": "将付款验证锚定到实测可用的权限与链上事实，阻断假设性结算"
+          }
+        ],
+        "review_end": true
+      }
+    },
+    "kimi_cn": {
+      "logical_seat": "kimi_cn",
+      "status": "not_requested_this_revision",
+      "model_calls": 0
+    },
+    "grok": {
+      "logical_seat": "grok",
+      "status": "not_requested_this_revision",
+      "model_calls": 0
+    },
+    "meta_hosted": {
+      "logical_seat": "meta_hosted",
+      "status": "not_requested_this_revision",
+      "model_calls": 0
+    }
+  },
+  "model_calls_definition": "logical_native_adapter_invocations_not_HTTP_attempts_or_billing_proof",
+  "native_openai_calls": 0,
+  "native_anthropic_calls": 0,
+  "financial_execution": false,
+  "paid": false,
+  "tx_hash": null,
+  "sources": [
+    {
+      "path": "skills/ltzzz-task-execution/SKILL.md",
+      "sha256": "4d36c6d20298041af79f6a04a516e00e857fb3d5f5f03e5e85e5c4fe502136bb"
+    },
+    {
+      "path": "skills/ltzzz-task-execution/references/runtime-contract.md",
+      "sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb"
+    },
+    {
+      "path": "skills/ltzzz-task-execution/references/task-card.md",
+      "sha256": "a6dc250330b92b2c4d2b96512207c4947a4c4aec7ab04e02934d834cb23ba001"
+    },
+    {
+      "path": "skills/ltzzz-task-execution/references/receipt-template.json",
+      "sha256": "a4edacc8ff4f49386e74cee7b415256ee37045800d1bc353513ce7b75cb24429"
+    },
+    {
+      "path": "skills/ltzzz-task-execution/references/contribution-template.md",
+      "sha256": "9241c0a604d6cda70535fc7cbdc5be221aff8479490546b2054873f5defe248d"
+    }
+  ],
+  "finished_at_utc": "2026-12-03T02:58:21.782Z",
+  "model_calls": 2
+}

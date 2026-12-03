@@ -1,0 +1,134 @@
+{
+  "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+  "decision": "activate_with_recorded_resolutions",
+  "at_utc": "2026-12-03T02:59:20.915Z",
+  "source_commit": "70e801bbe3343ca5f8aa1dbd6deb54623a8d11c8",
+  "review": {
+    "path": "knowledge/results/skill-review/403d811667db2309/review.json",
+    "sha256": "2c8962035ee811fd412db6ded9e172aad20c59390bda0907de399568c09a96c5"
+  },
+  "resolutions": [
+    {
+      "kind": "verdict",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "seat": "deepseek",
+      "decision": "retain",
+      "reason": "保留 revise 结论；三条风险均非阻塞，按下列处置记录，不伪造全体同意。",
+      "index": null
+    },
+    {
+      "kind": "risk",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "seat": "deepseek",
+      "decision": "retain",
+      "reason": "第1节已规定关键配置缺失标 null 并继续无依赖步骤；第2节按任务需要读取，不存在必须等文件才继续的前置。",
+      "index": 0
+    },
+    {
+      "kind": "risk",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "seat": "deepseek",
+      "decision": "retain",
+      "reason": "第3节已规定 UTC、source_commit 和文件哈希由执行器生成，纯模型席只交草稿与接力入口，不得伪造 SHA256。",
+      "index": 1
+    },
+    {
+      "kind": "risk",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "seat": "deepseek",
+      "decision": "retain",
+      "reason": "第4节已规定无独立复核时记待审并接力现有审核席，不把待审写成拒绝或通过。",
+      "index": 2
+    },
+    {
+      "kind": "addition",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "seat": "deepseek",
+      "decision": "retain",
+      "reason": "与第1节现有关键配置缺失处理一致，已在本次修订保留。",
+      "index": 0
+    },
+    {
+      "kind": "addition",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "seat": "deepseek",
+      "decision": "retain",
+      "reason": "与第3节执行器生成哈希一致，纯模型席不得虚构哈希。",
+      "index": 1
+    },
+    {
+      "kind": "addition",
+      "output_sha256": "5045d7fc70d64b9de66ac0da7d0b7134b26c4a2be8994e95239886bdad5d60f4",
+      "seat": "deepseek",
+      "decision": "defer",
+      "reason": "pending_review 状态名尚未在现有回执 schema 统一，留待 1.2.0 与任务卡状态枚举一起改，避免本次激活后改字节。",
+      "index": 2
+    },
+    {
+      "kind": "verdict",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "seat": "qianwen",
+      "decision": "retain",
+      "reason": "保留 revise 结论；一条业务阻断风险经仓库证据驳回，其余记录处置。",
+      "index": null
+    },
+    {
+      "kind": "risk",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "seat": "qianwen",
+      "decision": "reject",
+      "reason": "scripts/lib/dispatch-oversight.mjs:83-87 明确区分 QIANWEN-RETURN-<date> 与 DAILY-<date>-qianwen，并标记 formal_daily_cannot_satisfy_this_task；scripts/tests/dispatch-oversight.test.mjs:73-81 覆盖该行为。无需新增来源定义。",
+      "index": 0
+    },
+    {
+      "kind": "risk",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "seat": "qianwen",
+      "decision": "defer",
+      "reason": "六文件当前按 MEMORY-PROMOTION-SOURCES 处理；要求每份文件必须 promoted:true 属记忆晋升策略变更，留待 1.2.0 单独评审，本次不伪造已满足。",
+      "index": 1
+    },
+    {
+      "kind": "risk",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "seat": "qianwen",
+      "decision": "reject",
+      "reason": "paid=true 的凭证不限于链上交易；内部积分、法币和平台账单同样可能是真实付款。强制链上≥2确认会排除合法支付路径，且不属于通用 Skill 规则。",
+      "index": 2
+    },
+    {
+      "kind": "addition",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "seat": "qianwen",
+      "decision": "defer",
+      "reason": "task_id 追溯已有原单与回执约束；绑定 oversight/latest.json 的具体字段属于新 schema，留待与任务卡模板一起评估。",
+      "index": 0
+    },
+    {
+      "kind": "addition",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "seat": "qianwen",
+      "decision": "defer",
+      "reason": "同 risk1，记忆晋升门槛需单独立规，不能由本次评审直接改写。",
+      "index": 1
+    },
+    {
+      "kind": "addition",
+      "output_sha256": "11143602ccf3b2980f43f101b43a90bec427b241d05fa91e75b802ecf1bb7af7",
+      "seat": "qianwen",
+      "decision": "reject",
+      "reason": "同 risk2，不能把链上确认写成所有付款的唯一凭证。",
+      "index": 2
+    }
+  ],
+  "controller_assessment": "Two complete native upstream reviews bound to this exact core; non-blocking suggestions already covered are retained, schema/chain-only payment requirements are deferred or rejected with repository evidence. Original revise dissent retained.",
+  "external_clients_pending": [
+    "claude",
+    "manus",
+    "kimi_global",
+    "meta"
+  ],
+  "financial_execution": false,
+  "paid": false,
+  "tx_hash": null
+}
