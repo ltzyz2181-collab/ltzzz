@@ -1,7 +1,7 @@
 {
   "schema": "ltzzz.task-continuity.v1",
   "note": "每个立项任务只允许一个 next_action 与一个 next_owner。看板建立于 2026-11-17，滞留时长从建立时起算，不代表此前已停滞多久。",
-  "updated_at": "2026-12-03T04:10:19.000Z",
+  "updated_at": "2026-12-03T06:55:00.000Z",
   "tasks": [
     {
       "id": "HIRE-PHASE1-408",
@@ -585,6 +585,21 @@
       ],
       "updated_at": "2026-12-03T02:01:00.000Z",
       "note": ""
+    },
+    {
+      "id": "DISPATCH-RECEIPT-GATE-WIRING",
+      "title": "回执闸接入每日巡检（silent 超期才红）",
+      "state": "ready",
+      "next_owner": "deploy_seat",
+      "next_action": "执行 DEEP-DISPATCH-RECEIPT-GATE-20261203：deep-superagent-daily 增加回执检查步 + 三态测试 + 日报三数",
+      "evidence": [
+        "scripts/check-dispatch-receipts.mjs 已存在",
+        "dispatch-receipt-check.yml 独立运行、未并入 daily",
+        "本地实跑 12-03 dispatched=13 silent=13 overdue=0"
+      ],
+      "note": "工程问题，按规则派 Deep 执行，不请示 owner；若判红口径需变更裁决权属再转 GPT",
+      "unblock_condition": "DEEP-DISPATCH-RECEIPT-GATE-20261203 回执提交 main 且 daily run 带 ack/silent/overdue 三数",
+      "updated_at": "2026-12-03T06:55:00.000Z"
     }
   ]
 }

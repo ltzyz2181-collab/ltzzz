@@ -1,0 +1,20 @@
+{
+ "task_id": "DEEP-DISPATCH-RECEIPT-GATE-20261203",
+ "package_id": "LTZZZ-DISPATCH-RECEIPT-GATE-20261203",
+ "prompt": "【任务】把已有确定性回执闸 scripts/check-dispatch-receipts.mjs 接进每日巡检链路，让「派单发出但席位不回应」在每日 08:30（北京）那次 run 里直接判红，而不是只写在独立 workflow 的日志里。【现状证据】脚本与测试已存在（scripts/lib/dispatch-receipts.mjs、scripts/tests/dispatch-receipts.test.mjs），独立 workflow .github/workflows/dispatch-receipt-check.yml 已排 00:00/12:00 UTC；本地实跑 2026-12-02/12-03 输出 dispatched=13 silent=13 overdue=0 status=measured，说明「silent 未超期一律不红」是真空档。deep-superagent-daily.yml 现有步骤只跑 coverage/blocker/claim-only，不含回执检查。【要做的】1) 在 deep-superagent-daily.yml 里新增一步（放在 coverage 之后），调用 check-dispatch-receipts.mjs 检查昨日与今日；2) 判红口径写死：silent/self_echo_only 计数超过 0 且该派单已过 deadline 未 ack → exit 1；未超期 silent 只写计数不红（避免误伤在途单）；3) 新增/补齐 node --test 覆盖三种情形（ack、silent 未超期、silent 超期）；4) 在日报里带上 ack/silent/overdue 三个数；5) 不改动现有 coverage/blocker/claim-only 判红逻辑，不做资金/签名/退款相关任何改动。【回执】commit + run id + 三数实测 + 测试结果写 ops/deploy-receipts，并在看板 DISPATCH-RECEIPT-GATE-WIRING 更新 state。【验收】手动 workflow_dispatch 跑一次能拿到三数；构造 silent 超期样例时该步 exit 1 且 run 判红；正常日不误红。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ]
+}
