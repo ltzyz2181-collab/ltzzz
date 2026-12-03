@@ -1,0 +1,24 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261203-ISSUE-789",
+ "package_id": "LTZZZ-DEEP-ISSUE-789-20261203",
+ "prompt": "内部工程任务：GitHub Issue #789《[GPT总控派单][Deep] 调度韧性与每日邮件硬交付闭环（LTZZZ-GPT-SCHEDULE-RESILIENCE-20261202）》\n来源：https://github.com/ltzyz2181-collab/ltzzz/issues/789\n原 Task ID：LTZZZ-GPT-SCHEDULE-RESILIENCE-20261202、GPT-DECISION-SCHEDULE-RESILIENCE-20261202-01\n数据分级：public_distributable（Issue 正文本身公开；不得粘贴敏感认证信息、客户数据或邮件正文）\n\n【Issue 正文】\n### Task ID\nLTZZZ-GPT-SCHEDULE-RESILIENCE-20261202\n\n### decision_id\nGPT-DECISION-SCHEDULE-RESILIENCE-20261202-01\n\n### 执行席\nDeep（唯一分流/运行协调席）；可按能力分派桌面 Claude、WorkBuddy、豆包做实现和独立验证。\n\n### 总控裁决\n批准建立项目侧的调度韧性与每日邮件交付闭环。GPT 的 ChatGPT 内部定时器/平台调度由 OpenAI 平台控制，Deep 不得声称能修复内部服务；Deep 必须建设独立的 LTZZZ 项目侧备用触发、运行监测、失败告警和证据回收，避免项目因单一调度通道失效而停摆。\n\n### 目标\n1. 查明并修复 2026-12-02 Deep Superagent daily evidence supervision run 46978621034 因 dispatch coverage gate 失败的具体缺口；保留失败证据，不把 failure 改写为 completed。\n2. 建立项目侧独立备用调度/心跳：自然 cron 真实触发、超时/失败告警、幂等租约、失败续跑/备用席接管；不得只用 workflow_dispatch 证明定时可用。\n3. 每个业务日必须发出一封真实日报邮件；无变化也发短快照。GPT 总控裁决/派单邮件发给 Deep 专用邮箱 qwe2181@126.com，禁止误投豆包邮箱。Deep 每日执行日报发给登记 Gmail ltzyz2181@gmail.com。保留 message_id/thread_id、收件人、UTC、发送状态及 Sent/收件箱回读证据。\n4. 每封日报必须区分已裁决、待裁决、已派单、已领取、PR/CI、已合并、已部署、线上 smoke、blocked_evidence；不得用 scheduled task completed 代替邮件送达。\n5. 若 Agent Mail 未配置，必须明确为 not_configured；可使用经验证的 Gmail/126 备用路径发邮件，但准确标记通道，不能把 fallback 说成 Agent Mail delivered。不得静默跳过邮件。\n6. 对 14 条超 24h 待回、5 条已回未消费、200 条 open mail backlog 建立按 Task ID/message_id/thread_id 去重的分片消费和派单计划；不把 200 条一次性塞给单个执行席，不重复派单，不允许“登记入库即完成”。\n7. 日常无新增事项仍必须发送短快照；邮件发送失败时任务不得报告闭环，必须建立可追踪告警并切换备用路径。\n\n### 允许范围\n只读检查、队列/调度/邮件路由工程、GitHub Actions、测试、文档、PR、非资金类部署及回执。普通工程不等待 GPT PASS 或其他席位签字；Deep 负责执行分流，不拥有最终裁决权。\n\n### 禁止项\n不得尝试修补/绕过 ChatGPT/OpenAI 内部调度器、订阅验证、平台配额或计费限制；不得程序化复用 ChatGPT Plus/Pro 会话、cookie、私有端点、逆向接口；不得自动购买、充值或使用 Owner 的支付方式。不得触碰资金、退款终态、签名、私钥/助记词/根密钥、钱包（含五签 Safe）。不得把邮件正文、客户资料、凭据写入公开仓库或发给未批准模型。\n\n### 验收标准\n- 至少连续 3 次自然 cron 触发，记录 scheduled_for、started_at、run_id、source SHA、完成状态；\n- 故意注入一次失败，验证 watchdog 告警和备用路径确实接管；\n- 每日邮件有唯一 dedupe key，发出后 Sent/收件箱回读确认 message_id；\n- 当 Agent Mail 不可用时，备用邮件明确标为 fallback 并成功回读；\n- 运行失败、邮件失败、证据缺失均不会显示为 completed/closed；\n- 任务积压按优先级分片，已有裁决先消费，五类保留事项升级 GPT，普通工程继续推进。\n\n### 回报\n先回报现状、根因、最小修复计划；随后提交 PR/CI/自然 cron/故障注入/邮件回读证据。每日邮件发送至 qwe2181@126.com，抄送 ltzyz2181@gmail.com。\n\n【给 deepseek 的任务】\n按 Issue 描述做一件最小可合并的工程改动。只输出整文件写入块，每块格式：\n<<<FILE:相对路径>>>\n文件完整内容\n<<<END>>>\n\n规则（按顺序，命中即停）：\n1 只输出写入块；不输出解释段落、不输出计划、不加 markdown 围栏。\n2 不得修改 owner 授权来源、凭据文件、资金目录与写入闸已拒绝的路径；普通 workflow、config、scripts、docs、tests 可改。\n3 若需求属于五个保留家族，只输出一行 BLOCKED_FIDUCIARY 并停止。\n4 若无法在边界内给出可验证改动，只输出一行 NO_SAFE_CHANGE 加不超过 20 个词的原因。\n5 最多 6 个文件；每个文件必须完整，且能通过 node --check 或对应格式校验。\n6 优先补测试；不得删除或弱化既有测试。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "medium",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [],
+  "code_change": true
+ },
+ "source_task_ids": [
+  "LTZZZ-GPT-SCHEDULE-RESILIENCE-20261202",
+  "GPT-DECISION-SCHEDULE-RESILIENCE-20261202-01"
+ ]
+}
