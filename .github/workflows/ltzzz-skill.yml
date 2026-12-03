@@ -2,11 +2,24 @@ name: LTZZZ Skill review and integration
 on:
   issues:
     types: [opened]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or commit to review'
+        required: true
+        default: 'main'
+      seats:
+        description: 'Comma-separated native review seats'
+        required: true
+        default: 'deepseek,qianwen'
+      issue:
+        description: 'Tracking issue number for the review reservation'
+        required: true
   pull_request:
-    paths: ['skills/ltzzz-task-execution/**','config/ltzzz-skill.json','config/ltzzz-skill-release.json','scripts/lib/ltzzz-skill*.mjs','scripts/ltzzz-skill.mjs','scripts/run-ltzzz-skill-review.mjs','scripts/run-ltzzz-skill-distribution.mjs','scripts/tests/ltzzz-skill.test.mjs','scripts/tests/ltzzz-skill-distribution.test.mjs','docs/LTZZZ-SKILL-DISTRIBUTION-20261022.md','ops/dispatch/inbox/**/LTZZZ-SKILL-DISTRIBUTION-*.md','.github/workflows/ltzzz-skill.yml','.github/skills/**','.claude/skills/**','.agents/skills/**','scripts/run-daily-tasks.mjs','scripts/lib/daily-task-board.mjs','scripts/autonomy-core.mjs','scripts/run-ans-cycle.mjs','scripts/run-qwen-dispatch.mjs']
+    paths: ['skills/ltzzz-task-execution/**','config/ltzzz-skill.json','config/ltzzz-skill-release.json','scripts/lib/ltzzz-skill*.mjs','scripts/ltzzz-skill.mjs','scripts/run-ltzzz-skill-review.mjs','scripts/run-ltzzz-skill-distribution.mjs','scripts/tests/ltzzz-skill.test.mjs','scripts/tests/ltzzz-skill-distribution.test.mjs','docs/LTZZZ-SKILL-DISTRIBUTION-20261022.md','ops/dispatch/inbox/**/LTZZZ-SKILL-DISTRIBUTION-*.md','.github/workflows/ltzzz-skill.yml','.github/skills/**','.claude/skills/**','.agents/skills/**','scripts/run-daily-tasks.mjs','scripts/tests/daily-call-options.test.mjs','scripts/lib/daily-task-board.mjs','scripts/autonomy-core.mjs','scripts/run-ans-cycle.mjs','scripts/run-qwen-dispatch.mjs']
   push:
     branches: [main]
-    paths: ['skills/ltzzz-task-execution/**','config/ltzzz-skill.json','config/ltzzz-skill-release.json','scripts/lib/ltzzz-skill*.mjs','scripts/ltzzz-skill.mjs','scripts/run-ltzzz-skill-review.mjs','scripts/run-ltzzz-skill-distribution.mjs','scripts/tests/ltzzz-skill.test.mjs','scripts/tests/ltzzz-skill-distribution.test.mjs','docs/LTZZZ-SKILL-DISTRIBUTION-20261022.md','ops/dispatch/inbox/**/LTZZZ-SKILL-DISTRIBUTION-*.md','.github/workflows/ltzzz-skill.yml','.github/skills/**','.claude/skills/**','.agents/skills/**','scripts/run-daily-tasks.mjs','scripts/lib/daily-task-board.mjs','scripts/autonomy-core.mjs','scripts/run-ans-cycle.mjs','scripts/run-qwen-dispatch.mjs']
+    paths: ['skills/ltzzz-task-execution/**','config/ltzzz-skill.json','config/ltzzz-skill-release.json','scripts/lib/ltzzz-skill*.mjs','scripts/ltzzz-skill.mjs','scripts/run-ltzzz-skill-review.mjs','scripts/run-ltzzz-skill-distribution.mjs','scripts/tests/ltzzz-skill.test.mjs','scripts/tests/ltzzz-skill-distribution.test.mjs','docs/LTZZZ-SKILL-DISTRIBUTION-20261022.md','ops/dispatch/inbox/**/LTZZZ-SKILL-DISTRIBUTION-*.md','.github/workflows/ltzzz-skill.yml','.github/skills/**','.claude/skills/**','.agents/skills/**','scripts/run-daily-tasks.mjs','scripts/tests/daily-call-options.test.mjs','scripts/lib/daily-task-board.mjs','scripts/autonomy-core.mjs','scripts/run-ans-cycle.mjs','scripts/run-qwen-dispatch.mjs']
 permissions: {contents: read}
 concurrency: {group: ltzzz-skill-review, cancel-in-progress: false}
 jobs:
@@ -15,26 +28,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.ref || 'main' }}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
-      - run: node --test scripts/tests/ltzzz-skill.test.mjs scripts/tests/ltzzz-skill-distribution.test.mjs scripts/tests/qwen-dispatch.test.mjs scripts/tests/ans-cycle.test.mjs scripts/tests/daily-task-board.test.mjs scripts/tests/autonomy.test.mjs
-      - run: node scripts/ltzzz-skill.mjs check
-      - run: node scripts/run-ltzzz-skill-distribution.mjs check
+      - run: node --test scripts/tests/ltzzz-skill.test.mjs scripts/tests/qwen-dispatch.test.mjs scripts/tests/ans-cycle.test.mjs scripts/tests/daily-task-board.test.mjs scripts/tests/autonomy.test.mjs scripts/tests/daily-call-options.test.mjs
+      - name: Distribution tests (active release only)
+        if: github.event_name != 'workflow_dispatch'
+        run: node --test scripts/tests/ltzzz-skill-distribution.test.mjs
+      - name: Active skill adapter check (main only)
+        if: github.event_name != 'workflow_dispatch'
+        run: node scripts/ltzzz-skill.mjs check
+      - name: Pinned distribution check (main only)
+        if: github.event_name != 'workflow_dispatch'
+        run: node scripts/run-ltzzz-skill-distribution.mjs check
   review:
     needs: verify
-    if: github.event_name == 'issues' && startsWith(github.event.issue.title, '[LTZZZ技能评审]')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'issues' && startsWith(github.event.issue.title, '[LTZZZ技能评审]'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: {contents: write}
     steps:
       - uses: actions/checkout@v4
-        with: {ref: main, fetch-depth: 0}
+        with:
+          ref: ${{ github.event.inputs.ref || 'main' }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - id: prepare
+        env:
+          REVIEW_DISPATCH: ${{ github.event_name == 'workflow_dispatch' }}
+          REVIEW_SEATS: ${{ github.event.inputs.seats }}
+          REVIEW_ISSUE: ${{ github.event.inputs.issue }}
         run: node scripts/run-ltzzz-skill-review.mjs prepare
       - name: Persist one reservation before any model request
+        if: github.event_name != 'workflow_dispatch'
         run: |
           git config user.name ltzzz-bot
           git config user.email bot@ltzzz.com
@@ -65,7 +94,7 @@ jobs:
           path: knowledge/results/skill-review/
           retention-days: 30
       - name: Persist exact outputs and blockers without replay
-        if: always() && steps.prepare.outcome == 'success'
+        if: always() && steps.prepare.outcome == 'success' && github.event_name != 'workflow_dispatch'
         run: |
           git config user.name ltzzz-bot
           git config user.email bot@ltzzz.com
