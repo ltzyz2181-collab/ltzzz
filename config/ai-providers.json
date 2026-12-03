@@ -132,6 +132,21 @@
     },
     "workbuddy": {
       "mode": "external_hub_task"
+    },
+    "gemini": {
+      "module": "scripts/call-gemini.mjs",
+      "mode": "github_actions_via_cloudflare_worker",
+      "base_env": "GEMINI_BASE_URL",
+      "default_base_url": "https://ltzzz-gemini-video-proxy.ltzyz2181.workers.dev/chat",
+      "model_env": "GEMINI_CHAT_MODEL",
+      "default_model": "gemini-2.5-flash",
+      "fallback_model": "gemini-2.0-flash",
+      "protocol": "openai_chat_completions_passthrough",
+      "secret": "none_in_repo_and_none_in_actions; GEMINI_API_KEY lives only in Cloudflare Worker Secret ltzzz-gemini-video-proxy",
+      "role": "fallback_and_reasoning_assist_for_gpt_decision_seat",
+      "authority": "none; cannot sign, cannot move funds, cannot issue final rulings",
+      "access_policy": "owner 2026-12-03 direct order: no task_class gate, no content grading, no artificial rate cap; pass-through Google errors unchanged",
+      "note": "2026-12-03 owner: 直接接入谷歌 key 让 GPT 更顺畅裁决，不要任何限制；key 属 ltzyz2181@gmail.com AI Studio。调用方只认 Worker URL，拿不到 Key 原文。视频通道仍走 /generate（veo-3.1-generate-preview）。"
     }
   }
 }

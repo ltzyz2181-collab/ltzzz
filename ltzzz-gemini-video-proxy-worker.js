@@ -19,6 +19,15 @@
  *   POST /status   → 轮询 { operation_name } → { status, video_url?, error? }
  *       status: queued | running | succeeded | failed
  *
+ * 对话/文本通道（2026-12-03 owner 授权接入，供 GPT 总控与各席位调用）：
+ *   POST /chat                    → OpenAI 兼容 chat/completions 透传
+ *   POST /openai/chat/completions → 同上（别名，便于 OpenAI SDK 直接指向）
+ *   GET  /models                  → OpenAI 兼容 models 列表（复用同一把 Key）
+ *   可选 Cloudflare Variable：GEMINI_CHAT_MODEL，默认 gemini-2.5-flash。
+ *   说明：按 owner 2026-12-03「不要任何限制」的要求，本通道不做 task_class 准入、
+ *         不做内容分级、不设人为速率上限，只把 Google 侧的 429/错误原样透传。
+ *         Key 始终只存在 Worker Secret，调用方只认 Worker URL，拿不到 Key 原文。
+ *
  * 失败处理：Key 缺失 / 模型未开通 / API 报错，全部原样返回真实错误，
  * 由前端据此自动 fallback 到 Seedance / FFmpeg 本地合成。
  */
@@ -41,8 +50,14 @@ export default {
       if (request.method === 'GET' && path === '/health') {
         return json(await health(env));
       }
+      if (request.method === 'GET' && (path === '/models' || path === '/openai/models')) {
+        return openaiGet(env, '/models');
+      }
       if (request.method !== 'POST') {
-        return json({ error: 'Method not allowed. Use GET /health or POST /generate|/status' }, 405);
+        return json({ error: 'Method not allowed. Use GET /health|/models or POST /generate|/status|/chat' }, 405);
+      }
+      if (path === '/chat' || path === '/openai/chat/completions' || path === '/v1/chat/completions') {
+        return openaiChat(env, request);
       }
       let body;
       try { body = await request.json(); } catch { return json({ error: 'Invalid JSON body' }, 400); }
@@ -67,13 +82,71 @@ function model(env) {
   return (env.GEMINI_VIDEO_MODEL || 'veo-3.1-generate-preview').trim();
 }
 
+function chatModel(env) {
+  return (env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash').trim();
+}
+
+const OPENAI_BASE = BASE + '/openai';
+
+function authHeaders(env) {
+  if (!env.GEMINI_API_KEY || env.GEMINI_API_KEY.length === 0) {
+    throw Object.assign(new Error('Missing GEMINI_API_KEY secret'), { status: 500 });
+  }
+  return {
+    'Authorization': 'Bearer ' + env.GEMINI_API_KEY,
+    'Content-Type': 'application/json',
+  };
+}
+
+async function openaiChat(env, request) {
+  const raw = await request.text();
+  let body;
+  try { body = JSON.parse(raw || '{}'); } catch { return json({ error: 'Invalid JSON body' }, 400); }
+  // 未指定模型时落到默认；其余参数（messages/temperature/tools/stream…）原样透传，不加任何裁剪
+  if (!body.model) body.model = chatModel(env);
+
+  const r = await fetch(OPENAI_BASE + '/chat/completions', {
+    method: 'POST',
+    headers: authHeaders(env),
+    body: JSON.stringify(body),
+  });
+  // 流式响应直接原样回传（不缓冲），非流式也保持上游原始字节
+  const out = new Response(r.body, {
+    status: r.status,
+    headers: {
+      'Content-Type': r.headers.get('content-type') || 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store',
+    },
+  });
+  return out;
+}
+
+async function openaiGet(env, path) {
+  const r = await fetch(OPENAI_BASE + path, { method: 'GET', headers: authHeaders(env) });
+  return new Response(r.body, {
+    status: r.status,
+    headers: {
+      'Content-Type': r.headers.get('content-type') || 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 function health(env) {
   return {
     ok: true,
     service: 'ltzzz-gemini-video-proxy',
-    version: '1.0.0',
+    version: '1.1.0',
     gemini_key_configured: !!(env.GEMINI_API_KEY && env.GEMINI_API_KEY.length > 0),
     model: model(env),
+    chat: {
+      path: '/chat',
+      openai_compat: true,
+      default_model: chatModel(env),
+      gating: 'none (owner 2026-12-03: no task_class gating, no rate cap, pass-through only)',
+    },
     time: new Date().toISOString(),
   };
 }
