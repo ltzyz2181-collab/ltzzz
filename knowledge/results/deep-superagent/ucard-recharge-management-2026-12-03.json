@@ -31,7 +31,8 @@
       "E 只读回读 Base USDC 余额与 ETH gas",
       "F 核实 8U GPT 会员准确名称"
     ],
-    "invoice_rule": "过期发票作废；新发票必须重新生成，新地址/金额以应用内最终报价为准；重开不等于批准。"
+    "invoice_rule": "过期发票作废；新发票必须重新生成，新地址/金额以应用内最终报价为准；重开不等于批准。",
+    "status": "superseded_by_governance_framework"
   },
   "channels": [
     {
@@ -130,7 +131,15 @@
       "id": "UC-B10",
       "blocker": "旧口径冲突：禁止自动充值 / AI 不得自行充值",
       "owner": "gpt",
-      "detail": "docs/2026-11-17-GPT-RULING-20261117-03-登记.md 与 finance/xai-billing-control.md 仍写禁止；需 GPT 明确覆盖或保留。",
+      "detail": "GPT-DECISION-UCARD-GOVERNANCE-20261203-01 仅在 GPT 专属 U 卡框架内覆盖旧‘禁止自动充值’；其他 AI 仍无自行充值权。",
+      "can_auto": false,
+      "status": "resolved_by_governance_ruling"
+    },
+    {
+      "id": "UC-B11",
+      "blocker": "无可审计支付执行器",
+      "owner": "deep/gpt",
+      "detail": "GPT 明确当前无可用签名/checkout；Deep 需证明执行器已部署且权限受限，否则停在待执行。",
       "can_auto": false
     }
   ],
@@ -156,12 +165,12 @@
     ]
   },
   "next_actions": [
-    "Deep 登记裁决并阻止付款（已完成）",
-    "派 relay_gpt 给 U 卡充值管理架构建议（非裁决）",
-    "派 relay_claude 给台账/幂等/对账实现建议（非裁决）",
-    "豆包补 A–F 证据；Deep 复核后汇总给 GPT",
-    "GPT 决定是否覆盖旧‘禁止自动充值’口径并给出常设充值框架",
-    "新发票生成后仍需 GPT 明确批准才可付款"
+    "登记 GPT 治理裁决（已完成）",
+    "派豆包补 7 项证据（UCARD-A-F-EVIDENCE-20261203）",
+    "Deep 核实支付执行器；未部署前不声称可付款",
+    "证据齐全后只向 GPT 提交一份新发票证据包（qwe2181@126.com）",
+    "GPT 签发一次性 decision_id 后，豆包才可按指定地址/金额执行一次",
+    "其他工程不因 U 卡尽调停摆"
   ],
   "invariants": {
     "amount_usd": 0,
@@ -224,5 +233,37 @@
       "paid": false,
       "financial_execution": false
     }
+  },
+  "governance_ruling": {
+    "decision_id": "GPT-DECISION-UCARD-GOVERNANCE-20261203-01",
+    "received_at_utc": "2026-12-03T02:14:14Z",
+    "message_id": "<CAHGtFJg-evxMt9oCB0BUzy69_vRJkXkGo6g3oKJVD-qV99YQsw@mail.gmail.com>",
+    "verdict": "approved_framework_no_payment_on_old_invoice",
+    "decision_seat": "gpt",
+    "coordination_seat": "deep",
+    "execution_seat": "doubao_only_after_one_time_decision_id",
+    "primary_channel": "SolCard Base USDC (candidate)",
+    "alternate_channel": "BiyaPay USDT (candidate, not authorized to switch)",
+    "first_round_total_exposure_cap_usd": 30,
+    "project_cumulative_cap_until_reconciliation_usd": 30,
+    "auto_limit_increase": false,
+    "old_invoice_status": "void_do_not_reuse",
+    "payment_method": "single-use decision_id after evidence gate",
+    "executor_status": "no_auditable_signer_or_checkout_deployed",
+    "gpt_mailbox": "qwe2181@126.com"
+  },
+  "pre_payment_gate": [
+    "issuer 法定名称/监管牌照/卡组织关系/持卡人协议",
+    "账户持有人资格/地区/KYC 合规",
+    "费用差异解释与完整退款/提现/关户规则",
+    "实际卡产品/用途/目标商户受理规则",
+    "第五窗口 30 单位出向流水解释",
+    "付款来源钱包 Base USDC 余额与 ETH gas 只读核验",
+    "支付执行器已部署、权限受限、可审计"
+  ],
+  "doubao_task": {
+    "path": "ops/dispatch/inbox/doubao/UCARD-A-F-EVIDENCE-20261203.md",
+    "task_id": "UCARD-A-F-EVIDENCE-20261203",
+    "status": "dispatched_pending_delivery"
   }
 }
