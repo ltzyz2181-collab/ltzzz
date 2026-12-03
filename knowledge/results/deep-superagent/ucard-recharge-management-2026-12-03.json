@@ -137,7 +137,23 @@
   "relay_advice": {
     "relay_gpt_issue": 795,
     "relay_claude_issue": 796,
-    "note": "中转两席仅给建议，不构成裁决；结果回贴 Issue。"
+    "note": "中转两席仅给建议，不构成裁决；结果回贴 Issue。",
+    "status": "returned_advisory_only",
+    "summary_path": "knowledge/results/deep-superagent/ucard-relay-advice-2026-12-03.json",
+    "relay_gpt_result": "http 200 gpt-6.1-sol cost_usd=0.020929; points=17",
+    "relay_claude_result": "http 200 claude-sonnet-4-6 cost_usd=0.030634",
+    "consolidated_10": [
+      "通道选择按用途、地区资格、商户受理、完整费用与退出能力综合判断，不只看名义费率；SolCard 与 BiyaPay 分账管理。",
+      "GPT 裁决的 A–F 是必要补证清单，但不是完整放行标准；每项需记录来源、取得时间、有效期、核验结论与未决事项。",
+      "补齐六类控制点：issuer 法定主体与牌照、KYC 资格、退款/提现/关户条款、拒付与争议处理、链上确认数与重组、地址白名单与变更核验。",
+      "台账使用复合幂等键 invoice_id+chain+coin；状态机单向：draft → awaiting_payment → pending_confirmation → confirmed/expired/rejected，不得跳跃或回退。",
+      "invoice_id 与 deposit_address 联合唯一；expired/rejected 地址进入永久 blocklist；重开发票必须新 invoice_id+新地址，不继承旧批准状态，approved 默认 false。",
+      "不确定状态只对账、不重提；状态分层记录未提交/已提交待核验/外部已确认/平台待入账/卡内待入账/已对账/失败/不确定。",
+      "证据字段至少含 task_id、用途、通道、授权引用、invoice_id 与 TTL、chain/coin、地址白名单核验、tx_hash、confirmations、平台流水、卡账单引用、状态时间、回执来源与核验结论；金额只留受控账本。",
+      "费用差异未解决则继续暂缓；以应用内最终报价为准，并要求可归档解释。",
+      "可在既有授权内自动化的只有：公开条款整理、证据新鲜度检查、发票 TTL 提醒、查重、对账与异常报告；预算、限额、通道启用、费用接受、充值决定与异常资金处置仍报 GPT。",
+      "资金链指南是历史实施参考，不能凭自动出金规则、演练交易或部署描述认定当前链路可用；交易成功≠平台入账≠卡内可用。"
+    ]
   },
   "next_actions": [
     "Deep 登记裁决并阻止付款（已完成）",
