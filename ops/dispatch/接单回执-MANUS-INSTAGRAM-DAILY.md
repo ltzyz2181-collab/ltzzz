@@ -186,3 +186,18 @@ Owner 指定发布 <https://youtube.com/shorts/PFDhS-Ld3sY?si=prYz_fr-lhlWMHfl> 
 回执（任务ID|文件路径|验证方法|未完成项）：
 
 - `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-10-29.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md；results/publishing/screenshots/instagram-2026-10-29-PFDhS-Ld3sY.webp|Instagram get_post_list/permalink、media_id、UTC 发布时间；get_account_info 帖子数及额度；公开页面截图；源 SHA-256；ScheduleTask status/config|明日 10:00 的无人值守实际执行尚未发生；未来仍需当日存在符合规则的唯一素材。`
+
+
+## 2026-12-02 19:06 PST｜owner 手动发布请求：blocked_no_eligible_unique_video
+
+收到 owner 指令“手动发一次上次的视频”。核对 `videos/instagram/latest.json` 后，最新素材为 12/02 候选。`@ltzyz2181` 当前共 7 条帖子，最新仍为 10/29 Reel；12/02 今日未发 Reel，发布额度查询为 0/50。
+
+12/02 MP4 已从仓库 URL 完整下载，SHA-256 `50b5c192c5f715429ccdb6ca216989552b857e1008dac953a86e07fc79cc96b2` 与 manifest 一致；30 秒、720×1280（9:16）、H.264/AAC、平均音量 −22.8 dB，ffmpeg 全片解码通过。但其 caption 与 10/19 已公开 YouTube 素材回执绑定的 caption 完全一致，且叙述仍是同一“AI hiring AI / tasks-delivery-review-settlement”内容，仅日期和末尾 Base 余额卡片不同。候选 SHA 虽不同，依 owner 的内容级去重规则仍予排除；YouTube 旧页面的本次视觉分析请求返回 403，因此采用保守排除，不推定其为全新内容。
+
+按回退规则检查了最新不同内容候选 11/17：完整下载 SHA `db17c39acda282960e7695768b00c74f3e8e843137360924bdd94931da73ae07` 与 manifest 一致，30 秒、720×1280、H.264/AAC、平均音量 −22.7 dB、全片解码通过；source file SHA 与 source commit 一致。2、8、16、25 秒抽帧中的文字可读，但页脚“ltzzz.com | Product in description”距底边约 90–115 px，处在 Instagram 下方 UI 遮挡保留区，不能满足明确的安全区要求。11/16 候选 caption/内容系列与 11/17 相同，抽帧也见同一低位页脚；同样不合格。候选 SHA 在 219 份 `results/publishing/*.json` 中仅命中各自 blocked Manus dispatch 回执，没有发现已发布或其他平台公开队列回执。
+
+本次没有调用 Instagram 上传工具、没有发布、没有重试、没有换账号，也没有产生发布截图。状态为 `blocked_no_eligible_unique_video`；permalink、media_id、发布时间和发布截图均无。每日 10:00（US/Pacific）计划保持 active/full_auto，下一次运行仍为 12/03 10:00；本次手动请求未消耗每日发布额度。
+
+回执（任务ID|文件路径|验证方法|未完成项）：
+
+- `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-02.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；核对 latest.json、caption、manifest、219 份 publishing JSON 与跨平台 SHA/队列回执；完整下载并校验 12/02 与 11/17 MP4 的 SHA、ffprobe、音量、全片解码及代表帧安全区|无合格素材；未发布、未上传、未重试，无 permalink/media_id/发布时间/发布截图。`
