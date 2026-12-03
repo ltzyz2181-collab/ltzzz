@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-03T02:03:30.602Z",
+  "requested_at": "2026-12-03T02:02:31.123Z",
+  "responded_at": "2026-12-03T02:03:30.602Z",
+  "request_id": "20261203020232177352995y0OhXhHz",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_claude",
+  "purpose": "code",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "claude-sonnet-4-6",
+  "model_served": "claude-sonnet-4-6",
+  "model_tier": "claude",
+  "model_class": "claude",
+  "routing": {
+    "requested_model": "claude-sonnet-4-6",
+    "served_model": "claude-sonnet-4-6",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 1500,
+  "batch": false,
+  "prompt": {
+    "chars": 12666,
+    "estimated_input_tokens": 4334,
+    "sha256": "404acc1948f41b5159bb902522f91d256e22713eb228d1a83d17432bbcd55f4c"
+  },
+  "http": 200,
+  "duration_ms": 59478,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 0,
+    "prompt_tokens_billed": 4334,
+    "usage_source": "estimated_floor",
+    "completion_tokens": 1686,
+    "total_tokens": 1686
+  },
+  "cost_usd": 0.030634,
+  "balance_before_usd": 12.328225,
+  "balance_after_usd": 12.297591,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 59478,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 3136,
+    "preview": "## 充值台账结构性建议（Issue #796）\n\n以下五条建议均为纯文本设计意见，不改代码、不改文件、不涉及资金终态。\n\n---\n\n**U1 | 建议：台账 schema 加 `idempotency_key`（`invoice_id + chain + coin` 的复合哈希）作幂等键，状态机定义为单向有向图：`d",
+    "text": "## 充值台账结构性建议（Issue #796）\n\n以下五条建议均为纯文本设计意见，不改代码、不改文件、不涉及资金终态。\n\n---\n\n**U1 | 建议：台账 schema 加 `idempotency_key`（`invoice_id + chain + coin` 的复合哈希）作幂等键，状态机定义为单向有向图：`draft → awaiting_payment → pending_confirmation → confirmed / expired / rejected`，不得跳跃或回退；`tx_hash` 与 `confirmations` 仅在 `pending_confirmation` 及之后写入，`evidence` 字段存原始回调 JSON，`message_id` 与决策登记绑定 | 新建模块 `ledger/recharge_request.ts`（或等效）；与 `knowledge/results/deep-superagent/decision-requests/` 下的 decision JSON 格式对齐 | 测试：同一 `invoice_id` 二次写入应返回幂等响应而非创建第二条；状态逆向写入应抛异常 | 风险：`invoice_id` 本身来自第三方平台，不能保证全局唯一，需在入库时额外校验 `chain + address` 组合**\n\n**U2 | 建议：`invoice_id` 与 `deposit_address` 在台账中做联合唯一约束，状态一旦进入 `expired` 或 `rejected` 即对该 `address` 写入永久拒绝记录（`address_blocklist` 表或等效字段），后续入账回调若目标地址命中该记录直接拒绝；重开发票须生成新 `invoice_id` 和新 `deposit_address`，台账对新旧记录均保留，新记录状态重置为 `draft`，不继承旧记录的任何批准状态；GPT 裁决 `D_no_payment` 明确要求重新生成不等于批准，该语义须在台账层硬编码（`approved=false` 为默认值，只有收到新的 `financial_execution=true` 裁决才能置真）| `ledger/recharge_request.ts` + `ledger/address_blocklist.ts` | 测试：旧地址收到链上回调应被拒绝并记录拒绝原因；重开发票后旧地址仍在黑名单 | 风险：平台可能重用地址（轮询地址池），须在文档中明确要求每次生成新发票时人工核验地址是否首次出现**\n\n**U3 | 建议：RPC 读余额/gas 为只读操作，须与写操作严格隔离（无签名权限的只读 provider）；`tx_hash` 进入台账后状态置为 `pending_confirmation`，该状态下禁止重发（入口处检查是否存在 `status=pending_confirmation` 的同 `idempotency_key` 记录）；RPC 超时时状态保持 `pending_confirmation` 不变，不得降级为 `awaiting_payment`；`dropped`（nonce 被替换/超时未打包）须由外部监控检测后由人工或授权流程写入 `status=dropped`，不得自动重发；`confirmations` 阈值建议 ≥ 12（Base finality），未达阈值不写 `confirmed` | `ledger/recharge_request.ts` + `monitor/tx_watcher.ts` | 测试：RPC 超时后重复调用入账接口应返回\"已有 pending 记录\"错误；`dropped` 状态须人工确认后才能开启重发流程 | 风险：Base 出块快但 reorg 窗口存在，`confirmations` 阈值设置过低会导致虚假确认**\n\n**U4 | 建议：台账字段 `amount_usd`、`paid`、`financial_execution` 默认值分别为 `0`、`false`、`false`，这三个字段只能由携带有效 `decision_id`（格式 `GPT-DECISION-*`）且 `financial_execution=true` 的裁决记录触发更新；台账模块对 `balance-ledger`（`ltzzz-ledger-worker.js`）的写入须经过同一裁决校验门，不得绕过；`decisions/registry` 中的 decision JSON 作为台账写入的前置依赖，台账入库时须检查对应 `decision_id` 是否存在且状态为 `approved`；当前 `GPT-DECISION-SOLCARD-DEPOSIT-30USDC-20261203-01` verdict 为 `D_no_payment`，台账对应记录须永久保持三个默认值不变，直到收到新裁决 | `ledger/recharge_request.ts` 与 `ltzzz-ledger-worker.js` 的接口边界；`config/autonomy-authority.json` 中 `gpt_financial_execution` 字段为授权来源文档 | 测试：无有效 `decision_id` 时调用写 `paid=true` 接口应被拒绝；携带已作废 `decision_id` 的写入应同样被拒绝 | 风险：裁决 JSON 存储在 `knowledge/results/` 目录，读取路径须防路径遍历；crediential 或 decision_id 伪造须有签名或哈希校验**\n\n**U5 | 建议：测试矩阵覆盖以下场景：(1) 重复回调——同 `tx_hash` 二次回调应返回幂等响应，台账不产生第二条记录；(2) 错链——回调链 ID 与台账 `chain` 字段不符应拒绝并记录 `rejection_reason=chain_mismatch`；(3) 金额不符——回调金额与台账 `amount` 偏差超过容忍阈值（建议 0）应拒绝并告警；(4) 过期发票——`status=expired` 的 `invoice_id` 收到回调应拒绝，地址进黑名单；(5) RPC 超时——状态保持 `pending_confirmation`，重试不改变状态；(6) `tx pending→dropped`——须人工确认 `dropped` 状态后才开放重发入口；(7) 发票地址复用——新发票若与黑名单地址重合应在入库时阻断；每个场景须有预期状态机终态断言 | `tests/ledger/recharge_request.test.ts`（或等效）；场景 (6)(7) 须额外覆盖 `address_blocklist` | 测试即本身 | 风险：场景 (3) 金额容忍阈值若设为非零（如允许 ±0.01），会为费率差异留下攻击面，建议严格零容忍并由人工审核差异**\n\n---\n\n`CHUNK_SUMMARY: gaps=4`\n\n四个尚未被本次建议覆盖的缺口：尽调 A–F 的证据尚未补全（本单范围外）；`invoice_id` 来源平台无法保证地址不重用（需平台确认）；`decisions/registry` 读取路径尚无防伪造机制（需签名方案）；`confirmations` 阈值的具体 Base finality 参数须以链上实测为准。"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
