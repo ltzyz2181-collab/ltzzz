@@ -146,3 +146,7 @@ owner 2026-11-17 明确要求：每日巡检如果**没收到 GPT 回复的裁�
 判据来源：`scripts/lib/dispatch-coverage.mjs`；测试 `scripts/tests/dispatch-coverage.test.mjs`；工作流 `.github/workflows/deep-superagent-daily.yml` 的 「Dispatch coverage gate」与「Fail when dispatch coverage has gaps」。
 
 失败表现：存在需要动手的邮件（已收裁决 / 带派单措辞 / 带 decision_id）而派单为 0，或席位回信无人接手时，该日作业判红，日报写 `dispatch_gap`，不得计为已交接。
+
+## 每日经验记录（2026-12-03 起）
+
+每日审计回执应列出本轮实际读取的经验文件、Harness 返回的最新 lesson ID、实际应用的规则及对应改动/测试证据。只有检索到经验不算应用；`observed` 候选不得写成已采纳或已验证。若本轮新增经验项，注明 lesson ID 与当前状态，并报告 validator 结果。
