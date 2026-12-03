@@ -618,17 +618,18 @@
     },
     {
       "id": "GEMINI-FALLBACK-NODE",
-      "title": "Gemini 免费节点作 GPT 总控只读兜底（待 GPT 裁决）",
-      "state": "blocked_decision",
-      "next_owner": "gpt",
-      "next_action": "收齐 relay_gpt / relay_claude 意见后由豆包综合，发 GPT 裁决单：准入标签、脱敏策略、限流上限",
+      "title": "Gemini 兜底通道已接入 /chat 透传（卡在 Worker Key 被 Google 判 Invalid Auth key）",
+      "state": "blocked_credential",
+      "next_owner": "owner",
+      "next_action": "用 ltzyz2181@gmail.com 的 AI Studio 重新签发/核对 key，替换 Cloudflare Worker Secret GEMINI_API_KEY；替换后跑 deploy-agent-provenance.yml 自动复验 /chat",
       "evidence": [
-        "docs/2026-12-03-Gemini备用节点方案-征求意见稿.md",
-        "config/ai-providers.json 现无 gemini 条目"
+        "docs/2026-12-03-Gemini-PassThrough-落地回执.md",
+        "knowledge/results/identity/gemini-proxy-47133272668.json",
+        "config/ai-providers.json 已加 gemini 条目（provider=worker 透传）"
       ],
-      "note": "只读兜底；资金/退款终态/签名/私钥/五签 Safe 一律禁入；不与付费 GPT 共用额度与日志",
-      "unblock_condition": "GPT 裁决回执落 decisions/ 且实现方按裁决落地并留回执",
-      "updated_at": "2026-12-03T14:20:00.000Z"
+      "note": "owner 2026-12-03 直令：不要任何限制——不做 task_class 准入、不做内容分级、不设人为限流，Google 侧错误原样透传；Key 只存 Worker Secret，调用方拿不到 Key 原文。实测两条认证写法（Bearer 与 x-goog-api-key）均被 Google 回 400 Invalid Auth key，故 Veo 视频通道此前也从未真正可用。",
+      "unblock_condition": "真实 /chat 调用返回 200 且 content 非空（回执 status=deployed_health_and_chat_verified）",
+      "updated_at": "2026-12-03T15:04:12.000Z"
     }
   ]
 }
