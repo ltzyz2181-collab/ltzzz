@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-03T01:38:37.225Z",
+  "requested_at": "2026-12-03T01:38:11.707Z",
+  "responded_at": "2026-12-03T01:38:37.225Z",
+  "request_id": "20261203013812833586308aq1AMDtR",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_gpt",
+  "purpose": "adjudication",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "gpt-6.1-sol",
+  "model_served": "gpt-6.1-sol",
+  "model_tier": "gpt",
+  "model_class": "gpt",
+  "routing": {
+    "requested_model": "gpt-6.1-sol",
+    "served_model": "gpt-6.1-sol",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 900,
+  "batch": false,
+  "prompt": {
+    "chars": 10972,
+    "estimated_input_tokens": 3600,
+    "sha256": "77b1c1badf2096c2b0511f12845cb0667e0a0d3ece5d6024d018ffe0a0c4c751"
+  },
+  "http": 200,
+  "duration_ms": 25517,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 3864,
+    "prompt_tokens_billed": 3864,
+    "usage_source": "reported",
+    "completion_tokens": 1037,
+    "total_tokens": 4901
+  },
+  "cost_usd": 0.014092,
+  "balance_before_usd": 12.342317,
+  "balance_after_usd": 12.328225,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 25517,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 1271,
+    "preview": "LTZZZ-SKILL-ITER-REVIEW-20261203/P1 | 有风险（普通工程／校验行为） | 最小改动：保留未知字段默认告警、不阻断历史卡；明确卡片白名单与入队字段白名单的区别，并核对元数据剥离边界；现有脚本已含 autonomy，但提案描述未列，须对齐；未提供 worker 和文档正文，无法确认端到端",
+    "text": "LTZZZ-SKILL-ITER-REVIEW-20261203/P1 | 有风险（普通工程／校验行为） | 最小改动：保留未知字段默认告警、不阻断历史卡；明确卡片白名单与入队字段白名单的区别，并核对元数据剥离边界；现有脚本已含 autonomy，但提案描述未列，须对齐；未提供 worker 和文档正文，无法确认端到端一致 | 工程实现席；本席仅评审 | 回归风险：合法扩展被误报、严格模式误阻断；应覆盖合法元数据、未知字段、历史卡及 --strict-unknown 场景；回退：撤销本次校验及文档差异，恢复原有告警与开关语义\nLTZZZ-SKILL-ITER-REVIEW-20261203/P2 | 有风险（普通工程／校验行为） | 最小改动：先核实实际解析契约，再同步模板与解析器；JSON 主路径与旧 ROUTE 文本兼容路径分别校验并记录 parse_mode；空 tasks 骨架不等同于纯文本解析失败，不能仅凭该证据认定同一根因；未提供 worker 正文，无法验证兼容实现 | 工程实现席；本席仅评审 | 回归风险：字段类型或枚举不一致、混合输出误接收、兼容降级掩盖失败；应覆盖有效 JSON、旧文本、畸形及空结果；回退：模板与解析器按同一版本配对恢复，不能只撤兼容分支后声称完全恢复\nLTZZZ-SKILL-ITER-REVIEW-20261203/P3 | 通过（仅限提案口径／普通工程文档） | 最小改动：明确“负面授权条款本身不能推导关闭、放行或归属；实际授权限制仍然有效，具体事项仍须按内容分类”；命中疑似误用仅建议复核，不自动改路由；未提供两份文档正文，不构成对具体文档差异的验收 | 文档维护席；涉及五类保留事项只报 GPT | 回归风险：误解为可忽略授权限制，或各分发副本措辞漂移；应覆盖仅含限制声明、普通工程及实际五类保留事项；回退：撤销本次文档差异及对应分发副本差异，不改运行逻辑\nLTZZZ-DECISION-BOUNDARY-20261201-R2（T14） | 待分类（缺逐条证据） | Task ID：仅提供批次 ID，未提供各条 ID；message_id：未提供各条值；14 条超时待回与 5 条已回未消费仅有汇总，缺正文、时间戳及消费状态证据，不能逐条分类或核验超时；分类口径：资金、退款终态、签名、私钥、钱包（含五签 Safe）保留，其余按具体内容识别普通工程 | 命中任一保留类仅建议 GPT；可确认的普通工程建议对应工程席；信息不足不推定归属 | 虚构标识、按批次整体分流或将已回等同已消费会造成误归属；本行不是对 19 条记录的逐条分类结果\nCHUNK_SUMMARY: T13：P1 有风险、P2 有风险、P3 仅提案口径通过；均为评审意见，不构成批准或裁决。T14 因缺少 19 条明细未能逐条分类，需补各条 Task ID、message_id、正文及相关时间和消费状态。文件中的既有条件性决定仅属上下文，不代表本次确认条件满足。未改文件、未派单、未执行任何资金或签名操作。"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
