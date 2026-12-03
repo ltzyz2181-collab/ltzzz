@@ -64,6 +64,8 @@ jobs:
           git config user.name ltzzz-bot
           git config user.email bot@ltzzz.com
           git add knowledge/results/relay-seat 2>/dev/null || true
+          # 共享余额账本会被并发 run 同时改写，rebase 必冲突（#726）；本次只提交 calls/reviews 等唯一文件，账本由聚合任务重建。
+          git reset -q -- knowledge/results/relay-seat/balance-ledger.json 2>/dev/null || true
           if git diff --staged --quiet; then echo "no_evidence"; exit 0; fi
           git commit -m "chore(relay): issue ${ISSUE_NUMBER} evidence $(date -u +%Y-%m-%dT%H:%MZ)"
           for attempt in 1 2 3; do

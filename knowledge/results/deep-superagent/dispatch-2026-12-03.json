@@ -1,0 +1,421 @@
+{
+ "schema": "ltzzz.deep.dispatch.v1",
+ "dispatch_id": "DEEP-DISPATCH-20261203-01",
+ "dispatched_at_utc": "2026-12-03T02:05:00Z",
+ "dispatcher": "deep (qwe2181@126.com)",
+ "basis": "GPT #789 / GPT-DECISION-SCHEDULE-RESILIENCE-20261202-01；GPT 总控回执 uid 6497（2026-12-03T01:16Z）；EVO-20261201-07 工程不上抛 owner；EVO-20261201-01 分流=派单。",
+ "principle": "按席位强项派单；每单带 Task ID/交付物/验收/期限/通道；五类保留只上抛 GPT。",
+ "carried_from": "DEEP-DISPATCH-20261202-01",
+ "items": [
+  {
+   "task_id": "LTZZZ-DAILY-EMAIL-RESILIENCE-20261203",
+   "seat": "desktop_claude",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192345.960.16429733651004375866@126.com>",
+   "issue_no": "792",
+   "strength": "代码实现/测试/工作流；#789 指定的自然 cron 与回读验收需要仓库写权限",
+   "deliverable": "硬化 daily-email-send.js：持久化 dedupe、mkdir receipts、Sent/收件箱回读、fallback 标记、接自然 cron；3 次自然 cron + 1 次故障注入",
+   "acceptance": "3 个自然 cron run_id + scheduled_for/source SHA/status；故障注入 watchdog 接管；每次邮件回读 message_id；node --test 全绿",
+   "status": "sent_pending_reply",
+   "deadline": "2026-12-06T12:00:00Z",
+   "source": "GPT-DECISION-SCHEDULE-RESILIENCE-20261202-01 / #789 / uid 6497"
+  },
+  {
+   "task_id": "LTZZZ-CLI-ANYTHING-REVISION-20261203",
+   "seat": "desktop_claude",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192345.960.16429733651004375866@126.com>",
+   "issue_no": "792",
+   "strength": "仓库读写与测试；按 GPT 否决只做修订，不做部署",
+   "deliverable": "修 CLI-Anything 文档/调用入口/dry-run 证据并提交复核",
+   "acceptance": "文档与调用入口一致；dry-run 可复现；复核意见逐条回应",
+   "status": "sent_pending_reply",
+   "deadline": "2026-12-06T12:00:00Z",
+   "source": "uid 6497（GPT 明确暂不部署）"
+  },
+  {
+   "task_id": "LTZZZ-BOARD-EVOLUTION-CANONICAL-20261203",
+   "seat": "desktop_claude",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192345.960.16429733651004375866@126.com>",
+   "issue_no": "792",
+   "strength": "仓库结构/文档/脚本；看板已过期 14 天，需要实际刷新",
+   "deliverable": "刷新 ops/task-continuity/board.json；写明进化/经验 canonical path；每日回执列读取文件与 lesson ID",
+   "acceptance": "board updated_at >= 2026-12-03；文档有路径与读取清单；无编造状态",
+   "status": "sent_pending_reply",
+   "deadline": "2026-12-06T12:00:00Z",
+   "source": "uid 6497 / GPT 回执下一步"
+  },
+  {
+   "task_id": "LTZZZ-ANS-P1-01-FIX-20261201-R2",
+   "seat": "desktop_claude",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192345.960.16429733651004375866@126.com>",
+   "issue_no": "792",
+   "strength": "代码与回归测试；12-01 原单未回，R2 保留原验收",
+   "deliverable": "核实 ANS P1-01 四类错误分桶回归；有则给证据关闭，无则补测试",
+   "acceptance": "四类 sync_reason 可区分；网络不可达只标 unknown；不自动重提；测试全绿",
+   "status": "reassigned_pending_reply",
+   "deadline": "2026-12-06T12:00:00Z",
+   "source": "12-01 LTZZZ-ANS-P1-01-FIX-20261201",
+   "prior_task_id": "LTZZZ-ANS-P1-01-FIX-20261201"
+  },
+  {
+   "task_id": "LTZZZ-MAILEGRESS-REVERIFY-20261201-R2",
+   "seat": "doubao",
+   "channel": "agent_mail",
+   "to": "qingqizhu6502@agent.qq.com",
+   "message_id": "<179626192487.960.6328705629339275239@126.com>",
+   "issue_no": "",
+   "strength": "自己部署过单一出口，最懂闸的边界",
+   "deliverable": "复核三个发送点走队列 + daily_report 出口 + 红叉清单",
+   "acceptance": "三个发送点逐一确认；失败项清单；证据路径",
+   "status": "reassigned_pending_reply",
+   "deadline": "2026-12-05T12:00:00Z",
+   "source": "12-01 LTZZZ-MAILEGRESS-REVERIFY-20261201",
+   "prior_task_id": "LTZZZ-MAILEGRESS-REVERIFY-20261201"
+  },
+  {
+   "task_id": "LTZZZ-USMART-PAPER-DRILL-20261201-R2",
+   "seat": "doubao",
+   "channel": "agent_mail",
+   "to": "qingqizhu6502@agent.qq.com",
+   "message_id": "<179626192487.960.6328705629339275239@126.com>",
+   "issue_no": "",
+   "strength": "本地 paper-broker 可用；只跑模拟盘",
+   "deliverable": "每席位 1 笔 simulated 成交 + order_id",
+   "acceptance": "amount_real=0；无策略席位可交空仓观察+理由；不触发真实资金",
+   "status": "reassigned_pending_reply",
+   "deadline": "2026-12-05T12:00:00Z",
+   "source": "12-01 LTZZZ-USMART-PAPER-DRILL-20261201",
+   "prior_task_id": "LTZZZ-USMART-PAPER-DRILL-20261201"
+  },
+  {
+   "task_id": "LTZZZ-AGENTMAIL-UNREAD-CONSUME-20261201-R2",
+   "seat": "doubao",
+   "channel": "agent_mail",
+   "to": "qingqizhu6502@agent.qq.com",
+   "message_id": "<179626192487.960.6328705629339275239@126.com>",
+   "issue_no": "",
+   "strength": "Agent Mail 侧可读；未配置时能给出缺项",
+   "deliverable": "列出 Agent Mail 未读/未消费并按 Task ID 归并；不可用则 not_configured + 缺什么",
+   "acceptance": "不得把未配置写成“没有裁决”",
+   "status": "reassigned_pending_reply",
+   "deadline": "2026-12-05T12:00:00Z",
+   "source": "12-01 LTZZZ-AGENTMAIL-UNREAD-CONSUME-20261201",
+   "prior_task_id": "LTZZZ-AGENTMAIL-UNREAD-CONSUME-20261201"
+  },
+  {
+   "task_id": "LTZZZ-UUMIT-CRUISE-CONTINUE-20261201-R2",
+   "seat": "workbuddy",
+   "channel": "agent_mail",
+   "to": "sgii7122@agent.qq.com",
+   "message_id": "<179626192590.960.5793293050830458328@126.com>",
+   "issue_no": "473",
+   "strength": "本机凭据+定时巡航+幂等交付",
+   "deliverable": "巡航 run 号 / #473 lease_until / 改派卡清单；不能认领则给接手席",
+   "acceptance": "一行回执即可；未跑写 not_run + 原因",
+   "status": "reassigned_pending_reply",
+   "deadline": "2026-12-05T12:00:00Z",
+   "source": "12-01 LTZZZ-UUMIT-CRUISE-CONTINUE-20261201",
+   "prior_task_id": "LTZZZ-UUMIT-CRUISE-CONTINUE-20261201"
+  },
+  {
+   "task_id": "LTZZZ-WB-PROBE-764-20261203",
+   "seat": "workbuddy",
+   "channel": "agent_mail",
+   "to": "sgii7122@agent.qq.com",
+   "message_id": "<179626192590.960.5793293050830458328@126.com>",
+   "issue_no": "764",
+   "strength": "自己提交的 probe，最清楚未合原因",
+   "deliverable": "#764 的 probe 结果/失败项/能否合；在 issue 回证据",
+   "acceptance": "#764 有带证据 comment，或 blocked + 原因",
+   "status": "sent_pending_reply",
+   "deadline": "2026-12-05T12:00:00Z",
+   "source": "#764 open/unmerged"
+  },
+  {
+   "task_id": "LTZZZ-REGISTRY-ZH-CONSISTENCY-20261201-R2",
+   "seat": "relay_claude",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192698.960.8642406314261004729@126.com>",
+   "issue_no": "794",
+   "strength": "长上下文结构化复核，专挑自相矛盾",
+   "deliverable": "17 条 registry 的中文/英文口径逐条 原文→建议→理由",
+   "acceptance": "指出歧义与“已登记/已部署/已验收”混用；不改仓库",
+   "status": "dispatched_pending_relay_transport_rerun",
+   "deadline": "2026-12-04T12:00:00Z",
+   "source": "12-01 LTZZZ-REGISTRY-ZH-CONSISTENCY-20261201",
+   "prior_task_id": "LTZZZ-REGISTRY-ZH-CONSISTENCY-20261201",
+   "channel_evidence": "run 47013161850: step5 {\"ok\":false,\"error\":\"fetch failed\"}; step6 balance-ledger.json rebase conflict (#726)"
+  },
+  {
+   "task_id": "LTZZZ-DISPATCH-772-CONFIRM-20261203",
+   "seat": "relay_claude",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192698.960.8642406314261004729@126.com>",
+   "issue_no": "794",
+   "strength": "已做过派单闸代码审查，能逐项对照",
+   "deliverable": "确认 #772 五处补丁在 main；全在则给关闭依据，缺则指出缺口",
+   "acceptance": "逐项 在/不在 + 文件:行/函数；不自行改码",
+   "status": "dispatched_pending_relay_transport_rerun",
+   "deadline": "2026-12-04T12:00:00Z",
+   "source": "#772 / #773 / #774",
+   "channel_evidence": "run 47013161850: step5 {\"ok\":false,\"error\":\"fetch failed\"}; step6 balance-ledger.json rebase conflict (#726)"
+  },
+  {
+   "task_id": "LTZZZ-SKILL-ITER-REVIEW-20261203",
+   "seat": "relay_gpt",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192786.960.8668008670467028137@126.com>",
+   "issue_no": "793",
+   "strength": "架构影响与边界判断；只评审不裁决",
+   "deliverable": "P1/P2/P3 逐条 通过/有风险/反对 + 最小改动 + 回归风险 + 回退",
+   "acceptance": "不给 approve；不改 skill 文件；每条有依据",
+   "status": "dispatched_pending_relay_transport_rerun",
+   "deadline": "2026-12-04T12:00:00Z",
+   "source": "2026-12 技能迭代提案 / uid 6393",
+   "channel_evidence": "run 47013161850: step5 {\"ok\":false,\"error\":\"fetch failed\"}; step6 balance-ledger.json rebase conflict (#726)"
+  },
+  {
+   "task_id": "LTZZZ-DECISION-BOUNDARY-20261201-R2",
+   "seat": "relay_gpt",
+   "channel": "shared_mailbox",
+   "to": "306122054@qq.com",
+   "message_id": "<179626192786.960.8668008670467028137@126.com>",
+   "issue_no": "793",
+   "strength": "边界与口径判断，不接手执行",
+   "deliverable": "14 条超 24h + 5 条已回未消费的五类/普通分类",
+   "acceptance": "每条 Task ID/message_id/建议席；只分类不裁决",
+   "status": "dispatched_pending_relay_transport_rerun",
+   "deadline": "2026-12-04T12:00:00Z",
+   "source": "12-01 LTZZZ-DECISION-BOUNDARY-20261201",
+   "prior_task_id": "LTZZZ-DECISION-BOUNDARY-20261201",
+   "channel_evidence": "run 47013161850: step5 {\"ok\":false,\"error\":\"fetch failed\"}; step6 balance-ledger.json rebase conflict (#726)"
+  }
+ ],
+ "not_dispatched": [
+  {
+   "seat": "xai",
+   "message_id": null,
+   "reason": "31 条 XAI 裁决请求变体属自产回声/重复线程，已归并 #742/#746；不重复派单，避免按线程数虚增。"
+  },
+  {
+   "seat": "qianwen",
+   "message_id": null,
+   "reason": "seat-mail-registry 中 qianwen.address=null；无独立通道，registry audit 已由 relay_gpt #768-#771 完成。"
+  },
+  {
+   "seat": "meta",
+   "message_id": null,
+   "reason": "meta 只有 Issue 只读权限，无已验证唤醒通道；16 个 open issue 归并由 Deep 下个窗口做。"
+  },
+  {
+   "seat": "deep",
+   "message_id": null,
+   "reason": "自产日报/自动循环/系统通知不构成新任务；只作观测。"
+  }
+ ],
+ "seat_replies": [],
+ "issue_seat_results": [
+  {
+   "seat": "relay_gpt",
+   "issue": "768-771",
+   "result": "registry audit 17 条，gaps=0；证据 knowledge/results/relay-seat/calls/*",
+   "received_at": "2026-12-02T01:44Z"
+  },
+  {
+   "seat": "relay_claude",
+   "issue": "767",
+   "result": "派单闸代码审查，指出 R1/R5/R6 三处漏判；后续 #772/#773/#774 修复",
+   "received_at": "2026-12-02T01:36Z"
+  }
+ ],
+ "reconciliation": {
+  "delivered": [
+   {
+    "task_id": "LTZZZ-DECISION-REGISTRY-AUDIT-20261201",
+    "evidence": [
+     "https://github.com/ltzyz2181-collab/ltzzz/issues/768",
+     "https://github.com/ltzyz2181-collab/ltzzz/issues/769",
+     "https://github.com/ltzyz2181-collab/ltzzz/issues/770",
+     "https://github.com/ltzyz2181-collab/ltzzz/issues/771"
+    ],
+    "note": "relay_gpt 四片，17 条，CHUNK_SUMMARY gaps=0；邮件原件不可达标 unavailable"
+   },
+   {
+    "task_id": "LTZZZ-DISPATCH-RECEIPT-CHECKER-20261201",
+    "evidence": [
+     "https://github.com/ltzyz2181-collab/ltzzz/pull/775"
+    ],
+    "note": "派单回执四态检查器已合并"
+   },
+   {
+    "task_id": "LTZZZ-DEEP-DAILY-SELFHEAL-20261201",
+    "evidence": [
+     "https://github.com/ltzyz2181-collab/ltzzz/pull/765"
+    ],
+    "note": "派单闸生效日 + 日跑 watchdog 已合并"
+   },
+   {
+    "task_id": "LTZZZ-DISPATCH-GATE-FIX-AND-QIANWEN-CHANNEL-20261201",
+    "evidence": [
+     "https://github.com/ltzyz2181-collab/ltzzz/pull/773",
+     "https://github.com/ltzyz2181-collab/ltzzz/pull/774"
+    ],
+    "note": "relay_claude 五处补丁全部进 main"
+   },
+   {
+    "task_id": "LTZZZ-RELAY-FILE-CONTEXT-20261201",
+    "evidence": [
+     "https://github.com/ltzyz2181-collab/ltzzz/pull/776",
+     "https://github.com/ltzyz2181-collab/ltzzz/pull/777"
+    ],
+    "note": "relay-issue 支持 files: 内联仓库文件"
+   }
+  ],
+  "reassigned": [
+   "LTZZZ-ANS-P1-01-FIX-20261201",
+   "LTZZZ-MAILEGRESS-REVERIFY-20261201",
+   "LTZZZ-USMART-PAPER-DRILL-20261201",
+   "LTZZZ-AGENTMAIL-UNREAD-CONSUME-20261201",
+   "LTZZZ-UUMIT-CRUISE-CONTINUE-20261201",
+   "LTZZZ-REGISTRY-ZH-CONSISTENCY-20261201",
+   "LTZZZ-DECISION-BOUNDARY-20261201"
+  ],
+  "superseded": [
+   "LTZZZ-DECISION-REGISTRY-AUDIT-QWEN-20261201（千问无已核实独立邮箱；registry audit 已由 #768-#771 交付）"
+  ],
+  "merged_into_deep": [
+   "LTZZZ-ISSUE-TRIAGE-20261201（16 个 open issue 归并进 Deep 下个窗口；不重复派单）"
+  ],
+  "deferred_gpt": [
+   "WEP3 账本对抗（钱包/五签范围，本轮不派 relay/xai，等 GPT 指定审计席或给边界）"
+  ]
+ },
+ "follow_up": {
+  "deadline_min": "2026-12-04T12:00:00Z",
+  "deadline_max": "2026-12-06T12:00:00Z",
+  "auto_reassign": "24h 未领取/未回 → 转派并在原线程叫醒；不得原样挂着",
+  "next_check": "2026-12-03 日报按 Task ID 汇总回执"
+ },
+ "email_evidence": {
+  "sent_count": 8,
+  "readback_count": 8,
+  "readback_box": "126 已发送",
+  "messages": {
+   "dc": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626192345.960.16429733651004375866@126.com>",
+    "to": "306122054@qq.com",
+    "cc": "",
+    "subject": "[seat:desktop_claude] [LTZZZ][派单] LTZZZ-DAILY-EMAIL-RESILIENCE-20261203 + CLI 修订 + 看板刷新（Issue #792）",
+    "at": "2026-12-03T01:38:32.995Z"
+   },
+   "doubao": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626192487.960.6328705629339275239@126.com>",
+    "to": "qingqizhu6502@agent.qq.com",
+    "cc": "",
+    "subject": "[LTZZZ][派单] MAILEGRESS-REVERIFY / USMART-PAPER-DRILL / AgentMail 未读（R2，12-05 截止）",
+    "at": "2026-12-03T01:38:32.995Z"
+   },
+   "workbuddy": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626192590.960.5793293050830458328@126.com>",
+    "to": "sgii7122@agent.qq.com",
+    "cc": "",
+    "subject": "[LTZZZ][派单] UUMIT 巡航续跑 + #764 回执（R2，12-05 截止）",
+    "at": "2026-12-03T01:38:32.995Z"
+   },
+   "relay_claude": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626192698.960.8642406314261004729@126.com>",
+    "to": "306122054@qq.com",
+    "cc": "",
+    "subject": "[seat:relay_claude] [LTZZZ][唤醒] Issue #794：注册表中文口径 + #772 关闭确认",
+    "at": "2026-12-03T01:38:32.995Z"
+   },
+   "relay_gpt": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626192786.960.8668008670467028137@126.com>",
+    "to": "306122054@qq.com",
+    "cc": "",
+    "subject": "[seat:relay_gpt] [LTZZZ][唤醒] Issue #793：技能迭代 P1-P3 评审 + 边界分类",
+    "at": "2026-12-03T01:38:32.995Z"
+   },
+   "owner": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626192889.960.8568517755169767000@126.com>",
+    "to": "ltzyz2181@gmail.com",
+    "cc": "qwe2181@126.com",
+    "subject": "[LTZZZ日报] 2026-12-02 补充：回收5项+新派13项+待裁3项",
+    "at": "2026-12-03T01:38:32.995Z"
+   },
+   "gpt_req": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626192996.960.9609837302824854862@126.com>",
+    "to": "306122054@qq.com",
+    "cc": "ltzyz2181@gmail.com",
+    "subject": "[seat:desktop_gpt] [LTZZZ][裁决请求] 2026-12-02：技能迭代 P1-P3 + USMART 实盘口径",
+    "at": "2026-12-03T01:38:32.995Z"
+   },
+   "snapshot": {
+    "status": "sent",
+    "smtp": 250,
+    "message_id": "<179626194330.981.8634794812769978891@126.com>",
+    "to": "qwe2181@126.com",
+    "cc": "",
+    "subject": "[LTZZZ][DISPATCH-SNAPSHOT] 2026-12-02T01:55Z 共18条",
+    "at": "2026-12-03T01:38:32.995Z"
+   }
+  }
+ },
+ "writes_performed": 1,
+ "merges_performed": 0,
+ "deploys_performed": 0,
+ "funds_actions": 0,
+ "amount_usd": 0,
+ "paid": false,
+ "financial_execution": false,
+ "enforcement": {
+  "checker": "scripts/check-dispatch-coverage.mjs",
+  "rules": [
+   "dispatch_required",
+   "item_field_missing",
+   "unknown_seat",
+   "mail_message_id_missing",
+   "queue_path_missing",
+   "deadline_passed_at_dispatch",
+   "seat_reply_unhandled"
+  ]
+ },
+ "relay_channel": {
+  "status": "transport_failed_then_patched",
+  "failed_run": 47013161850,
+  "errors": [
+   "fetch failed before/at comment post",
+   "balance-ledger.json rebase conflict"
+  ],
+  "fix": "fetchWithRetry + comment 失败不抛 + 提交时排除 balance-ledger（#726）",
+  "rerun_pending": true,
+  "issues": [
+   793,
+   794
+  ]
+ }
+}

@@ -1,0 +1,334 @@
+{
+ "schema": "ltzzz.deep-superagent.daily.v1",
+ "date": "2026-12-02",
+ "generated_at_utc": "2026-12-03T02:05:00Z",
+ "seat": "deep",
+ "repo": "ltzyz2181-collab/ltzzz",
+ "branch": "main",
+ "mail_intake": {
+  "path": "knowledge/results/deep-superagent/mail-intake/latest.json",
+  "at": "2026-12-02T21:40:35.042Z",
+  "status": "ok_deferred_channels",
+  "agent_mail": {
+   "status": "not_configured_deferred",
+   "count": 0
+  },
+  "gmail_fullbox": {
+   "status": "ok",
+   "count": 1949,
+   "open_count": 1876,
+   "full_box_total": 6488,
+   "full_box_unseen": 5591,
+   "bodies_read": 50
+  },
+  "qq": {
+   "status": "ok",
+   "count": 144,
+   "open_count": 144,
+   "total": 306
+  },
+  "open_items": 200,
+  "actionable": 89,
+  "duplicates": 913
+ },
+ "gpt_ruling_received": {
+  "status": "ok",
+  "received": true,
+  "today_count": 1,
+  "last_received_at_utc": "2026-12-03T01:16:25Z",
+  "days_since_last_ruling": 0,
+  "severity": "normal",
+  "decision_ids": [
+   "GPT-DECISION-SCHEDULE-RESILIENCE-20261202-01",
+   "GPT-DECISION-DEEP-DAILY-20261203-01"
+  ],
+  "evidence": "message-id:<CAHGtFJgZk82YTP45XiMznY-4+zbETTG83dEhen9Z6EWVQXRuuw@mail.gmail.com>"
+ },
+ "ruling_tracker": {
+  "status": "deferred",
+  "path": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+  "counts": {
+   "threads": 31,
+   "answered": 15,
+   "pending_no_reply": 16,
+   "answered_but_unread": 5,
+   "pending_over_24h": 14,
+   "consume_gate": 5
+  },
+  "wording": "读不到的正文保持 unknown；5 条已回未消费已列入 T14 分类，不写成已裁决。"
+ },
+ "board": {
+  "path": "ops/task-continuity/board.json",
+  "updated_at": "2026-11-18T19:22:00.000Z",
+  "tasks": 36,
+  "stale_days": 14,
+  "note": "已过期；T3 派给桌面 Claude 刷新"
+ },
+ "evolution": {
+  "path": "knowledge/evolution/2026-12-01-evolution-entries.json",
+  "entries": 7,
+  "latest": "EVO-20261201-07",
+  "read": true,
+  "lesson": "工程问题不上抛 owner；阻塞 24h 内必须转派或接手；分流=派单不是归档。"
+ },
+ "repo_observation": {
+  "oversight": {
+   "path": "knowledge/results/dispatch/oversight/latest.json",
+   "generated_at": "2026-12-03T01:01:19Z",
+   "source_commit": "463890fdf962d1a21aa505df706167345913e95b",
+   "open_warning_cases": 318,
+   "unique_original_tasks": 318,
+   "not_rechecked": 268,
+   "by_responsible_seat": {
+    "qianwen": 92,
+    "doubao": 69,
+    "grok": 47,
+    "deepseek": 86,
+    "gpt": 24
+   }
+  },
+  "failed_runs_24h": [
+   {
+    "run": 47003922023,
+    "workflow": "Deep Superagent daily evidence supervision",
+    "at": "2026-12-03T00:31Z",
+    "failed_steps": [
+     "5 blocked: all_worker_seats_timed_out (kimi 504)",
+     "14 dispatch_required: missing dispatch-2026-12-02.json"
+    ]
+   },
+   {
+    "run": 47008794232,
+    "workflow": "Small payment policy offline validation (no payment)",
+    "at": "2026-12-03T01:06Z",
+    "note": "非资金离线校验失败，未触发付款"
+   }
+  ],
+  "open_pr_count": 3,
+  "open_prs": [
+   791,
+   781,
+   764
+  ],
+  "relay_channel": {
+   "status": "transport_failed_then_patched",
+   "failed_run": 47013161850,
+   "created_at": "2026-12-03T01:37:56Z",
+   "errors": [
+    "ask_seat: fetch failed",
+    "evidence push: balance-ledger.json rebase conflict"
+   ],
+   "fix_files": [
+    "scripts/relay-issue-run.mjs",
+    ".github/workflows/relay-issue-run.yml",
+    "scripts/tests/relay-issue-run.test.mjs"
+   ],
+   "tests": "20/20 passed",
+   "rerun_pending": "#793/#794 重新打 relay:run 标签后重跑"
+  }
+ },
+ "dispatch": {
+  "dispatch_id": "DEEP-DISPATCH-20261202-01",
+  "items": 13,
+  "new": 6,
+  "r2": 7,
+  "reconciled_delivered": 5,
+  "issue_numbers": [
+   792,
+   793,
+   794
+  ],
+  "files": [
+   "knowledge/results/deep-superagent/dispatch-2026-12-02.json",
+   "knowledge/results/deep-superagent/dispatch-2026-12-03.json"
+  ]
+ },
+ "review_conclusion": {
+  "root_causes": [
+   "run 47003922023 step14: dispatch_required，缺 dispatch-2026-12-02.json，89 actionable / 0 dispatch",
+   "run 47003922023 step5: all_worker_seats_timed_out，kimi upstream_gateway_timeout_504，worker 无产出",
+   "run 46978621034 step14: 同一缺文件",
+   "12-01 15 项中 5 项已有交付证据但未销账，属于回收缺口而非席位未做",
+   "relay 通道实测失败：run 47013161850 step5 fetch failed，step6 balance-ledger.json rebase 冲突（#726）；已修 fetch 重试/评论失败不抛/账本排除提交，待重跑"
+  ],
+  "corrections": [
+   "补 12-02/12-03 派单台账",
+   "把已交付 5 项写入 reconciliation，不再重复派单",
+   "把 R2 7 项换截止日并保留原 Task ID 前缀"
+  ]
+ },
+ "sections": {
+  "done": [
+   {
+    "item": "邮件裁决已读",
+    "evidence": {
+     "message_id": "<CAHGtFJgZk82YTP45XiMznY-4+zbETTG83dEhen9Z6EWVQXRuuw@mail.gmail.com>",
+     "at": "2026-12-03T01:16:25Z",
+     "decision_ids": [
+      "GPT-DECISION-SCHEDULE-RESILIENCE-20261202-01",
+      "GPT-DECISION-DEEP-DAILY-20261203-01"
+     ]
+    }
+   },
+   {
+    "item": "12-01 回收 5 项",
+    "evidence": {
+     "tasks": [
+      "LTZZZ-DECISION-REGISTRY-AUDIT-20261201",
+      "LTZZZ-DISPATCH-RECEIPT-CHECKER-20261201",
+      "LTZZZ-DEEP-DAILY-SELFHEAL-20261201",
+      "LTZZZ-DISPATCH-GATE-FIX-AND-QIANWEN-CHANNEL-20261201",
+      "LTZZZ-RELAY-FILE-CONTEXT-20261201"
+     ],
+     "refs": [
+      "#768-#771",
+      "#775",
+      "#765",
+      "#773/#774",
+      "#776/#777"
+     ]
+    }
+   },
+   {
+    "item": "派单台账与回执落盘",
+    "evidence": {
+     "dispatch": "knowledge/results/deep-superagent/dispatch-2026-12-02.json",
+     "daily": "knowledge/results/deep-superagent/daily-2026-12-02.json"
+    }
+   },
+   {
+    "item": "8 封邮件已发并回读",
+    "evidence": {
+     "readback": "126 已发送 8/8",
+     "message_ids": [
+      "<179626192345.960.16429733651004375866@126.com>",
+      "<179626192487.960.6328705629339275239@126.com>",
+      "<179626192590.960.5793293050830458328@126.com>",
+      "<179626192698.960.8642406314261004729@126.com>",
+      "<179626192786.960.8668008670467028137@126.com>",
+      "<179626192889.960.8568517755169767000@126.com>",
+      "<179626192996.960.9609837302824854862@126.com>",
+      "<179626194330.981.8634794812769978891@126.com>"
+     ]
+    }
+   }
+  ],
+  "awaiting_decision": {
+   "gpt": [
+    {
+     "item": "技能迭代 2026-12 P1-P3",
+     "blocker": "改校验行为，需 GPT approve/revise/reject 与 decision_id",
+     "consequence": "继续停在 awaiting_gpt_decision；P1/P2 误判与整轮重跑",
+     "deep_can_do_first": "已完成架构评审派单 #793；不改 skill 文件"
+    },
+    {
+     "item": "USMART 实盘 Key 与 A/B/C 口径",
+     "blocker": "资金族，需 GPT 裁决与 Key 注入边界",
+     "consequence": "只跑模拟盘，实盘路径不推进",
+     "deep_can_do_first": "模拟盘 R2 已派 doubao；不触发真实资金"
+    }
+   ],
+   "owner": [
+    {
+     "item": "GitHub App 账号级安装范围确认",
+     "blocker": "只能 Owner 在 GitHub 官方界面完成",
+     "consequence": "最后一步未完成；普通工程不受阻",
+     "deep_can_do_first": "已走分支 PR，其余不阻塞"
+    },
+    {
+     "item": "对外联系方式保持 HOLD",
+     "blocker": "需 Owner 明确确认",
+     "consequence": "保持现状，不擅自替换",
+     "deep_can_do_first": "可准备变更清单，不执行"
+    }
+   ]
+  },
+  "next_immediate": [
+   {
+    "item": "推送 dispatch-2026-12-02/03 + daily-2026-12-02 + registry 两条",
+    "done_when": "commit 落 main 且回读文件 SHA"
+   },
+   {
+    "item": "在 #789 回帖根因与已补文件",
+    "done_when": "#789 有带 run_id/文件路径的 comment"
+   },
+   {
+    "item": "T14 分类 5 条已回未消费",
+    "done_when": "每条有 Task ID/message_id/分类，不写已裁决"
+   },
+   {
+    "item": "关闭 #772",
+    "done_when": "#794 给逐项确认后按证据关闭"
+   }
+  ],
+  "later": [
+   {
+    "item": "#789 自然 cron 3 次 + 故障注入 + 回读",
+    "dep": "桌面 Claude T1",
+    "pre": "截止 2026-12-06T12:00Z"
+   },
+   {
+    "item": "豆包 R2 三单",
+    "dep": "doubao",
+    "pre": "截止 2026-12-05T12:00Z"
+   },
+   {
+    "item": "WorkBuddy R2 两单",
+    "dep": "workbuddy",
+    "pre": "截止 2026-12-05T12:00Z"
+   },
+   {
+    "item": "WEP3 账本对抗",
+    "dep": "GPT 指定审计席/边界",
+    "pre": "钱包/五签范围，本轮不派 relay"
+   },
+   {
+    "item": "看板刷新与进化 canonical path",
+    "dep": "桌面 Claude T3",
+    "pre": "截止 2026-12-06T12:00Z"
+   },
+   {
+    "item": "重跑 relay #793/#794",
+    "dep": "relay 通道补丁推送 + 重新打标签",
+    "pre": "修复提交落 main 后立即重跑"
+   }
+  ]
+ },
+ "writes_performed": 4,
+ "merges_performed": 0,
+ "deploys_performed": 0,
+ "financial_execution": false,
+ "paid": false,
+ "amount_usd": 0,
+ "daily_mail": {
+  "to": "ltzyz2181@gmail.com",
+  "cc": "qwe2181@126.com",
+  "message_id": "<179626192889.960.8568517755169767000@126.com>",
+  "readback": true,
+  "subject": "[LTZZZ日报] 2026-12-02 补充：回收5项+新派13项+待裁3项"
+ },
+ "dispatch_mails": {
+  "count": 7,
+  "message_ids": [
+   "<179626192345.960.16429733651004375866@126.com>",
+   "<179626192487.960.6328705629339275239@126.com>",
+   "<179626192590.960.5793293050830458328@126.com>",
+   "<179626192698.960.8642406314261004729@126.com>",
+   "<179626192786.960.8668008670467028137@126.com>",
+   "<179626192996.960.9609837302824854862@126.com>"
+  ]
+ },
+ "snapshot_mail": {
+  "to": "qwe2181@126.com",
+  "message_id": "<179626194330.981.8634794812769978891@126.com>",
+  "rows": 18,
+  "readback": true,
+  "attachment": "dispatch-snapshot-2026-12-02.csv"
+ },
+ "answers_11b": {
+  "deployed_or_done": "8 封邮件已发并回读；12-01 五项已回收；派单台账已落盘（待 push）",
+  "awaiting": "GPT：技能迭代 P1-P3、USMART 实盘；Owner：GitHub App 安装、对外联系方式 HOLD",
+  "next": "push 台账/回执/registry，回帖 #789，关闭 #772",
+  "later": "#789 自然 cron 与故障注入、豆包/WorkBuddy R2、看板刷新、WEP3 待 GPT"
+ }
+}

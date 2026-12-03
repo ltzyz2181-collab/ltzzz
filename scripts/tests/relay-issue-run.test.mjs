@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {seatRouteFromLabels, extractPrompt, buildPromptFile, parseRelayOutput, SEAT_MODELS} from '../relay-issue-run.mjs';
+import {seatRouteFromLabels, extractPrompt, buildPromptFile, parseRelayOutput, SEAT_MODELS, fetchWithRetry} from '../relay-issue-run.mjs';
 
 test('按标签路由到两个中转席位', () => {
   assert.equal(seatRouteFromLabels([{name: 'relay:run'}, {name: 'seat:relay_gpt'}]), 'relay_gpt');
@@ -154,4 +154,21 @@ test('F6 --print-prompt：只打印统计，不调模型、不写临时 prompt �
   assert.equal(out.files_included.length,1);
   assert.equal(out.files_included[0].path,'docs/ctx.md');
   assert.equal(fs.existsSync(path.join(repo.root,'.tmp-relay-issue-0.txt')),false);
+});
+
+test('fetchWithRetry 对瞬时网络失败重试，成功后不再抛错', async () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls < 3) throw new Error('fetch failed');
+    return {ok: true, status: 200};
+  };
+  try {
+    const r = await fetchWithRetry('https://api.github.com/x', {}, 3);
+    assert.equal(r.status, 200);
+    assert.equal(calls, 3);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

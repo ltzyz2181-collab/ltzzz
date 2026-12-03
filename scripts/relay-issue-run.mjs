@@ -172,18 +172,36 @@ export function parseRelayOutput(raw) {
   try { return JSON.parse(last); } catch { return null; }
 }
 
+export async function fetchWithRetry(url, opts = {}, tries = 3) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await fetch(url, opts);
+    } catch (error) {
+      last = error;
+      await new Promise(resolve => setTimeout(resolve, 1500 * (i + 1)));
+    }
+  }
+  throw last;
+}
+
 function githubClient(token) {
   const base = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY;
   const headers = {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'};
   return {
     async getIssue(n) {
-      const r = await fetch(base + '/issues/' + n, {headers});
+      const r = await fetchWithRetry(base + '/issues/' + n, {headers});
       if (!r.ok) throw new Error('issue_fetch_' + r.status);
       return r.json();
     },
     async comment(n, body) {
-      const r = await fetch(base + '/issues/' + n + '/comments', {method: 'POST', headers, body: JSON.stringify({body})});
-      return r.status;
+      try {
+        const r = await fetchWithRetry(base + '/issues/' + n + '/comments', {method: 'POST', headers, body: JSON.stringify({body})});
+        return r.status;
+      } catch (error) {
+        console.error('comment_post_failed: ' + error.message);
+        return 0;
+      }
     },
   };
 }
