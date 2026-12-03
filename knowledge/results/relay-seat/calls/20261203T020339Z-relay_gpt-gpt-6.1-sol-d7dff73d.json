@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-03T02:03:39.451Z",
+  "requested_at": "2026-12-03T02:02:25.531Z",
+  "responded_at": "2026-12-03T02:03:39.451Z",
+  "request_id": "20261203020226205872384v1d2IqZy",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_gpt",
+  "purpose": "adjudication",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "gpt-6.1-sol",
+  "model_served": "gpt-6.1-sol",
+  "model_tier": "gpt",
+  "model_class": "gpt",
+  "routing": {
+    "requested_model": "gpt-6.1-sol",
+    "served_model": "gpt-6.1-sol",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 900,
+  "batch": false,
+  "prompt": {
+    "chars": 12505,
+    "estimated_input_tokens": 4318,
+    "sha256": "d7dff73da14550df63872467665a34e649bb29bf2442e340445fa6d2ec2b584a"
+  },
+  "http": 200,
+  "duration_ms": 73919,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 3126,
+    "prompt_tokens_billed": 3126,
+    "usage_source": "reported",
+    "completion_tokens": 2030,
+    "total_tokens": 5156
+  },
+  "cost_usd": 0.020929,
+  "balance_before_usd": 12.328225,
+  "balance_after_usd": 12.307296,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 73919,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 4189,
+    "preview": "{\n  \"schema\": \"ltzzz.advisory.v1\",\n  \"topic\": \"Issue #795：U 卡充值管理建议\",\n  \"asked_seat\": \"gpt_decision_seat\",\n  \"asked_via\": \"issue_inline_context\",\n  \"message_id\"",
+    "text": "{\n  \"schema\": \"ltzzz.advisory.v1\",\n  \"topic\": \"Issue #795：U 卡充值管理建议\",\n  \"asked_seat\": \"gpt_decision_seat\",\n  \"asked_via\": \"issue_inline_context\",\n  \"message_id\": \"\",\n  \"sent_at_utc\": \"\",\n  \"from\": \"\",\n  \"to\": \"\",\n  \"subject\": \"仅提供文本建议，不构成裁决或资金授权\",\n  \"asked_reply_options\": [],\n  \"status\": \"advisory_only\",\n  \"evidence\": {\n    \"task_id\": \"LTZZZ-UCARD-RECHARGE-MANAGEMENT-20261203\"\n  ,\n    \"site\": \"\",\n    \"account_name\": \"\",\n    \"account_email\": \"\",\n    \"account_user_id\": \"\",\n    \"card_variant\": \"\",\n    \"invoice_id\": \"\",\n    \"invoice_url\": \"\",\n    \"invoice_date\": \"\",\n    \"chain\": \"\",\n    \"coin\": \"\",\n    \"amount_to_pay\": \"\",\n    \"deposit_address\": \"\",\n    \"fee_breakdown\": {\n      \"card_fee_usd\": \"\",\n      \"deposit_fee_usd\": \"\",\n      \"on_card_usd\": \"\"\n    },\n    \"deposit_status\": \"\",\n    \"candidate_source_address\": \"\",\n    \"candidate_source_chain\": \"\",\n    \"source_balance_read_back\": \"\",\n    \"ticket_doc\": \"\",\n    \"invoice_screenshot\": \"\"\n  },\n  \"note\": \"U1-A | 建议按用途、地区资格、商户受理、完整费用、退出能力与可核验证据选择通道；SolCard Base USDC 继续保持既有暂缓状态，BiyaPay USDT 作为待核验候选，不设自动回退通道 | SolCard 尚待补证；资金链指南仅出现 BiyaPay 使用意向与演练描述，不能证明当前可用 | 将候选或历史说明误当成已验证服务，可能造成误付或资产滞留 | 是：通道启用、切换及对应资金安排均报 GPT\\nU1-B | 建议单笔上限覆盖经核验的最近必要用途；日上限按滚动窗口汇总所有通道；项目上限受剩余批准预算约束，实际采用三者中最严限制，并计入待处理及状态不明的占额 | 提供的材料不足以支持具体限额；限额应约束整体风险敞口 | 拆单、多通道并发和不确定交易可能绕过上限 | 是：限额设定、调整和例外报 GPT；本条未设额度\\nU1-C | 建议余额底线按近期已确认订阅、结算周期与恢复耗时确定；触底只形成补给需求报告，由 GPT 汇总后按 Owner 补给意图处理，不触发各席自行充值 | Owner 表达补给意图，但本请求仅授权建议 | 余额告警被当成充值指令，或低效沉淀资金 | 是：底线政策和实际补给安排报 GPT\\nU1-D | 建议以平台可验证的服务端到期时间为发票 TTL，记录时区与核验时间，并为确认延迟保留余量；旧发票失效后禁止沿用旧地址，新发票须重新绑定用途、版本与授权范围 | 既有裁决禁止复用旧发票地址，并明确重开发票不等于付款批准 | 倒计时压力、地址变更和授权错配可能导致误付 | 是：新发票对应资金安排报 GPT；TTL 证据整理可自动完成\\nU1-E | 建议对比开卡、充值、网络、兑换、消费、闲置、退款及提现费用，并区分一次性与持续性费用；页面与官方条款存在差异时要求可归档解释，差异未解决则继续暂缓 | A–F 已指出费用口径不一致 | 名义费率无法反映实际成本，后续费用可能超出预期 | 是：费用接受、差异豁免及费用边界调整报 GPT\\nU2-A | A–F 足以构成首轮补证清单，尚不足以作为完整充值放行标准；建议每项补充证据来源、取得时间、有效期、核验结论和未决事项 | 清单覆盖主体、费用、用途、资格及基础可用性，但尚未定义完整验收条件 | 有材料被误当成已核验，过期证据被继续使用 | 是：尽调验收和恢复审议报 GPT\\nU2-B | 建议核验 issuer 法定主体、监管登记、适用业务范围、卡组织项目关系及持卡人协议版本；KYC 核验只保留资格结论与受控证据引用 | A 与 D 已覆盖主题，但缺少具体核验标准；运营方身份不能替代发卡资质证明 | 主体混淆、资格不符、账户冻结及身份资料泄露 | 是：主体及资格可接受性报 GPT；公开资料整理可自动完成\\nU2-C | 建议补齐退款、提现、关户、冻结及服务终止条款，明确原路退回限制、到账条件、费用、处理期限、申诉渠道与适用对象 | 登记文档已将退款及提现门槛纳入 B，但尚无实际条款证据 | 充值后无法退出，或退款请求被误报为完成 | 是：政策接受、争议处置及退款终态均只报 GPT\\nU2-D | 建议区分充值争议、卡消费拒绝、撤销和拒付，核验举证期限、责任承担、订阅续费与商户地区限制；服务商宣称可支付不能替代账户内实际产品及商户规则证据 | C 与 F 仍需可审查的产品、受理及争议处理依据 | 重试扣款、订阅失败、拒付费用与账户限制 | 是：用途及争议策略报 GPT\\nU2-E | 建议补充网络与代币标识核验、确认数及最终性标准、链重组处理、服务商入账条件、地址白名单与变更核验规则；本席仅提出规则，不读取或操作钱包 | A–F 未明确这些控制点；链上成功不代表平台或卡内入账 | 错链、错币、地址替换、重组与确认不足 | 是：规则和变更报 GPT，涉及资金的核验由既有受控执行链路承接\\nU3-A | 建议以项目、用途和账期建立唯一业务键，将发票版本、执行尝试及外部交易引用关联，并采用原子占位与并发互斥；超时、返回丢失或状态不明时只对账，禁止再次提交付款 | autonomy-authority 明确不确定付款只对账、不重提；仅以发票号去重无法覆盖重开发票 | 并发执行、超时重试和换发票可能重复付款 | 是：资金重试或替代交易报 GPT；只读查重可自动完成\\nU3-B | 建议分别记录未提交、已提交待核验、外部已确认、平台待入账、卡内待入账、已对账、明确失败及不确定状态；重试前须取得原尝试未产生资金效果的可核验证据 | 资金链指南的简化状态不足以表达跨系统结算过程 | 把请求失败当成交易失败，或把链上确认当成卡内到账 | 是：资金恢复及异常处置报 GPT；证据归类可自动完成\\nU3-C | 建议逐笔关联业务记录、执行回执、链上记录、服务商流水及卡账单，核对币种、费用、净入账、时间和唯一引用；无法闭合时保留未决项，不强行销账 | 指南包含演练与待配置内容，不能证明当前生产链路具备完整对账能力 | 单边记账、伪回执、重复事件及差异被掩盖 | 是：差异处置与资金终态报 GPT；只读比对和差异报告可自动完成\\nU3-D | 建议证据字段包含任务与业务键、用途、通道、授权引用及版本、发票标识与到期时间、链与代币标识、白名单核验引用、脱敏外部引用、交易哈希、确认状态、平台流水、卡账单引用、状态变化时间、回执来源及核验结论；实际账务数值仅留受控账本，本回复不列示 | 对账需要关联证据和可追溯来源；敏感信息应最小化 | 缺少关联键无法追责，原始凭据或身份信息外泄 | 否：既有授权内的脱敏证据整理；涉及资金判断则报 GPT\\nU4-A | 建议由 GPT 负责预算、限额、通道启用、费用接受、充值决定、授权例外、资金来源变更与异常资金处置；既有暂缓结论只有后续明确裁决才能改变 | 既有登记明确 GPT 的预算及充值职责；配置中的一般自治权限不构成本单具体批准 | 将一般权限、Owner 意图或本建议误当成具体付款授权 | 是：上述事项均报 GPT；本回复不作裁决\\nU4-B | 建议在既有授权及数据访问范围内自动整理公开条款、核对证据新鲜度、检查发票 TTL、查重、对账与生成异常报告；如未来已有明确资金授权及可核验执行链路，执行范围也只能以该授权为准 | 配置不要求 GPT 对已获授权事项重复向 Owner 请示，但当前单仍有明确暂缓结论 | 无必要地重复审批，或借自动化扩大授权范围 | 否：上述非资金整理；任何未覆盖的资金事项仍报 GPT\\nU4-C | 建议将资金链指南视为历史实施参考，不能凭其自动出金规则、演练交易或部署描述认定当前链路可用；本席坚持文本建议边界，不处理资金、退款终态、签名、密钥或钱包，不将补给意图理解为已到账 | 指南同时存在待配置、演练及旧规则；本请求明确限定中转席权限 | 文档描述被误认成生产事实或执行凭证 | 是：资金政策及执行链路适用性报 GPT\\nCHUNK_SUMMARY: 已提供通道、限额方法、余额底线、TTL、费用、尽调、幂等、状态与对账建议；A–F 属于必要补证，尚非完整放行标准；维持既有暂缓结论，所有资金事项仅报 GPT。本回复仅作文本建议，未签发 decision_id，未批准资金，未改文件、派单或执行外部操作。\",\n  \"decision\": {\n    \"decision_id\": \"\",\n    \"verdict\": \"\",\n    \"received_at_utc\": \"\",\n    \"message_id\": \"\",\n    \"from\": \"\",\n    \"summary\": \"\",\n    \"due_diligence\": [],\n    \"scope_note\": \"仅建议；不构成新裁决、资金授权或执行凭证。\"\n  }}"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
