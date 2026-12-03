@@ -75,6 +75,9 @@ for(const [seat,fallback,main,host] of targets){
  }
  if(seat==='kimi'&&row.verified_url){try{const c=await fetch(row.verified_url.replace('/health','/catalogue'),{headers:{Authorization:'Bearer '+process.env.LTZZZ_AGENT_TOKEN},signal:AbortSignal.timeout(25000)}),d=await c.json();row.worker_domestic_catalogue_http=c.status;row.runtime_selected_model=d.selected_model||null;if(!c.ok||!d.ok||d.selected_model!==row.highest_supported_model)row.status='blocked_runtime_domestic_key_catalogue';}catch{row.status='blocked_runtime_domestic_key_catalogue';}}
 }
+// Gemini 文本/视频 Worker（owner 2026-12-03 授权接入 /chat 透传）单独部署，不参与上面席位的 auth 判红口径
+try{const {deployGeminiProxy}=await import('./deploy-gemini-proxy.mjs');report.gemini_proxy=await deployGeminiProxy({run,source_commit:report.source_commit});if(report.gemini_proxy.status!=='deployed_health_and_chat_verified'){report.gemini_proxy_note='gemini_chat_probe_unverified_does_not_block_seat_deployment';}}
+catch(e){report.gemini_proxy={status:'deployment_failed',error:String(e?.message||e).slice(0,200)};}
 }catch{report.infrastructure_error='caller_migration_or_deployment_transport_blocked';}
 report.status=!report.infrastructure_error&&report.workers.every(w=>w.status==='deployed_health_revision_verified')?'deployment_health_verified':'deployment_with_blockers';
 fs.mkdirSync('knowledge/results/identity',{recursive:true});fs.writeFileSync('knowledge/results/identity/provider-execution-'+run+'.json',JSON.stringify(report,null,2)+'\n');
