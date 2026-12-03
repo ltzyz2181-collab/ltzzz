@@ -181,6 +181,16 @@
         "innovation/2026-11-26.json"
       ],
       "instruction": "总控已批准工程研究任务，提供完整最小代码补丁与验证步骤；不声称代码已部署。实现 failure_artifact_settlement_trial 的本地固定样本与回归测试：新增 scripts/tests/failure-artifact-settlement.test.mjs，覆盖 (1) settlement_kind=failure_artifact 与 refund 互斥；(2) failure_artifact 回执必须绑定 input_sha、code_commit、blocker，缺任一哈希拒绝；(3) 同一 input_sha 已结算 failure_artifact 后，后续同输入 hire 拒绝重复路径。使用注入时钟和固定输入，显式测试允许与拒绝两侧。完成后按 L-20261117-006 落 ops/deploy-receipts/ record+verify，绑定 code_commit 与代码哈希；若未全绿写 blockers 与 next_action。不得调用真钱、不得声称部署或交付。"
+    },
+    {
+      "id": "INNOVATION-2026-12-03-GROK",
+      "agent": "doubao",
+      "inputs": [
+        "AI-START-HERE.md",
+        "wep3-worker.js",
+        "innovation/2026-12-03.json"
+      ],
+      "instruction": "总控已批准工程研究任务，提供完整最小代码补丁与验证步骤；不声称代码已部署。实现 intent_schema_trial schema 校验：同题后续 intent 缺少 prior_failure_hashes 时拒绝；绑定已有失败回执哈希且字段合法时通过；不可验证字段写 unverified。实现 budget_revoke_on_dup 仅记录重复失败签名撤销内部额度，不涉及 USDC、结算或链上。添加两条本地固定 fixture 对照并运行测试，生成回执记录 code_commit、代码哈希、测试结果、executed_by/model；未全绿写 blockers 与 next_action。不得声称十单交付、质量评分、排序、退款时延或链上证明。"
     }
   ]
 }
