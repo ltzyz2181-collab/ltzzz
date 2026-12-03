@@ -1,0 +1,155 @@
+{
+  "schema": "ltzzz.ucard.recharge-management.v1",
+  "task_id": "LTZZZ-UCARD-RECHARGE-MANAGEMENT-20261203",
+  "generated_at_utc": "2026-12-03T02:30:00Z",
+  "owner_intent": {
+    "statement": "Owner 明确：U 卡充值由 GPT 席负责决定与执行；各席位余额不足由 Owner 充值。",
+    "authority_basis": [
+      "config/autonomy-authority.json: gpt_financial_execution.owner_authorized=true, repeat_owner_approval_required=false",
+      "config/deep-autonomy-20261119.json: covers 资金/付款/转账/收款/放款/结算/购买/订阅/充值"
+    ],
+    "limits": [
+      "五签 Safe 除外",
+      "私钥/助记词/CVV/OTP 不进入仓库、邮件或对话",
+      "授权不等于当前存在可用钱包私钥/余额/checkout 适配器"
+    ]
+  },
+  "gpt_ruling": {
+    "decision_id": "GPT-DECISION-SOLCARD-DEPOSIT-30USDC-20261203-01",
+    "task_id": "SOLCARD-DEPOSIT-30USDC-20261202",
+    "verdict": "D_no_payment_due_diligence_first",
+    "received_at_utc": "2026-12-03T01:45:22Z",
+    "message_id": "<CAHGtFJhg4brGaeZibgk8nUT9Aptic=Hj8Xd-HSZtw4GfrtXcww@mail.gmail.com>",
+    "approved_amount_usd": 0,
+    "paid": false,
+    "financial_execution": false,
+    "must_do_before_reapply": [
+      "A issuer 法定名称/牌照/卡组织关系/持卡人协议",
+      "B 1 USDC 与官方 5% 费率差异及应用内费用明细",
+      "C OpenAI/ChatGPT 可支付性与拒付处理",
+      "D 账户地区/KYC 资格",
+      "E 只读回读 Base USDC 余额与 ETH gas",
+      "F 核实 8U GPT 会员准确名称"
+    ],
+    "invoice_rule": "过期发票作废；新发票必须重新生成，新地址/金额以应用内最终报价为准；重开不等于批准。"
+  },
+  "channels": [
+    {
+      "name": "SolCard Virtual for AI & Ad Spend",
+      "chain": "Base",
+      "coin": "USDC",
+      "status": "invoice_awaiting_payment_but_not_approved",
+      "fee_observed_usd": 11,
+      "net_on_card_usd": 19,
+      "official_deposit_fee_pct": 5,
+      "fee_gap_usd": 0.5,
+      "issuer": "third_party_issuer_unverified",
+      "operator": "SC PAYMENTS LIMITED (HK)"
+    },
+    {
+      "name": "BiyaPay 速捷卡",
+      "chain": "USDT (app topup)",
+      "coin": "USDT",
+      "status": "5556段可用/4002段停用待清退",
+      "topup_fee_pct": 1.8,
+      "card_balance_note": "约10 USDT 硬上限待 GPT 改口径",
+      "payout_note": "卡号/CVV/有效期禁止入仓库或对话"
+    },
+    {
+      "name": "Ethereum U卡充值地址",
+      "address": "0x1893A134aa6eA22E8C08518B559E1706f4Da0eF7",
+      "chain": "Ethereum ERC20",
+      "status": "仅充值地址；不是 Base 金库；第五窗口 30 单位出向流水 NEEDS_CHECK"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "UC-B1",
+      "blocker": "没有已批准的有效发票",
+      "owner": "gpt",
+      "detail": "当前发票过期即作废；重开需豆包在网页生成新发票并回传，且仍需 GPT 裁决。",
+      "can_auto": false
+    },
+    {
+      "id": "UC-B2",
+      "blocker": "付款钱包余额与 Base gas 未回读",
+      "owner": "deep/doubao",
+      "detail": "只读核验 0x5df5... 的 Base USDC 与 ETH gas；不签名不转账。",
+      "can_auto": true
+    },
+    {
+      "id": "UC-B3",
+      "blocker": "issuer 法定名称与牌照未证实",
+      "owner": "deep/doubao",
+      "detail": "需 SolCard 书面/帮助中心原文；公开条款未列 issuer。",
+      "can_auto": true
+    },
+    {
+      "id": "UC-B4",
+      "blocker": "1 USDC vs 官方 5% 费率差异 0.5 USD",
+      "owner": "deep/doubao",
+      "detail": "需应用内完整费用明细与应用内最终报价。",
+      "can_auto": true
+    },
+    {
+      "id": "UC-B5",
+      "blocker": "OpenAI/ChatGPT 可支付性与拒付处理未核实",
+      "owner": "deep/doubao",
+      "detail": "不能只引用 SolCard 营销页面。",
+      "can_auto": true
+    },
+    {
+      "id": "UC-B6",
+      "blocker": "账户地区/KYC 资格未核实",
+      "owner": "owner/gpt",
+      "detail": "需账户内实际显示；不得伪造地区或身份。",
+      "can_auto": false
+    },
+    {
+      "id": "UC-B7",
+      "blocker": "所谓 8U GPT 会员产品名称未核实",
+      "owner": "deep/doubao",
+      "detail": "OpenAI 官方 Plus 为 20 美元/月；8U 须以账户订阅页为准。",
+      "can_auto": true
+    },
+    {
+      "id": "UC-B8",
+      "blocker": "无可用链上签名/支付执行器",
+      "owner": "gpt/owner",
+      "detail": "GPT 明确当前工具不能直接发起链上转账，也不得接触私钥；需确定已认证执行器（BiyaPay App / SolCard 网页 / owner 代签）。",
+      "can_auto": false
+    },
+    {
+      "id": "UC-B9",
+      "blocker": "U 卡地址第五窗口 30 单位出向流水 NEEDS_CHECK",
+      "owner": "owner",
+      "detail": "deployment-status.md 记录异常流水，需在 U 卡 App/Etherscan 核对性质后再充值。",
+      "can_auto": false
+    },
+    {
+      "id": "UC-B10",
+      "blocker": "旧口径冲突：禁止自动充值 / AI 不得自行充值",
+      "owner": "gpt",
+      "detail": "docs/2026-11-17-GPT-RULING-20261117-03-登记.md 与 finance/xai-billing-control.md 仍写禁止；需 GPT 明确覆盖或保留。",
+      "can_auto": false
+    }
+  ],
+  "relay_advice": {
+    "relay_gpt_issue": null,
+    "relay_claude_issue": null,
+    "note": "中转两席仅给建议，不构成裁决；结果回贴 Issue。"
+  },
+  "next_actions": [
+    "Deep 登记裁决并阻止付款（已完成）",
+    "派 relay_gpt 给 U 卡充值管理架构建议（非裁决）",
+    "派 relay_claude 给台账/幂等/对账实现建议（非裁决）",
+    "豆包补 A–F 证据；Deep 复核后汇总给 GPT",
+    "GPT 决定是否覆盖旧‘禁止自动充值’口径并给出常设充值框架",
+    "新发票生成后仍需 GPT 明确批准才可付款"
+  ],
+  "invariants": {
+    "amount_usd": 0,
+    "paid": false,
+    "financial_execution": false
+  }
+}
