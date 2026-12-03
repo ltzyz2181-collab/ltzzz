@@ -52,3 +52,15 @@ git worktree add ..\ltzzz-main origin/main
 | WSL 认证 | `GIT_TERMINAL_PROMPT=0 timeout 25 git ls-remote origin HEAD` | 返回 `d837331f980d692075fe5df007d6d38c4966bfdd HEAD`、`rc=0` |
 
 结论：`0xC0000142` 那一层已恢复，**重装 Git for Windows 不必做**；WSL 侧凭据已落在 Windows 凭据管理器（WSL 内无明文 token），并能自动认证。桌面只剩仓库状态问题（`feat/order-closure` 落后 main、26 个本地改动），这一项按上节序列另开 worktree 处理，不动原分支。
+
+## 9. 2026-12-03 新加坡临时网络复测与推送通道结论
+
+| 端点/动作 | 实测 | 结论 |
+| --- | --- | --- |
+| `github.com:443` | 直连 200（connect 约 35ms），`git ls-remote` 成功 | 新加坡临时网络下恢复 |
+| 临时分支探针 | 推送 `net-probe-sg-20261202` 后删除 | 成功，无残留 |
+| `main` 直推 | fast-forward 推送成功（README `1a20f0212`、文档批次 `882dc12a5`、回执 `61b18939c`） | 成功 |
+| `api.github.com` 只读 | Git Bash 经 `git credential fill`（wincred）取 token，`GET /repos/.../git/ref/heads/main` 返回 200 | 通，token 未打印 |
+| WSL 内 `gh_api.py` | `git.exe credential fill` 返回 `no_credential` | 回退时改用 Git Bash / Windows 侧调用 |
+
+结论：**直连可用是新加坡临时网络带来的，不是受限网络已解封**；回到原受限网络后 `github.com:443` 仍会不通。受限网络下的回退通道仍为 `api.github.com` Git Data API（建 blob/tree/commit/ref），现有入口 `scripts/lib/workpool-github.mjs`；凭据从 Windows 凭据管理器读取，不落盘、不打印。回退时优先在 Git Bash 或 Windows 侧执行 API 调用，避免 WSL 凭据读取失败。
