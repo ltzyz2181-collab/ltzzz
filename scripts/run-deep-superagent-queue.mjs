@@ -75,7 +75,11 @@ export function selectQueueCards(changes){
   if(typeof name!=='string'||!name.startsWith('ops/deep-superagent/'))continue;
   const match=/^ops\/deep-superagent\/(tasks|decisions)\/([A-Za-z0-9_-]{6,160})\.json$/.exec(name);
   if(!match)throw Error('invalid_queue_card_path');
-  if(change.status!=='A')throw Error('queue_cards_are_append_only');
+  // Historical cards are immutable evidence. A cleanup or correction may
+  // delete/rename an old card, but it must never re-enter the execution queue.
+  // Only newly added cards are consumable; M/D changes remain visible in git
+  // history and are ignored here instead of blocking every later push.
+  if(change.status!=='A')continue;
   const kind=match[1]==='tasks'?'task':'decision';
   if(++counts[kind]>MAX_NEW_CARDS_PER_KIND)throw Error('maximum_new_cards_per_kind_per_push');
   selected.push({kind,path:name});

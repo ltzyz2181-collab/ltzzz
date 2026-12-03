@@ -53,6 +53,23 @@
     "task_id_pattern": "DEEP-SKILL-ITER-<YYYYMM>-01",
     "monthly_report": "knowledge/results/skill-iteration/<YYYY-MM>.json"
   },
+  "mandatory_update": {
+    "start_month": "2027-01",
+    "deadline_day_utc": 15,
+    "required_status": "deployed",
+    "required_evidence": [
+      "decision_id",
+      "deployment.commit",
+      "deployment.at_utc",
+      "deployment.core_sha256",
+      "deployment.activation_path"
+    ],
+    "checker": "scripts/check-skill-iteration-mandate.mjs",
+    "test": "scripts/tests/skill-iteration-mandate.test.mjs",
+    "workflow": ".github/workflows/skill-iteration-mandate.yml",
+    "failure_action": "fail_daily_check_and_notify_gpt_decision_seat",
+    "note": "从 2027-01 起每月必须有真实 deployed 记录；不把 awaiting_gpt_decision、提案或批准写成 deployed。"
+  },
   "monthly_flow": [
     "枚举范围内 skill 与版本哈希，列出本月无提案的 skill 并说明原因",
     "按证据筛出候选（回执失败、评审反复指出的同类问题、任务卡被误用等）",
@@ -62,7 +79,8 @@
     "落盘月度报告，状态 awaiting_gpt_decision；未获裁决前不改任何 skill 文件",
     "收到 GPT 批准回执后：用 scripts/verify-skill-iteration-decision.mjs 校验裁决与 proposal_sha256",
     "校验通过即自动部署：改 skill -> 补 ≥2 家原生 provider 的 activation 证据 -> 同步适配目录 -> 跑测试与 distribution check -> 合并推送",
-    "部署后落盘 deployed 记录（commit、core_sha256、review 证据路径、时间），不需要 owner 建 Issue 或手工触发"
+    "部署后落盘 deployed 记录（commit、core_sha256、review 证据路径、时间），不需要 owner 建 Issue 或手工触发",
+    "每月 15 日 UTC 前运行强制更新检查；缺 deployed 记录即失败并升级 GPT 决策席"
   ],
   "red_lines": [
     "资金、签名、钱包、Safe、放款、生产写永不进入 skill 执行器",

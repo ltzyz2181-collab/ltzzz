@@ -48,7 +48,8 @@ test('a bounded batch of new top-level cards is selected in one push; tasks prec
  assert.throws(()=>selectQueueCards([{status:'A',path:'ops/deep-superagent/tasks/TASK-001.json'},{status:'A',path:'ops/deep-superagent/tasks/TASK-002.json'},{status:'A',path:'ops/deep-superagent/tasks/TASK-003.json'},{status:'A',path:'ops/deep-superagent/tasks/TASK-004.json'}]),/maximum_new_cards_per_kind_per_push/);
  const six=[...Array(3)].map((_,i)=>({status:'A',path:`ops/deep-superagent/tasks/TASK-00${i+1}.json`})).concat([...Array(3)].map((_,i)=>({status:'A',path:`ops/deep-superagent/decisions/DECISION-00${i+1}.json`})));
  assert.equal(selectQueueCards(six).length,6);
- for(const change of [{status:'M',path:'ops/deep-superagent/tasks/TASK-001.json'},{status:'D',path:'ops/deep-superagent/tasks/TASK-001.json'},{status:'A',path:'ops/deep-superagent/tasks/sub/TASK-001.json'},{status:'A',path:'ops/deep-superagent/decisions/../../other.json'}])assert.throws(()=>selectQueueCards([change]));
+ for(const change of [{status:'M',path:'ops/deep-superagent/tasks/TASK-001.json'},{status:'D',path:'ops/deep-superagent/tasks/TASK-001.json'}])assert.deepEqual(selectQueueCards([change]),[]);
+ for(const change of [{status:'A',path:'ops/deep-superagent/tasks/sub/TASK-001.json'},{status:'A',path:'ops/deep-superagent/decisions/../../other.json'}])assert.throws(()=>selectQueueCards([change]));
 });
 
 test('task cards cannot choose URLs, models, credentials, output budgets or an external platform',async()=>{
