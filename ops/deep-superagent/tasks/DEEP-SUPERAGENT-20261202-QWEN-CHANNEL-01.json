@@ -1,0 +1,15 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261202-QWEN-CHANNEL-01",
+  "package_id": "LTZZZ-QWEN-XAI-MAIL-20261202",
+  "prompt": "【任务】KTZZ 千问/XAI 邮件通道启用与队列投递修复（owner 2026-12-02 裁定）。只做判定、核证与分流，不合并 PR、不做生产部署、不动资金。\n\n【背景事实（已由执行席实测）】\nF1 config/seat-mail-registry.json 中 qianwen 原为 address=null / status=unavailable；本卡随附的提交已把 qianwen 改为共享邮箱 306122054@qq.com、kind=shared_mailbox、seat_prefix=[seat:qianwen]、transport=seat_mail_relay、status=route_only，并同步更新 config/mail-allowlist-20261119.json 与 scripts/tests/seat-mail-registry.test.mjs。\nF2 xai 节点原本已是 shared_mailbox + [seat:xai] + seat_mail_relay + route_only，无需改配置。\nF3 此前 ops/dispatch/inbox/deepseek/ 下的千问票不在 run-deep-superagent-queue.mjs 的扫描路径内；队列只消费 push 中新增（git diff 状态 A）的 ops/deep-superagent/tasks/*.json 与 decisions/*.json。人工 inbox 不会入队。\n\n【GROUP A｜待核证事项】\nA1 ref=config:seat-mail-registry.json#qianwen status=changed_pending_review 短标题=千问改共享邮箱\nA2 ref=config:mail-allowlist-20261119.json status=changed_pending_review 短标题=allowlist 补 qianwen/xai\nA3 ref=test:seat-mail-registry status=changed_pending_review 短标题=席位注册表测试断言已改\nA4 ref=config:seat-mail-registry.json#xai status=verified_no_change 短标题=XAI 共享箱已登记\nA5 ref=task:DEEP-SUPERAGENT-20261202-QWEN-CHANNEL-01 status=self 短标题=本卡（队列通道修复）\n\n【固定 route 集合】coordinator_close_with_receipt | needs_gpt_decision | needs_owner_decision | blocked_evidence_needed | deploy_confirm_only\n\n【六条规则，按顺序生效】\nrule 1：先按 ref 核证证据；无文件哈希或测试输出不得判可关闭。\nrule 2：coordinator_close_with_receipt 只有回执已补写并推送后才成立，否则降级为 next_immediate。\nrule 3：资金、退款终态、签名、私钥/助记词、钱包/Safe 五类一律 needs_gpt_decision。\nrule 4：A1-A3 属于已授权的普通工程改动，只核验配置与测试一致性，不重新裁决邮箱归属。\nrule 5：证据缺失一律 blocked_evidence_needed，不得用文字描述替代。\nrule 6：【授权负面条款】本席禁止：合并 PR、生产部署、改合约或支付语义、发起资金动作、改 allowedAgents、伪造 review receipt；它不是分流规则，不得用 rule 6 作为路由理由。\n\n【角色输出格式（按角色分开，禁止回放 plan）】\nplanner 席只输出 JSON：{\"items\":[{\"ref\":\"\",\"route\":\"\",\"reason\":\"\",\"evidence\":[]}],\"rule_hits\":[\"rule1\"]}。\nworker 席只输出 JSON：{\"ref\":\"\",\"route\":\"\",\"executed\":true/false,\"writes\":[],\"evidence_refs\":[]}。\n复核席只输出 JSON：{\"ref\":\"\",\"agree\":true/false,\"corrected_route\":\"\",\"reason\":\"\"}。\n所有席禁止输出 summary、tasks、plan 字段，也不得输出骨架或回放本 prompt 的分组清单。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "medium",
+  "seats": [
+    {
+      "role": "primary_executor",
+      "decision_authority": false,
+      "seat": "deep"
+    }
+  ]
+}
