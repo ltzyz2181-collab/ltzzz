@@ -1,0 +1,51 @@
+{
+  "id": "L-20261203-001",
+  "observed_at": "2026-12-03T01:19:00Z",
+  "agent_actual": {
+    "provider": "manus",
+    "model": null
+  },
+  "reporter": {
+    "provider": "manus",
+    "model": null
+  },
+  "source": {
+    "kind": "external_platform",
+    "ref": "User preference stated in this conversation on 2026-12-02 local time; related Gmail reply thread 1a2395243838559b",
+    "commit": null
+  },
+  "task_tags": [
+    "email",
+    "email_delivery",
+    "explicit_authorization",
+    "external_platform"
+  ],
+  "error_class": "other",
+  "signature": "avoid_reconfirm_explicit_email_send",
+  "what_happened": "用户明确要求：未来当其清楚要求发送邮件时直接发送，不要重复询问。本次邮件任务已有明确收件人、线程和回复范围，执行后已获得 Gmail message_id 回执。",
+  "expected": "对用户已明确授权且收件人、线程及消息范围清楚的例行邮件，直接发送并回读 message_id/thread_id；遇到授权或目标不清、影响重大的事项，或平台要求单独授权时仍按相应流程处理。",
+  "evidence": [
+    {
+      "path": "User instruction in current conversation; Gmail thread 1a2395243838559b",
+      "sha256": null,
+      "commit": null,
+      "verified_by_reporter": true
+    }
+  ],
+  "root_cause": {
+    "text": "当用户已明确指定发送动作和目标时，重复确认会增加不必要的交互摩擦；该偏好仅适用于边界清楚的已授权邮件发送。",
+    "status": "hypothesis"
+  },
+  "rule": "当用户明确要求发送且收件人、线程和消息范围可确认时，直接发送并回读送达标识；只有授权或目标不清、影响重大的事项或平台强制授权时才暂停并确认。",
+  "check": {
+    "kind": "preflight_question",
+    "ref": null
+  },
+  "severity": "low",
+  "mandatory": false,
+  "effect": "adds_caution_only",
+  "status": "observed",
+  "review": null,
+  "recurrences": [],
+  "advisory_note": "用户偏好默认项；不覆盖平台强制授权、安全边界或其他高影响操作确认要求。"
+}

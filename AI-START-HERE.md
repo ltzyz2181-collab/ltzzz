@@ -33,6 +33,10 @@ Owner 最新授权：优先建设 [ANS/Pulse＋奖惩闭环](docs/ANS-AUTONOMOUS
 
 补读：[装备论](ltzzz-memory/装备论.md)、[记忆总纲](ltzzz-memory/README.md)。议论入口：[讨论模板](ltzzz-memory/discussions/TEMPLATE.md)、[讨论室](ltzzz-memory/discussions/README.md)。允许反驳总控，不凭多数意见宣布事实。
 
+## 经验 / 进化入口
+
+正式经验账本：[knowledge/lessons/](knowledge/lessons/)（格式见 [lesson schema](protocol/lesson.schema.json)；`observed` 仅为建议）。自动学习观察：[knowledge/learning/](knowledge/learning/)（事件与摘要，不代替正式经验）。每日审计需记录实际读取文件、最新 lesson ID，以及实际应用的改动与验证，不得把检索本身写成已采纳或已验证。
+
 ## 找调用入口，不找 Key 值
 
 [AI 调用与部署操作表](ops/AI-CALLING-GUIDE.md) · [机器可读配置](config/ai-providers.json)。现有 Key 由 Actions/Worker 执行器读取，不需要每个AI拷贝。不能读 Secrets 值是正常权限边界，不代表未配置；以真实调用回执判定可用性。
