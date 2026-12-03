@@ -1,0 +1,56 @@
+[
+  {
+    "date": "2026-12-02",
+    "evolution_id": "EVO-20261202-01",
+    "fact": "2026-12-02 千问通道票写进 ops/dispatch/inbox/deepseek/，24h 无人处理。实读 scripts/run-deep-superagent-queue.mjs 确认：队列只扫 ops/deep-superagent/tasks/ 与 decisions/，且只消费 push 中新增（git diff 状态 A）的卡；inbox 是人工收件目录，不在扫描路径。同日把卡作为新文件推到 main（PR #811，squash 8d5dbe5）后，Deep 队列 run 47030281695 立即消费该卡（execution_id 198aea28-385b-4b93-bcfe-92667340d103，5 次模型调用）。证明“入了队”不等于“进了消费方眼睛”。",
+    "lesson": "投递前必须实读消费方代码，确认扫描路径、状态过滤和卡片 schema；inbox 只能作为人工备份。正式派单必须是消费方能扫到的新增卡，且一次 push 只新增一张。",
+    "checklist": [
+      "投递前 rg 消费方脚本，写出扫描目录、状态过滤（只认 A）和必填字段",
+      "正式票放 ops/deep-superagent/tasks/<TASK>.json，并跑 node scripts/dispatch-seat-policy.mjs check --dir ops/deep-superagent/tasks",
+      "一次 push 只新增一张 task 卡；不得把多张卡或任意文件混进同一次派发提交",
+      "24h 未消费时查 run 日志与 diff 状态，不得只催办或换到 inbox"
+    ],
+    "enforced_by": {
+      "checker": "scripts/dispatch-seat-policy.mjs",
+      "tests": "scripts/tests/dispatch-seat-policy.test.mjs",
+      "workflow": ".github/workflows/deep-superagent-queue.yml",
+      "failure_mode": "卡留在 inbox 或一次新增多张 → no_new_queue_cards / maximum_new_cards_per_kind_per_push"
+    }
+  },
+  {
+    "date": "2026-12-02",
+    "evolution_id": "EVO-20261202-02",
+    "fact": "2026-12-02 owner 再次原话：工程类问题我不再询问，直接分流或派部署；只有五类保留（资金、退款终态、签名、私钥、钱包）才上抛 GPT。同日执行席仍就用“要不要发 ping / 要不要补证据卡”征询 owner，属违规。",
+    "lesson": "非五类工程事项默认执行，不征询 owner，也不写成等待裁决。执行完直接给证据：commit、run id、message_id。只有五类保留上抛 GPT；任何“要不要做/现在做吗”的工程问句都视为违规。",
+    "checklist": [
+      "非五类事项禁止向 owner 发询问句；直接执行并记录 commit/run/message_id",
+      "needs_owner_decision 只允许五类保留，其余不得出现",
+      "每轮结束固定输出：做了什么、下一步做什么、需 GPT 裁决项（仅五类才列）",
+      "被阻塞时按 EVO-20261201-04 票据化并继续做不依赖部分"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-owner-escalation.mjs",
+      "tests": "scripts/tests/check-owner-escalation.test.mjs",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "出现非五类询问或上抛 → owner_escalation_violation，作业红"
+    }
+  },
+  {
+    "date": "2026-12-02",
+    "evolution_id": "EVO-20261202-03",
+    "fact": "2026-12-02 seat-mail 向千问、XAI、豆包发出的三封均拿到 smtp_message_id，但当时没有任何回信，只能证明出站。owner 指出“发得出不等于通”，要求验证双向收发。",
+    "lesson": "通道状态分三级：registered（已登记）/ outbound（有 smtp_message_id）/ bidirectional（收到对端回信并匹配 in_reply_to、references 或 [seat:] 前缀）。未收到回信只能报 outbound，不得写“通道正常”。",
+    "checklist": [
+      "每封验证信写明确 ACK 指令（回一行 <seat> ACK <date>）",
+      "回信必须能匹配 in_reply_to/references 或主题前缀，否则记为未匹配",
+      "24h 无回信记 outbound_only，转派给有能力席位，不重复发同文",
+      "日回执区分 outbound 与 bidirectional 两个计数"
+    ],
+    "enforced_by": {
+      "checker": "scripts/seat-mail.mjs",
+      "tests": "scripts/tests/mail-thread.test.mjs",
+      "workflow": ".github/workflows/seat-mail.yml",
+      "failure_mode": "只有 smtp_message_id 却写“双向已通” → 记为虚报"
+    }
+  }
+]
