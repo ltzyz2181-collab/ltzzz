@@ -1,0 +1,64 @@
+{
+  "id": "L-20261203-002",
+  "observed_at": "2026-12-03T02:20:00Z",
+  "agent_actual": {
+    "provider": "openai",
+    "model": null
+  },
+  "reporter": {
+    "provider": "openai",
+    "model": null
+  },
+  "source": {
+    "kind": "pr",
+    "ref": "commit a94d2d9e8d701bad3192cf121b1d99554efda70e; issues #798/#799",
+    "commit": "a94d2d9e8d701bad3192cf121b1d99554efda70e"
+  },
+  "task_tags": [
+    "relay",
+    "email",
+    "seat_mail",
+    "mailto",
+    "automation"
+  ],
+  "error_class": "environment_assumption",
+  "signature": "relay_reply_only_to_issue",
+  "what_happened": "中转席位此前只能把判词回贴 Issue；Owner 要求中转 GPT/Claude 各回一次邮件时，工作流没有邮件出口。已增加 mail_to/mail_subject 指令，判词成功后写入 seat-mail outbox；#798/#799 实测各发一封，126 已发送与 Gmail 收件均已回读。",
+  "expected": "中转判词可同时回贴 Issue 并按 mail_to 进入单出口邮件队列；投递指令不进入模型提示词；席位不需要持有 SMTP 凭据。",
+  "evidence": [
+    {
+      "path": "scripts/relay-issue-run.mjs",
+      "sha256": null,
+      "commit": "a94d2d9e8d701bad3192cf121b1d99554efda70e",
+      "verified_by_reporter": true
+    },
+    {
+      "path": "scripts/tests/relay-issue-run.test.mjs",
+      "sha256": null,
+      "commit": "a94d2d9e8d701bad3192cf121b1d99554efda70e",
+      "verified_by_reporter": true
+    },
+    {
+      "path": "knowledge/results/seat-mail/ledger.json",
+      "sha256": null,
+      "commit": null,
+      "verified_by_reporter": true
+    }
+  ],
+  "root_cause": {
+    "text": "relay-issue-run 只实现了 Issue comment，没有把判词接入 seat-mail 单出口队列。",
+    "status": "verified"
+  },
+  "rule": "中转席位需要邮件回执时，用 mail_to 指令写入 seat-mail outbox，由单出口 relay 发信，不要求席位持有 SMTP 凭据。",
+  "check": {
+    "kind": "deterministic_test",
+    "ref": "scripts/tests/relay-issue-run.test.mjs"
+  },
+  "severity": "low",
+  "mandatory": false,
+  "effect": "adds_caution_only",
+  "status": "adopted",
+  "review": null,
+  "recurrences": [],
+  "advisory_note": "仅适用于文本判词；资金/退款终态/签名/私钥/钱包仍只报 GPT。"
+}
