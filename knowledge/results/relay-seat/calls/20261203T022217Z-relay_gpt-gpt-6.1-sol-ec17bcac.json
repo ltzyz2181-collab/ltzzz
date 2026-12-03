@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "relay_seat_call",
+  "policy_id": "RELAY-SEAT-POLICY-20261111",
+  "at": "2026-12-03T02:22:17.675Z",
+  "requested_at": "2026-12-03T02:21:16.351Z",
+  "responded_at": "2026-12-03T02:22:17.675Z",
+  "request_id": "202612030221172421823229iEs1YhN",
+  "request_id_source": "header:x-oneapi-request-id",
+  "requested_agent": "relay_gpt",
+  "purpose": "adjudication",
+  "generation_output": false,
+  "executed_by": "apisrouter_relay",
+  "station": "APIsRouter",
+  "station_kind": "third_party_aggregator_relay",
+  "official_provider_api": false,
+  "station_model": "gpt-6.1-sol",
+  "model_served": "gpt-6.1-sol",
+  "model_tier": "gpt",
+  "model_class": "gpt",
+  "routing": {
+    "requested_model": "gpt-6.1-sol",
+    "served_model": "gpt-6.1-sol",
+    "station": "APIsRouter",
+    "upstream_hint": null
+  },
+  "key_transport": "direct_station_key_dev_exception",
+  "boundary_exception": true,
+  "effects": {
+    "business_task_completed": false,
+    "authority_effect": "none",
+    "funds_or_signature_surface": false,
+    "production_write": false
+  },
+  "max_tokens": 900,
+  "batch": false,
+  "prompt": {
+    "chars": 28160,
+    "estimated_input_tokens": 8834,
+    "sha256": "ec17bcac7d086d98c16269d20c7fcb94514aaf1bd8567924ab7949317c8d0ce2"
+  },
+  "http": 200,
+  "duration_ms": 61323,
+  "ok": true,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens_reported": 7040,
+    "prompt_tokens_billed": 7040,
+    "usage_source": "reported",
+    "completion_tokens": 2289,
+    "total_tokens": 9329
+  },
+  "cost_usd": 0.028872,
+  "balance_before_usd": 12.276662,
+  "balance_after_usd": 12.24779,
+  "seat_state_before": "open",
+  "seat_state_after": "open",
+  "guard": {
+    "code": "relay_call_allowed",
+    "routing_reason": "long_context"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 200,
+      "duration_ms": 61323,
+      "failure": null
+    }
+  ],
+  "timeout_ms": 120000,
+  "retry_policy": "retry only when no HTTP response arrived; a request that reached the station is never replayed",
+  "reply": {
+    "chars": 4305,
+    "preview": "T13/P1 | 有风险（评审意见） | 已有 CARD_ALLOWED_KEYS、未知字段告警及 --strict-unknown；提案漏列现有 autonomy，且 worker 与任务卡参考文件未提供，无法核实端到端白名单；最小改动：补齐字段说明，明确卡元数据与入队字段的区别，保留默认告警 | 普通工程实现席；D",
+    "text": "T13/P1 | 有风险（评审意见） | 已有 CARD_ALLOWED_KEYS、未知字段告警及 --strict-unknown；提案漏列现有 autonomy，且 worker 与任务卡参考文件未提供，无法核实端到端白名单；最小改动：补齐字段说明，明确卡元数据与入队字段的区别，保留默认告警 | 普通工程实现席；Deep 复核 | 回归风险：误拒合法元数据、严格模式误阻历史卡；回退：撤销本次增量，恢复当前默认告警行为，不撤销既有校验\nT13/P2 | 有风险（评审意见） | 未提供 worker，无法确认实际解析入口；空 tasks 骨架不足以证明仅为文本与 JSON 不一致；最小改动：限定 coordinator 模板与对应解析入口，明确字段类型、route 枚举、ref 对应关系，文本兼容也须通过同等校验并记录 parse_mode | 普通工程实现席；Deep 复核 | 回归风险：误改其他角色契约、兼容分支接受非法路由或遗漏条目；回退：成对恢复模板与解析改动，仅回退兼容分支不能完整恢复原行为\nT13/P3 | 通过（仅文案方向评审） | 最小改动：明确“负面授权条款本身不能推导可关闭或替代事项分类；实际命中五类保留边界仍只报 GPT”，误用理由应复核；未提供原 skill 与参考文件，无法核对完整文案 | 文档维护席；Deep 复核 | 回归风险：将“非路由规则”误读为授权限制失效，或多目录措辞不一致；回退：撤销对应文档增量；文案仍可能影响模型行为，不宜视为完全无运行影响\nT14/Task ID=未提供；message_id=msg_RNMton0daA7T7Ddyc-WHZzGZiUFl8cKdtHTUy-v7jAlFHA | 待补证分类 | 仅有“三项阻塞、relay 席位重开”标题，缺少具体请求 | Deep 补齐脱敏事项；涉及五类部分只报 GPT | 不得凭合并标题将整单认定为普通工程\nT14/Task ID=EXEC-BLOCKERS-20261127-01；message_id=msg_7onLcRocs1KupmA_PRFmFvziaYXG0pK4E34cMxyH528xyg | 待补证分类 | 仅有任务编号，没有阻塞事项内容 | Deep 补齐脱敏事项；涉及五类部分只报 GPT | 任务编号不足以确定边界\nT14/Task ID=LTZZZ-DEEP-COMPETENCE-20261127-01；message_id=msg_nwfaiQrsRjVm-4yrp5-IfSjAuk9JsItm7KAJW6fTwsO0Qw | 待补证分类 | competence 名称不能说明是否包含权限或保留事项 | Deep 补齐请求范围 | 不得把能力评估名称直接等同普通工程\nT14/Task ID=未提供；message_id=msg_rwlyKt29oqMHNpX510MuTwJvcAuHE8j6sUsN-djdHzd1pQ | 五类保留：资金相关，key 类型待核 | 标题涉及实盘与裁决后执行，存在资金执行边界 | GPT | 仅报边界，不认定授权有效；标题中的执行状态未经本席验证\nT14/Task ID=未提供；message_id=msg_sw5ERldYFwoP-yTvCg28EhI1LXbXINlD0uilzANlyL8YLg | 待补证分类 | claim 工单未说明是工程认领还是权益申领 | Deep 补齐脱敏请求；涉及五类部分只报 GPT | 不得依据 claim 一词推断资金或普通工程\nT14/Task ID=未提供；message_id=msg_b551vYOAntrJhBtS0K_f5THcfFZJYcytNBsOm_gUF8ybzQ | 待补证分类 | 标题只说明裁决覆盖与撤回，缺少剩余事项及裁决对应关系 | Deep 核对原条目与决定编号 | 不得仅凭“后裁覆盖前裁”确认撤回或关闭\nT14/Task ID=未提供；message_id=msg_fmuwiO_QvIk-cCRD9--Z4_RRrz-IEXOEEsgExqpQi11ibg | 混合：资金保留＋工程协调 | 中转成本上限涉及资金边界；席位与阶段冲突属于工程协调候选项 | GPT 接资金部分；Deep 补证并拆分工程部分 | 合并呈报不能形成整单工程授权；不确认标题所述落地状态\nT14/Task ID=未提供；message_id=msg_xKG3MizHWRfZ5NQpPdqWoy-d8KJrwyHsQ-H8Lkw8JhWHxQ | 待补证分类 | 合并裁决标题中的具体事项已脱敏，无法逐项识别边界 | Deep 补齐子项与原 Task ID | 不得以“已完成事项”字样替代证据或关闭依据\nT14/Task ID=未提供；message_id=msg_FZ6wPXMT8SpxI-e_ouWJOp81O21B5ZiS6iUQeAxRtSLRgg | 普通工程（按可见请求范围） | 可见内容为出口漂移、IP 白名单与网络架构可行性 | 网络工程席；Deep 协调 | 不确认白名单实际状态；若原请求另含签名或资金须另报 GPT\nT14/Task ID=未提供；message_id=msg_kMkRFTDWPiAiVH6CWFYxN9Tm_2kLW1jLEIUjQdDE4xxxCw | 待补证分类 | 日报只给出“待拍板”概述，无具体事项 | Deep 补齐待办明细 | 已读状态不能证明已裁决、已消费或可执行\nT14/Task ID=未提供；message_id=msg_3W-ofWj-B8Bkgr2hUaIJYLqhjBy4zakFNO8dY_Bv6U9qDA | 混合：签名保留＋网络工程 | 标题同时涉及签名服务和云主机出口 | GPT 接签名部分；Deep 协调网络部分 | 不确认服务就绪，不将网络工程范围延伸为签名授权\nT14/Task ID=未提供；message_id=msg_TOCxazrFnDp4eCHdmkJrcNSBL_QvfkHFwJLua8DlmsV5AA | 五类保留：签名 | 标题明确涉及服务号签名链路 | GPT | 不因其属于应用签名就转为普通工程；不确认链路状态\nT14/Task ID=未提供；message_id=msg_0jU69-qvV7gP0xkvNJfdPoZB8SeunRKmcwuI8b4LHnydFQ | 退款相关：终态边界待核，暂报 GPT | 标题涉及退款口径更正，未提供终态与证据范围 | GPT | 不推断退款终态，不将其他已消费退款线程自动对应到本条\nT14/Task ID=未提供；message_id=msg_WpmrreBo5ywZ2ju3UFqVh8wuxW6uxvSz6zE_Mgw9crqCtQ | 普通工程（按可见请求范围） | 可见问题为桌面出口受阻及阶段集成状态 | 网络工程席；Deep 协调 | 标题中的上线、合入状态仅为来源陈述，本席未验证\nT14/Task ID=LTZZZ-DAILY-GOVERNANCE-ALIGNMENT-20261123-01；message_id=msg_wrEnQcgYw7jf4JWM9lDTXodVYkkUTkVPxqu0AW8nw3QC_w | 普通工程治理；来源记载已消费 | consumed 文件记录主账、桥接和权力结构对齐，body_read=true | Deep 治理协调席 | backlog 的 decision_ids 与 consumed 的正式决定编号不一致，需核对映射；不重列待裁决\nT14/Task ID=DEEP-SUPERAGENT-AIHIRE-XAI-PROPOSALS-20261130；message_id=msg_voAytC57oHeU06V4w8AKSGS_zG4hQiWCHhvQegYv60myRQ | 混合：资金相关保留＋工程；来源记载已消费 | consumed 摘要涉及额度、自动下单及密钥，route=decided_no_go；密钥是否为私钥未明 | GPT 接资金及潜在私钥部分；Deep 核对既有记录 | 不重新裁决，不把普通 API 密钥直接认定为私钥，不从否定记录推导新授权\nT14/Task ID=DEEP-SUPERAGENT-DAILY-20261130；message_id=msg_Zev5JBUaI2YxLJFr6sqQvGtCAVEiupFd2tLybhCcMi9rWw | 普通工程；来源记载已消费 | consumed 摘要为运行状态、OpenAI key 无效及按原任务继续，未见私钥或签名请求 | Deep；对应运行维护席 | API key 不等于私钥；记录 decision_id=none，不得补造裁决编号或部署结论\nT14/Task ID=DEEP-DAILY-OVERSIGHT-REALTIME-20261125-01；message_id=msg_zPNurjYN6XKTcAIxwJpBMUiy104wSPsG7H2bDWcsU5bHvg | 普通工程审计；来源记载已消费 | consumed 明确标注普通审计工程及既有 owner 授权说明 | Deep；审计工程席 | 不新增 GPT 门槛，不将摘要中的授权扩大到未提供范围\nT14/Task ID=DEEP-SUPERAGENT-20261118-BACKLOG-2；message_id=msg_42JRcc6Hks39gyLTrInMVoOmZGhPp_OE5GNSxCzYEW45nQ | 普通工程；来源记载已消费 | consumed 摘要为 append-only 更正与 HEAD 基线更新，范围不变 | Deep；仓库工程席 | 基线更正不构成新增范围授权，不确认实际仓库状态\nCHUNK_SUMMARY: T13 共三项评审：P1 有风险、P2 有风险、P3 文案方向通过；均不构成批准或激活授权。T14 已逐条覆盖十四条待回与五条原已回未消费记录：待回中五条涉及保留边界或需 GPT 核明、两条按可见范围属普通工程、七条材料不足；后五条均有来源记载已消费，其中一条混合保留、四条普通工程，不再按未消费待裁决计。未见足够材料单独确认钱包（含五签 Safe）或私钥事项。全部仅依据内联文本评审与分类，无文件修改、派单或执行。"
+  },
+  "key_fingerprint": "sha256:16=337045a6032e9386",
+  "failure": null,
+  "http_error": null
+}
