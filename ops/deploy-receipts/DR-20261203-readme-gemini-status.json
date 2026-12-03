@@ -1,0 +1,68 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261203-readme-gemini-status",
+  "target": "readme-gemini-video-proxy-status",
+  "platform": "github",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "1a20f02128d9b22781100b0a55aafa1f85ffdf15",
+  "code_path": "README.md",
+  "deployed_at": "2026-12-03T02:56:17Z",
+  "deployment_status": "deployed_verified",
+  "task_id": "OWNER-2026-12-03-README-GEMINI-STATUS",
+  "decision_id": null,
+  "deployed_by": "desktop-claude seat",
+  "owner_instruction": "owner 2026-12-03：当前是新加坡临时网络，要求测试受限网络下的部署通道并部署。",
+  "file_sha256": {
+    "README.md": "a6855fdce7a5a0abacd184d2206acf0261d79466ccb93fd9ba9d342955b12ca8"
+  },
+  "channel": {
+    "name": "direct-git-https",
+    "remote": "https://github.com/ltzyz2181-collab/ltzzz.git",
+    "method": "git push origin HEAD:main (fast-forward)",
+    "fallback": "api.github.com Git Data API（本次未使用）"
+  },
+  "harness": {
+    "command": "node scripts/harness.mjs before receipt,model_output,input_hash,external_platform",
+    "status": "retrieved_not_compliance_verified",
+    "lesson_ids": [
+      "L-20261030-002",
+      "L-20261030-003",
+      "L-20261117-006",
+      "L-20261030-001",
+      "L-20261030-004",
+      "L-20261101-001",
+      "L-20261030-007",
+      "L-20261203-001"
+    ],
+    "context_sha256": "b7d573e89fee8102415d1d1e0513c6fc3a395fd72b9f3933cfa2e89c408230d0"
+  },
+  "verified": [
+    {
+      "kind": "network_reachability",
+      "result": "ok",
+      "evidence": "新加坡网络实测：https://github.com 200（connect 35ms）、https://api.github.com 200、git-upload-pack 200；smtp.qq.com:465 / imap.qq.com:993 / smtp.gmail.com:465 均 OPEN"
+    },
+    {
+      "kind": "push_permission_probe",
+      "result": "ok",
+      "evidence": "真实推送临时分支 net-probe-sg-20261202 成功（f1879606…），随后删除成功（- [deleted]），无残留"
+    },
+    {
+      "kind": "remote_main_readback",
+      "result": "ok",
+      "evidence": "git ls-remote origin refs/heads/main -> 1a20f02128d9b22781100b0a55aafa1f85ffdf15；git show origin/main:README.md 第 79 行为本次更新文案"
+    },
+    {
+      "kind": "content_scope",
+      "result": "ok",
+      "evidence": "本次仅提交 README.md 一个文件、1 行变更；未改动代码、配置、workflow 或任何 Secret"
+    }
+  ],
+  "blockers": [],
+  "next_action": null,
+  "notes": [
+    "该部署走直连 git push，未使用 api.github.com Git Data API；新加坡网络为临时环境。",
+    "Gemini Key 在 Google 侧是否已开通 Veo、额度是否有效，仍未实跑长任务验证；本回执不为其背书。",
+    "未读取、未打印任何 Secret 值。"
+  ]
+}
