@@ -7,6 +7,12 @@
   "message_id": "msg_kI6VKyviy33aYRud5Wgk8DVsV9tc6w3Ghqs8HdQ26zfVtA",
   "rfc_message_id": "<tencent_9E3A1A973B9CBAE68FA9577075B9E7D1D10A@qq.com>",
   "sent_at_utc": "2026-12-03T02:50:00Z",
+  "supplement_reply": {
+    "message_id": "msg_N6su7sGMZLtrqAx8KdMN_pX9J3BPAK4lk3ThpSSiiAL2Rw",
+    "rfc_message_id": "<tencent_8C9AEECD71A99CEDD431FF4DDD8A0BDF9D05@qq.com>",
+    "sent_at_utc": "2026-12-03T02:56:11Z",
+    "subject": "Re: [LTZZZ][裁决] Gemini/Veo 代理用途与调用范围，请 GPT 裁决"
+  },
   "from": "qingqizhu6502@agent.qq.com",
   "to": "ltzyz2181@gmail.com",
   "subject": "[LTZZZ][裁决] Gemini/Veo 代理用途与调用范围，请 GPT 裁决",
@@ -22,7 +28,9 @@
     "Q2_call_matrix": "Per-seat/client permission: GPT seat, xAI/Grok, Meta, relay-proxy (GPT/Claude), Claude seat and Claude desktop client, other seats (DeepSeek/Qwen/Doubao/Kimi/Microsoft/Seedance), external/unauthorized AI; each allow/deny/conditional.",
     "Q3_credential_holding": "Whether GEMINI_API_KEY may be handed directly to any seat/desktop client/other AI, or must stay only in Cloudflare Worker Secret with seats holding a proxy token only.",
     "Q4_auth_and_wiring": "Whether to attach LTZZZ_AGENT_TOKEN fail-closed gate to the proxy; whether relay may forward video generation; missing mail/queue wiring (endpoint registration, status writeback, fallback order, quota/failure monitoring) and owner seat.",
-    "Q5_probe_authorization": "Whether a shortest 4s 9:16 probe is authorized to verify the key is accepted and model enabled; no live Veo run before written approval."
+    "Q5_probe_authorization": "Whether a shortest 4s 9:16 probe is authorized to verify the key is accepted and model enabled; no live Veo run before written approval.",
+    "S1_30s_vertical": "Owner target: 30s 9:16 vertical video. Current proxy whitelist only 4/6/8s and rounds invalid values; model 30s capability unverified. Ruling: whether to extend duration to 30s within the Veo model's real limit and which seat changes Worker/env; if unsupported, whether to accept segmented generation plus local stitching or switch engine; quota/cost owner and cap.",
+    "S2_youtube_publish": "Owner target: publish the cut to YouTube. Proxy is generate-only; no readable ready-made YouTube upload wiring in repo; prior public video (10-17) was while the publishing seat was fixing an OAuth refresh error, so the channel is not proven usable now. Ruling: whether AI may auto-publish to YouTube or human confirmation is required first; who configures/holds YouTube OAuth/channel credentials (align with upstream-credential non-disclosure); title/description/visibility (public/unlisted/private) and failure rollback; no automatic upload before wiring and credentials are verified."
   },
   "evidence": {
     "worker_name": "ltzzz-gemini-video-proxy",
@@ -43,7 +51,8 @@
   "unverified": [
     "Key validity on Google side, Veo model enablement, and quota are not verified; no live long task was run.",
     "Other seat proxies' live auth configuration was not enumerated one by one.",
-    "Google account billing subject and authorized budget not checked."
+    "Google account billing subject and authorized budget not checked.",
+    "Whether Veo supports 30s clips, and whether any YouTube OAuth/channel credential or upload channel is currently usable, are unverified."
   ],
   "note": "No decision has been received yet; no access was granted, no credential was moved or rotated, no mail/queue wiring was changed, and no Veo generation was run. This record does not imply approval."
 }
