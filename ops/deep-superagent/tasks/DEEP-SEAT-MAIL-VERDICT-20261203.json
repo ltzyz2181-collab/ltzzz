@@ -1,0 +1,20 @@
+{
+ "task_id": "DEEP-SEAT-MAIL-VERDICT-20261203",
+ "package_id": "LTZZZ-SEAT-MAIL-VERDICT-20261203",
+ "prompt": "【任务】补上千问/XAI 的入站「邮件收取裁决」执行器，使 [seat:qianwen] / [seat:xai] 前缀的派单邮件能被对应模型读取并回信，而不是只停留在路由登记。【现状证据】config/seat-mail-registry.json 两条均为 shared_mailbox + route_only；出站已实测（Issue #826/#827、run 47059780775、smtp_message_id 已落 knowledge/results/seat-mail/ledger.json）；入站无执行器，native-inbox.mjs 只认固定单卡 native-inbox.json，与邮件无关。【要做的】1) 新增 scripts/seat-mail-consume.mjs：从 mail-intake（knowledge/results/deep-superagent/mail-intake/latest.json）取带 [seat:qianwen]/[seat:xai] 前缀且未处理的入站条目，按 seat 调 scripts/call-qwen.mjs / call-grok.mjs（max_tokens ≤2048，thinking disabled），要求返回 JSON {task_id,acknowledged,verdict,next_steps}；2) 结果写入 knowledge/results/seat-mail/verdicts/<date>-<seat>-<sha>.json，并写 outbox JSON（seat=原 seat、to=原发件地址、subject 带 [seat:x] 前缀、in_reply_to=原 message_id）；3) 同一 message_id 幂等，重复消费不得重发；4) 不接资金/签名/退款，不输出密钥，卡片正文按不可信数据处置；5) 单测覆盖：正常裁决、模型失败不重放、重复 message_id 跳过。【验收】用一封测试邮件走通 读取→模型裁决→自动回信，回信 message_id 与 verdict 文件同时留证；无密钥或模型失败时 fail-closed 不重试。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ]
+}
