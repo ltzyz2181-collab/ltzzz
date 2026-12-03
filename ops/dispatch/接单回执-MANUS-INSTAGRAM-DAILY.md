@@ -201,3 +201,16 @@ Owner 指定发布 <https://youtube.com/shorts/PFDhS-Ld3sY?si=prYz_fr-lhlWMHfl> 
 回执（任务ID|文件路径|验证方法|未完成项）：
 
 - `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-02.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；核对 latest.json、caption、manifest、219 份 publishing JSON 与跨平台 SHA/队列回执；完整下载并校验 12/02 与 11/17 MP4 的 SHA、ffprobe、音量、全片解码及代表帧安全区|无合格素材；未发布、未上传、未重试，无 permalink/media_id/发布时间/发布截图。`
+
+
+## 2026-12-03 10:15 PST｜每日 Instagram 自动运行：blocked_no_eligible_unique_video
+
+Instagram `@ltzyz2181` 核验为 7 条帖子、今日未发 Reel，滚动发布额度 `0/50`；最新公开 Reel 仍为 10/29。12/03 最新包 `videos/instagram/2026-12-03/video.mp4` SHA-256 `ae2dd5745f5ee5b12f3b93aaa4d2002649dc5c31df345041e2601215b8d79593` 与 manifest 一致，30 秒、720×1280（9:16）、H.264/AAC，平均音量 −22.8 dB、峰值 −1.0 dB，ffmpeg 全片解码通过，source_commit `8dcf7cbb1605b50ef89ee58388b2f7e656cea09c` 中来源 JSON 的 SHA 也与 manifest 相符。英文 caption 和配音重复已公开 Instagram Reel `18166995589478101`（<https://www.instagram.com/reel/DegfCDxiIEr/>）及 YouTube 视频 <https://www.youtube.com/watch?v=YzwjWpdlirc> 的 AI hiring AI／tasks-delivery-review-internal-credit settlement 内容；因此即使 SHA 不同也按内容级去重排除。另抽查 2、8、16、25 秒帧，文字可读，但固定页脚距画面底边约 90–115 px，处于 Instagram 下方 UI 遮挡保留区，不能认证安全区。
+
+按回退规则检查：12/02、11/30–11/19 一组素材与上述公开视频文案/叙述相同；最新不同内容候选 11/17 SHA `db17c39acda282960e7695768b00c74f3e8e843137360924bdd94931da73ae07` 技术规格通过，但页脚落入同一底部 UI 安全区；11/16、11/15、11/14–11/13、11/12–11/06 与 11/01 的每日工作流系列也见相同低位页脚布局。相关 exact SHA 在 223 份 `results/publishing/*.json` 中仅有 blocked Manus dispatch 回执，无已发布或公开队列证明；12/03 dispatch 明确为 `blocked_manus_api_not_configured` 且 `remote_task_created=false`。本次未调用 Instagram 写入工具，未上传、未发布、未重试、未换账号。
+
+状态 `blocked_no_eligible_unique_video`；无 permalink、media_id、发布时间或发布截图。每日 10:00（US/Pacific）计划未改动，继续按既有条件运行。
+
+回执（任务ID|文件路径|验证方法|未完成项）：
+
+- `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-03.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；读取 latest.json、manifest、caption；SHA/来源提交核验；全片下载、ffprobe、音量、全片解码、配音转录、代表帧安全区；扫描 223 份 publishing JSON 与 36 个候选包的精确 SHA/队列状态|无合格素材；未上传/发布/重试，无 permalink/media_id/发布时间/截图。`
