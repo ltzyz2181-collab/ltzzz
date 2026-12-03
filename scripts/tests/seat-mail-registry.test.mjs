@@ -51,10 +51,12 @@ test('seat mail registry declares every seat without storing credentials', () =>
   // owner 2026-11-30: Deep 改用 qwe2181@126.com；此前与豆包共用 qingqizhu6502 导致 Deep 的信从豆包邮箱发出。
   assert.equal(seats.get('deep').address, 'qwe2181@126.com', 'Deep sends from its own 126 mailbox, not the doubao Agent Mail box');
   assert.notEqual(seats.get('deep').address, seats.get('doubao').address, 'Deep and doubao must not share one mailbox again');
-  assert.equal(seats.get('qianwen').address, null, 'Qianwen has no verified mailbox');
-  assert.equal(seats.get('qianwen').status, 'unavailable');
+  // owner 2026-12-02: 千问使用共享邮箱 306122054@qq.com，按 [seat:qianwen] 前缀路由，不是独立账户。
+  assert.equal(seats.get('qianwen').address, '306122054@qq.com');
+  assert.equal(seats.get('qianwen').kind, 'shared_mailbox');
+  assert.equal(seats.get('qianwen').seat_prefix, '[seat:qianwen]');
+  assert.equal(seats.get('qianwen').status, 'route_only');
   assert.notEqual(seats.get('deep').address, '306122054@qq.com');
-  assert.notEqual(seats.get('qianwen').address, '306122054@qq.com');
   assert.equal(seats.get('owner').address, 'ltzyz2181@gmail.com');
   assert.equal(registry.shared_mailbox.address, '306122054@qq.com');
 
