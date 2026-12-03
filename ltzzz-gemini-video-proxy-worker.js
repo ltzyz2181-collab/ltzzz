@@ -92,8 +92,11 @@ function authHeaders(env) {
   if (!env.GEMINI_API_KEY || env.GEMINI_API_KEY.length === 0) {
     throw Object.assign(new Error('Missing GEMINI_API_KEY secret'), { status: 500 });
   }
+  // 同时带两种认证写法：OpenAI 兼容端点认 Bearer，原生 Gemini 端点认 x-goog-api-key。
+  // 两个都带上可避免「Key 有效但认证方式不认」被误判为 Key 失效。
   return {
     'Authorization': 'Bearer ' + env.GEMINI_API_KEY,
+    'x-goog-api-key': env.GEMINI_API_KEY,
     'Content-Type': 'application/json',
   };
 }
