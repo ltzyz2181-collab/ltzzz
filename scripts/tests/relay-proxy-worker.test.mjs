@@ -63,6 +63,15 @@ test('allows a long gpt-class request', () => {
   assert.ok(verdict.estimated_input_tokens >= MIN_INPUT_TOKENS);
 });
 
+test('allows the Gemini gateway models with a priced worst case', () => {
+  for (const model of ['gemini-2.5-flash', 'gemini-3-flash-preview']) {
+    const verdict = validateRequest({ model, messages: [{ role: 'user', content: '只回复 OK' }], max_tokens: 64 });
+    assert.equal(verdict.ok, true, model);
+    assert.equal(verdict.model, model);
+    assert.ok(verdict.worst_case_cost_usd > 0 && verdict.worst_case_cost_usd < MAX_CALL_COST_USD, model);
+  }
+});
+
 test('allows a short request because the policy floor is zero', () => {
   const verdict = validateRequest({ model: 'claude-opus-5-5', messages: [{ role: 'user', content: 'ping' }], max_tokens: 512 });
   assert.equal(verdict.ok, true);
