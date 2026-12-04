@@ -155,3 +155,30 @@ test('F5 重复 handled_by_task_id → duplicate_handled_by_task_id', () => {
   });
   assert.ok(r.problems.some(p => p.code === 'duplicate_handled_by_task_id' && p.handled_by_task_id === 'T-1'));
 });
+
+// F6：回看历史派单时，deadline 要对照「派单时点」，不是「今天」。
+// 2026-12-05 实测 12-03 派单文件在 12-05 被复查，4 条当时仍在期内的任务全被判逾期。
+test('F6 历史派单：派单时点早于 deadline → 不算逾期', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {
+      dispatched_at_utc: '2026-12-02T00:00:00Z',
+      items: [item({deadline: '2026-12-06T12:00:00Z'})],
+    },
+    seats: SEATS, now: '2026-12-05T00:00:00Z',
+  });
+  assert.equal(r.problems.filter(p => p.code === 'deadline_passed_at_dispatch').length, 0);
+});
+
+// F7：派单时点本身已晚于 deadline → 仍要报逾期，不能因改了参照就放过真问题
+test('F7 派单时就已逾期 → deadline_passed_at_dispatch', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {
+      dispatched_at_utc: '2026-12-03T10:00:00Z',
+      items: [item({deadline: '2026-12-03T09:00:00Z'})],
+    },
+    seats: SEATS, now: '2026-12-05T00:00:00Z',
+  });
+  assert.ok(r.problems.some(p => p.code === 'deadline_passed_at_dispatch' && p.deadline === '2026-12-03T09:00:00Z'));
+});

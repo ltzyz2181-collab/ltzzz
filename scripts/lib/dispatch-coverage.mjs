@@ -62,6 +62,13 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
   const seatIds = new Set((seats || []).map(s => s && s.id).filter(Boolean));
   const taskIds = new Set();
 
+  // R6 的参照时刻必须是「派单时刻」，不是「回看时刻」。
+  // 2026-12-05 实测：用 now 回看 12-03 的 dispatch 文件时，所有当时还在期内的 deadline
+  // 都在今天看来已过期，把历史派单整片误判成 deadline_passed_at_dispatch，
+  // 导致 deep-superagent-daily 的覆盖率闸每天必红。dispatch.dispatched_at_utc 才是派单时点。
+  const dispatchAt = Date.parse(String(dispatch?.dispatched_at_utc ?? ''));
+  const deadlineReference = Number.isNaN(dispatchAt) ? Date.parse(now) : dispatchAt;
+
   for (const item of items) {
     for (const field of REQUIRED_ITEM_FIELDS) {
       const value = item?.[field];
@@ -85,7 +92,15 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
     if (item?.deadline) {
       const deadline = Date.parse(item.deadline);
       if (Number.isNaN(deadline)) problems.push({code: 'deadline_invalid', task_id: item.task_id});
-      else if (Date.parse(now) > deadline) problems.push({code: 'deadline_passed_at_dispatch', task_id: item.task_id});
+      else if (deadlineReference > deadline) {
+        problems.push({
+          code: 'deadline_passed_at_dispatch',
+          task_id: item.task_id,
+          deadline: item.deadline,
+          dispatched_at_utc: dispatch?.dispatched_at_utc ?? null,
+          detail: '派单时点已晚于该任务 deadline，等于派出去就已经逾期',
+        });
+      }
     }
   }
 
