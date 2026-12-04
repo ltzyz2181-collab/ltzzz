@@ -54,6 +54,8 @@ test('proxy allowlists the seat models plus the owner-authorized Gemini gateway 
     'gpt-6.1-sol',
     'gemini-2.5-flash',
     'gemini-3-flash-preview',
+    'gemini-3.8-flash',
+    'gemini-3.1-pro-preview',
   ]);
 });
 
@@ -64,7 +66,7 @@ test('allows a long gpt-class request', () => {
 });
 
 test('allows the Gemini gateway models with a priced worst case', () => {
-  for (const model of ['gemini-2.5-flash', 'gemini-3-flash-preview']) {
+  for (const model of ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-3.1-pro-preview']) {
     const verdict = validateRequest({ model, messages: [{ role: 'user', content: '只回复 OK' }], max_tokens: 64 });
     assert.equal(verdict.ok, true, model);
     assert.equal(verdict.model, model);
