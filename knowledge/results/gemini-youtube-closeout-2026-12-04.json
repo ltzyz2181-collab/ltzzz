@@ -1,0 +1,108 @@
+{
+  "schema": "ltzzz.task-closeout.v1",
+  "receipt_id": "DR-20261204-gemini-youtube-closeout",
+  "task_id": "OWNER-2026-12-03-GEMINI-GATEWAY",
+  "generated_at_utc": "2026-12-04T06:23:23Z",
+  "checked_main_commit": "fe6e1711b8686e38db7092c040b8e4883adbd42e",
+  "owner_reported_main_sha": "9f8dac9dc",
+  "sha_relationship": "owner-reported SHA is an ancestor of current remote main",
+  "harness": {
+    "command": "node scripts/harness.mjs before receipt,model_output,input_hash,external_platform",
+    "status": "retrieved_not_compliance_verified",
+    "lesson_ids": [
+      "L-20261030-002",
+      "L-20261030-003",
+      "L-20261117-006",
+      "L-20261030-001",
+      "L-20261030-004",
+      "L-20261101-001",
+      "L-20261030-007",
+      "L-20261203-001"
+    ],
+    "context_sha256": "b7d573e89fee8102415d1d1e0513c6fc3a395fd72b9f3933cfa2e89c408230d0"
+  },
+  "gemini": {
+    "site_recovery": "not_verified_restored; latest actual model requests returned upstream HTTP 503",
+    "request_parameters_verified": {
+      "prompt_file": "fixtures/relay-seat/ruling-r1-r6.txt",
+      "prompt_sha256": "92fadfd4ea8078095b9b0948dd259697f83b6d0be2700a41ccf1420a1ff4f8c3",
+      "prompt_hash_matches_fixture": true,
+      "requested_agent": "gpt",
+      "max_tokens": 1200
+    },
+    "latest_requested_model": {
+      "model": "gemini-3.8-flash",
+      "workflow": "relay-ruling-request.yml",
+      "run_id": 47279076033,
+      "at_utc": "2026-12-04T06:09:14.896Z",
+      "http_status": 503,
+      "error_code": "model_temporarily_unavailable",
+      "finish_reason": null,
+      "model_generated_reply_text_chars": 0,
+      "usage": {
+        "prompt_tokens_reported": null,
+        "prompt_tokens_billed": null,
+        "completion_tokens": null,
+        "total_tokens": null
+      },
+      "cost_usd": null,
+      "evidence_path": "knowledge/results/relay-seat/calls/20261204T060914Z-gpt-gemini-3.8-flash-92fadfd4.json"
+    },
+    "isolated_probe": {
+      "model": "gemini-2.5-flash",
+      "workflow": "relay-ruling-request.yml",
+      "run_id": 47279173367,
+      "at_utc": "2026-12-04T06:09:58.986Z",
+      "http_status": 503,
+      "error_code": "model_temporarily_unavailable",
+      "finish_reason": null,
+      "model_generated_reply_text_chars": 0,
+      "usage": {
+        "prompt_tokens_reported": null,
+        "prompt_tokens_billed": null,
+        "completion_tokens": null,
+        "total_tokens": null
+      },
+      "cost_usd": null,
+      "evidence_path": "knowledge/results/relay-seat/calls/20261204T060958Z-gpt-gemini-2.5-flash-92fadfd4.json"
+    },
+    "new_calls_started_by_closeout": 0,
+    "retry_policy": "No duplicate 503 request; both specified model and one allowed isolation probe already exist in current main evidence."
+  },
+  "youtube": {
+    "latest_readiness_workflow": {
+      "workflow": "deploy-youtube-uploader.yml",
+      "run_id": 47260119223,
+      "at_utc": "2026-12-04T03:34:35.521Z",
+      "artifact_path": "results/publishing/youtube-auth-readiness-47260119223.json",
+      "connected": false,
+      "auth_error": "GOOGLE_OAUTH_INVALID_GRANT",
+      "reauth_required": true,
+      "uploads": 0,
+      "published": false
+    },
+    "direct_readonly_probe": {
+      "probe_id": "http-probe-20261204T062020Z",
+      "run_id": null,
+      "at_utc": "2026-12-04T06:20:20.062555Z",
+      "request": "GET /youtube/status",
+      "http_status": 403,
+      "parsed_status_fields": null,
+      "note": "Sandbox request was forbidden; this does not refresh or override the last successful readiness artifact."
+    },
+    "workflow_dispatch_not_started": "The workflow currently deploys the Worker and then runs scripts/remove-owner-youtube-video.mjs; this exceeds the requested read-only readiness scope and could perform a deletion if authorization is restored.",
+    "upload_attempted": false,
+    "video_id": null,
+    "visibility": null,
+    "published_at": null,
+    "next_action": "Owner completes Google OAuth reauthorization; then perform a narrowly scoped read-only status check before any upload test."
+  },
+  "status_layers": {
+    "draft": "This closeout receipt and documentation update are drafted.",
+    "tested": "Existing actual workflow runs tested the Gemini route; live sandbox GET to YouTube status returned 403.",
+    "deployed": "Relay deployment run 47278934433 succeeded before this closeout; no new deployment performed.",
+    "submitted": "Gemini workflow calls were submitted in runs 47279076033 and 47279173367; no upload was submitted.",
+    "platform_accepted": false
+  },
+  "blocker": "APISRouter Google channel returned 503 for both tested Gemini models; YouTube readiness last showed invalid_grant and requires owner OAuth reauthorization."
+}
