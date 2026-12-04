@@ -1,0 +1,114 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261204-relay-gemini-retry",
+  "target": "relay-proxy-gemini-allowlist",
+  "platform": "cloudflare-workers",
+  "env_id": "ltzzz-relay-proxy@relay.ltzzz.com",
+  "code_commit": "105ca83f560340e23de7266452f6a7ebe197028d",
+  "code_path": "config",
+  "deployed_at": "2026-12-04T06:08:52Z",
+  "deployment_status": "deployed_verified_station_google_channel_still_503",
+  "task_id": "OWNER-2026-12-03-GEMINI-GATEWAY",
+  "decision_id": "OWNER-RELAY-KEEP-OPEN-20261204",
+  "deployed_by": "desktop-claude seat",
+  "owner_instruction": "owner 2026-12-04：key 成功没有；站点 Google 通道恢复了；跑一次 gemini-3.8-flash；部署。",
+  "scope_note": "在 owner 报告站点恢复后，重新部署当前 main 并复跑 gemini-3.8-flash；另用 gemini-2.5-flash 做一次隔离探测，区分单模型不可用与整个 Google 通道未恢复。未改配置、未改预算上限、未新增密钥持有者。",
+  "harness": {
+    "command": "node scripts/harness.mjs before receipt,model_output,input_hash,external_platform",
+    "status": "retrieved_not_compliance_verified",
+    "lesson_ids": [
+      "L-20261030-002",
+      "L-20261117-006",
+      "L-20261030-001",
+      "L-20261030-004",
+      "L-20261030-007"
+    ],
+    "context_sha256": "b7d573e89fee8102415d1d1e0513c6fc3a395fd72b9f3933cfa2e89c408230d0"
+  },
+  "verified": [
+    {
+      "kind": "workflow_deploy",
+      "result": "ok",
+      "evidence": "deploy-relay-proxy.yml run 47278934433 success，head_sha 105ca83f5，created_at 2026-12-04T06:07:53Z，updated_at 06:08:52Z；smoke 401 通过。"
+    },
+    {
+      "kind": "paid_adjudication_call",
+      "result": "blocked",
+      "evidence": "relay-ruling-request.yml run 47279076033（model=gemini-3.8-flash）HTTP 503 model_temporarily_unavailable，duration 2640ms，usage 为空、cost_usd=null；证据 knowledge/results/relay-seat/calls/20261204T060914Z-gpt-gemini-3.8-flash-92fadfd4.json。"
+    },
+    {
+      "kind": "isolation_probe",
+      "result": "blocked",
+      "evidence": "relay-ruling-request.yml run 47279173367（model=gemini-2.5-flash）同样 HTTP 503 model_temporarily_unavailable，duration 1973ms，usage 为空、cost_usd=null；证据 knowledge/results/relay-seat/calls/20261204T060958Z-gpt-gemini-2.5-flash-92fadfd4.json。"
+    },
+    {
+      "kind": "runtime_facts",
+      "result": "ok",
+      "evidence": "两次调用运行期均为 balance_after_usd=12.276662、seat_state=open；proxy 回读 closed=false、floor_enabled=false。"
+    },
+    {
+      "kind": "error_source",
+      "result": "ok",
+      "evidence": "本仓库 workers/relay-proxy/worker.mjs 不含 model_temporarily_unavailable 字符串，proxy 自身 503 只会返回 proxy_key_missing / relay_budget_* 等错误码；该响应体由 APISRouter 上游原样透传，阻塞点不在 relay。"
+    }
+  ],
+  "blockers": [
+    "尽管 owner 报告站点 Google 通道已恢复，2026-12-04T06:09:14Z 与 06:09:58Z 两次真实调用仍返回 503 model_temporarily_unavailable；gemini-3.8-flash 与 gemini-2.5-flash 同时失败，说明不是单个模型问题。",
+    "按政策上游 5xx 不重试；已停止相同调用，未继续消耗请求。"
+  ],
+  "next_action": "等待 APISRouter 实际恢复（以真实 200 为准，不以页面状态为准）；恢复后用 gemini-3.8-flash 复跑一次。若站点持续不可用，由 owner 或 GPT 决策席决定换站或改官方 Google 计费，属资金/凭据决策，不由本席执行。",
+  "notes": [
+    "本次未产生本站账单（usage 为空、cost_usd=null），未改 Worker Secret 值，未执行任何资金动作。",
+    "前序回执 DR-20261204-relay-gemini-allowlist-expanded 的 blockers 仍然成立，本回执为其 next_action 的复验记录。"
+  ],
+  "code_sha256": {
+    "account-registration-authority-20261107.json": "0bfb6749113455fd690031b2d56d291992631c30e4d67d6f6227f71e6ee0b3cb",
+    "ai-providers.json": "b8679caefb6746ed6034731c316f241f11d294ac79b1c3a2b14a15f23a8c6f99",
+    "autonomy-authority.json": "621d8a58ce6de46094dcddc838bf7f79f7d82791eda08e0cc88cb7a35629bec3",
+    "claude-team.json": "e79263732f866cd1ea0434c9491174707bc1529951420333c056f779e47f7e5d",
+    "deep-autonomy-20261119.json": "294c5eb69e390551b6a87167238f6e197567295200ce8375b899aba9aef0645d",
+    "deep-skill-iteration.json": "fd153904bfe5c9ba97667a2ffc2a4feb681b39d73fd7a5fbfb72105dba5f0146",
+    "deep-superagent.json": "47d25eef2cc0a04fb5cc64242b25e4aea7e6a00fd33bf304b1d1aa094526e598",
+    "deploy-authority-20261116.json": "49b53b42f25c6b08d67c15d82e62e02b2ea1294a07867119c160d24fd66c9488",
+    "deploy-automation-authority-20261117.json": "779aa3f9dcc4b7170cedd87a7c838f28981ed5ed2e25bae6bdca3b8e7bb5ca05",
+    "dispatch-seat-policy-20261117.json": "248984922bbbed199f65253a343cde46f9d06f3931e4e802f8ce8de819400e61",
+    "email-authority-20261117.json": "30cc09babd3f6211ff1849d12284f7a3668ca6a780e821cfce9ccd1714e8f1ba",
+    "financial-exit-inventory.json": "4309691ced54463a0b70f1d98474d3f29e82a1503f7577392e41cddb5804b8ce",
+    "innovation-rota.json": "db3a98333316d7e352d599075d8733c1b7de05b034f85ce823ca0403a25aef62",
+    "ltzzz-skill-release.json": "00fbab59f33d118540704a25a9723d7002deab863910eb8816e7b1d2d591af56",
+    "ltzzz-skill.json": "c36419fcfab74a68ec7564850a049041ea648095242a33fc323486b127d2b5f9",
+    "mail-allowlist-20261119.json": "7a71747eb127d353ca81c8aef01ca1007007a88ffd7560f7db66df15cec8ce2f",
+    "owner-authority-20261105.json": "56164cdcad6e71e4aed29115f66860c2856789b50d467af18dcbe9be8d56feb1",
+    "owner-authority-20261119-open-execution.json": "ed2ce1e2a2614a2d8c2bfdefe159962dc3122216f833aa665a731a6e5c2d337c",
+    "owner-authority-20261119.json": "f172ad0023f4e7594cd91ee2fd09286a45060100485eef3cb59629e41c8840f4",
+    "owner-authority-20261120.json": "33ff1662184890cae07926aba78d3180c8f1c977eb31908a946fec6e38c24772",
+    "owner-web3-readonly.json": "a2555ece2febd0db9aaf9aa7bdc2483bbaab643a7da54eb74b45cd06dab26408",
+    "patch-policy.json": "4cf27ec9dacf244689f85f36761c4d3dfe0c0ad1ea09d3799bf971c91927cb01",
+    "patchgate-a2-collector.json": "39659da6c2152ce6b6d44f5c352ad2c84147dcff194f73d02cdbcf4aa9da2fb8",
+    "patchgate-a2-reconcile.json": "c83eb48c8ca56e5fbceccbf612c74f72401fee3af9749c9849963804674081ca",
+    "patchgate-a2.json": "8af4ecdb1db490228caedba10d59fe8f69fdcff41b71a5f139ca7f4e82f0ccbc",
+    "patchgate-a3.json": "5af4bb619eceda257688fe23a7113823254f26fbf449fe8cc955f3da930f89f5",
+    "patchgate-author-checks.json": "2e6d4b49dd586449738d231e1cc50984371b32d26b0efe92d6cb60b5f8040649",
+    "patchgate-cloud-publisher.json": "ca94035f465a41b1aefa616624310439f7ec378ffe8638efdc7e3dac3c46935e",
+    "patchgate-executors.json": "79c6f14fa19d6627dd1f96e6c65184d2271290b5d18765c3e7b21055f4b47d86",
+    "patchgate-model-attestation.json": "05672d0f219d21bcbe8abbf7b311dd1cdad9783071a878751df4349f663d06a3",
+    "patchgate-trust.json": "b38fa49001f73ebe7364c145bc6acf9cf9540a57ab1b046928c6219940c093e4",
+    "payout-network-status-20261124.json": "a2d7731f9d71743f6e892f564f8ad98e0ef3d9798c4722fb083d8998e9c1b79c",
+    "pi-cloud-runtime/package-lock.json": "1d88ae708c71d04826491925c02ecc4dbc240616af977cc6c1b139191290e395",
+    "pi-cloud-runtime/package.json": "4e5515b883ddc18d37580b530e598b08449b10440a072f60f8643a3178444dfa",
+    "pi-cloud.json": "e66076153ed020841021e89bb4eeb6ca1ab0010ef42f28b265fb7f152063fb53",
+    "relay-adjudication-scopes.json": "4f57eaefc610a1b194aca4dc6f2946afbae4ff2fe5e64ef82a9fc25e3d85109f",
+    "relay-seat-acceptance.json": "87c44a0b44e6fb70ccdfda65ee44e0fe306c620cdb6c248f5ba35450c78e90bc",
+    "relay-seat-policy.json": "1db116e160281c51e5222418f4935d70c65f2ff163b7c48453235871daba3abd",
+    "review-delegation.json": "280709ecbf1113b37efba0e3f289f07f183abd18fe18782053c22f38d6dd5166",
+    "routing-matrix.json": "92019d730920638cb4675c71a2aea414166436b18c6e8f87141ba4913e4de08f",
+    "seat-mail-registry.json": "f342ffae5a58d8d8e53216d6607d9078c728e205ff984b1745f6207d0445d701",
+    "seat-roles-20261116.json": "9fce43264b5831d9bcccfd6d90458f62545065868f9c7e2a8213672211685998",
+    "seat-roles.json": "d222b49100d3fbd94f1c777b334f4843291a9742a63b9af0f5ddc34a8a237cf8",
+    "signature-authority-20261121.json": "e6a9d83baa4315e5dea9afa940a0432899b10a864c6f1a07dc2d4c0a9dc18d92",
+    "small-payment-activation-authority.json": "dc5e556b5f86c88a8f0e53f8d2a256aa71f8438d73d9a488febb7ea5deb9c816",
+    "small-payment-autonomy.json": "c23854ef0852cdd55348a2f832c4cd7dcd59f51c419bfe615204a56781f7d620",
+    "vscode/deepseek.chatLanguageModels.template.json": "c1800967f90c4193e0489a44f8bb1287d9f16375d1fb2304c7613653081aebf3",
+    "workpool.json": "c1a5112a2a000ae57cfbbec90d737a13679b9083a9bcabfae4e1744c5d250c94"
+  }
+}
