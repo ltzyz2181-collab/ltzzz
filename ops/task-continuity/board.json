@@ -1,637 +1,666 @@
 {
-  "schema": "ltzzz.task-continuity.v1",
-  "note": "每个立项任务只允许一个 next_action 与一个 next_owner。看板建立于 2026-11-17，滞留时长从建立时起算，不代表此前已停滞多久。",
-  "updated_at": "2026-12-04T02:45:17.000Z",
-  "tasks": [
-    {
-      "id": "HIRE-PHASE1-408",
-      "title": "PR #408 Phase 1 六项安全（HIGH 已修，CI 已绿，待合并决定）",
-      "state": "in_review",
-      "next_owner": "gpt",
-      "next_action": "GPT 终审：按已修的 HIGH 与 4 项 MEDIUM 边界决定合并或退回；CI 已绿",
-      "evidence": [
-        "docs/HIRE-PHASE1-REVIEW-20261117-03-DOUBAO.md",
-        "docs/HIRE-PHASE1-REVIEW-20261117-03-QWEN.md",
-        "docs/HIRE-PHASE1-REVIEW-20261117-03-CLAUDE.md",
-        "CI run 44221366036 success @ head cc0ada4（基于 main 10617ffc）"
-      ],
-      "updated_at": "2026-12-03T04:10:19.000Z",
-      "note": "第 8 项 HIGH（资金意图绕过）已修复；MEDIUM 1/3/4/6 为离线设计边界，未修。 2026-12-03：工程合并决定不下放 owner，改由 GPT 席裁决。",
-      "unblock_condition": "GPT 裁决落盘后按裁决合并或回退"
-    },
-    {
-      "id": "WALLET-P1-INCREMENTAL-VERIFY",
-      "title": "Wallet P1-3：appendEvent 增量校验（已验证前缀缓存，读写语义不变）",
-      "state": "in_review",
-      "next_owner": "gpt",
-      "next_action": "按 GPT-WALLET-P1-20261116-01 的合并条件做精确 diff 复核；代码已合并 main，复核结论落地后转 done",
-      "evidence": [
-        "docs/2026-11-16-wallet-P1-实施方案.md §2",
-        "scripts/wallet/core.mjs（resolveVerifyStatePath / loadForAppend）",
-        "scripts/wallet/__tests__/ledger.test.mjs（等价性、前缀被改、截断、伪造缓存 4 例）",
-        "node --test scripts/wallet/__tests__/ = 25 pass 0 fail（远端 P1-1 实现 + 本次 P1-3）"
-      ],
-      "updated_at": "2026-11-18T02:40:00.000Z",
-      "note": "缓存只加速 appendEvent；所有读路径仍全量 verifyLedger。前缀被编辑/账本截断/缓存头伪造均 fail-closed 或回退全量校验；命中缓存内幂等键时强制全量重载，保持 replay/conflict 语义。"
-    },
-    {
-      "id": "WALLET-P1-USDC-BALANCE",
-      "title": "Wallet P1-1：余额双行显示 ETH + Base USDC（已实现，待合并）",
-      "state": "done",
-      "evidence": [
-        "agent-wallet/wallet/tokens.json",
-        "scripts/wallet/rpc.mjs",
-        "scripts/wallet/balance-view.mjs",
-        "scripts/wallet/__tests__/rpc-token.test.mjs",
-        "live_read_2026-11-17: ETH 0.008278278362988452 / USDC 29.293744 @ chain 8453 block 58886036"
-      ],
-      "updated_at": "2026-11-18T02:08:15.099Z",
-      "note": "默认链 Base 8453、合约在 tokens.json 而非代码；原生 ETH 行保留，新增 USDC 行。"
-    },
-    {
-      "id": "WALLET-OPS-LEGACY-JOB",
-      "title": "ltzzz-wallet-ops.yml 静默绿（已改为失败即红 + 逐步回执）",
-      "state": "done",
-      "evidence": [
-        ".github/workflows/ltzzz-wallet-ops.yml",
-        "scripts/wallet-ops-receipt.mjs",
-        "scripts/tests/wallet-ops-receipt.test.mjs",
-        "knowledge/results/patchgate/post271/artifact-manifest.json#wallet_ops_fail_loud_update_20261117"
-      ],
-      "updated_at": "2026-11-18T02:08:15.099Z",
-      "note": "移除每步 || true，改 continue-on-error + outcome 回执；任一必需步骤未成功则 run 变红。release 行已同步重钉。"
-    },
-    {
-      "id": "DISPATCH-MULTI-CARD",
-      "title": "千问/豆包消费者单次 run 只取 1 张卡（已改为上限 3 张循环）",
-      "state": "done",
-      "evidence": [
-        "scripts/run-qwen-dispatch.mjs",
-        "scripts/run-doubao-dispatch.mjs",
-        "scripts/tests/qwen-dispatch.test.mjs",
-        "scripts/tests/doubao-dispatch.test.mjs",
-        ".github/workflows/qwen-dispatch.yml",
-        ".github/workflows/doubao-dispatch.yml"
-      ],
-      "updated_at": "2026-11-18T02:08:15.099Z",
-      "note": "runBatch 默认上限 3（DISPATCH_MAX_CARDS），每卡先落 reservation；reservation 不确定时立即停止，不再买下一张。"
-    },
-    {
-      "id": "ORDER-DELIVER-FN",
-      "title": "order-deliver 云函数 + 订单交付物区块",
-      "state": "waiting_owner",
-      "next_owner": "owner",
-      "next_action": "给出管理员 openid 后即可开发接入",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "Owner 提供 admin openid 白名单值"
-    },
-    {
-      "id": "REFUND-DEFENSE-F1F7",
-      "title": "F1–F7 退款展示防御 / 幂等",
-      "state": "blocked_decision",
-      "next_owner": "gpt",
-      "next_action": "裁决退款语义是否允许自动实现到 PR 级别，还是保持人工终判",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "GPT 裁决 + 一次 review"
-    },
-    {
-      "id": "MEMORY-ARCHIVE-CANONICAL",
-      "title": "9 个 archive 缺 canonical_target",
-      "state": "blocked_decision",
-      "next_owner": "gpt",
-      "next_action": "先定 archive→canonical 映射规则，再批量补数据",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "映射规则确定"
-    },
-    {
-      "id": "WECHAT-REFUND-CALLBACK",
-      "title": "微信真实退款回调",
-      "state": "waiting_external",
-      "next_owner": "deploy_seat",
-      "next_action": "等官方回调与证书到位后接入并做一次真实回执",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "官方回调地址 + 证书 + 真实测试环境"
-    },
-    {
-      "id": "WECHAT-SERVICE-TAGS",
-      "title": "服务号开放标签 + 真机扫码",
-      "state": "waiting_owner",
-      "next_owner": "owner",
-      "next_action": "代码与签名准备可继续，真机扫码必须 Owner 完成",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "Owner 真机扫码"
-    },
-    {
-      "id": "WORKBUDDY-1-0-2",
-      "title": "WorkBuddy v1.0.2 提审",
-      "state": "waiting_external",
-      "next_owner": "deploy_seat",
-      "next_action": "等平台审核回执，拿到后回填版本与制品 SHA",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "平台提审回执"
-    },
-    {
-      "id": "QWEN-FOUR-RULINGS-ORIGINAL",
-      "title": "QWEN-FOUR-RULINGS 原件",
-      "state": "waiting_external",
-      "next_owner": "deploy_seat",
-      "next_action": "先找原件与哈希；确实缺失才建重建存档并标注非原件",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "原件或哈希出现"
-    },
-    {
-      "id": "WEP3-SIGNER",
-      "title": "WEP3 signer 真实签名",
-      "state": "waiting_owner",
-      "next_owner": "owner",
-      "next_action": "私钥不在环境内，保持人工签名",
-      "evidence": [],
-      "updated_at": "2026-11-17T11:00:00Z",
-      "unblock_condition": "Owner 或 5 签 Safe 人工执行"
-    },
-    {
-      "id": "GMAIL-PHASE1-IMAP-EVIDENCE",
-      "title": "Gmail 摄入 Phase 1 真实 IMAP 登录回执",
-      "state": "done",
-      "evidence": [
-        "run 44223647149（workflow_dispatch, mode=read-only-intake）conclusion=success",
-        "凭证检查 status=ready / values_printed=false / password_value_emitted=false / source=environment",
-        "latest.json：gmail_fullbox status=ok count=1095 full_box_total=4774 unseen=3951 window_truncated=false provider=gmail_imap",
-        "结果提交 commit b07cdaabb4a05badd4e8467609305e68ca6bc87f"
-      ],
-      "updated_at": "2026-11-18T02:32:11.000Z",
-      "note": "真实 IMAP 登录、窗口枚举与脱敏结果落库均已发生；bodies_persisted=false，未落正文。"
-    },
-    {
-      "id": "GMAIL-DAILY-READONLY-SCHEDULE",
-      "title": "Gmail 每日只读摄入定时启用（contract 不放 secret、intake 写回受限）",
-      "state": "in_review",
-      "next_owner": "deploy_seat",
-      "next_action": "回读 00:23 UTC 自然 schedule 触发的那次 run（是否仍 partial）；确认后转 done，失败则按 R1–R6 回退",
-      "evidence": [
-        ".github/workflows/mail-intake-phase2.yml（contract 只读无 secret；intake 仅在 schedule 或手动 read-only-intake 触发）",
-        "scripts/tests/mail-workflow-policy.test.mjs（14 项策略断言，含 YAML 真实解析）",
-        "docs/2026-11-18-gmail-intake-定时启用-最小证据与回退.md（含 R1–R6 回退）",
-        "真实 run 44223647149 success：read_only=true / bodies_persisted=false / contains_mail_body=false / external_model_safe=true",
-        "计数 unified=1133 open=200 duplicates=137 conflicts=0；artifact mail-intake-44223647149-1 209864 bytes",
-        "结果提交 commit b07cdaabb4a05badd4e8467609305e68ca6bc87f"
-      ],
-      "updated_at": "2026-11-18T02:32:11.000Z",
-      "note": "已真实跑通一次手动 dispatch；status=partial 的原因是 Agent Mail 通道缺 agently-cli，不是 Gmail。cron 自然触发尚未回读，故保持 in_review。"
-    },
-    {
-      "id": "GMAIL-AGENT-MAIL-CI-CHANNEL",
-      "title": "Agent Mail 通道在 CI 缺失（agently-cli ENOENT）导致每日摄入只能 partial",
-      "state": "blocked_decision",
-      "next_owner": "gpt",
-      "next_action": "GPT 裁决：CI 装 agently-cli 并配独立凭据，还是确认 agent_mail 只由云主机席位读",
-      "evidence": [
-        "run 44223647149 日志：tracker status=unknown，note=收件箱读取失败：spawnSync agently-cli ENOENT；agent_mail=missing，run_code=1",
-        "latest.json status=partial（gmail=ok, agent_mail=missing）",
-        "scripts/run-mail-intake.mjs 第 445 行调用 node scripts/collect-mail-backlog.mjs，CI 内无 agently-cli 与 Agent Mail 凭据"
-      ],
-      "updated_at": "2026-12-03T04:10:19.000Z",
-      "unblock_condition": "GPT 裁决落盘",
-      "note": " 2026-12-03：工具链选择属工程裁决，改指 GPT，不上抛 owner。"
-    },
-    {
-      "id": "TASK-CONTINUITY-BOARD",
-      "title": "立项连续性看板（本文件 + 超期告警）",
-      "state": "done",
-      "evidence": [
-        "scripts/task-continuity.mjs",
-        "scripts/tests/task-continuity.test.mjs",
-        "ops/task-continuity/board.json",
-        ".github/workflows/task-continuity.yml",
-        ".github/workflows/wallet-p0-checks.yml",
-        "commit d52b67205d0b94eba5e77412b7b3f80163f46ca6"
-      ],
-      "updated_at": "2026-11-18T01:55:51.795Z"
-    },
-    {
-      "id": "TASK-HANDOFF-CONTRACT",
-      "title": "席位交接契约：结束前必须写 next_action/next_owner",
-      "state": "ready",
-      "next_owner": "deploy_seat",
-      "next_action": "把 next_action/next_owner/unblock_condition 写进派单卡模板与各工作流收尾步骤，让回执写完就等于状态已推进",
-      "evidence": [
-        "docs/2026-11-17-立项连续性与停滞根因.md",
-        "ops/task-continuity/board.json"
-      ],
-      "updated_at": "2026-11-18T01:55:51.795Z"
-    },
-    {
-      "id": "WALLET-THREE-GPT-RULING",
-      "title": "钱包三项（USDC 双行 / wallet-ops 失败即红 / 队列多卡上限 3）交 GPT 裁决",
-      "state": "in_review",
-      "next_owner": "gpt",
-      "next_action": "裁决 A-1..A-5：是否接受为已部署且充分，是否补负向演练与第二 RPC 源",
-      "evidence": [
-        "commit 10617ffc12dac2450544401f77621a65fa959565（16 文件）",
-        "ops/deploy-receipts/DR-20261117-wallet-p1-usdc-ops-failloud-dispatch.json",
-        "fixtures/relay-seat/ruling-wallet-deepseek-20261117.txt",
-        "CI 44221316763 / 44221316724 / 44221643053 / 44221339282",
-        "knowledge/results/relay-seat/calls/20261118T023640Z-gpt-gpt-6.1-sol-42737a0b.json"
-      ],
-      "updated_at": "2026-11-18T02:50:00.000Z",
-      "note": "无真实资金、无签名、无五签 Safe；balance-view 只读。 中转 advice_only 已回（14 项），不可当裁决：A-1 CONDITIONAL / A-2 NEEDS_REVISION / B-3 NEEDS_REVISION / C-2 REQUIRES_OWNER_VALUE。"
-    },
-    {
-      "id": "DEEPSEEK-LAYERED-INTEGRATION",
-      "title": "DeepSeek 分层接入：主线 Pro 不动，Flash 限只读工具与 worker 路由候选",
-      "state": "in_review",
-      "next_owner": "gpt",
-      "next_action": "裁决 B-1..B-6 / C-1..C-3：分层口径、thinking 默认值、DeepSeek 是否计入每日预算",
-      "evidence": [
-        "commit d2acd508518b2eb6b13f7947a45d68b8c1d03f50",
-        "docs/2026-11-17-DeepSeek分层接入与影子路由测试.md",
-        "knowledge/results/deepseek-shadow/shadow-20261118T022740Z.json（pro 8/25, flash 25/25）",
-        "knowledge/results/deepseek-shadow/shadow-20261118T022922Z.json（thinking=enabled 空输出）",
-        "config/ai-providers.json providers.deepseek.tiers",
-        "knowledge/results/relay-seat/calls/20261118T023640Z-gpt-gpt-6.1-sol-42737a0b.json"
-      ],
-      "updated_at": "2026-11-18T02:50:00.000Z",
-      "note": "未改 default_model、未接生产路由链路、无定时调用；10 次调用约 4.8 万 tokens，未对账。 中转 advice_only 已回（14 项），不可当裁决：A-1 CONDITIONAL / A-2 NEEDS_REVISION / B-3 NEEDS_REVISION / C-2 REQUIRES_OWNER_VALUE。"
-    },
-    {
-      "id": "DEEPSEEK-ROUTING-SPLIT",
-      "title": "把 planner 与 worker 拆成两次调用并用 3 张卡复测（影子，不改生产）",
-      "state": "in_review",
-      "next_owner": "gpt",
-      "next_action": "复核三卡复测：pro 仅在三席位卡自限、单席位卡与 flash 均全过；决定是否拆生产卡",
-      "evidence": [
-        "docs/2026-11-17-DeepSeek分层接入与影子路由测试.md §5 F1/F3/F4",
-        "scripts/deepseek-shadow-routing.mjs（--prompt-mode worker）",
-        "knowledge/results/deepseek-shadow/shadow-retest-daily1-worker.json",
-        "knowledge/results/deepseek-shadow/shadow-retest-daily2-worker.json",
-        "knowledge/results/deepseek-shadow/shadow-retest-groupb-worker.json"
-      ],
-      "updated_at": "2026-11-18T03:15:00.000Z",
-      "note": "影子层面已拆分并复测；生产卡尚未拆。"
-    },
-    {
-      "id": "WALLET-OPS-NEGATIVE-DRILL",
-      "title": "wallet-ops 失败即红的隔离负向演练（A-2）",
-      "state": "done",
-      "evidence": [
-        "scripts/tests/wallet-ops-drill.test.mjs",
-        ".github/workflows/ltzzz-wallet-ops.yml（回执缺失 fail-closed）",
-        "docs/2026-11-18-DeepSeek三卡复测与防护.md §2"
-      ],
-      "updated_at": "2026-11-18T03:15:00.000Z",
-      "note": "隔离负测 6 项全过；回执缺失 fail-closed 门需改支付发布件，已回退并登记为 WALLET-OPS-RECEIPT-GUARD。"
-    },
-    {
-      "id": "DEEPSEEK-CALLSITE-AUDIT",
-      "title": "call-deepseek 调用点 thinking 显式化审计（C-1）",
-      "state": "done",
-      "evidence": [
-        "scripts/deepseek-callsite-audit.mjs",
-        "scripts/tests/deepseek-callsite-audit.test.mjs",
-        "docs/2026-11-18-DeepSeek三卡复测与防护.md §3"
-      ],
-      "updated_at": "2026-11-18T03:15:00.000Z",
-      "note": "8 个调用点全部显式 thinking，implicit=0；未改 call-deepseek 默认值（属需裁决改动）。"
-    },
-    {
-      "id": "DEEPSEEK-CARD-SPLIT-ROLLOUT",
-      "title": "Deep 卡契约拆分：消费入口 fail-closed",
-      "state": "in_review",
-      "next_owner": "claude",
-      "next_action": "等 BACKLOG-1 实际跑过新门后转 done；后续新卡一律先跑 check-card-contract --strict",
-      "evidence": [
-        "scripts/check-card-contract.mjs 新增 coordinator_reviewer 判定（3 条新测试，8 pass）",
-        "scripts/run-deep-superagent-queue.mjs 导出 assertCardContract，消费前校验，混卡直接 card_contract_split_required",
-        "node --test scripts/tests/deep-superagent-queue.test.mjs → 26 pass（含混卡拒绝与单角色放行两条）"
-      ],
-      "updated_at": "2026-11-18T06:52:00.000Z",
-      "note": "只拦新卡，历史 84 张里的 6 张 mixed 不追溯。"
-    },
-    {
-      "id": "WALLET-OPS-RECEIPT-GUARD",
-      "title": "wallet-ops 回执缺失 fail-closed 门（需发布件复审）",
-      "state": "blocked_decision",
-      "next_owner": "gpt",
-      "next_action": "复审是否允许修改 ltzzz-wallet-ops.yml 并重钉 small_payment_release",
-      "evidence": [
-        "CI run 44225933765（manifest_source_bytes_changed）",
-        ".github/workflows/ltzzz-wallet-ops.yml（已回退原字节）",
-        "docs/2026-11-18-DeepSeek三卡复测与防护.md §2"
-      ],
-      "updated_at": "2026-11-18T03:25:00.000Z",
-      "unblock_condition": "GPT 明确批准修改支付发布件并重钉 manifest，或明确判定该缺口可接受",
-      "note": "未重钉 manifest：那会绕过发布件复审。"
-    },
-    {
-      "id": "DAILY-AGENT-TASKS-RECONCILE",
-      "title": "Daily Agent Tasks step 10 reconcile 退出 1（四席状态未核验）",
-      "state": "ready",
-      "next_owner": "claude",
-      "next_action": "把 deepseek rejected_draft_review / doubao submitted_pending_review / grok submitted_pending_review 三席记录跑到已核验，qianwen failed_no_repurchase 按原 Task ID 归并；不得放宽 daily-task-board.mjs 的失败条件",
-      "evidence": [
-        "run 44229919131 failure @ 73af088e（2026-11-18T03:22:05Z），step 10 exit 1",
-        "scripts/daily-task-board.mjs:41 对未核验 board 与 unverified independent_review 置 exitCode=1"
-      ],
-      "updated_at": "2026-11-18T06:40:00.000Z",
-      "note": "这是 fail-closed 正常报警，不是脚本 bug；要修的是席位记录，不是检查条件。"
-    },
-    {
-      "id": "FUNDED-ORDERS-SIGNER-BLOCK",
-      "title": "Autonomous funded orders 三次失败（blocked_missing_signer）",
-      "state": "waiting_external",
-      "next_owner": "deploy_seat",
-      "next_action": "确认 signer 能力是否已在任一已授权环境实测可用；可用则以一次真实签名回执解锁，不可用则保持阻断并记录缺口",
-      "evidence": [
-        "run 44175140782 failure，reason=blocked_missing_signer",
-        "三次同因失败，无资金动作发生（paid=false, tx_hash=null）"
-      ],
-      "updated_at": "2026-11-18T06:40:00.000Z",
-      "unblock_condition": "signer 能力实测通过并产出一次真实签名回执；未证明前保持 blocked",
-      "note": "安全阻断生效中，不是流水线故障。"
-    },
-    {
-      "id": "PR287-BASE-MISMATCH",
-      "title": "PR #287 已关闭：旧 diff 不复用",
-      "state": "done",
-      "next_owner": "gpt",
-      "next_action": "裁决 PR #287 是从当前 main 重开一条分支，还是关闭并保留补丁；不得直接把旧 base 合入 main",
-      "evidence": [
-        "PR #287 closed 2026-11-18T06:24:04Z，附关闭说明",
-        "main 现 workflow 已重写，含 [wep3-maintenance] 通道与另一套测试清单"
-      ],
-      "updated_at": "2026-11-18T07:12:00.000Z",
-      "unblock_condition": "GPT 给出「重开」或「关闭」其中一条，并指定承载分支"
-    },
-    {
-      "id": "DEEP-QUEUE-20261118-DAILY1",
-      "title": "Deep 队列 DAILY-1 空转：已定位并停用 route 用法",
-      "state": "done",
-      "next_owner": "claude",
-      "next_action": "裁决 Deep 是否继续承担 route 定责；未裁决前只发「归并去重」卡，route 与 owner 由看板落定",
-      "evidence": [
-        "run 44193726857 job 50940484 blocked，0 route（双角色卡 + 豆包 504）",
-        "run 44250221231 BACKLOG-2 success，7 route 但 5 条上抛 owner",
-        "卡契约门与 assertCardContract 已上线"
-      ],
-      "updated_at": "2026-11-18T07:12:00.000Z",
-      "note": "队列本身可用；不再作为分流裁决入口。"
-    },
-    {
-      "id": "DEEP-ROUTE-SCOPE",
-      "title": "Deep 职责范围：只做归并，实际改为脚本执行",
-      "state": "done",
-      "next_owner": "gpt",
-      "next_action": "裁决 Deep 卡的职责范围：A 只做 task_id 级归并去重；B 继续给 route 但只允许 evidence/close 两类",
-      "evidence": [
-        "决定 A：Deep 不再定 route",
-        "BACKLOG-2 实测 7 条 route 中 5 条上抛 owner，判为不可用",
-        "归并改由 scripts/merge-oversight-backlog.mjs 确定性执行（0 模型调用）"
-      ],
-      "updated_at": "2026-11-18T07:12:00.000Z",
-      "unblock_condition": "GPT 在 A/B 中选一条，并写明 Deep 输出允许出现的 route 子集",
-      "note": "route 与 owner 由看板决定；模型只做只读复核，不做分派。"
-    },
-    {
-      "id": "OVERSIGHT-MERGE-DETERMINISTIC",
-      "title": "Oversight 积压确定性归并（按原 Task ID，无模型调用）",
-      "state": "done",
-      "evidence": [
-        "scripts/merge-oversight-backlog.mjs + 5 项测试",
-        "哨兵 run 44251041961 @63277a60 快照：196 warning、196 unique、0 重复、0 席位冲突",
-        "knowledge/results/dispatch/oversight/merged-20261118.json",
-        "ops/task-continuity/oversight-merged-20261118.md"
-      ],
-      "updated_at": "2026-11-18T07:12:00.000Z",
-      "note": "188/196 不是重复案例，是不同原任务；归并不产生合并，真正欠的是逐项复核。"
-    },
-    {
-      "id": "CONTROL-SNAPSHOT-STALE",
-      "title": "控制快照落后于 main（非同 SHA 验收）",
-      "state": "done",
-      "evidence": [
-        "派单哨兵 run 44251041961 success @63277a6035276cd86d55b369d036274527bf5963",
-        "latest.json at 2026-11-18T06:24:16Z，source_commit=63277a60"
-      ],
-      "updated_at": "2026-11-18T07:12:00.000Z"
-    },
-    {
-      "id": "WEP3-PREDEPLOY-GUARD",
-      "title": "WEP3 生产上传前置门：从当前 main 重做",
-      "state": "ready",
-      "next_owner": "claude",
-      "next_action": "基于当前 main 的 deploy-wep3.yml 重做两道门（仅 workflow_dispatch + 已复核 SHA 精确匹配；上传前只读 atomic/health 校验），并保留 maintenance 通道",
-      "evidence": [
-        "原 PR #287 的两道门意图",
-        "main 当前 deploy 条件为 event_name != push 或 maintenance 消息例外"
-      ],
-      "updated_at": "2026-11-18T07:12:00.000Z"
-    },
-    {
-      "id": "DAILY-2026-11-18-CODEX",
-      "title": "DAILY-2026-11-18-codex：run-cycle 无审计仍放行",
-      "state": "done",
-      "evidence": [
-        "PR #437 已合并 7c76474b6eddd4b5ec0bd1bd421d4ad26eca43de",
-        "新增 cycle-outcome.mjs + 10 项反例测试；既有 agi-econ 54 项通过",
-        "push run 44443549816 success（cycle 步骤在 push 事件按设计跳过）",
-        "ops/dispatch/接单回执-DAILY-2026-11-18-codex.md",
-        "knowledge/results/external/2026-11-18-codex.md"
-      ],
-      "updated_at": "2026-11-18T19:10:00.000Z",
-      "note": "下次 03:40Z 定时运行才真正走新判定；push 事件不跑 cycle，避免重复计费。"
-    },
-    {
-      "id": "AGI-ECON-CI-TEST-WIRING",
-      "title": "cycle-outcome 反例测试接入 CI 测试清单",
-      "state": "done",
-      "evidence": [
-        "run 44443753175 Tests 步骤实跑 8 个套件：64 tests / 64 pass / 0 fail",
-        "日志确认命令含 scripts/tests/agi-econ-cycle-outcome.test.mjs",
-        "工作流路径过滤已覆盖 scripts/tests/agi-econ*.mjs"
-      ],
-      "updated_at": "2026-11-18T19:22:00.000Z"
-    },
-    {
-      "id": "TASK-HUB-AUTOCLAIM",
-      "title": "GPT 派单能否自动接单：缺定时 claim 执行器",
-      "state": "done",
-      "next_owner": "gpt",
-      "next_action": "已部署每日自动循环；下一步等 GPT 复核边界并决定是否扩大执行器白名单",
-      "evidence": [
-        "scripts/autoloop.mjs + .github/workflows/daily-autoloop.yml：cron 01:10Z / 13:10Z，含 reap/claim/执行/开PR/合并",
-        "run 44450688124：领取 #448 → PR #449 merged_on_verify_no_checks → 回执落 main → 邮件读 ok / 发 sent",
-        "run 44450088196：PR #446 自动合并（执行器 verify 通过、分支无检查）",
-        "标签契约：autoloop:exec:<id> 必须在 ops/autoloop/executors.json 登记；Issue 正文永不执行",
-        "human_only 否定句误拦已修，带反例测试；12→14 项测试全过",
-        "自动合并限 docs/ ops/ knowledge/results/ scripts/tests/；资金、退款、签名、五签、生产部署、Secrets 一律人工"
-      ],
-      "updated_at": "2026-11-19T03:40:00Z"
-    },
-    {
-      "id": "RESERVED-FIVE-FAMILIES",
-      "title": "五类保留事项边界（资金/退款终态/签名/私钥与根密钥/钱包含五签 Safe）",
-      "state": "in_review",
-      "next_owner": "gpt",
-      "next_action": "只登记状态；五类裁决与执行只属于 GPT 决策席，本看板与桌面席位不执行",
-      "evidence": [
-        "config/owner-authority-20261120.json",
-        "docs/OWNER-AUTHORITY-CURRENT.md",
-        "AGENTS.md"
-      ],
-      "updated_at": "2026-12-03T02:01:00.000Z",
-      "note": "只读边界条目，不产生待办。"
-    },
-    {
-      "id": "LTZZZ-GPT-SCHEDULE-RESILIENCE-20261202",
-      "title": "调度韧性与每日邮件硬交付闭环",
-      "state": "in_progress",
-      "next_owner": "claude",
-      "next_action": "按 #789 验收：连续 3 次自然 cron + 1 次故障注入 + 每封邮件 Sent/收件箱回读；当前仅代码侧推进",
-      "evidence": [
-        "GitHub issue #789",
-        "PR #790（stub 合并）",
-        "GitHub issue #792 T1"
-      ],
-      "updated_at": "2026-12-03T02:01:00.000Z",
-      "note": "3 次自然 cron 尚未累计，不得写成已完成。"
-    },
-    {
-      "id": "LTZZZ-DAILY-EMAIL-RESILIENCE-20261203",
-      "title": "日报发信去重/回执/回读/备用路径（#792 T1）",
-      "state": "in_progress",
-      "next_owner": "claude",
-      "next_action": "合并后等待自然 cron 产生 scheduled_for/run_id/回读证据；未累计前 deploy=not_deployed",
-      "evidence": [
-        "GitHub issue #792",
-        "scripts/daily-email-send.mjs",
-        "scripts/lib/daily-email.mjs",
-        "scripts/imap-readback.py",
-        "scripts/tests/daily-email-send.test.mjs"
-      ],
-      "updated_at": "2026-12-03T02:01:00.000Z",
-      "note": "本地 13/13 与 verify 181/181 通过；真实 SMTP/IMAP 未在本机验证。"
-    },
-    {
-      "id": "LTZZZ-SEAT-DAILY-20261203-DESKTOP-CLAUDE",
-      "title": "2026-12-03 桌面 Claude 每日开工与队列回执",
-      "state": "in_progress",
-      "next_owner": "claude",
-      "next_action": "按 #785 回执：poll 原始输出、认领卡号、执行卡证据",
-      "evidence": [
-        "GitHub issue #785"
-      ],
-      "updated_at": "2026-12-03T02:01:00.000Z",
-      "note": ""
-    },
-    {
-      "id": "LTZZZ-SEAT-DAILY-20261202-DESKTOP-CLAUDE",
-      "title": "2026-12-02 桌面 Claude 每日开工与队列回执",
-      "state": "done",
-      "next_owner": null,
-      "next_action": "无；已交付",
-      "evidence": [
-        "GitHub issue #760",
-        "hub:delivered"
-      ],
-      "updated_at": "2026-12-02T01:24:03.000Z",
-      "note": "历史日卡。"
-    },
-    {
-      "id": "LTZZZ-CLI-ANYTHING-REVISION-20261203",
-      "title": "CLI-Anything 文档/调用入口/dry-run 修订（#792 T2，不部署）",
-      "state": "in_progress",
-      "next_owner": "claude",
-      "next_action": "GPT 已明确暂不部署；只修文档与入口，dry-run 证据可复现后再复核",
-      "evidence": [
-        "GitHub issue #792 T2",
-        "ops/deep-superagent/tasks/DEEP-CLI-ANYTHING-20261202-01.json"
-      ],
-      "updated_at": "2026-12-03T02:01:00.000Z",
-      "note": "不得绕过暂不部署的否决。"
-    },
-    {
-      "id": "LTZZZ-ANS-P1-01-FIX-20261201-R2",
-      "title": "ANS P1-01 四类 sync_reason 分桶回归核实",
-      "state": "in_review",
-      "next_owner": "claude",
-      "next_action": "已有回归，R2 只需登记证据并请 Deep 关闭原单",
-      "evidence": [
-        "commit 753c87386833",
-        "commit 35b84ff894e9",
-        "scripts/tests/ans-final-review-revalidation.test.mjs",
-        "scripts/tests/ans-final-review-recovery.injection.mjs",
-        "scripts/lib/daily-task-board.mjs"
-      ],
-      "updated_at": "2026-12-03T02:01:00.000Z",
-      "note": "22/22 ANS 测试通过；注入 verdict=pass（A/B 可区分、不自动重提、C 幂等恢复）。"
-    },
-    {
-      "id": "LTZZZ-BOARD-EVOLUTION-CANONICAL-20261203",
-      "title": "进化看板/经验看板 canonical 路径与每日审计读取清单（#792 T3）",
-      "state": "in_progress",
-      "next_owner": "claude",
-      "next_action": "board updated_at 已刷新；canonical 文档 docs/2026-12-03-evolution-board-canonical.md 待提交",
-      "evidence": [
-        "docs/2026-12-03-evolution-board-canonical.md",
-        "knowledge/evolution/",
-        "ops/task-continuity/board.json"
-      ],
-      "updated_at": "2026-12-03T02:01:00.000Z",
-      "note": ""
-    },
-    {
-      "id": "DISPATCH-RECEIPT-GATE-WIRING",
-      "title": "回执闸接入每日巡检（silent 超期才红）",
-      "state": "ready",
-      "next_owner": "deploy_seat",
-      "next_action": "执行 DEEP-DISPATCH-RECEIPT-GATE-20261203：deep-superagent-daily 增加回执检查步 + 三态测试 + 日报三数",
-      "evidence": [
-        "scripts/check-dispatch-receipts.mjs 已存在",
-        "dispatch-receipt-check.yml 独立运行、未并入 daily",
-        "本地实跑 12-03 dispatched=13 silent=13 overdue=0"
-      ],
-      "note": "工程问题，按规则派 Deep 执行，不请示 owner；若判红口径需变更裁决权属再转 GPT",
-      "unblock_condition": "DEEP-DISPATCH-RECEIPT-GATE-20261203 回执提交 main 且 daily run 带 ack/silent/overdue 三数",
-      "updated_at": "2026-12-03T06:55:00.000Z"
-    },
-    {
-      "id": "QIANWEN-RESIDUAL-BLOCKERS",
-      "title": "千问剩余阻塞：审计卡拒收、无独立邮箱、BOARD-02x 未入仓、日课未归并",
-      "state": "ready",
-      "next_owner": "deploy_seat",
-      "next_action": "按 ≤2048 重签 QWEN 决策登记审计卡并重跑；固化千问无钥匙上行通道（邮件/队列卡→Deep 代推）；#826 改为「回信未到」监控，不再当活卡；请持有本地看板的席位把 BOARD-021/022/024 落成仓库文件",
-      "evidence": [
-        "docs/2026-12-03-千问阻塞清单.md",
-        "knowledge/results/qwen-dispatch/QWEN-DECISION-REGISTRY-AUDIT-20261201.json",
-        "config/seat-mail-registry.json qianwen=route_only"
-      ],
-      "note": "工程问题，按规则派 Deep/持有看板席位，不上抛 owner。2026-12-04 实读纠正：#826 已于 2026-12-03T07:40:16Z 由 mail-sent 机器人自动关闭（message_id=<179628361229.2566.…@qq.com>），48h 到期前提作废，改记「回信未到」监控；千问 claim_only 二次（12-03 relay 成稿未落盘），完成只认 路径+字节+sha256+回读 四件套。上行通道口径见 docs/2026-12-03-千问阻塞清单.md §6：默认 Deep 代推，自助提交仅 Issues-only 受限 PAT 且签发归 GPT。",
-      "unblock_condition": "审计卡重跑有回执，且 BOARD-02x 有仓库路径",
-      "updated_at": "2026-12-04T02:03:51.000Z"
-    },
-    {
-      "id": "GEMINI-FALLBACK-NODE",
-      "title": "Gemini 兜底通道已接入 /chat 透传（卡在 Worker Key 被 Google 判 Invalid Auth key）",
-      "state": "blocked_credential",
-      "next_owner": "owner",
-      "next_action": "用 ltzyz2181@gmail.com 在 aistudio.google.com/apikey 新建 key（无需注册 Google Cloud、不绑计费），按 docs/2026-12-03-Gemini-PassThrough-落地回执.md §6 runbook 注入 Worker Secret ltzzz-gemini-video-proxy，再跑 deploy-agent-provenance.yml 复验 /chat；key 不进对话/邮件/仓库",
-      "evidence": [
-        "docs/2026-12-03-Gemini-PassThrough-落地回执.md",
-        "knowledge/results/identity/gemini-proxy-47133272668.json",
-        "config/ai-providers.json 已加 gemini 条目（provider=worker 透传）",
-        "docs/2026-12-03-Gemini-PassThrough-落地回执.md §六 runbook",
-        "2026-12-04 Google 安全邮件：Google Cloud signup denied（代注册走错路，已触发风控）"
-      ],
-      "note": "owner 2026-12-03 直令：不要任何限制——不做 task_class 准入、不做内容分级、不设人为限流，Google 侧错误原样透传；Key 只存 Worker Secret，调用方拿不到 Key 原文。实测两条认证写法（Bearer 与 x-goog-api-key）均被 Google 回 400 Invalid Auth key，故 Veo 视频通道此前也从未真正可用。 2026-12-04 补充：出现「Google Cloud signup denied」安全邮件，说明有方试图代注册 GCP 取 key——取 key 不需要 GCP，统一走 AI Studio；key 注入只认 §6 runbook 三种方式，禁止经对话/邮件传递；是否可把 key 交给席位仍属 GPT 待裁 Q3（20261203-gemini-proxy-scope.json）。",
-      "unblock_condition": "真实 /chat 调用返回 200 且 content 非空（回执 status=deployed_health_and_chat_verified）",
-      "updated_at": "2026-12-04T02:45:17.000Z"
-    }
-  ]
+ "schema": "ltzzz.task-continuity.v1",
+ "note": "每个立项任务只允许一个 next_action 与一个 next_owner。看板建立于 2026-11-17，滞留时长从建立时起算，不代表此前已停滞多久。",
+ "updated_at": "2026-12-04T23:02:54Z",
+ "tasks": [
+  {
+   "id": "HIRE-PHASE1-408",
+   "title": "PR #408 Phase 1 六项安全（HIGH 已修，CI 已绿，待合并决定）",
+   "state": "in_review",
+   "next_owner": "gpt",
+   "next_action": "GPT 终审：按已修的 HIGH 与 4 项 MEDIUM 边界决定合并或退回；CI 已绿",
+   "evidence": [
+    "docs/HIRE-PHASE1-REVIEW-20261117-03-DOUBAO.md",
+    "docs/HIRE-PHASE1-REVIEW-20261117-03-QWEN.md",
+    "docs/HIRE-PHASE1-REVIEW-20261117-03-CLAUDE.md",
+    "CI run 44221366036 success @ head cc0ada4（基于 main 10617ffc）"
+   ],
+   "updated_at": "2026-12-03T04:10:19.000Z",
+   "note": "第 8 项 HIGH（资金意图绕过）已修复；MEDIUM 1/3/4/6 为离线设计边界，未修。 2026-12-03：工程合并决定不下放 owner，改由 GPT 席裁决。",
+   "unblock_condition": "GPT 裁决落盘后按裁决合并或回退"
+  },
+  {
+   "id": "WALLET-P1-INCREMENTAL-VERIFY",
+   "title": "Wallet P1-3：appendEvent 增量校验（已验证前缀缓存，读写语义不变）",
+   "state": "in_review",
+   "next_owner": "gpt",
+   "next_action": "按 GPT-WALLET-P1-20261116-01 的合并条件做精确 diff 复核；代码已合并 main，复核结论落地后转 done",
+   "evidence": [
+    "docs/2026-11-16-wallet-P1-实施方案.md §2",
+    "scripts/wallet/core.mjs（resolveVerifyStatePath / loadForAppend）",
+    "scripts/wallet/__tests__/ledger.test.mjs（等价性、前缀被改、截断、伪造缓存 4 例）",
+    "node --test scripts/wallet/__tests__/ = 25 pass 0 fail（远端 P1-1 实现 + 本次 P1-3）"
+   ],
+   "updated_at": "2026-11-18T02:40:00.000Z",
+   "note": "缓存只加速 appendEvent；所有读路径仍全量 verifyLedger。前缀被编辑/账本截断/缓存头伪造均 fail-closed 或回退全量校验；命中缓存内幂等键时强制全量重载，保持 replay/conflict 语义。"
+  },
+  {
+   "id": "WALLET-P1-USDC-BALANCE",
+   "title": "Wallet P1-1：余额双行显示 ETH + Base USDC（已实现，待合并）",
+   "state": "done",
+   "evidence": [
+    "agent-wallet/wallet/tokens.json",
+    "scripts/wallet/rpc.mjs",
+    "scripts/wallet/balance-view.mjs",
+    "scripts/wallet/__tests__/rpc-token.test.mjs",
+    "live_read_2026-11-17: ETH 0.008278278362988452 / USDC 29.293744 @ chain 8453 block 58886036"
+   ],
+   "updated_at": "2026-11-18T02:08:15.099Z",
+   "note": "默认链 Base 8453、合约在 tokens.json 而非代码；原生 ETH 行保留，新增 USDC 行。"
+  },
+  {
+   "id": "WALLET-OPS-LEGACY-JOB",
+   "title": "ltzzz-wallet-ops.yml 静默绿（已改为失败即红 + 逐步回执）",
+   "state": "done",
+   "evidence": [
+    ".github/workflows/ltzzz-wallet-ops.yml",
+    "scripts/wallet-ops-receipt.mjs",
+    "scripts/tests/wallet-ops-receipt.test.mjs",
+    "knowledge/results/patchgate/post271/artifact-manifest.json#wallet_ops_fail_loud_update_20261117"
+   ],
+   "updated_at": "2026-11-18T02:08:15.099Z",
+   "note": "移除每步 || true，改 continue-on-error + outcome 回执；任一必需步骤未成功则 run 变红。release 行已同步重钉。"
+  },
+  {
+   "id": "DISPATCH-MULTI-CARD",
+   "title": "千问/豆包消费者单次 run 只取 1 张卡（已改为上限 3 张循环）",
+   "state": "done",
+   "evidence": [
+    "scripts/run-qwen-dispatch.mjs",
+    "scripts/run-doubao-dispatch.mjs",
+    "scripts/tests/qwen-dispatch.test.mjs",
+    "scripts/tests/doubao-dispatch.test.mjs",
+    ".github/workflows/qwen-dispatch.yml",
+    ".github/workflows/doubao-dispatch.yml"
+   ],
+   "updated_at": "2026-11-18T02:08:15.099Z",
+   "note": "runBatch 默认上限 3（DISPATCH_MAX_CARDS），每卡先落 reservation；reservation 不确定时立即停止，不再买下一张。"
+  },
+  {
+   "id": "ORDER-DELIVER-FN",
+   "title": "order-deliver 云函数 + 订单交付物区块",
+   "state": "waiting_owner",
+   "next_owner": "owner",
+   "next_action": "给出管理员 openid 后即可开发接入",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "Owner 提供 admin openid 白名单值"
+  },
+  {
+   "id": "REFUND-DEFENSE-F1F7",
+   "title": "F1–F7 退款展示防御 / 幂等",
+   "state": "blocked_decision",
+   "next_owner": "gpt",
+   "next_action": "裁决退款语义是否允许自动实现到 PR 级别，还是保持人工终判",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "GPT 裁决 + 一次 review"
+  },
+  {
+   "id": "MEMORY-ARCHIVE-CANONICAL",
+   "title": "9 个 archive 缺 canonical_target",
+   "state": "blocked_decision",
+   "next_owner": "gpt",
+   "next_action": "先定 archive→canonical 映射规则，再批量补数据",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "映射规则确定"
+  },
+  {
+   "id": "WECHAT-REFUND-CALLBACK",
+   "title": "微信真实退款回调",
+   "state": "waiting_external",
+   "next_owner": "deploy_seat",
+   "next_action": "等官方回调与证书到位后接入并做一次真实回执",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "官方回调地址 + 证书 + 真实测试环境"
+  },
+  {
+   "id": "WECHAT-SERVICE-TAGS",
+   "title": "服务号开放标签 + 真机扫码",
+   "state": "waiting_owner",
+   "next_owner": "owner",
+   "next_action": "代码与签名准备可继续，真机扫码必须 Owner 完成",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "Owner 真机扫码"
+  },
+  {
+   "id": "WORKBUDDY-1-0-2",
+   "title": "WorkBuddy v1.0.2 提审",
+   "state": "waiting_external",
+   "next_owner": "deploy_seat",
+   "next_action": "等平台审核回执，拿到后回填版本与制品 SHA",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "平台提审回执"
+  },
+  {
+   "id": "QWEN-FOUR-RULINGS-ORIGINAL",
+   "title": "QWEN-FOUR-RULINGS 原件",
+   "state": "waiting_external",
+   "next_owner": "deploy_seat",
+   "next_action": "先找原件与哈希；确实缺失才建重建存档并标注非原件",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "原件或哈希出现"
+  },
+  {
+   "id": "WEP3-SIGNER",
+   "title": "WEP3 signer 真实签名",
+   "state": "waiting_owner",
+   "next_owner": "owner",
+   "next_action": "私钥不在环境内，保持人工签名",
+   "evidence": [],
+   "updated_at": "2026-11-17T11:00:00Z",
+   "unblock_condition": "Owner 或 5 签 Safe 人工执行"
+  },
+  {
+   "id": "GMAIL-PHASE1-IMAP-EVIDENCE",
+   "title": "Gmail 摄入 Phase 1 真实 IMAP 登录回执",
+   "state": "done",
+   "evidence": [
+    "run 44223647149（workflow_dispatch, mode=read-only-intake）conclusion=success",
+    "凭证检查 status=ready / values_printed=false / password_value_emitted=false / source=environment",
+    "latest.json：gmail_fullbox status=ok count=1095 full_box_total=4774 unseen=3951 window_truncated=false provider=gmail_imap",
+    "结果提交 commit b07cdaabb4a05badd4e8467609305e68ca6bc87f"
+   ],
+   "updated_at": "2026-11-18T02:32:11.000Z",
+   "note": "真实 IMAP 登录、窗口枚举与脱敏结果落库均已发生；bodies_persisted=false，未落正文。"
+  },
+  {
+   "id": "GMAIL-DAILY-READONLY-SCHEDULE",
+   "title": "Gmail 每日只读摄入定时启用（contract 不放 secret、intake 写回受限）",
+   "state": "in_review",
+   "next_owner": "deploy_seat",
+   "next_action": "回读 00:23 UTC 自然 schedule 触发的那次 run（是否仍 partial）；确认后转 done，失败则按 R1–R6 回退",
+   "evidence": [
+    ".github/workflows/mail-intake-phase2.yml（contract 只读无 secret；intake 仅在 schedule 或手动 read-only-intake 触发）",
+    "scripts/tests/mail-workflow-policy.test.mjs（14 项策略断言，含 YAML 真实解析）",
+    "docs/2026-11-18-gmail-intake-定时启用-最小证据与回退.md（含 R1–R6 回退）",
+    "真实 run 44223647149 success：read_only=true / bodies_persisted=false / contains_mail_body=false / external_model_safe=true",
+    "计数 unified=1133 open=200 duplicates=137 conflicts=0；artifact mail-intake-44223647149-1 209864 bytes",
+    "结果提交 commit b07cdaabb4a05badd4e8467609305e68ca6bc87f"
+   ],
+   "updated_at": "2026-11-18T02:32:11.000Z",
+   "note": "已真实跑通一次手动 dispatch；status=partial 的原因是 Agent Mail 通道缺 agently-cli，不是 Gmail。cron 自然触发尚未回读，故保持 in_review。"
+  },
+  {
+   "id": "GMAIL-AGENT-MAIL-CI-CHANNEL",
+   "title": "Agent Mail 通道在 CI 缺失（agently-cli ENOENT）导致每日摄入只能 partial",
+   "state": "blocked_decision",
+   "next_owner": "gpt",
+   "next_action": "GPT 裁决：CI 装 agently-cli 并配独立凭据，还是确认 agent_mail 只由云主机席位读",
+   "evidence": [
+    "run 44223647149 日志：tracker status=unknown，note=收件箱读取失败：spawnSync agently-cli ENOENT；agent_mail=missing，run_code=1",
+    "latest.json status=partial（gmail=ok, agent_mail=missing）",
+    "scripts/run-mail-intake.mjs 第 445 行调用 node scripts/collect-mail-backlog.mjs，CI 内无 agently-cli 与 Agent Mail 凭据"
+   ],
+   "updated_at": "2026-12-03T04:10:19.000Z",
+   "unblock_condition": "GPT 裁决落盘",
+   "note": " 2026-12-03：工具链选择属工程裁决，改指 GPT，不上抛 owner。"
+  },
+  {
+   "id": "TASK-CONTINUITY-BOARD",
+   "title": "立项连续性看板（本文件 + 超期告警）",
+   "state": "done",
+   "evidence": [
+    "scripts/task-continuity.mjs",
+    "scripts/tests/task-continuity.test.mjs",
+    "ops/task-continuity/board.json",
+    ".github/workflows/task-continuity.yml",
+    ".github/workflows/wallet-p0-checks.yml",
+    "commit d52b67205d0b94eba5e77412b7b3f80163f46ca6"
+   ],
+   "updated_at": "2026-11-18T01:55:51.795Z"
+  },
+  {
+   "id": "TASK-HANDOFF-CONTRACT",
+   "title": "席位交接契约：结束前必须写 next_action/next_owner",
+   "state": "ready",
+   "next_owner": "deploy_seat",
+   "next_action": "把 next_action/next_owner/unblock_condition 写进派单卡模板与各工作流收尾步骤，让回执写完就等于状态已推进",
+   "evidence": [
+    "docs/2026-11-17-立项连续性与停滞根因.md",
+    "ops/task-continuity/board.json"
+   ],
+   "updated_at": "2026-11-18T01:55:51.795Z"
+  },
+  {
+   "id": "WALLET-THREE-GPT-RULING",
+   "title": "钱包三项（USDC 双行 / wallet-ops 失败即红 / 队列多卡上限 3）交 GPT 裁决",
+   "state": "in_review",
+   "next_owner": "gpt",
+   "next_action": "裁决 A-1..A-5：是否接受为已部署且充分，是否补负向演练与第二 RPC 源",
+   "evidence": [
+    "commit 10617ffc12dac2450544401f77621a65fa959565（16 文件）",
+    "ops/deploy-receipts/DR-20261117-wallet-p1-usdc-ops-failloud-dispatch.json",
+    "fixtures/relay-seat/ruling-wallet-deepseek-20261117.txt",
+    "CI 44221316763 / 44221316724 / 44221643053 / 44221339282",
+    "knowledge/results/relay-seat/calls/20261118T023640Z-gpt-gpt-6.1-sol-42737a0b.json"
+   ],
+   "updated_at": "2026-11-18T02:50:00.000Z",
+   "note": "无真实资金、无签名、无五签 Safe；balance-view 只读。 中转 advice_only 已回（14 项），不可当裁决：A-1 CONDITIONAL / A-2 NEEDS_REVISION / B-3 NEEDS_REVISION / C-2 REQUIRES_OWNER_VALUE。"
+  },
+  {
+   "id": "DEEPSEEK-LAYERED-INTEGRATION",
+   "title": "DeepSeek 分层接入：主线 Pro 不动，Flash 限只读工具与 worker 路由候选",
+   "state": "in_review",
+   "next_owner": "gpt",
+   "next_action": "裁决 B-1..B-6 / C-1..C-3：分层口径、thinking 默认值、DeepSeek 是否计入每日预算",
+   "evidence": [
+    "commit d2acd508518b2eb6b13f7947a45d68b8c1d03f50",
+    "docs/2026-11-17-DeepSeek分层接入与影子路由测试.md",
+    "knowledge/results/deepseek-shadow/shadow-20261118T022740Z.json（pro 8/25, flash 25/25）",
+    "knowledge/results/deepseek-shadow/shadow-20261118T022922Z.json（thinking=enabled 空输出）",
+    "config/ai-providers.json providers.deepseek.tiers",
+    "knowledge/results/relay-seat/calls/20261118T023640Z-gpt-gpt-6.1-sol-42737a0b.json"
+   ],
+   "updated_at": "2026-11-18T02:50:00.000Z",
+   "note": "未改 default_model、未接生产路由链路、无定时调用；10 次调用约 4.8 万 tokens，未对账。 中转 advice_only 已回（14 项），不可当裁决：A-1 CONDITIONAL / A-2 NEEDS_REVISION / B-3 NEEDS_REVISION / C-2 REQUIRES_OWNER_VALUE。"
+  },
+  {
+   "id": "DEEPSEEK-ROUTING-SPLIT",
+   "title": "把 planner 与 worker 拆成两次调用并用 3 张卡复测（影子，不改生产）",
+   "state": "in_review",
+   "next_owner": "gpt",
+   "next_action": "复核三卡复测：pro 仅在三席位卡自限、单席位卡与 flash 均全过；决定是否拆生产卡",
+   "evidence": [
+    "docs/2026-11-17-DeepSeek分层接入与影子路由测试.md §5 F1/F3/F4",
+    "scripts/deepseek-shadow-routing.mjs（--prompt-mode worker）",
+    "knowledge/results/deepseek-shadow/shadow-retest-daily1-worker.json",
+    "knowledge/results/deepseek-shadow/shadow-retest-daily2-worker.json",
+    "knowledge/results/deepseek-shadow/shadow-retest-groupb-worker.json"
+   ],
+   "updated_at": "2026-11-18T03:15:00.000Z",
+   "note": "影子层面已拆分并复测；生产卡尚未拆。"
+  },
+  {
+   "id": "WALLET-OPS-NEGATIVE-DRILL",
+   "title": "wallet-ops 失败即红的隔离负向演练（A-2）",
+   "state": "done",
+   "evidence": [
+    "scripts/tests/wallet-ops-drill.test.mjs",
+    ".github/workflows/ltzzz-wallet-ops.yml（回执缺失 fail-closed）",
+    "docs/2026-11-18-DeepSeek三卡复测与防护.md §2"
+   ],
+   "updated_at": "2026-11-18T03:15:00.000Z",
+   "note": "隔离负测 6 项全过；回执缺失 fail-closed 门需改支付发布件，已回退并登记为 WALLET-OPS-RECEIPT-GUARD。"
+  },
+  {
+   "id": "DEEPSEEK-CALLSITE-AUDIT",
+   "title": "call-deepseek 调用点 thinking 显式化审计（C-1）",
+   "state": "done",
+   "evidence": [
+    "scripts/deepseek-callsite-audit.mjs",
+    "scripts/tests/deepseek-callsite-audit.test.mjs",
+    "docs/2026-11-18-DeepSeek三卡复测与防护.md §3"
+   ],
+   "updated_at": "2026-11-18T03:15:00.000Z",
+   "note": "8 个调用点全部显式 thinking，implicit=0；未改 call-deepseek 默认值（属需裁决改动）。"
+  },
+  {
+   "id": "DEEPSEEK-CARD-SPLIT-ROLLOUT",
+   "title": "Deep 卡契约拆分：消费入口 fail-closed",
+   "state": "in_review",
+   "next_owner": "claude",
+   "next_action": "等 BACKLOG-1 实际跑过新门后转 done；后续新卡一律先跑 check-card-contract --strict",
+   "evidence": [
+    "scripts/check-card-contract.mjs 新增 coordinator_reviewer 判定（3 条新测试，8 pass）",
+    "scripts/run-deep-superagent-queue.mjs 导出 assertCardContract，消费前校验，混卡直接 card_contract_split_required",
+    "node --test scripts/tests/deep-superagent-queue.test.mjs → 26 pass（含混卡拒绝与单角色放行两条）"
+   ],
+   "updated_at": "2026-11-18T06:52:00.000Z",
+   "note": "只拦新卡，历史 84 张里的 6 张 mixed 不追溯。"
+  },
+  {
+   "id": "WALLET-OPS-RECEIPT-GUARD",
+   "title": "wallet-ops 回执缺失 fail-closed 门（需发布件复审）",
+   "state": "blocked_decision",
+   "next_owner": "gpt",
+   "next_action": "复审是否允许修改 ltzzz-wallet-ops.yml 并重钉 small_payment_release",
+   "evidence": [
+    "CI run 44225933765（manifest_source_bytes_changed）",
+    ".github/workflows/ltzzz-wallet-ops.yml（已回退原字节）",
+    "docs/2026-11-18-DeepSeek三卡复测与防护.md §2"
+   ],
+   "updated_at": "2026-11-18T03:25:00.000Z",
+   "unblock_condition": "GPT 明确批准修改支付发布件并重钉 manifest，或明确判定该缺口可接受",
+   "note": "未重钉 manifest：那会绕过发布件复审。"
+  },
+  {
+   "id": "DAILY-AGENT-TASKS-RECONCILE",
+   "title": "Daily Agent Tasks step 10 reconcile 退出 1（四席状态未核验）",
+   "state": "ready",
+   "next_owner": "claude",
+   "next_action": "把 deepseek rejected_draft_review / doubao submitted_pending_review / grok submitted_pending_review 三席记录跑到已核验，qianwen failed_no_repurchase 按原 Task ID 归并；不得放宽 daily-task-board.mjs 的失败条件",
+   "evidence": [
+    "run 44229919131 failure @ 73af088e（2026-11-18T03:22:05Z），step 10 exit 1",
+    "scripts/daily-task-board.mjs:41 对未核验 board 与 unverified independent_review 置 exitCode=1"
+   ],
+   "updated_at": "2026-11-18T06:40:00.000Z",
+   "note": "这是 fail-closed 正常报警，不是脚本 bug；要修的是席位记录，不是检查条件。"
+  },
+  {
+   "id": "FUNDED-ORDERS-SIGNER-BLOCK",
+   "title": "Autonomous funded orders 三次失败（blocked_missing_signer）",
+   "state": "waiting_external",
+   "next_owner": "deploy_seat",
+   "next_action": "确认 signer 能力是否已在任一已授权环境实测可用；可用则以一次真实签名回执解锁，不可用则保持阻断并记录缺口",
+   "evidence": [
+    "run 44175140782 failure，reason=blocked_missing_signer",
+    "三次同因失败，无资金动作发生（paid=false, tx_hash=null）"
+   ],
+   "updated_at": "2026-11-18T06:40:00.000Z",
+   "unblock_condition": "signer 能力实测通过并产出一次真实签名回执；未证明前保持 blocked",
+   "note": "安全阻断生效中，不是流水线故障。"
+  },
+  {
+   "id": "PR287-BASE-MISMATCH",
+   "title": "PR #287 已关闭：旧 diff 不复用",
+   "state": "done",
+   "next_owner": "gpt",
+   "next_action": "裁决 PR #287 是从当前 main 重开一条分支，还是关闭并保留补丁；不得直接把旧 base 合入 main",
+   "evidence": [
+    "PR #287 closed 2026-11-18T06:24:04Z，附关闭说明",
+    "main 现 workflow 已重写，含 [wep3-maintenance] 通道与另一套测试清单"
+   ],
+   "updated_at": "2026-11-18T07:12:00.000Z",
+   "unblock_condition": "GPT 给出「重开」或「关闭」其中一条，并指定承载分支"
+  },
+  {
+   "id": "DEEP-QUEUE-20261118-DAILY1",
+   "title": "Deep 队列 DAILY-1 空转：已定位并停用 route 用法",
+   "state": "done",
+   "next_owner": "claude",
+   "next_action": "裁决 Deep 是否继续承担 route 定责；未裁决前只发「归并去重」卡，route 与 owner 由看板落定",
+   "evidence": [
+    "run 44193726857 job 50940484 blocked，0 route（双角色卡 + 豆包 504）",
+    "run 44250221231 BACKLOG-2 success，7 route 但 5 条上抛 owner",
+    "卡契约门与 assertCardContract 已上线"
+   ],
+   "updated_at": "2026-11-18T07:12:00.000Z",
+   "note": "队列本身可用；不再作为分流裁决入口。"
+  },
+  {
+   "id": "DEEP-ROUTE-SCOPE",
+   "title": "Deep 职责范围：只做归并，实际改为脚本执行",
+   "state": "done",
+   "next_owner": "gpt",
+   "next_action": "裁决 Deep 卡的职责范围：A 只做 task_id 级归并去重；B 继续给 route 但只允许 evidence/close 两类",
+   "evidence": [
+    "决定 A：Deep 不再定 route",
+    "BACKLOG-2 实测 7 条 route 中 5 条上抛 owner，判为不可用",
+    "归并改由 scripts/merge-oversight-backlog.mjs 确定性执行（0 模型调用）"
+   ],
+   "updated_at": "2026-11-18T07:12:00.000Z",
+   "unblock_condition": "GPT 在 A/B 中选一条，并写明 Deep 输出允许出现的 route 子集",
+   "note": "route 与 owner 由看板决定；模型只做只读复核，不做分派。"
+  },
+  {
+   "id": "OVERSIGHT-MERGE-DETERMINISTIC",
+   "title": "Oversight 积压确定性归并（按原 Task ID，无模型调用）",
+   "state": "done",
+   "evidence": [
+    "scripts/merge-oversight-backlog.mjs + 5 项测试",
+    "哨兵 run 44251041961 @63277a60 快照：196 warning、196 unique、0 重复、0 席位冲突",
+    "knowledge/results/dispatch/oversight/merged-20261118.json",
+    "ops/task-continuity/oversight-merged-20261118.md"
+   ],
+   "updated_at": "2026-11-18T07:12:00.000Z",
+   "note": "188/196 不是重复案例，是不同原任务；归并不产生合并，真正欠的是逐项复核。"
+  },
+  {
+   "id": "CONTROL-SNAPSHOT-STALE",
+   "title": "控制快照落后于 main（非同 SHA 验收）",
+   "state": "done",
+   "evidence": [
+    "派单哨兵 run 44251041961 success @63277a6035276cd86d55b369d036274527bf5963",
+    "latest.json at 2026-11-18T06:24:16Z，source_commit=63277a60"
+   ],
+   "updated_at": "2026-11-18T07:12:00.000Z"
+  },
+  {
+   "id": "WEP3-PREDEPLOY-GUARD",
+   "title": "WEP3 生产上传前置门：从当前 main 重做",
+   "state": "ready",
+   "next_owner": "claude",
+   "next_action": "基于当前 main 的 deploy-wep3.yml 重做两道门（仅 workflow_dispatch + 已复核 SHA 精确匹配；上传前只读 atomic/health 校验），并保留 maintenance 通道",
+   "evidence": [
+    "原 PR #287 的两道门意图",
+    "main 当前 deploy 条件为 event_name != push 或 maintenance 消息例外"
+   ],
+   "updated_at": "2026-11-18T07:12:00.000Z"
+  },
+  {
+   "id": "DAILY-2026-11-18-CODEX",
+   "title": "DAILY-2026-11-18-codex：run-cycle 无审计仍放行",
+   "state": "done",
+   "evidence": [
+    "PR #437 已合并 7c76474b6eddd4b5ec0bd1bd421d4ad26eca43de",
+    "新增 cycle-outcome.mjs + 10 项反例测试；既有 agi-econ 54 项通过",
+    "push run 44443549816 success（cycle 步骤在 push 事件按设计跳过）",
+    "ops/dispatch/接单回执-DAILY-2026-11-18-codex.md",
+    "knowledge/results/external/2026-11-18-codex.md"
+   ],
+   "updated_at": "2026-11-18T19:10:00.000Z",
+   "note": "下次 03:40Z 定时运行才真正走新判定；push 事件不跑 cycle，避免重复计费。"
+  },
+  {
+   "id": "AGI-ECON-CI-TEST-WIRING",
+   "title": "cycle-outcome 反例测试接入 CI 测试清单",
+   "state": "done",
+   "evidence": [
+    "run 44443753175 Tests 步骤实跑 8 个套件：64 tests / 64 pass / 0 fail",
+    "日志确认命令含 scripts/tests/agi-econ-cycle-outcome.test.mjs",
+    "工作流路径过滤已覆盖 scripts/tests/agi-econ*.mjs"
+   ],
+   "updated_at": "2026-11-18T19:22:00.000Z"
+  },
+  {
+   "id": "TASK-HUB-AUTOCLAIM",
+   "title": "GPT 派单能否自动接单：缺定时 claim 执行器",
+   "state": "done",
+   "next_owner": "gpt",
+   "next_action": "已部署每日自动循环；下一步等 GPT 复核边界并决定是否扩大执行器白名单",
+   "evidence": [
+    "scripts/autoloop.mjs + .github/workflows/daily-autoloop.yml：cron 01:10Z / 13:10Z，含 reap/claim/执行/开PR/合并",
+    "run 44450688124：领取 #448 → PR #449 merged_on_verify_no_checks → 回执落 main → 邮件读 ok / 发 sent",
+    "run 44450088196：PR #446 自动合并（执行器 verify 通过、分支无检查）",
+    "标签契约：autoloop:exec:<id> 必须在 ops/autoloop/executors.json 登记；Issue 正文永不执行",
+    "human_only 否定句误拦已修，带反例测试；12→14 项测试全过",
+    "自动合并限 docs/ ops/ knowledge/results/ scripts/tests/；资金、退款、签名、五签、生产部署、Secrets 一律人工"
+   ],
+   "updated_at": "2026-11-19T03:40:00Z"
+  },
+  {
+   "id": "RESERVED-FIVE-FAMILIES",
+   "title": "五类保留事项边界（资金/退款终态/签名/私钥与根密钥/钱包含五签 Safe）",
+   "state": "in_review",
+   "next_owner": "gpt",
+   "next_action": "只登记状态；五类裁决与执行只属于 GPT 决策席，本看板与桌面席位不执行",
+   "evidence": [
+    "config/owner-authority-20261120.json",
+    "docs/OWNER-AUTHORITY-CURRENT.md",
+    "AGENTS.md"
+   ],
+   "updated_at": "2026-12-03T02:01:00.000Z",
+   "note": "只读边界条目，不产生待办。"
+  },
+  {
+   "id": "LTZZZ-GPT-SCHEDULE-RESILIENCE-20261202",
+   "title": "调度韧性与每日邮件硬交付闭环",
+   "state": "in_progress",
+   "next_owner": "claude",
+   "next_action": "按 #789 验收：连续 3 次自然 cron + 1 次故障注入 + 每封邮件 Sent/收件箱回读；当前仅代码侧推进",
+   "evidence": [
+    "GitHub issue #789",
+    "PR #790（stub 合并）",
+    "GitHub issue #792 T1"
+   ],
+   "updated_at": "2026-12-03T02:01:00.000Z",
+   "note": "3 次自然 cron 尚未累计，不得写成已完成。"
+  },
+  {
+   "id": "LTZZZ-DAILY-EMAIL-RESILIENCE-20261203",
+   "title": "日报发信去重/回执/回读/备用路径（#792 T1）",
+   "state": "in_progress",
+   "next_owner": "claude",
+   "next_action": "合并后等待自然 cron 产生 scheduled_for/run_id/回读证据；未累计前 deploy=not_deployed",
+   "evidence": [
+    "GitHub issue #792",
+    "scripts/daily-email-send.mjs",
+    "scripts/lib/daily-email.mjs",
+    "scripts/imap-readback.py",
+    "scripts/tests/daily-email-send.test.mjs"
+   ],
+   "updated_at": "2026-12-03T02:01:00.000Z",
+   "note": "本地 13/13 与 verify 181/181 通过；真实 SMTP/IMAP 未在本机验证。"
+  },
+  {
+   "id": "LTZZZ-SEAT-DAILY-20261203-DESKTOP-CLAUDE",
+   "title": "2026-12-03 桌面 Claude 每日开工与队列回执",
+   "state": "in_progress",
+   "next_owner": "claude",
+   "next_action": "按 #785 回执：poll 原始输出、认领卡号、执行卡证据",
+   "evidence": [
+    "GitHub issue #785"
+   ],
+   "updated_at": "2026-12-03T02:01:00.000Z",
+   "note": ""
+  },
+  {
+   "id": "LTZZZ-SEAT-DAILY-20261202-DESKTOP-CLAUDE",
+   "title": "2026-12-02 桌面 Claude 每日开工与队列回执",
+   "state": "done",
+   "next_owner": null,
+   "next_action": "无；已交付",
+   "evidence": [
+    "GitHub issue #760",
+    "hub:delivered"
+   ],
+   "updated_at": "2026-12-02T01:24:03.000Z",
+   "note": "历史日卡。"
+  },
+  {
+   "id": "LTZZZ-CLI-ANYTHING-REVISION-20261203",
+   "title": "CLI-Anything 文档/调用入口/dry-run 修订（#792 T2，不部署）",
+   "state": "in_progress",
+   "next_owner": "claude",
+   "next_action": "GPT 已明确暂不部署；只修文档与入口，dry-run 证据可复现后再复核",
+   "evidence": [
+    "GitHub issue #792 T2",
+    "ops/deep-superagent/tasks/DEEP-CLI-ANYTHING-20261202-01.json"
+   ],
+   "updated_at": "2026-12-03T02:01:00.000Z",
+   "note": "不得绕过暂不部署的否决。"
+  },
+  {
+   "id": "LTZZZ-ANS-P1-01-FIX-20261201-R2",
+   "title": "ANS P1-01 四类 sync_reason 分桶回归核实",
+   "state": "in_review",
+   "next_owner": "claude",
+   "next_action": "已有回归，R2 只需登记证据并请 Deep 关闭原单",
+   "evidence": [
+    "commit 753c87386833",
+    "commit 35b84ff894e9",
+    "scripts/tests/ans-final-review-revalidation.test.mjs",
+    "scripts/tests/ans-final-review-recovery.injection.mjs",
+    "scripts/lib/daily-task-board.mjs"
+   ],
+   "updated_at": "2026-12-03T02:01:00.000Z",
+   "note": "22/22 ANS 测试通过；注入 verdict=pass（A/B 可区分、不自动重提、C 幂等恢复）。"
+  },
+  {
+   "id": "LTZZZ-BOARD-EVOLUTION-CANONICAL-20261203",
+   "title": "进化看板/经验看板 canonical 路径与每日审计读取清单（#792 T3）",
+   "state": "in_progress",
+   "next_owner": "claude",
+   "next_action": "board updated_at 已刷新；canonical 文档 docs/2026-12-03-evolution-board-canonical.md 待提交",
+   "evidence": [
+    "docs/2026-12-03-evolution-board-canonical.md",
+    "knowledge/evolution/",
+    "ops/task-continuity/board.json"
+   ],
+   "updated_at": "2026-12-03T02:01:00.000Z",
+   "note": ""
+  },
+  {
+   "id": "DISPATCH-RECEIPT-GATE-WIRING",
+   "title": "回执闸接入每日巡检（silent 超期才红）",
+   "state": "ready",
+   "next_owner": "deploy_seat",
+   "next_action": "执行 DEEP-DISPATCH-RECEIPT-GATE-20261203：deep-superagent-daily 增加回执检查步 + 三态测试 + 日报三数",
+   "evidence": [
+    "scripts/check-dispatch-receipts.mjs 已存在",
+    "dispatch-receipt-check.yml 独立运行、未并入 daily",
+    "本地实跑 12-03 dispatched=13 silent=13 overdue=0"
+   ],
+   "note": "工程问题，按规则派 Deep 执行，不请示 owner；若判红口径需变更裁决权属再转 GPT",
+   "unblock_condition": "DEEP-DISPATCH-RECEIPT-GATE-20261203 回执提交 main 且 daily run 带 ack/silent/overdue 三数",
+   "updated_at": "2026-12-03T06:55:00.000Z"
+  },
+  {
+   "id": "QIANWEN-RESIDUAL-BLOCKERS",
+   "title": "千问剩余阻塞：审计卡拒收、无独立邮箱、BOARD-02x 未入仓、日课未归并",
+   "state": "ready",
+   "next_owner": "deploy_seat",
+   "next_action": "按 ≤2048 重签 QWEN 决策登记审计卡并重跑；固化千问无钥匙上行通道（邮件/队列卡→Deep 代推）；#826 改为「回信未到」监控，不再当活卡；请持有本地看板的席位把 BOARD-021/022/024 落成仓库文件",
+   "evidence": [
+    "docs/2026-12-03-千问阻塞清单.md",
+    "knowledge/results/qwen-dispatch/QWEN-DECISION-REGISTRY-AUDIT-20261201.json",
+    "config/seat-mail-registry.json qianwen=route_only"
+   ],
+   "note": "工程问题，按规则派 Deep/持有看板席位，不上抛 owner。2026-12-04 实读纠正：#826 已于 2026-12-03T07:40:16Z 由 mail-sent 机器人自动关闭（message_id=<179628361229.2566.…@qq.com>），48h 到期前提作废，改记「回信未到」监控；千问 claim_only 二次（12-03 relay 成稿未落盘），完成只认 路径+字节+sha256+回读 四件套。上行通道口径见 docs/2026-12-03-千问阻塞清单.md §6：默认 Deep 代推，自助提交仅 Issues-only 受限 PAT 且签发归 GPT。",
+   "unblock_condition": "审计卡重跑有回执，且 BOARD-02x 有仓库路径",
+   "updated_at": "2026-12-04T02:03:51.000Z"
+  },
+  {
+   "id": "GEMINI-FALLBACK-NODE",
+   "title": "Gemini 兜底通道已接入 /chat 透传（卡在 Worker Key 被 Google 判 Invalid Auth key）",
+   "state": "blocked_credential",
+   "next_owner": "owner",
+   "next_action": "用 ltzyz2181@gmail.com 在 aistudio.google.com/apikey 新建 key（无需注册 Google Cloud、不绑计费），按 docs/2026-12-03-Gemini-PassThrough-落地回执.md §6 runbook 注入 Worker Secret ltzzz-gemini-video-proxy，再跑 deploy-agent-provenance.yml 复验 /chat；key 不进对话/邮件/仓库",
+   "evidence": [
+    "docs/2026-12-03-Gemini-PassThrough-落地回执.md",
+    "knowledge/results/identity/gemini-proxy-47133272668.json",
+    "config/ai-providers.json 已加 gemini 条目（provider=worker 透传）",
+    "docs/2026-12-03-Gemini-PassThrough-落地回执.md §六 runbook",
+    "2026-12-04 Google 安全邮件：Google Cloud signup denied（代注册走错路，已触发风控）"
+   ],
+   "note": "owner 2026-12-03 直令：不要任何限制——不做 task_class 准入、不做内容分级、不设人为限流，Google 侧错误原样透传；Key 只存 Worker Secret，调用方拿不到 Key 原文。实测两条认证写法（Bearer 与 x-goog-api-key）均被 Google 回 400 Invalid Auth key，故 Veo 视频通道此前也从未真正可用。 2026-12-04 补充：出现「Google Cloud signup denied」安全邮件，说明有方试图代注册 GCP 取 key——取 key 不需要 GCP，统一走 AI Studio；key 注入只认 §6 runbook 三种方式，禁止经对话/邮件传递；是否可把 key 交给席位仍属 GPT 待裁 Q3（20261203-gemini-proxy-scope.json）。",
+   "unblock_condition": "真实 /chat 调用返回 200 且 content 非空（回执 status=deployed_health_and_chat_verified）",
+   "updated_at": "2026-12-04T02:45:17.000Z"
+  },
+  {
+   "id": "WEP3-RECONCILE-PUSH-RETRY",
+   "title": "WEP3 每日对账被并发推送挤掉报告（工作流补丁待 owner 提交）",
+   "state": "waiting_owner",
+   "next_owner": "owner",
+   "next_action": "用带 workflow scope 的凭据或网页编辑器，把 docs/2026-12-05-覆盖率闸与WEP3推送重试修复.md 中的 git pull --rebase 重试段写进 .github/workflows/wep3-daily-reconcile.yml",
+   "evidence": [
+    "run 47438851983 日志 fetch first",
+    "12-04 results/wep3-reconcile-2026-12-04.json 缺失",
+    "docs/2026-12-05-覆盖率闸与WEP3推送重试修复.md"
+   ],
+   "note": "本席 OAuth App token 无 workflow scope，改 .github/workflows 会被 GitHub 拒绝（remote rejected workflow scope）。12-04 报告不补造。",
+   "unblock_condition": "工作流 push 步骤带 rebase 重试并成功产出一份 results/wep3-reconcile-<date>.json",
+   "updated_at": "2026-12-04T23:02:54Z"
+  },
+  {
+   "id": "DISPATCH-COVERAGE-DEADLINE-REF",
+   "title": "派单覆盖率闸 deadline 参照时点已修为派单时刻",
+   "state": "done",
+   "next_owner": "deep",
+   "next_action": "观察 12-06 自然 schedule 端到端确认",
+   "evidence": [
+    "commit fa579e45b",
+    "scripts/tests/dispatch-coverage.test.mjs 20/20",
+    "check-dispatch-coverage 2026-12-03/2026-12-04 exit 0"
+   ],
+   "note": "修复前 R6 用回看时刻 now 比 deadline，任一历史派单在 deadline 过后必红；现以 dispatch.dispatched_at_utc 为准，缺该字段回退 now。",
+   "updated_at": "2026-12-04T23:02:54Z"
+  }
+ ]
 }
