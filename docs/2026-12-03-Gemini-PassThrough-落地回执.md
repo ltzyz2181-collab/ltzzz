@@ -24,3 +24,19 @@ wrangler secret put GEMINI_API_KEY -c wrangler.gemini-video.toml
 ## 口径边界
 - 本次只验证到「Worker 路由已上线、Key 被 Google 拒绝」；**没有**任何一次成功的模型调用，`model_calls=0`。
 - 未做的：没有把 Key 写进仓库、没有降级成脱敏/白名单、没有给任何席位发 Key 原文。
+
+## 六、Key 注入 runbook（2026-12-04 补，全文不含任何 key 文本）
+
+**取 key 的唯一正确入口**：`https://aistudio.google.com/apikey` → Create API key（用默认 Gemini 项目即可）。
+**不需要**注册/开通 Google Cloud，也不需要绑计费。任何"代为注册 GCP 拿 key"的动作都是走错路，且会触发 Google 风控（2026-12-04 已发生一次「Google Cloud signup denied」安全邮件）。
+
+**注入（三选一，优先级从高到低）**
+1. Owner 本机执行，key 不进任何 AI 上下文：
+   `wrangler secret put GEMINI_API_KEY -c wrangler.gemini-video.toml --name ltzzz-gemini-video-proxy`
+   写入前先 `wrangler secret list --name ltzzz-gemini-video-proxy` 核对 worker 真名，避免拼错静默建空壳。
+2. Owner 在 Cloudflare 控制台手工添加 Secret（同名 worker），零命令风险。
+3. 必须交席位代配时：只走一次性密钥通道，禁止邮件正文 / Issue / 对话 / 仓库文件；席位只许执行 `secret put`，不得落盘、不得回显、不得转存；事后记录指纹（key sha256 前 8 位）与轮换时间。
+
+**注入后复验**：`curl https://ltzzz-gemini-video-proxy.ltzyz2181.workers.dev/health` 看 `gemini_key_configured=true`，再跑 `deploy-agent-provenance.yml` 验 `/chat`；仍 Invalid Auth 说明 key 类型不符（要 AI Studio key，不是 OAuth client / 服务账号 key）。
+
+**授权边界**：key 能否直接交给某席位，属 `20261203-gemini-proxy-scope.json` 的 Q3，归 GPT 决策席；本 runbook 只固化"怎么安全写入"，不构成授权。

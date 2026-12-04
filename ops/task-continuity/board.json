@@ -1,7 +1,7 @@
 {
   "schema": "ltzzz.task-continuity.v1",
   "note": "每个立项任务只允许一个 next_action 与一个 next_owner。看板建立于 2026-11-17，滞留时长从建立时起算，不代表此前已停滞多久。",
-  "updated_at": "2026-12-04T02:03:51.000Z",
+  "updated_at": "2026-12-04T02:45:17.000Z",
   "tasks": [
     {
       "id": "HIRE-PHASE1-408",
@@ -621,15 +621,17 @@
       "title": "Gemini 兜底通道已接入 /chat 透传（卡在 Worker Key 被 Google 判 Invalid Auth key）",
       "state": "blocked_credential",
       "next_owner": "owner",
-      "next_action": "用 ltzyz2181@gmail.com 的 AI Studio 重新签发/核对 key，替换 Cloudflare Worker Secret GEMINI_API_KEY；替换后跑 deploy-agent-provenance.yml 自动复验 /chat",
+      "next_action": "用 ltzyz2181@gmail.com 在 aistudio.google.com/apikey 新建 key（无需注册 Google Cloud、不绑计费），按 docs/2026-12-03-Gemini-PassThrough-落地回执.md §6 runbook 注入 Worker Secret ltzzz-gemini-video-proxy，再跑 deploy-agent-provenance.yml 复验 /chat；key 不进对话/邮件/仓库",
       "evidence": [
         "docs/2026-12-03-Gemini-PassThrough-落地回执.md",
         "knowledge/results/identity/gemini-proxy-47133272668.json",
-        "config/ai-providers.json 已加 gemini 条目（provider=worker 透传）"
+        "config/ai-providers.json 已加 gemini 条目（provider=worker 透传）",
+        "docs/2026-12-03-Gemini-PassThrough-落地回执.md §六 runbook",
+        "2026-12-04 Google 安全邮件：Google Cloud signup denied（代注册走错路，已触发风控）"
       ],
-      "note": "owner 2026-12-03 直令：不要任何限制——不做 task_class 准入、不做内容分级、不设人为限流，Google 侧错误原样透传；Key 只存 Worker Secret，调用方拿不到 Key 原文。实测两条认证写法（Bearer 与 x-goog-api-key）均被 Google 回 400 Invalid Auth key，故 Veo 视频通道此前也从未真正可用。",
+      "note": "owner 2026-12-03 直令：不要任何限制——不做 task_class 准入、不做内容分级、不设人为限流，Google 侧错误原样透传；Key 只存 Worker Secret，调用方拿不到 Key 原文。实测两条认证写法（Bearer 与 x-goog-api-key）均被 Google 回 400 Invalid Auth key，故 Veo 视频通道此前也从未真正可用。 2026-12-04 补充：出现「Google Cloud signup denied」安全邮件，说明有方试图代注册 GCP 取 key——取 key 不需要 GCP，统一走 AI Studio；key 注入只认 §6 runbook 三种方式，禁止经对话/邮件传递；是否可把 key 交给席位仍属 GPT 待裁 Q3（20261203-gemini-proxy-scope.json）。",
       "unblock_condition": "真实 /chat 调用返回 200 且 content 非空（回执 status=deployed_health_and_chat_verified）",
-      "updated_at": "2026-12-03T15:04:12.000Z"
+      "updated_at": "2026-12-04T02:45:17.000Z"
     }
   ]
 }
