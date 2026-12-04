@@ -1,0 +1,17 @@
+{
+  "finding": "syncDailyBoard 中 generation_started 状态在 recoverArtifact 失败后被置为 generation_unknown_no_repurchase 并保存，但同步循环中不存在该状态的后续处理分支：后续白名单要求 seat.artifact 且状态属于 generated_pending_sync 等集合，导致该席位永久被 continue 跳过；而 syncFailedSeat 的触发集合也不包含 generation_unknown_no_repurchase。因此该席位既不会生成失败证据，也不会回写远端 fail_task，却持续被 hasUnverifiedBoard 判为未验证，形成真实卡死断点。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "scripts/daily-task-board.mjs",
+    "workers/pulse-worker/tasks.js",
+    "knowledge/results/ans-cycle/2026-12-03-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 中新增一个读操作：将 generation_unknown_no_repurchase 状态在无 artifact 时写入固定失败证据，并进入 failure_sync_unknown，下一轮 syncFailedSeat 完成远端 fail_task。具体修改：1) syncDailyBoard 中在 recoverArtifact 之后，状态为 generation_started 的分支改为：恢复成功才置 generation_unknown_no_repurchase；若 recoverArtifact 返回 false 则不改变状态，让下一轮继续尝试恢复，避免本轮立即丢失可重试恢复状态（当前代码无条件置 generation_unknown_no_repurchase，是卡死主因）。2) 在 syncDailyBoard 的失败分支触发集合中加入 generation_unknown_no_repurchase，但 syncFailedSeat 需要先通过 readBoundRemote 验证不存在远端已持久化完整产物，再写入本地失败证据文件。3) 在 syncFailedSeat 中放开对失败证据路径的严格 date-agent-hash 断言，允许 date-agent-unknown-sha256 版本，并在 validateArtifact 中增加失败证据校验模式，区分 complete artifact 与 incomplete_or_failed 证据；新增函数 validateFailureEvidence，要求 body.status === 'incomplete_or_failed'，date、run_key、task_id、logical_seat、source_commit 绑定；hasUnverifiedBoard 保持现状即可，因为 failed_no_repurchase 不在未验证集合。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "node --test scripts/tests/reflection-harness.test.mjs",
+    "grep -n 'generation_unknown_no_repurchase' scripts/lib/daily-task-board.mjs scripts/daily-task-board.mjs"
+  ],
+  "remaining_blocker": "改动须提交并部署到 GitHub Actions workflow 和 Cloudflare Pulse 执行环境后，用实际运行日志验证 generation_unknown_no_repurchase → failure_sync_unknown → failed_no_repurchase 的状态迁移、远端 fail_task 回读及 hasUnverifiedBoard 清零；当前未执行这些命令，无法声称已修复或已部署。"
+}
