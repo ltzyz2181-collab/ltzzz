@@ -45,8 +45,16 @@ test('worker estimator matches the seat guard estimator', () => {
   assert.equal(estimateTokens(sample), estimateInputTokens(sample));
 });
 
-test('proxy allowlists exactly the five seat models', () => {
-  assert.deepEqual(ALLOWED_MODELS, ['claude-opus-5-5', 'claude-opus-5', 'claude-sonnet-4-6', 'claude-haiku-5-5', 'gpt-6.1-sol']);
+test('proxy allowlists the seat models plus the owner-authorized Gemini gateway models', () => {
+  assert.deepEqual(ALLOWED_MODELS, [
+    'claude-opus-5-5',
+    'claude-opus-5',
+    'claude-sonnet-4-6',
+    'claude-haiku-5-5',
+    'gpt-6.1-sol',
+    'gemini-2.5-flash',
+    'gemini-3-flash-preview',
+  ]);
 });
 
 test('allows a long gpt-class request', () => {
