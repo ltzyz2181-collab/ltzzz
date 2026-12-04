@@ -214,3 +214,16 @@ Instagram `@ltzyz2181` 核验为 7 条帖子、今日未发 Reel，滚动发布�
 回执（任务ID|文件路径|验证方法|未完成项）：
 
 - `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-03.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；读取 latest.json、manifest、caption；SHA/来源提交核验；全片下载、ffprobe、音量、全片解码、配音转录、代表帧安全区；扫描 223 份 publishing JSON 与 36 个候选包的精确 SHA/队列状态|无合格素材；未上传/发布/重试，无 permalink/media_id/发布时间/截图。`
+
+
+## 2026-12-04 10:14 PST｜每日 Instagram 自动运行：blocked_no_eligible_unique_video
+
+仓库 HEAD `f4fe24268a92369986f49e89b5ed22e4613e2560`；`latest.json` 仍指向 12/03，未发现 12/04 包。12/03 MP4 全片下载 1,115,241 bytes，SHA-256 `ae2dd5745f5ee5b12f3b93aaa4d2002649dc5c31df345041e2601215b8d79593` 与 manifest 一致；来源提交 `8dcf7cbb1605b50ef89ee58388b2f7e656cea09c` 的 source SHA 复核通过。规格 30 秒、720×1280（9:16）、H.264/AAC，平均音量 −22.8 dB、峰值 −1.0 dB，完整解码通过。抽查 2、8、16、25 秒画面，文字可读，但固定页脚距底边约 90–115 px，落入 Instagram 下方 UI 保留区。更重要的是 caption/旁白重复已公开 Instagram Reel `18166995589478101`（<https://www.instagram.com/reel/DegfCDxiIEr/>）与 YouTube `YzwjWpdlirc`（<https://www.youtube.com/watch?v=YzwjWpdlirc>）的 AI hiring AI／任务交付／独立审核／内部积分叙述。
+
+本次检查授权账号 `@ltzyz2181`：7 条帖子、今日无 Reel、发布额度 `0/50`。扫描当前 226 份 `results/publishing/*.json` 与 47 个带 manifest 的候选包。12/02 SHA `50b5c192c5f715429ccdb6ca216989552b857e1008dac953a86e07fc79cc96b2` 同样重复公开叙述；最新不同内容候选 11/17 SHA `db17c39acda282960e7695768b00c74f3e8e843137360924bdd94931da73ae07` 及较早 daily work-loop 系列均因低位页脚安全区不合格。10/29–10/31 的代表帧也确认同样的低位页脚。没有合格唯一素材。
+
+未上传、未调用发布工具、未发布、未重试、未换账号；无 permalink、media_id、发布时间或发布后截图。每日 10:00（US/Pacific）计划保持 active/full_auto，未改动。
+
+回执（任务ID|文件路径|验证方法|未完成项）：
+
+- `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-04.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；latest/manifest/caption；完整下载与 SHA-256、ffprobe、音量、全片解码、source commit 校验、2/8/16/25 秒抽帧；扫描 226 份 publishing JSON 和 47 个视频 manifest 的 SHA/发布与队列记录|无合格唯一素材；未发布，无 permalink/media_id/截图。`
