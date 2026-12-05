@@ -23,7 +23,7 @@ test('non-done tasks need exactly one next action and owner', () => {
 });
 
 test('blocking states must state their unblock condition', () => {
-  for (const state of ['blocked_decision', 'waiting_external', 'waiting_owner']) {
+  for (const state of ['blocked_decision', 'waiting_external', 'waiting_owner', 'blocked_credential']) {
     assert.ok(validateBoard(board([task({state})])).includes('tasks[0]:unblock_condition_required'), state);
     assert.deepEqual(validateBoard(board([task({state, unblock_condition: 'Owner 给出 openid'})])), []);
   }
@@ -53,4 +53,5 @@ test('the text report always shows the actionable list and the waiting list', ()
   assert.match(text, /WALLET-P1-TEST/);
   assert.match(text, /解除条件：Owner 提供 openid/);
   assert.deepEqual(STATES.includes('done'), true);
+  assert.deepEqual(STATES.includes('blocked_credential'), true);
 });
