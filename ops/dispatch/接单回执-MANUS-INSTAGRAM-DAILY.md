@@ -240,3 +240,14 @@ Instagram `@ltzyz2181` 核验为 7 条帖子、今日未发 Reel，滚动发布�
 回执（任务ID|文件路径|验证方法|未完成项）：
 
 - `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-05.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；latest/manifest/caption；完整下载与 SHA-256、source commit SHA、ffprobe、音量、全片解码、2/8/16/25 秒抽帧；12/03–12/04 PCM 与裁掉日期区域后的画面对比；扫描 229 份 publishing JSON/48 个 manifest|无合格唯一素材；未发布，无 permalink/media_id/截图。`
+
+
+## 2026-12-05 10:07 PST｜无人值守每日续查：blocked_no_eligible_unique_video
+
+按 owner 的无人值守指令检查；每日 10:00（US/Pacific）计划保持 active/full_auto，未修改。远端仓库检查基准为 HEAD `3f4dfa66c8d1efb80d65f3365e5216529b0cdbd1`。授权账号 `@ltzyz2181` 当前仍为 7 条帖子、今日无 Reel，发布额度 `0/50`。最新入口仍指向 12/04 候选 SHA `28f757bf108dfc1ed81fc5488968104b1c42a2f218a42f5f11008a5bce22dee1`；该候选与已公开内容重复且未通过 Instagram 下方 UI 安全区检查，仍不合格。无可发布的唯一素材，因此本次未发起新的上传或重试。
+
+另记录此前 owner 手动发布指令触发的 `instagram/create_instagram` 写入调用（约 06:52 PST）在返回结果前被中断，原始提示为 “This tool call is interrupted before it's finished.”；没有返回容器状态或 media_id。10:07 PST 回读账号与帖子列表，确认无新 Reel（总帖子仍 7、额度仍 0/50），但该回读不能确认是否残留未发布的媒体容器。故不重试；该容器状态记为未知。后续只在出现通过所有条件的全新唯一素材后考虑发布，并在可用时先用非写入方式检查容器状态。
+
+本次状态 `blocked_no_eligible_unique_video`；无已确认 permalink、media_id、发布时间或发布截图。派单回执：
+
+- `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-05.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|远端 latest 与审计 JSON；Instagram get_account_info/get_post_list（10:07 PST）；核对 12/04 候选 SHA 与既有去重/安全区判定；记录 06:52 写入调用中断及 10:07 无新帖的复核|无合格唯一素材；未发布、未重试；中断调用的未发布容器状态无法确认，无 permalink/media_id/截图。`
