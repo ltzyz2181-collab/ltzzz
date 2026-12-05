@@ -24,6 +24,12 @@ export const EXTERNAL_DECIDER = 'ltzyz2181@gmail.com';
 export const SELF = 'qingqizhu6502@agent.qq.com';
 export const DEFAULT_OUT = 'knowledge/results/deep-superagent/ruling-tracker/latest.json';
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// 2026-11-30 起 Deep 的派单/日报发件地址改为 126，GPT 的裁决回信随原线程落该箱。
+// 只扫 Agent Mail 会把「裁决已回」误记成「没回信」（2026-12-05 实测 4 项已裁被误报）。
+export const OTHER_MAILBOX = 'qwe2181@126.com';
+export const OTHER_MAILBOX_PATH = 'knowledge/results/deep-superagent/mail-126/latest.json';
+const OTHER_RULING_SUBJECT = /(裁决|DECISION|派单|APPROVE|HOLD|RE:|回复|已落库)/i;
+const GPT_RULING_SUBJECT = /(GPT.*裁决|GPT总控|GPT-DECISION|GPT-USMART|已落库|禁止实盘|APPROVED|HOLD LIVE)/i;
 
 const DECISION_ID_RE = /\b(?:GPT|LTZZZ)-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{8}(?:-\d{1,3})?\b/gi;
 const AMOUNT_RE = /[¥$€£]?\s*[0-9][0-9.,]*\s*(?:UT|USDT|CNY|USD|EUR|ETH|BTC|元|美元|港币)?/gi;
@@ -129,7 +135,7 @@ function threadKeysOf(message) {
  * 纯函数：由 inbox/sent 消息列表构造裁决跟踪账本。
  * 不读邮件正文，不修改输入。
  */
-export function buildTracker({inbox = [], sent = [], now = new Date(), limit = 60, windowDays = 21} = {}) {
+export function buildTracker({inbox = [], sent = [], otherMailbox = [], now = new Date(), limit = 60, windowDays = 21} = {}) {
   const cutoff = new Date(now.getTime() - windowDays * 864e5).toISOString();
   const decider = inbox.filter((m) => m.from === EXTERNAL_DECIDER && String(m.at || '') >= cutoff);
   const asks = sent.filter((m) => m.from === SELF && /裁决|裁定|待批|请批/.test(m.subject) && String(m.at || '') >= cutoff);
@@ -200,19 +206,73 @@ export function buildTracker({inbox = [], sent = [], now = new Date(), limit = 6
     });
   }
 
+  // 126 箱交叉核对：本箱（Agent Mail）没回，不等于没人裁。
+  // 只按 Task ID + 裁决类主题 + 时间不早于最近一次提问做配对，且只认头部证据：
+  // 正文未读，因此标 answered_in_other_mailbox（候选已回），不能直接写成 answered。
+  const otherBox = [];
+  for (const item of items) {
+    if (item.status === 'answered') continue;
+    const hit = findOtherMailboxReply(item, otherMailbox);
+    if (!hit) continue;
+    item.status = 'answered_in_other_mailbox';
+    item.await_evidence = 'reply_in_other_mailbox_metadata_only';
+    item.other_mailbox = {
+      mailbox: OTHER_MAILBOX,
+      ref: hit.ref,
+      at: hit.date,
+      subject_short: hit.subject_short,
+      body_read: false,
+      note: '该箱只有头部证据：正文未读，须当天读正文后才能写 awaiting_decision',
+    };
+    otherBox.push({thread: item.thread, task_ids: item.task_ids, at: hit.date, ref: hit.ref});
+  }
+
   items.sort((a, b) => String(b.last_reply_at || b.last_ask_at || '').localeCompare(String(a.last_reply_at || a.last_ask_at || '')));
-  const pendingOver24h = items.filter((i) => i.status !== 'answered' && i.waiting_hours >= 24);
+  // 126 箱里所有带裁决语义的消息（只头部）：给日回执当「该箱有裁决」的证据清单，
+  // 不参与本箱线程配对（无 in_reply_to，模糊配对会错配）。
+  const otherRulings = otherMailbox
+    .filter((message) => {
+      const subject = String(message.subject_short || '');
+      // 席位互相转发的派单/回执不算裁决：只留 GPT 席位的裁决类主题或带 decision_id 的。
+      if (/^\s*\[?seat:/i.test(subject)) return false;
+      // 只看主题语义：我们自己的交付回执也带 -YYYYMMDD 后缀，按 decision_id 正则会把它们误收。
+      return GPT_RULING_SUBJECT.test(subject);
+    })
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    .map((message) => ({
+      ref: message.ref,
+      at: message.date || null,
+      subject_short: message.subject_short || '',
+      decision_ids: extractDecisionIds(message.subject_short),
+      task_ids: message.task_ids || [],
+      body_read: false,
+    }));
+
+  // 已在本箱之外（126）找到裁决头部的，不算「没人回」，也不进 24h 无回信告警。
+  const pendingOver24h = items.filter((i) => i.status === 'pending_no_reply' && i.waiting_hours >= 24);
   const unreadReplies = items.filter((i) => i.await_evidence === 'reply_unread');
 
   return {
     schema: TRACKER_SCHEMA,
     generated_at_utc: now.toISOString(),
     decider: EXTERNAL_DECIDER,
-    source: {inbox_scanned: inbox.length, sent_scanned: sent.length, limit},
+    source: {
+      inbox_scanned: inbox.length,
+      sent_scanned: sent.length,
+      limit,
+      other_mailbox: {
+        mailbox: OTHER_MAILBOX,
+        path: OTHER_MAILBOX_PATH,
+        scanned: otherMailbox.length,
+        body_read: false,
+      },
+    },
     counts: {
       threads: items.length,
       answered: items.filter((i) => i.status === 'answered').length,
       pending_no_reply: items.filter((i) => i.status === 'pending_no_reply').length,
+      answered_in_other_mailbox: otherBox.length,
+      other_mailbox_ruling_heads: otherRulings.length,
       answered_but_unread: unreadReplies.length,
       pending_over_24h: pendingOver24h.length,
     },
@@ -221,10 +281,15 @@ export function buildTracker({inbox = [], sent = [], now = new Date(), limit = 6
       .map((i) => ({thread: i.thread, reply_id: i.last_reply_id, replied_at: i.last_reply_at, note: '裁决已到但未读：当天必须读正文再写 awaiting_decision'})),
     alerts: [
       ...pendingOver24h.map((i) => ({kind: 'no_reply_over_24h', thread: i.thread, waiting_hours: i.waiting_hours})),
+      ...otherBox.map((i) => ({kind: 'reply_waiting_body_read_other_mailbox', thread: i.thread, ref: i.ref, note: '126 箱有裁决头部，正文未读'})),
       ...unreadReplies.map((i) => ({kind: 'reply_unread', thread: i.thread, reply_id: i.last_reply_id})),
     ],
+    other_mailbox_rulings: otherRulings,
     items,
-    note: '本清单只做证据核对：reply_unread 表示裁决已到但日回执还没消费它，必须当天读正文后才能写 awaiting_decision。',
+    note: 'pending_no_reply 只代表「qingqizhu6502@agent.qq.com 箱内没有回信」，不等于 GPT 没裁：'
+      + '126 箱的裁决头部列在 other_mailbox_rulings（只头部，正文未读），消费前必须读正文。'
+      + '本清单只做证据核对：reply_unread 表示裁决已到但日回执还没消费它，必须当天读正文后才能写 awaiting_decision；'
+      + 'answered_in_other_mailbox 表示 Agent Mail 无回信但 126 箱有裁决头部（正文未读），不得写成「没回」。',
   };
 }
 
@@ -241,6 +306,41 @@ export function writeTracker(doc, path) {
   writeFileSync(path, JSON.stringify(doc, null, 2) + '\n', 'utf8');
 }
 
+// 只按 Task ID（其次整串主题包含）配对，且主题必须带裁决/派单语义、时间不早于最近一次提问。
+// 配对只认 Task ID：126 采集只有头部（无 in_reply_to），主题靠稀有词相似来配会把
+// 「meta 三张 claim」错配到 SOLCARD 裁决（2026-12-05 实测），因此不做模糊配对。
+// 主题线程的裁决由 other_mailbox_rulings 清单单独列出，由日回执人工核对后消费。
+export function subjectTokens(subject) {
+  return [...String(subject || '').toLowerCase().matchAll(/[a-z][a-z0-9_-]{4,}/g)].map((m) => m[0]);
+}
+
+export function findOtherMailboxReply(item, otherMailbox = []) {
+  const ids = (item.task_ids || []).map((id) => String(id).toUpperCase());
+  if (!ids.length) return null;
+  const lastAsk = item.last_ask_at;
+  const hits = otherMailbox.filter((message) => {
+    const subject = String(message.subject_short || '');
+    const upper = subject.toUpperCase();
+    const byTask = (message.task_ids || []).some((id) => ids.includes(String(id).toUpperCase()));
+    const byTaskInSubject = ids.some((id) => upper.includes(id));
+    if (!byTask && !byTaskInSubject) return false;
+    if (!OTHER_RULING_SUBJECT.test(subject)) return false;
+    if (lastAsk && message.date && String(message.date) < String(lastAsk)) return false;
+    return true;
+  });
+  return hits.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0] || null;
+}
+
+function readOtherMailbox(path) {
+  try {
+    const doc = JSON.parse(readFileSync(path, 'utf8'));
+    return Array.isArray(doc?.messages) ? doc.messages : [];
+  } catch {
+    // 读不到 126 时不能当「那里也没回」：保持空数组但把状态写进 source。
+    return [];
+  }
+}
+
 export function runTracker(options = {}) {
   const {limit, windowDays, write, out} = {
     limit: 60,
@@ -252,7 +352,8 @@ export function runTracker(options = {}) {
   const now = options.now || new Date();
   const inbox = collectMessages(options.inbox ?? listMessages('inbox', limit, options), 'inbox');
   const sent = collectMessages(options.sent ?? listMessages('sent', limit, options), 'sent');
-  const doc = buildTracker({inbox, sent, now, limit, windowDays});
+  const otherMailbox = options.otherMailbox ?? readOtherMailbox(resolve(REPO_ROOT, OTHER_MAILBOX_PATH));
+  const doc = buildTracker({inbox, sent, otherMailbox, now, limit, windowDays});
   if (write) writeTracker(doc, out);
   return doc;
 }

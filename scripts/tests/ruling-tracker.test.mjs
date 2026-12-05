@@ -8,6 +8,7 @@ import {
   TRACKER_SCHEMA,
   buildTracker,
   collectMessages,
+  findOtherMailboxReply,
   extractDecisionIds,
   listMessages,
   redactSubject,
@@ -132,4 +133,63 @@ test('collectMessages 只保留可公开字段，不把正文带进来', () => {
 
 test('收件箱读取失败时抛错，由调用方写 unknown 而不是 0', () => {
   assert.throws(() => listMessages('inbox', 10, {cli: '/nonexistent/agently-cli', root: '/tmp'}));
+});
+
+// ==== 126 箱交叉核对（2026-12-05）====
+// 事故：Deep 发件改到 qwe2181@126.com 后 GPT 裁决落该箱，只扫 Agent Mail 逐项写「没回」。
+const otherMsg = (overrides = {}) => ({
+  ref: overrides.ref || 'n1',
+  date: overrides.date || '2026-12-01T12:06:25-08:00',
+  subject_short: overrides.subject_short || '[GPT 总控裁决][USMART-LIVE-20261130-01] 仅纸面模拟，禁止实盘',
+  task_ids: overrides.task_ids || ['USMART-LIVE-20261130-01'],
+  from_domain: 'gmail.com',
+});
+
+test('本箱无回信但 126 有同 Task ID 裁决：记 answered_in_other_mailbox，不进无回信告警', () => {
+  const asks = collectMessages([{
+    dir: 'sent', id: 'ask-usmart', created_at: '2026-11-30T09:00:00Z', from: {email: SELF},
+    subject: 'USMART-LIVE-20261130-01 申请实盘 key，请裁决',
+    subject_short: 'USMART-LIVE-20261130-01 申请实盘 key，请裁决',
+    task_ids: ['USMART-LIVE-20261130-01'], decision_ids: [],
+  }], 'sent');
+  const doc = buildTracker({
+    inbox: [], sent: asks, otherMailbox: [otherMsg()], now: new Date('2026-12-02T00:00:00Z'), limit: 10, windowDays: 21,
+  });
+  assert.equal(doc.counts.answered_in_other_mailbox, 1);
+  assert.equal(doc.alerts.filter((a) => a.kind === 'no_reply_over_24h').length, 0);
+  const item = doc.items.find((i) => i.task_ids.includes('USMART-LIVE-20261130-01'));
+  assert.equal(item.status, 'answered_in_other_mailbox');
+  assert.equal(item.other_mailbox.mailbox, 'qwe2181@126.com');
+  assert.equal(item.other_mailbox.body_read, false, '只头部证据不得写成已读正文');
+});
+
+test('主题线程不做模糊配对：meta claim 不得被错配到无关裁决', () => {
+  const asks = collectMessages([{
+    dir: 'sent', id: 'ask-meta', created_at: '2026-11-28T09:00:00Z', from: {email: SELF},
+    subject: 'meta 三张 claim 工单待裁决',
+    subject_short: 'meta 三张 claim 工单待裁决',
+    task_ids: [], decision_ids: [],
+  }], 'sent');
+  const doc = buildTracker({
+    inbox: [], sent: asks,
+    otherMailbox: [otherMsg({subject_short: '[GPT总控正式裁决] SOLCARD-DEPOSIT 30USDC-20261202｜本次不付款', task_ids: ['SOLCARD-DEPOSIT-30USDC-20261202']})],
+    now: new Date('2026-12-02T00:00:00Z'), limit: 10, windowDays: 21,
+  });
+  const item = doc.items.find((i) => i.thread.includes('meta'));
+  assert.equal(item.status, 'pending_no_reply');
+  assert.equal(findOtherMailboxReply(item, doc.other_mailbox_rulings), null);
+});
+
+test('126 裁决头部清单只收 GPT 裁决类，收席位互相转发的派单', () => {
+  const doc = buildTracker({
+    inbox: [], sent: [], now: new Date('2026-12-02T00:00:00Z'), limit: 10, windowDays: 21,
+    otherMailbox: [
+      otherMsg({ref: 'a', subject_short: '[seat:deep] #835 派单 24h 无人领取'}),
+      otherMsg({ref: 'b', subject_short: '[GPT总控正式裁决] U卡框架｜批准框架'}),
+    ],
+  });
+  const refs = doc.other_mailbox_rulings.map((r) => r.ref);
+  assert.ok(refs.includes('b'));
+  assert.ok(!refs.includes('a'));
+  assert.equal(doc.counts.other_mailbox_ruling_heads, refs.length);
 });

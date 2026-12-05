@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summarize} from '../check-gpt-ruling-mail.mjs';
+import {combine, net126AsMessages, summarize} from '../check-gpt-ruling-mail.mjs';
 
 const msg = (created_at, subject, email = 'ltzyz2181@gmail.com') => ({created_at, subject, message_id: 'msg_' + created_at, from: {email}});
 
@@ -54,4 +54,36 @@ test('非 GPT 的 Re: 回信不计入', () => {
   const r = summarize([msg('2026-11-22T20:00:00Z', 'Re: [GPT总控派单] 某任务', 'other@agent.qq.com')], new Date('2026-11-22T23:00:00Z'));
   assert.equal(r.received, false);
   assert.equal(r.today_count, 0);
+});
+
+// ==== 126 箱并入（2026-12-05）====
+// 事故：GPT 裁决回信落到 Deep 的 126 箱，只扫 Agent Mail 会报「今日未见裁决回信」。
+test('126 产物只把 gmail 域发件算作裁决席回信', () => {
+  const messages = net126AsMessages({messages: [
+    {ref: 'a', date: '2026-12-04T11:22:25-08:00', from_domain: 'gmail.com', subject_short: '[GPT总控正式裁决] U卡框架'},
+    {ref: 'b', date: '2026-12-04T09:00:00+00:00', from_domain: 'qq.com', subject_short: '[seat:deep] 派单'},
+  ]});
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].message_id, 'a');
+  assert.equal(messages[0].from.email, 'ltzyz2181@gmail.com');
+});
+
+test('两箱合并：Agent Mail 今日 0 封但 126 有裁决，仍算收到', () => {
+  const merged = combine(
+    {status: 'ok', today_count: 0, matched_by: {keyword: 0, reply_prefix: 0}, last_received_at_utc: null},
+    {status: 'ok', today_count: 2, matched_by: {keyword: 2, reply_prefix: 0}, last_received_at_utc: '2026-12-04T19:22:25Z'},
+  );
+  assert.equal(merged.status, 'ok');
+  assert.equal(merged.received, true);
+  assert.equal(merged.today_count, 2);
+  assert.equal(merged.severity, 'ok');
+});
+
+test('两箱都读不到时保持 unknown，不得写成没收到', () => {
+  const merged = combine(
+    {status: 'unknown', note: 'Agent Mail 读取失败'},
+    {status: 'missing', note: '126 产物缺失'},
+  );
+  assert.equal(merged.status, 'unknown');
+  assert.equal(merged.received, 'unknown');
 });

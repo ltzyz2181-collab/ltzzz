@@ -451,10 +451,10 @@
   "awaiting_decision": {
    "gpt": [
     {
-     "item": "10 条邮件回信长期未到（最老 11.8 天）",
-     "block": "GPT 裁决席未回信",
-     "consequence": "模拟盘/实盘/USMART/solcard 四类资金口径继续悬空，执行器与 key 无法推进",
-     "partial": "Deep 可继续只读核验与补证据，不能代裁"
+     "item": "3 项仍未裁（非 10 项未回信）",
+     "block": "126 箱已有 4 项裁决；未裁项：实盘执行器 key、meta 三张 claim、Gemini/Veo 范围",
+     "consequence": "旧 tracker 只扫 agent.qq.com，把「126 已裁」误记为「没回信」；已修采集通道",
+     "partial": "Deep 可继续只读补证据，资金项仍只由 GPT 裁"
     },
     {
      "item": "Gemini 通道：GCP ltzzz-ai-lab 无免费层资格（403 free tier not available）",
@@ -515,14 +515,19 @@
    },
    {
     "item": "2026-12 技能迭代",
-    "depends": "GPT 裁决",
-    "precondition": "knowledge/results/skill-iteration/2026-12.json 已存在，本月巡查已 skip"
+    "depends": "已批准实施，非待裁",
+    "precondition": "GPT-DECISION-SKILL-ITERATION-20261203-01；#835 / LTZ-35，截止 2027-01-15"
    }
   ]
  },
  "monthly_skill_iteration": {
   "status": "skipped",
-  "reason": "knowledge/results/skill-iteration/2026-12.json 已存在；非每月 1 日"
+  "reason": "knowledge/results/skill-iteration/2026-12.json 已存在；非每月 1 日（文件在不在 ≠ 裁决未到）",
+  "decision": "GPT-DECISION-SKILL-ITERATION-20261203-01",
+  "decision_at": "2026-12-03T19:54:00Z",
+  "decision_effect": "批准 Deep 在已批 proposal / skill 目录 / 适配目录 / 现有测试与评审门禁内实施 2026-12 月度更新",
+  "execution_task": "#835 / LTZ-35（硬截止 2027-01-15）",
+  "source": "126 箱 qwe2181@126.com（发件 ltzyz2181@gmail.com）"
  },
  "writes_performed": 7,
  "merges_performed": 0,
@@ -547,5 +552,27 @@
   "readback": "sent 目录回读命中",
   "sent_at_utc": "2026-12-04T23:04:06Z"
  },
- "writes_definition": "writes_performed = 本日业务/工程提交数（含卡片、采集、修复、回执、清单、邮件回读记录）；不含本回执最后一次记账提交本身"
+ "writes_definition": "writes_performed = 本日业务/工程提交数（含卡片、采集、修复、回执、清单、邮件回读记录）；不含本回执最后一次记账提交本身",
+ "solcard_deposit": {
+  "decision": "GPT-DECISION-SOLCARD-DEPOSIT-30USDC-20261203-01",
+  "decision_at": "2026-12-03T03:45:00Z",
+  "effect": "Q1=D：本次 30 USDC 不付款；发票过期作废，禁止沿用旧地址；补尽调后重议",
+  "evidence": "126 箱 2026-12-02T19:45:22-06:00 [GPT总控正式裁决] SOLCARD-DEPOSIT-30USDC-20261202"
+ },
+ "mail_channel_correction": {
+  "at": "2026-12-05T04:00:00Z",
+  "finding": "GPT 裁决回信落在 qwe2181@126.com（2026-11-30 起 Deep 发件改址），每日采集只扫 agent.qq.com + Gmail",
+  "rulings_read": [
+   "GPT-DECISION-UCARD-FRAMEWORK-20261204-01",
+   "GPT-DECISION-SKILL-ITERATION-20261203-01",
+   "GPT-DECISION-SOLCARD-DEPOSIT-30USDC-20261203-01",
+   "GPT-DECISION-UCARD-GOVERNANCE-20261203-01",
+   "GPT-USMART-PAPER-ONLY-20261201-01"
+  ],
+  "still_unruled": [
+   "实盘执行器 key（被 USMART-HOLD 压住）",
+   "meta 三张 claim 工单",
+   "Gemini/Veo 30 秒与 YouTube 范围"
+  ]
+ }
 }

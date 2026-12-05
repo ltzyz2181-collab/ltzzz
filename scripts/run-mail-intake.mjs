@@ -3,6 +3,8 @@
 //   1) Agent Mail（agently-cli，qingqizhu6502@agent.qq.com 收件箱）
 //   2) Gmail 全箱（ltzyz2181@gmail.com，IMAP 应用专用密码，见 docs/MAIL-CHANNEL-CURRENT.md 第 6 节）
 //   3) QQ 共享项目信箱（306122054@qq.com，IMAP 993，同一采集器的 QQ 通道）
+//   3b) Deep 专用 126 收件箱（qwe2181@126.com，POP3 995）。2026-11-30 起 Deep 改用该地址发件，
+//       GPT 裁决回信随原线程落此箱；只扫 Agent Mail 会把「已裁决」误记成「没回信」（2026-12-05 实测）
 //   4) GPT 裁决回执跟踪（track-gpt-rulings.mjs，Phase 2 起纳入每日流程）
 // 只落脱敏状态与短标题；正文永不落盘。任一通道失败都不伪装成功：分别记状态，
 // 合并结果的 status 取 ok / partial / failed。
@@ -39,6 +41,7 @@ export function resolvePaths(root = process.env.LTZZZ_ROOT || REPO_ROOT) {
     backlog: path.join(base, 'mail-backlog/latest.json'),
     fullbox: path.join(base, 'mail-fullbox/latest.json'),
     qqFullbox: path.join(base, 'mail-fullbox-qq/latest.json'),
+    net126: path.join(base, 'mail-126/latest.json'),
     tracker: path.join(base, 'ruling-tracker/latest.json'),
     runs: path.join(base, 'mail-intake/runs.jsonl'),
     lock: path.join(base, 'mail-intake/.run-lock'),
@@ -292,6 +295,8 @@ export function buildIntake({
   backlog = {status: 'missing', items: []},
   fullbox = {status: 'missing', messages: []},
   qqFullbox = {status: 'missing', messages: []},
+  net126 = {status: 'missing', messages: []},
+  net126Run = null,
   qqRun = null,
   tracker = null,
   backlogRun = {code: null},
@@ -312,13 +317,21 @@ export function buildIntake({
   const qq = qqSkipped
     ? {ok: true, run_code: qqRun?.code ?? null, timeout: false, error: null, stderr_tail: null}
     : channelState(qqRun, qqFullbox?.status ?? 'missing');
+  // 126 是 Deep 的裁决通道：与 QQ 不同，未配置不能算「不参与」，否则没读过的箱会被当成没回信。
+  const net126State = channelState(net126Run, net126?.status ?? 'missing');
+  // CI 里没有 ~/.config/ltzzz/net126.env（凭据只在云主机席位上，和 Agent Mail 同一分工），
+  // 这时 126 按「延后到 vm_seat」记，不记 ok、也不把已配置通道拖成 partial。
+  const net126Deferred = net126Run?.code === 2 && env?.GITHUB_ACTIONS === 'true';
   const trackerOk = trackerRun?.code === 0 && tracker?.schema === TRACKER_SCHEMA && tracker?.status !== 'unknown';
   // CI（ubuntu-latest）没有 agently-cli，也没有 AGENTLY_CLI_SESSION：Agent Mail 与裁决跟踪按部署分工
   // 由云主机席位负责。这种情况必须写成「延后到 vm_seat」：既不记成 ok（没读过就是没读过），也不把
   // 已配置通道拖成 partial。已配置却失败的 Agent Mail 仍按原规则计入，延后不能掩盖真故障。
   const agentMailConfigured = Boolean(env?.AGENTLY_CLI_SESSION || env?.AGENTLY_CLI);
   const agentDeferred = env?.GITHUB_ACTIONS === 'true' && !agentMailConfigured;
-  const deferredChannels = agentDeferred ? ['agent_mail', 'ruling_tracker'] : [];
+  const deferredChannels = [
+    ...(agentDeferred ? ['agent_mail', 'ruling_tracker'] : []),
+    ...(net126Deferred ? ['net126_deep'] : []),
+  ];
   const trackerStatus = agentDeferred
     ? 'not_configured_deferred'
     : (trackerOk ? 'ok' : (!tracker || tracker.status === 'unknown' ? 'unknown' : 'stale'));
@@ -327,6 +340,7 @@ export function buildIntake({
     ...mapBacklogItems(backlog),
     ...mapFullboxMessages(fullbox, 'gmail_fullbox'),
     ...mapFullboxMessages(qqFullbox, 'qq_shared'),
+    ...mapFullboxMessages(net126, 'net126_deep'),
   ], tracker);
 
   const dedupe = dedupeMessages(unified);
@@ -361,6 +375,11 @@ export function buildIntake({
       count: qqFullbox?.count ?? 0,
       messages: qqFullbox?.messages || [],
     },
+    net126: {
+      status: net126?.status ?? null,
+      count: net126?.count ?? 0,
+      messages: net126?.messages || [],
+    },
     tracker: tracker
       ? {generated_at: tracker.generated_at_utc, counts: tracker.counts, items: tracker.items || []}
       : 'missing',
@@ -376,6 +395,9 @@ export function buildIntake({
     gmailOk,
     ...(agentDeferred ? [] : [backlogOk, trackerOk]),
     ...(qqSkipped ? [] : [qq.ok]),
+    // 只有真的跑过 126 采集（main 传入 net126Run）才参与成败判定；
+    // 纯函数调用方不传时按「未评估」处理，避免测试与本通道无关的输入被判 partial。
+    ...(net126Run && !net126Deferred ? [net126State.ok] : []),
   ];
   const status = channelOks.every(Boolean)
     ? (deferredChannels.length ? 'ok_deferred_channels' : 'ok')
@@ -447,6 +469,7 @@ export function buildIntake({
       configured_channels: [
         'gmail_fullbox',
         ...(qqSkipped ? [] : ['qq_shared']),
+        'net126_deep',
         ...(agentDeferred ? [] : ['agent_mail', 'ruling_tracker']),
       ],
       deferred_channels: deferredChannels,
@@ -497,6 +520,24 @@ export function buildIntake({
       timeout: qq.timeout,
       error: qq.error,
       stderr_tail: qq.stderr_tail,
+    },
+    net126_fullbox: {
+      status: net126Deferred ? 'not_configured_deferred' : (net126?.status ?? 'missing'),
+      skipped: net126Deferred,
+      deferred_to: net126Deferred ? 'vm_seat' : null,
+      count: net126?.count || 0,
+      open_count: net126?.open_count ?? null,
+      open_count_note: net126?.open_count_note ?? null,
+      full_box_total: net126?.full_box_total ?? null,
+      provider: net126?.provider ?? null,
+      window_since: net126?.window_since ?? null,
+      window_truncated: net126?.window_truncated ?? null,
+      bodies_persisted: false,
+      read_state: 'metadata_only_pop3',
+      run_code: net126Run?.code ?? null,
+      timeout: Boolean(net126Run?.timeout),
+      error: net126Run?.error || null,
+      stderr_tail: net126Run?.stderr ? String(net126Run.stderr).slice(0, 200) : null,
     },
     ruling_tracker: {
       status: trackerStatus,
@@ -555,6 +596,7 @@ export function buildIntake({
       agent_mail: 'knowledge/results/deep-superagent/mail-backlog/latest.json',
       gmail_fullbox: 'knowledge/results/deep-superagent/mail-fullbox/latest.json',
       qq_fullbox: 'knowledge/results/deep-superagent/mail-fullbox-qq/latest.json',
+      net126_fullbox: 'knowledge/results/deep-superagent/mail-126/latest.json',
       ruling_tracker: 'knowledge/results/deep-superagent/ruling-tracker/latest.json',
     },
   };
@@ -598,6 +640,8 @@ export async function main() {
           },
         })
       : {code: 'blocked_missing_credentials', skipped: true};
+    // 126 通道：POP3 采集器自带凭据检查，凭据缺失返回 2 且产物写 creds_missing。
+    const net126Run = runCommand('python3', ['scripts/collect-net126-pop3.py'], {cwd: paths.root});
     const trackerRun = agentDeferred
       ? {code: null, skipped: true}
       : runCommand('node', ['scripts/track-gpt-rulings.mjs', '--limit', '50', '--window-days', '14', '--write'], {cwd: paths.root});
@@ -610,11 +654,15 @@ export async function main() {
     const qqFullbox = qqRun.skipped
       ? {status: 'not_configured', messages: [], count: 0, open_count: 0}
       : readJson(paths.qqFullbox, {status: 'missing', messages: [], count: 0, open_count: 0});
+    // 采集失败时不能复用旧 126 产物（否则昨天的裁决会被当成今天读到的）。
+    const net126 = net126Run.code === 0
+      ? readJson(paths.net126, {status: 'missing', messages: [], count: 0})
+      : {status: net126Run.code === 'blocked_missing_credentials' ? 'creds_missing' : 'read_failed', messages: [], count: 0};
     const tracker = agentDeferred ? null : readJson(paths.tracker, null);
     const previous = readJson(paths.out, null);
 
     const payload = buildIntake({
-      backlog, fullbox, qqFullbox, tracker, backlogRun, gmailRun, qqRun, trackerRun, now: startedAt, previous,
+      backlog, fullbox, qqFullbox, net126, tracker, backlogRun, gmailRun, net126Run, qqRun, trackerRun, now: startedAt, previous,
       env: process.env,
     });
     payload.credentials = credentials;
@@ -645,6 +693,7 @@ export async function main() {
       agent: payload.agent_mail,
       gmail: payload.gmail_fullbox,
       qq: payload.qq_fullbox,
+      net126: payload.net126_fullbox,
       tracker: payload.ruling_tracker,
       open: payload.counts.open_or_dispatch,
       duplicates: payload.counts.duplicates_removed,

@@ -28,6 +28,25 @@
 - 实测：2026-11-30 当日连发 3 封（HIRE 验收通知、R-1..R-5 裁决请求、装备论唤醒信），均从 126 发件箱回读确认主题、收件人与正文关键字段。
 - IMAP 读回：126 需先发 `ID` 命令，否则 `Unsafe Login`；发件箱为 `&XfJT0ZAB-`（"已发送"）。
 
+#### 2.0.1 收件箱纳入每日采集（2026-12-05）
+
+- 事故：Deep 把派单/日报发件地址改到 `qwe2181@126.com` 后，GPT 的裁决回信按原线程落进该箱；
+  每日采集只扫 Agent Mail + Gmail，`ruling-tracker` 逐项写「pending_no_reply」，把**已裁**记成**没回**
+  （2026-12-04 实测：4 项已裁被误报，含 USMART / solcard / U 卡框架 / 12 月技能迭代）。
+- 采集器：`scripts/collect-net126-pop3.py`，POP3 `pop.126.com:995`（IMAP 仍被风控 `Unsafe Login` 拒），
+  只取 `TOP n 0` 头部，`bodies_persisted=false`；主题按 `MONEY_RE` 脱敏金额。
+  凭据 `~/.config/ltzzz/net126.env` 读不到时 `status=creds_missing` 退出码 2，绝不写成 ok。
+- POP3 无已读标记：`open_count=null` + `open_count_note`，不填 0 冒充「都读过」。
+- 产物：`knowledge/results/deep-superagent/mail-126/latest.json`，字段与 `mail-fullbox` 对齐，
+  以 `net126_deep` 通道并入统一待办。
+- 裁决账：`track-gpt-rulings` 增加两处证据——①同 Task ID 的 126 头部 → `answered_in_other_mailbox`（不进 24h 无回信告警）；
+  ②`other_mailbox_rulings` 列出 126 箱全部 GPT 裁决/派单类头部（只头部、`body_read=false`）。
+  **不做主题模糊配对**：实测会把「meta 三张 claim」错配到 SOLCARD 裁决，配对只认 Task ID。
+- 口径：`pending_no_reply` 从此只表示「agent.qq.com 箱内没有回信」，不等于 GPT 没裁；
+  写回执前必须先看 `other_mailbox_rulings` 并读正文。
+- CI 无该箱凭据：按 `deferred_channels=[net126_deep]` / `deferred_to=vm_seat` 记，
+  不记 ok，也不把已配置通道拖成 partial。
+
 ### 2.1 桌面席位（2026-11-17 实测可用）：owner QQ 邮箱 SMTP
 
 - 通道：`smtp.qq.com:465` SSL，发件 `306122054@qq.com`（owner 本人 QQ 邮箱）→ `ltzyz2181@gmail.com`。

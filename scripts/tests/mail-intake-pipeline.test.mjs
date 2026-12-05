@@ -394,3 +394,72 @@ test('退出码区分 ok/partial/failed，partial 不得当成功', () => {
   assert.notEqual(exitCodeFor('partial'), 0, '部分失败必须有非零退出码');
   assert.notEqual(exitCodeFor('failed'), exitCodeFor('partial'), '两种失败必须可区分');
 });
+
+// ==== 126 通道（Deep 专用 qwe2181@126.com，POP3）====
+// 2026-12-05 事故：GPT 裁决落到 126 箱，旧采集只扫 Agent Mail，逐项判断全被记成「没回」。
+const T126 = 'LTZZZ-UCARD-RECHARGE-MANAGEMENT-20261203';
+function net126Doc(overrides = {}) {
+  return {
+    status: 'ok', count: 2, open_count: null, open_count_note: 'POP3 无已读标记',
+    full_box_total: 113, provider: 'net126_pop3', window_since: '05-Nov-2026',
+    messages: [{
+      ref: 'n1', thread_id: 'n1', date: '2026-12-04T11:22:25-08:00', unread: null,
+      status: 'unknown', has_dispatch_wording: false,
+      subject_short: '[GPT总控正式裁决] LTZZZ-UCARD-RECHARGE-MANAGEMENT-20261203',
+      task_ids: [T126],
+    }],
+    ...overrides,
+  };
+}
+
+test('126 采集成功：按 net126_deep 入产物，open_count 记 null 不装成 0', () => {
+  const payload = buildIntake({
+    backlog: backlog(), fullbox: fullbox(), tracker: trackerDoc(),
+    net126: net126Doc(), net126Run: OK_RUN,
+    backlogRun: OK_RUN, gmailRun: OK_RUN, trackerRun: OK_RUN, now: NOW,
+  });
+  assert.equal(payload.status, 'ok');
+  assert.equal(payload.net126_fullbox.status, 'ok');
+  assert.equal(payload.net126_fullbox.count, 2);
+  assert.equal(payload.net126_fullbox.provider, 'net126_pop3');
+  assert.equal(payload.net126_fullbox.open_count, null);
+  assert.ok(payload.net126_fullbox.open_count_note);
+  assert.equal(payload.net126_fullbox.bodies_persisted, false);
+  assert.equal(payload.sources.net126_fullbox, 'knowledge/results/deep-superagent/mail-126/latest.json');
+  assert.ok(payload.coverage.configured_channels.includes('net126_deep'));
+  assert.ok(payload.open_items.some((item) => item.channel === 'net126_deep'));
+});
+
+test('126 凭据缺失：记 creds_missing 并降为 partial，不写 ok', () => {
+  const payload = buildIntake({
+    backlog: backlog(), fullbox: fullbox(), tracker: trackerDoc(),
+    net126: {status: 'creds_missing', messages: [], count: 0}, net126Run: {code: 2},
+    backlogRun: OK_RUN, gmailRun: OK_RUN, trackerRun: OK_RUN, now: NOW,
+  });
+  assert.equal(payload.status, 'partial');
+  assert.equal(payload.net126_fullbox.status, 'creds_missing');
+  assert.equal(payload.net126_fullbox.count, 0);
+});
+
+test('126 在 CI 无凭据时按延后到 vm_seat 记，不拖成 partial', () => {
+  const payload = buildIntake({
+    backlog: backlog(), fullbox: fullbox(), tracker: trackerDoc(),
+    net126: {status: 'creds_missing', messages: [], count: 0}, net126Run: {code: 2},
+    backlogRun: OK_RUN, gmailRun: OK_RUN, trackerRun: OK_RUN, now: NOW,
+    env: {GITHUB_ACTIONS: 'true'},
+  });
+  assert.equal(payload.status, 'ok_deferred_channels');
+  assert.equal(payload.net126_fullbox.status, 'not_configured_deferred');
+  assert.equal(payload.net126_fullbox.skipped, true);
+  assert.equal(payload.net126_fullbox.deferred_to, 'vm_seat');
+  assert.ok(payload.coverage.deferred_channels.includes('net126_deep'));
+});
+
+test('未传入 126 通道的调用方不被判 partial（未评估 ≠ 失败）', () => {
+  const payload = buildIntake({
+    backlog: backlog(), fullbox: fullbox(), tracker: trackerDoc(),
+    backlogRun: OK_RUN, gmailRun: OK_RUN, trackerRun: OK_RUN, now: NOW,
+  });
+  assert.equal(payload.status, 'ok');
+  assert.equal(payload.net126_fullbox.status, 'missing');
+});

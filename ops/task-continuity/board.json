@@ -1,7 +1,7 @@
 {
  "schema": "ltzzz.task-continuity.v1",
  "note": "每个立项任务只允许一个 next_action 与一个 next_owner。看板建立于 2026-11-17，滞留时长从建立时起算，不代表此前已停滞多久。",
- "updated_at": "2026-12-04T23:02:54Z",
+ "updated_at": "2026-12-05T04:05:00Z",
  "tasks": [
   {
    "id": "HIRE-PHASE1-408",
@@ -638,15 +638,17 @@
    "title": "WEP3 每日对账被并发推送挤掉报告（工作流补丁待 owner 提交）",
    "state": "waiting_owner",
    "next_owner": "owner",
-   "next_action": "用带 workflow scope 的凭据或网页编辑器，把 docs/2026-12-05-覆盖率闸与WEP3推送重试修复.md 中的 git pull --rebase 重试段写进 .github/workflows/wep3-daily-reconcile.yml",
+   "next_action": "owner 或 XAI：把 docs/2026-12-05-覆盖率闸与WEP3推送重试修复.md 的 git pull --rebase 重试段写进 .github/workflows/wep3-daily-reconcile.yml（带 workflow scope 的凭据/网页编辑器）",
    "evidence": [
     "run 47438851983 日志 fetch first",
     "12-04 results/wep3-reconcile-2026-12-04.json 缺失",
-    "docs/2026-12-05-覆盖率闸与WEP3推送重试修复.md"
+    "docs/2026-12-05-覆盖率闸与WEP3推送重试修复.md",
+    "2026-12-05 复核：Deep 侧从未派单（ops/deep-superagent/tasks 无该卡、board 无席位任务）",
+    "owner 已确认转 XAI 执行"
    ],
-   "note": "本席 OAuth App token 无 workflow scope，改 .github/workflows 会被 GitHub 拒绝（remote rejected workflow scope）。12-04 报告不补造。",
+   "note": "本席 OAuth App token 无 workflow scope，改 .github/workflows 会被 GitHub 拒绝（remote rejected workflow scope）。12-04 报告不补造。 2026-12-05：确认未分流给任何席位，由 owner 转 XAI；本席只提供补丁原文。",
    "unblock_condition": "工作流 push 步骤带 rebase 重试并成功产出一份 results/wep3-reconcile-<date>.json",
-   "updated_at": "2026-12-04T23:02:54Z"
+   "updated_at": "2026-12-05T04:05:00Z"
   },
   {
    "id": "DISPATCH-COVERAGE-DEADLINE-REF",
@@ -661,6 +663,23 @@
    ],
    "note": "修复前 R6 用回看时刻 now 比 deadline，任一历史派单在 deadline 过后必红；现以 dispatch.dispatched_at_utc 为准，缺该字段回退 now。",
    "updated_at": "2026-12-04T23:02:54Z"
+  },
+  {
+   "id": "MAIL126-POP3-INTAKE",
+   "title": "126 收件箱接入每日采集（GPT 裁决落此箱，旧采集只扫 agent.qq.com）",
+   "state": "done",
+   "next_owner": "deep",
+   "next_action": "每日跑 collect-net126-pop3.py；写回执前读 other_mailbox_rulings 正文",
+   "evidence": [
+    "scripts/collect-net126-pop3.py",
+    "knowledge/results/deep-superagent/mail-126/latest.json（113 封 / 30 天窗口 / 0 正文）",
+    "scripts/tests/mail-intake-pipeline.test.mjs（24/24）",
+    "scripts/tests/ruling-tracker.test.mjs（11/11）",
+    "scripts/tests/gpt-ruling-mail.test.mjs（8/8）",
+    "docs/MAIL-CHANNEL-CURRENT.md §2.0.1"
+   ],
+   "note": "POP3 只读头部；open_count 不可判定记 null；CI 无凭据按 vm_seat 延后。",
+   "updated_at": "2026-12-05T04:05:00Z"
   }
  ]
 }
