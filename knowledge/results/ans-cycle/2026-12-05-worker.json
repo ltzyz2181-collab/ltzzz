@@ -1,0 +1,17 @@
+{
+  "finding": "syncDailyBoard 存在 generation_unknown_no_repurchase 永久卡死：recoverArtifact 未能恢复无 artifact 的席位后，状态被无条件置为 generation_unknown_no_repurchase，但 syncFailedSeat 的触发集合不包含该状态，正常产物同步分支又因缺少 artifact 而 continue 跳过，导致该席位再无迁移路径，hasUnverifiedBoard 永久为真。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "scripts/tests/ans-cycle.test.mjs",
+    "knowledge/results/ans-cycle/2026-12-04-reviewer.json"
+  ],
+  "minimal_patch": "在 syncDailyBoard 的状态迁移处增加 generation_unknown_no_repurchase 到 failure_sync_unknown 的确定性降级，并复用现有 syncFailedSeat 路径提交失败证据。具体改动：\n\n1. 在 recoverArtifact 调用后，将当前逻辑：\n```js\nif (seat.status === 'generation_started') {\n  seat.status = 'generation_unknown_no_repurchase';\n  seat.sync_reason = 'no_unique_complete_artifact_outcome_unknown';\n  saveLedger(root,record);\n}\n```\n改为：\n```js\nif (seat.status === 'generation_started') {\n  seat.status = 'generation_unknown_no_repurchase';\n  seat.sync_reason = 'no_unique_complete_artifact_outcome_unknown';\n  seat.failure_command_id = keyed('failure', record, agent);\n  saveLedger(root,record);\n}\n```\n\n2. 在 syncFailedSeat 的触发集合中新增 generation_unknown_no_repurchase：\n```js\nif(seat.assignment&&seat.claim_verified&&['missing_required_section','generation_failed_no_repurchase','generation_unknown_no_repurchase','failure_sync_unknown','failed_no_repurchase'].includes(seat.status)){await syncFailedSeat({root,record,agent,seat,snapshot,command,readRemote,now});continue;}\n```\n\n3. 在 syncFailedSeat 开头，当 seat.status === 'generation_unknown_no_repurchase' 且无 artifact 时，创建不可变失败证据文件：\n```js\nif (seat.status === 'generation_unknown_no_repurchase' && !seat.artifact) {\n  const failureRecord = {\n    schema_version: 1,\n    status: 'incomplete_or_failed',\n    date: record.date,\n    run_key: record.run_key,\n    task_id: seat.assignment.id,\n    logical_seat: agent,\n    source_commit: record.source_commit,\n    failure_kind: 'generation_unknown_no_repurchase',\n    failed_at: new Date().toISOString()\n  };\n  const bytes = JSON.stringify(failureRecord, null, 2) + '\\n';\n  const hash = digest(bytes);\n  const relative = `knowledge/results/daily-board/artifacts/${record.date}-${agent}-${hash}.json`;\n  const file = path.join(root, relative);\n  fs.mkdirSync(path.dirname(file), { recursive: true });\n  fs.writeFileSync(file, bytes, { flag: 'wx' });\n  seat.artifact = { path: relative, sha256: hash };\n  seat.status = 'failure_sync_unknown';\n  seat.sync_reason = 'generation_unknown_no_repurchase_evidence_materialized';\n  saveLedger(root, record);\n}\n```\n\n4. 调整 syncFailedSeat 中各失败状态的产物校验分支，使 generation_unknown_no_repurchase 证据校验断言与新建的失败证据 schema 一致。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "node --test scripts/tests/reflection-harness.test.mjs",
+    "grep -n 'generation_unknown_no_repurchase' scripts/lib/daily-task-board.mjs",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m => { const s = {status:'generation_unknown_no_repurchase'}; console.log(m.hasUnverifiedBoard({seats:{x:s}})); })\""
+  ],
+  "remaining_blocker": "补丁尚未实际执行与验证；需在真实工作树运行测试确认 generation_unknown_no_repurchase → failure_sync_unknown → failed_no_repurchase 迁移、失败证据文件哈希与台账绑定、fail_task 远端回读及 hasUnverifiedBoard 清零均符合预期，并确认新失败证据不会被 recoverArtifact 或正常 submit_task/独立评审流程误归类。"
+}
