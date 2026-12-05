@@ -6,9 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-export const STATES = Object.freeze(['ready', 'in_progress', 'in_review', 'blocked_decision', 'waiting_external', 'waiting_owner', 'done']);
+export const STATES = Object.freeze(['ready', 'in_progress', 'in_review', 'blocked_decision', 'waiting_external', 'waiting_owner', 'blocked_credential', 'done']);
 export const OWNERS = Object.freeze(['claude', 'doubao', 'qianwen', 'deepseek', 'gpt', 'owner', 'deploy_seat']);
-const BLOCKING_STATES = new Set(['blocked_decision', 'waiting_external', 'waiting_owner']);
+const BLOCKING_STATES = new Set(['blocked_decision', 'waiting_external', 'waiting_owner', 'blocked_credential']);
 const ID_RE = /^[A-Z][A-Z0-9-]{5,60}$/;
 
 export const DEFAULT_BOARD = 'ops/task-continuity/board.json';
