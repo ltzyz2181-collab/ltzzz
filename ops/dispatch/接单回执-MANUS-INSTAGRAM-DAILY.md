@@ -227,3 +227,16 @@ Instagram `@ltzyz2181` 核验为 7 条帖子、今日未发 Reel，滚动发布�
 回执（任务ID|文件路径|验证方法|未完成项）：
 
 - `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-04.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；latest/manifest/caption；完整下载与 SHA-256、ffprobe、音量、全片解码、source commit 校验、2/8/16/25 秒抽帧；扫描 226 份 publishing JSON 和 47 个视频 manifest 的 SHA/发布与队列记录|无合格唯一素材；未发布，无 permalink/media_id/截图。`
+
+
+## 2026-12-05 06:29 PST｜owner 请求继续发布：blocked_no_eligible_unique_video
+
+手动续查发生在原每日 10:00（US/Pacific）计划前；计划保持 active/full_auto，未修改。仓库 HEAD `9accbf34913002094334100350dd200e8b59279a`。授权账号 `@ltzyz2181` 为 7 条帖子，今日无 Reel，额度 `0/50`。当前 `latest.json` 指向 12/04 候选 SHA `28f757bf108dfc1ed81fc5488968104b1c42a2f218a42f5f11008a5bce22dee1`；全片下载 1,116,802 bytes，SHA 与 manifest 一致；来源提交 `ad541d16a89f0ae8fb70ea95fe527f1f36e1167e` 的 source SHA 校验通过。规格 30 秒、720×1280（9:16）、H.264/AAC，平均音量 −22.8 dB、峰值 −1.0 dB，完整解码通过。
+
+抽查 2、8、16、25 秒帧，英文文字可读，但固定页脚距底边约 90–115 px，进入 Instagram 下方 UI 保留区。caption 与 12/03 完全相同；12/03 与 12/04 解码音轨 PCM SHA 均为 `26eeffdb2f29fc70b60c8a6361ef2c2a54e97ed8d389290a4cb03eebe77b0cd0`，屏蔽顶部日期后抽帧几乎完全一致。两者均重复已公开 Instagram Reel `18166995589478101`（<https://www.instagram.com/reel/DegfCDxiIEr/>）及 YouTube 视频 `YzwjWpdlirc`（<https://www.youtube.com/watch?v=YzwjWpdlirc>）的内容，故 12/04 是日期卡变体，不能发布。12/03、12/02 与 11/17 及更早回退素材的排除理由见本结果 JSON 和前两日审计。
+
+扫描 229 份发布 JSON、48 个带 manifest 的视频包；当前 SHA 仅命中 `blocked_manus_api_not_configured` 派单回执，没有已公开或排队的精确 SHA 命中。没有合格唯一素材，因此未上传、未调用发布写入工具、未重试、未换账号；无 permalink、media_id、发布时间或截图。Instagram 唯一写入工具会弹出用户确认卡，本次未调用。
+
+回执（任务ID|文件路径|验证方法|未完成项）：
+
+- `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-05.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；latest/manifest/caption；完整下载与 SHA-256、source commit SHA、ffprobe、音量、全片解码、2/8/16/25 秒抽帧；12/03–12/04 PCM 与裁掉日期区域后的画面对比；扫描 229 份 publishing JSON/48 个 manifest|无合格唯一素材；未发布，无 permalink/media_id/截图。`
