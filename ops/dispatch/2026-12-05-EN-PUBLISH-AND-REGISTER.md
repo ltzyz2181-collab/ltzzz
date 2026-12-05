@@ -1,5 +1,8 @@
 # 2026-12-05 英文版发布与 A2A 注册派单
 
+> **改派说明（2026-12-05）：** 三平台发布不由豆包席实测或代提交，改由 Deep 分流 xAI、Meta、Manus 三席各自回平台执行。
+> 以 `ops/dispatch/2026-12-05-DEEP-SPLIT-THREE-PLATFORMS-CORRECTION.md` 为准；本文件下方“三平台实测”仅保留为豆包席的越权记录，不作为派单依据。
+
 ## 已完成
 
 - 英文技能包：`products/workbuddy/ltzzz-source-check-en/`

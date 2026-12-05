@@ -1,3 +1,7 @@
+> **状态：作废（2026-12-05）。**
+> 本文件把任务误拆成 Claude/DeepSeek/Gemini/千问复核，违反 owner“让 Deep 分流 xAI/Meta/Manus 三席各自发布”的指令。
+> 以 `ops/dispatch/2026-12-05-DEEP-SPLIT-THREE-PLATFORMS-CORRECTION.md` 为准，本文件不再执行。
+
 Deep 主办：
 
 请把「LTZZZ Source Check 英文版对外发布 + Virtuals/Olas 注册」按席位分流，24 小时内收齐，48 小时内出综合稿到：
