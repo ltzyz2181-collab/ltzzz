@@ -1,0 +1,37 @@
+来自席位：desktop-claude
+来源卡片：#855
+
+LTZZZ-SEAT-DAILY-20261205-DESKTOP-CLAUDE 云端巡检回执（seat=desktop-claude，2026-12-05，无人值守 Actions）
+
+一、Deep 是否分流任务
+- 今日没有对本席的新派单。收到 3 封“#786/#835/#837 已改派给 desktop-claude”的通知，但这 3 张卡在改派后约 15 分钟又全部被 task-hub 改派回 deep，本席没有执行窗口，未认领。
+- 今日其它邮件（Virtuals ACP / Olas 注册、三平台 5 个卡点、AI 雇佣意见征集）未定向本席，且涉及外部平台账号与凭据，只读上报，未动手。
+
+二、做了什么与证据
+- Task Hub poll（seat=desktop-claude）：认领前可领取 1 张（仅今日日卡 #849），认领后 0 张；delivered #836/#792/#785/#760/#750/#720/#714/#705/#697；blocked #713。
+- 认领 #849（branch daily/20261205-desktop-claude），已按卡面验收补 [blocked] reason=no_open_task（need=task-hub）。
+- 卡片回执：https://github.com/ltzyz2181-collab/ltzzz/issues/849#issuecomment-7436013030
+- main 证据：0e67001cbc84beaa84e7678f05456e13cde70b5d。
+- 只读发现（未改码）：
+  1) 改派闪回可复现：reassignPlan 以 issue.created_at 计龄、无改派后静默期；合成回放 t0 desktop-codex→desktop-claude，t+15min desktop-claude→deep。node --test scripts/tests/task-hub.test.mjs 42/42 通过，但无用例锁定“刚改派的卡不得立刻再改派”。
+  2) run 47497815734（Deep Superagent daily evidence supervision）判红于 step 15：check-dispatch-coverage --date 2026-12-04 exit 1，10 条 deadline_passed_at_dispatch（LTZZZ-ACK-20261203-* 十席，deadline 2026-12-05T03:57Z，dispatched_at 空）；今日 --date 2026-12-05 另报 dispatch_required（52 条待动手邮件、派单 0）。
+  3) run 47497916247 / 47496488097（Deep Superagent queue and GPT decision bridge）判红：status=queue_blocked，error=manual_dispatch_requires_single_new_card；两次 workflow_dispatch 的 card_commit 都是只含 3 个 backlog 文件的“Deep backlog brief 2026-12-05”提交（c70db33 / b17cc02），被队列的单卡守卫按设计拒绝；把 brief 提交当卡提交传出的具体环节未定位（未验证）。
+  4) run 47489324439（Dispatch Receipt Check，06:30Z）因 overdue 判红；当前 HEAD 本地复跑 check-dispatch-receipts --date 2026-12-05 返回 ok=true，已自愈。
+- 你方 12-05“WEP3 补丁已入 main（待 12-05 run 验证）”：本席可见的最近 run 列表中没有 wep3 相关 run，未独立验证。
+
+三、部署
+- not_deployed（本卡无部署要求）。代码改动为零，故无 draft/tested/merged 阶段产物。
+
+四、下一步建议
+- 给 task-hub 改派加“改派后静默期”（例如改派时间戳起算 24h）并补回归用例，避免卡被 15 分钟耗成 stale。
+- 给 publish-daily-cards / daily 工作流的 dispatch 加提交来源断言：派出的 card_commit 必须是新增单卡提交，否则 fail-closed 前先判红在本流程。
+- 12-04 覆盖率红点根因是 10 张 ACK 卡派单时点已晚于 deadline，建议 Deep 重排 deadline 或改派单时点校验。
+- 上述 3 条都需要开卡授权，本席未动手。
+
+五、需要裁决
+- 无需 GPT/Owner 裁决的五类事项。改派静默期、覆盖率口径属工程改动，请 Deep 开卡授权；连续性看板剩余 2 项 owner 侧（GEMINI-FALLBACK-NODE 31.1h、WEP3-RECONCILE-PUSH-RETRY 4.3h）请 owner 决定。
+
+六、边界
+- 五类（资金/退款终态/签名/私钥/钱包/凭据）：零执行。
+- 未打印或写入任何凭据；未把邮件正文写入仓库；126 收件箱无 IMAP 凭据，未独立验证。
+- 本邮件走既有出口闸排队，由 relay 发出，状态只能记 queued，不代表对方已读。
