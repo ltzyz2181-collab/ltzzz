@@ -23,6 +23,7 @@
 - 193 个 GitHub Actions 工作流；Task Hub 每 15 分钟、Dispatch Sentinel 每小时、Liveness Watchdog 均在 2026-12-05 有成功运行。
 - 但 `deep-superagent-daily.yml` 在 2026-12-05T08:11Z 失败，失败步骤是 `Fail when yesterday's dispatch coverage has gaps`。
 - 原检查器对 `knowledge/results/deep-superagent/dispatch-2026-12-04.json` 返回 `ok=false`，10 条 `deadline_passed_at_dispatch`。根因不是派单晚，而是该文件缺顶层 `dispatched_at_utc`，旧逻辑拿 `now` 当派单时刻，而 10 条任务的 deadline 是 `2026-12-05T03:57Z`。PR #856 合并后（`fa4484cd`），回看 12-04 只报 1 条 `dispatched_at_missing`，22/22 测试通过；真实派单时刻仍需生产者用证据回填。
+- 同日 12-05 还有一个更靠前的缺口：`dispatch-2026-12-05.json` 不存在；`node scripts/check-dispatch-coverage.mjs --date 2026-12-05` 返回 `ok=false`、`dispatch_required`：mail-intake 有 52 条需要动手的邮件，但派单为 0。即使 #856 修好回看误判，下一轮日课仍会因未派单变红。
 - Skill 评审的 external 卡已写给 Claude、Manus、Kimi 国际、Meta，但 `403d811667db2309` 目录下没有 `external-*.md` 回评；`2026-12.json` 的 `external_clients_pending` 也列了这四席。也就是说，**只有 DeepSeek 和千问两家原生 provider 真正参与了 v1.1.0 评审**，外部席没有交付。
 
 判断：调度是自动的，派单覆盖和外部席回执不是自动闭环；现在更像“自动发单 + 人工/席位补回执”，不是“各 AI 有序自治”。
