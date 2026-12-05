@@ -1,6 +1,8 @@
 # LTZZZ Skill 与自动化审计（2026-12-05）
 
-结论先说：**Skill 已经能用，且有一条真实的“提案 → 双 provider 评审 → 激活 → 部署”链；但还没有到“自动生长”。** 主要缺口是三处：11 月迭代没有 GPT 裁决就停住、12 月 P4 提案从 12-01 挂到现在、派单逾期导致 Deep 日课在 12-05 失败。仓库内没有 Skill 创建器，只有评审/分发/强制更新检查器。
+结论先说：**Skill 已经能用，且有一条真实的“提案 → 双 provider 评审 → 激活 → 部署”链；但还没有到“自动生长”。** 主要缺口是三处：11 月迭代没有 GPT 裁决就停住、12 月 P4 提案从 12-01 挂到现在、12-04 派单文件缺 `dispatched_at_utc` 被旧检查器误判为 10 条逾期，导致 Deep 日课在 12-05 失败。仓库内没有 Skill 创建器，只有评审/分发/强制更新检查器。
+
+> 更正（2026-12-05 14:46Z 后）：上一版把 10 条 `deadline_passed_at_dispatch` 当成真实逾期，判断错了。PR #856 已合并（`fa4484cd`），根因是 12-04 派单文件漏写顶层 `dispatched_at_utc`，旧检查器用 `now` 代替派单时刻。修复后回看 12-04 只报 1 条 `dispatched_at_missing`，22/22 测试通过；字段仍未回填，不能用提交时间或推算值代填。
 
 ## 一、Skill 现状
 
@@ -20,7 +22,7 @@
 
 - 193 个 GitHub Actions 工作流；Task Hub 每 15 分钟、Dispatch Sentinel 每小时、Liveness Watchdog 均在 2026-12-05 有成功运行。
 - 但 `deep-superagent-daily.yml` 在 2026-12-05T08:11Z 失败，失败步骤是 `Fail when yesterday's dispatch coverage has gaps`。
-- 运行 `node scripts/check-dispatch-coverage.mjs --date 2026-12-04` 返回 `ok=false`，10 条 `deadline_passed_at_dispatch`：LTZZZ-ACK-20261203 的千问、XAI、KIMI、RELAYGPT、RELAYCLAUDE 等，派单时点已晚于截止时间。
+- 原检查器对 `knowledge/results/deep-superagent/dispatch-2026-12-04.json` 返回 `ok=false`，10 条 `deadline_passed_at_dispatch`。根因不是派单晚，而是该文件缺顶层 `dispatched_at_utc`，旧逻辑拿 `now` 当派单时刻，而 10 条任务的 deadline 是 `2026-12-05T03:57Z`。PR #856 合并后（`fa4484cd`），回看 12-04 只报 1 条 `dispatched_at_missing`，22/22 测试通过；真实派单时刻仍需生产者用证据回填。
 - Skill 评审的 external 卡已写给 Claude、Manus、Kimi 国际、Meta，但 `403d811667db2309` 目录下没有 `external-*.md` 回评；`2026-12.json` 的 `external_clients_pending` 也列了这四席。也就是说，**只有 DeepSeek 和千问两家原生 provider 真正参与了 v1.1.0 评审**，外部席没有交付。
 
 判断：调度是自动的，派单覆盖和外部席回执不是自动闭环；现在更像“自动发单 + 人工/席位补回执”，不是“各 AI 有序自治”。
@@ -68,7 +70,7 @@
 没有完成“完全自动化”。
 
 - 调度、巡检、强制检查、评审、分发都有工作流。
-- 但仍有 10 条派单在截止后才派出；Deep 日课因此红。
+- 但 12-04 派单文件缺 `dispatched_at_utc`，回看时被旧检查器误判成 10 条逾期；PR #856 已改为报 `dispatched_at_missing`，字段仍未回填，Deep 日课下一轮仍会因这条真实缺口变红。
 - 外部席（Claude、Manus、Kimi 国际、Meta）没有回评，分发记录写 `external_clients_pending`。
 - Skill 评审仍存在 owner Issue 门槛与配置口径冲突。
 - 月度强制更新 2027-01 才生效，2026-11 的欠账不会自动被追。
@@ -106,7 +108,7 @@ Skill 现在承担的不是知识，而是四类机器约束：
 ## 九、请 Deep 分流
 
 - T1：把 2026-11 三条提案与 2026-12 P4 合并成一张裁决请求，绑定原 Task ID，送 GPT；不要再新建重复提案。
-- T2：对 12-04 的 10 条 `deadline_passed_at_dispatch` 做根因分类：是派单晚、截止时间设错，还是消费方未接；给出修复和 checker 增项。
+- T2：对 12-04 的 `dispatched_at_missing` 做证据回填：从 seat-mail/发件日志/message_id 找真实派单时刻；找不到就保留缺失并写明“无法回溯”，不得用提交时间或推算值；给出生产者侧必填检查。
 - T3：出一份 `ltzzz-skill-author` 提案：输入进化条目/失败回执，输出提案草稿、SKILL 骨架、checker 建议；只做分支草稿，不改 main。
 - T4：核查外部席分发欠账（Claude、Manus、Kimi 国际、Meta），逐席写 `assigned / returned / unavailable`，不要把 assigned 写成已评审。
 - T5：把 `2026-12-mandate-request.json` 与实际的 activation/deployed 记录对账，修正过期 blocker 描述；统一 owner Issue 门槛口径后再送 GPT。
