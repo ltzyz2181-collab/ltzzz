@@ -141,7 +141,8 @@ owner 2026-11-17 明确要求：每日巡检如果**没收到 GPT 回复的裁�
 2. 邮件/共享邮箱通道必须有 `message_id`；队列通道 `to` 必须以 `ops/dispatch/queue/` 开头；
 3. `seat` 必须在 `config/seat-mail-registry.json` 里登记；
 4. 已回信的席位列进 `seat_replies[]`，并用 `handled_by_task_id` 指到某个派单项；接不了的写进 `not_dispatched[]` 并给理由；
-5. 当天执行 `node scripts/check-dispatch-coverage.mjs --date <日期>` 必须 exit 0。
+5. 顶层必须写 `dispatched_at_utc`（真实派单时刻，ISO8601）；回看历史日期时缺它会报 `dispatched_at_missing`，不得用提交时间或推算值代填；
+6. 当天执行 `node scripts/check-dispatch-coverage.mjs --date <日期>` 必须 exit 0。
 
 判据来源：`scripts/lib/dispatch-coverage.mjs`；测试 `scripts/tests/dispatch-coverage.test.mjs`；工作流 `.github/workflows/deep-superagent-daily.yml` 的 「Dispatch coverage gate」与「Fail when dispatch coverage has gaps」。
 

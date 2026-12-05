@@ -50,6 +50,7 @@ export function check({cwd = process.cwd(), date = new Date().toISOString().slic
     dispatch: dispatch?.__invalid_json__ ? null : dispatch,
     seats: Array.isArray(registry?.seats) ? registry.seats : [],
     now: new Date().toISOString(),
+    date,
   });
 
   return {

@@ -46,7 +46,7 @@ export function isActionable(item) {
   return item.ruling_status === 'received' || item.has_dispatch_wording === true || Boolean(item.decision_id);
 }
 
-export function auditDispatch({openItems = [], dispatch = null, seats = [], now = new Date().toISOString()} = {}) {
+export function auditDispatch({openItems = [], dispatch = null, seats = [], now = new Date().toISOString(), date = null} = {}) {
   const problems = [];
   const items = Array.isArray(dispatch?.items) ? dispatch.items : [];
   const open = Array.isArray(openItems) ? openItems : [];
@@ -67,7 +67,17 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
   // 都在今天看来已过期，把历史派单整片误判成 deadline_passed_at_dispatch，
   // 导致 deep-superagent-daily 的覆盖率闸每天必红。dispatch.dispatched_at_utc 才是派单时点。
   const dispatchAt = Date.parse(String(dispatch?.dispatched_at_utc ?? ''));
+  // 没写 dispatched_at_utc 时只有「当天现场检查」才可以用 now 当派单时刻；
+  // 回看历史日期（date 不是 now 的 UTC 日）时 now 不是派单时刻，不能拿来判逾期，
+  // 只报一条 dispatched_at_missing，让生产者补字段，而不是把整日派单误判成逾期。
+  const retrospective = Number.isNaN(dispatchAt) && !!date && String(date) !== String(now).slice(0, 10);
   const deadlineReference = Number.isNaN(dispatchAt) ? Date.parse(now) : dispatchAt;
+  if (retrospective && items.some(it => it?.deadline)) {
+    problems.push({
+      code: 'dispatched_at_missing',
+      detail: '回看 ' + date + ' 的派单文件缺顶层 dispatched_at_utc；无法判断是否派单即逾期，请由生产者补写真实派单时刻（不要用提交时间或推算值）',
+    });
+  }
 
   for (const item of items) {
     for (const field of REQUIRED_ITEM_FIELDS) {
@@ -92,7 +102,7 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
     if (item?.deadline) {
       const deadline = Date.parse(item.deadline);
       if (Number.isNaN(deadline)) problems.push({code: 'deadline_invalid', task_id: item.task_id});
-      else if (deadlineReference > deadline) {
+      else if (!retrospective && deadlineReference > deadline) {
         problems.push({
           code: 'deadline_passed_at_dispatch',
           task_id: item.task_id,
