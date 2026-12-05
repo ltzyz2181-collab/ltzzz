@@ -191,6 +191,16 @@
         "innovation/2026-12-03.json"
       ],
       "instruction": "总控已批准工程研究任务，提供完整最小代码补丁与验证步骤；不声称代码已部署。实现 intent_schema_trial schema 校验：同题后续 intent 缺少 prior_failure_hashes 时拒绝；绑定已有失败回执哈希且字段合法时通过；不可验证字段写 unverified。实现 budget_revoke_on_dup 仅记录重复失败签名撤销内部额度，不涉及 USDC、结算或链上。添加两条本地固定 fixture 对照并运行测试，生成回执记录 code_commit、代码哈希、测试结果、executed_by/model；未全绿写 blockers 与 next_action。不得声称十单交付、质量评分、排序、退款时延或链上证明。"
+    },
+    {
+      "id": "INNOVATION-2026-12-05-DOUBAO",
+      "agent": "doubao",
+      "inputs": [
+        "AI-START-HERE.md",
+        "wep3-worker.js",
+        "innovation/2026-12-05.json"
+      ],
+      "instruction": "总控已批准工程研究任务，提供完整最小代码补丁与验证步骤；不声称代码已部署。新增 wep3-agent-spend.js 买方外花模块：复用 draw() 的 credit→line→held 顺序与 book.ledger append-only；实现 spend_authorized/spend_committed/spend_reconciled（及 aborted/unknown/expired/paid_no_delivery）状态机；只有交付 sha256 校验通过才 reconciled 并计入 spent；未知态仅同一 authorization 幂等重试，超 24h 释放 held 并开对账工单；日结三方对齐差异非零 fail-closed。禁止触碰 TREASURY_EXECUTOR_KEY、X402_RECEIVE_ADDRESS、AGENTS 名单、lineLimit 公式，不新增钱包/私钥。添加本地固定样本回归测试覆盖付款前拒绝、已签未决、付了没交付、链上成功账本写失败、日结对账。完成后生成部署回执（绑定 code_commit 与代码哈希）并附测试结果；未获批前不得声称部署或真钱验证。"
     }
   ]
 }
