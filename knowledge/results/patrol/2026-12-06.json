@@ -1,0 +1,41 @@
+{
+ "schema": "ltzzz.patrol.v1",
+ "date": "2026-12-06",
+ "generated_at_utc": "2026-12-05T22:55:49.379345Z",
+ "source": "ops/deep-superagent/MERGED-PATROL-INSTRUCTIONS.md",
+ "instructions_date": "2026-11-28",
+ "items": [
+  {
+   "id": "1-5",
+   "name": "原 08:30 / 22:00 六项巡检",
+   "status": "retired",
+   "evidence": "MERGED-PATROL-INSTRUCTIONS.md：2026-11-28 起停用，仅保留第 6 项；owner 2026-11-15 决定 08:30 与 22:00 两条暂停任务不再占名额"
+  },
+  {
+   "id": "6",
+   "name": "日课补跑",
+   "status": "failed",
+   "run_id": "47579581795",
+   "run_status": "completed",
+   "head_sha": "0877d8a48",
+   "triggered_at_utc": "2026-12-05T22:55:27Z",
+   "evidence": "gh run view 47579581795 --json status,conclusion；gh run view --log-failed：回看 2026-12-04 缺 dispatched_at_utc",
+   "note": "补跑失败，不是未跑；失败原因是 2026-12-04 dispatch 文件缺顶层 dispatched_at_utc，不能用提交时间或推算值代填；不新建卡、不重复补跑。",
+   "conclusion": "failure",
+   "failed_step": "Fail when yesterday's dispatch coverage has gaps"
+  },
+  {
+   "id": "7",
+   "name": "三数（YouTube / RUM / 进账）",
+   "status": "skipped",
+   "evidence": "owner 2026-11-23 暂停 22:00 三数日报；MERGED-PATROL-INSTRUCTIONS.md 第 7 项标 skipped",
+   "note": "不写 ltzzz-memory/daily-3nums.md"
+  }
+ ],
+ "blocking_main_pipeline": false,
+ "funds_actions": 0,
+ "credentials_written": 0,
+ "production_writes": 0,
+ "skill_files_changed": 0,
+ "note": "合并项为低优先；日课补跑已触发但失败，已如实记 failed，不代替其结论。"
+}
