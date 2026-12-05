@@ -1,0 +1,96 @@
+{
+  "schema": "ltzzz.ucard.evidence.v1",
+  "task_id": "LTZZZ-UCARD-RECHARGE-MANAGEMENT-20261203",
+  "related_decision": "GPT-DECISION-UCARD-GOVERNANCE-20261203-01",
+  "generated_at_utc": "2026-12-05T15:10:00Z",
+  "status": "partial_evidence_collected",
+  "note": "只写查到的事实与来源；查不到的写未查到。未付款、未签名、未开卡、未接触卡号/CVV/OTP/私钥。",
+  "evidence": {
+    "A": {
+      "status": "partial",
+      "operator_legal_name": "SC PAYMENTS LIMITED",
+      "business_registration_number": "78350827",
+      "registered_address": "Unit 1603, 16/F, The L. Plaza, 367–375 Queen's Road Central, Sheung Wan, Hong Kong",
+      "role": "SolCard is the program manager and technology platform; it is not a bank, electronic money institution, or card issuer",
+      "issuer_legal_name": "not_named_in_public_terms",
+      "issuer_license": "not_found",
+      "card_network": "Visa or Mastercard, depending on card",
+      "cardholder_agreement": "SolCard Terms of Use, published 2026-11-30; issuer is a third party and not SolCard",
+      "sources": [
+        "https://www.solcard.cc/terms",
+        "https://www.solcard.cc/about"
+      ],
+      "conclusion": "运营主体可核实为 SC PAYMENTS LIMITED（香港，BR 78350827）；真正发卡机构在公开条款中未点名，牌照号未查到。不能把运营方当作发卡方，也不能据此批准付款。"
+    },
+    "B": {
+      "status": "partial",
+      "official_fee_schedule": "Virtual: 5% top-up + $10/new card; Platinum: 0% top-up + $10/new card",
+      "official_calculation": "top-up fee applies to amount sent, not balance received",
+      "observed_invoice": {
+        "amount_sent_usd": 30,
+        "fee_observed_usd": 11,
+        "net_on_card_usd": 19,
+        "formula_fee_usd": 11.5,
+        "gap_usd": 0.5,
+        "source": "knowledge/results/deep-superagent/ucard-recharge-management-2026-12-03.json"
+      },
+      "source": "https://www.solcard.cc/fees",
+      "conclusion": "官方页面口径是 5% + $10 新卡费；按 30 美元计算应为 11.5 美元费用、18.5 美元入卡。历史发票记录是 11 美元费用、19 美元入卡，差 0.5 美元。差异原因需要应用内最终报价/费用明细，当前未取得。"
+    },
+    "C": {
+      "status": "unverified",
+      "vendor_claim": "SolCard 'Virtual for AI & Ad Spend' 页面称该卡面向 AI 订阅与广告平台，并提到 Claude、ChatGPT、Cursor 等商户",
+      "evidence_type": "vendor_marketing_claim_only",
+      "actual_account_checkout": "not_performed",
+      "chargeback_policy": "not_found_in_public_terms",
+      "source": "https://www.solcard.cc/blog/virtual-for-ai-ad-spend",
+      "conclusion": "只有供应商营销页声称可用于 ChatGPT，未做账户内实际扣款测试，也没有拒付/争议处理原文。不能把营销页当成支付成功证据。"
+    },
+    "D": {
+      "status": "blocked_owner",
+      "public_terms": "SolCard services are not available to Hong Kong residents/located persons; HK IP may be blocked; misrepresentation can lead to account termination and forfeiture",
+      "china_mainland": "not_explicitly_named_in_public_terms",
+      "kyc": "Virtual tier: no verification, $10,000/month limit; Platinum: identity verification required",
+      "account_region": "not_verified",
+      "kyc_status": "not_verified",
+      "source": "https://www.solcard.cc/terms",
+      "conclusion": "公开条款只明确限制香港；中国大陆未点名，不能推断可用。账户实际地区与 KYC 资格必须由账户内页面确认，当前未取得，不能伪造地区或身份。"
+    },
+    "E": {
+      "status": "verified_readonly",
+      "address": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
+      "chain": "Base mainnet",
+      "block_number": 66464072,
+      "usdc_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "usdc_balance": "210.869201",
+      "eth_balance": "0.001985282821867975",
+      "method": "eth_call balanceOf + eth_getBalance, read-only",
+      "rpc": "https://mainnet.base.org",
+      "conclusion": "只读回读成功：Base 主网 USDC 210.869201，ETH 0.001985282821867975。余额足够覆盖 30 USDC 级别付款与 gas，但没有可用签名/支付执行器，余额不等于可付款。"
+    },
+    "F": {
+      "status": "unverified",
+      "official_openai_price": "ChatGPT Plus $20/month (public pricing page)",
+      "claimed_product": "8U GPT membership",
+      "exact_product_name": "not_found",
+      "account_subscription_page": "not_available",
+      "conclusion": "OpenAI 官方公开价是 ChatGPT Plus 20 美元/月；'8U GPT 会员'的准确产品名与对应权益未核实，需要账户订阅页或服务商订单页。不能把 8U 的报价直接当成 OpenAI 官方订阅。"
+    }
+  },
+  "not_done": [
+    "未取得 SolCard 应用内最终报价与完整费用明细",
+    "未做 ChatGPT 账户内实际扣款/拒付测试",
+    "未取得账户地区与 KYC 状态页面",
+    "未核实 8U GPT 会员准确产品名",
+    "未确认支付执行器是否已部署"
+  ],
+  "boundaries": {
+    "paid": false,
+    "financial_execution": false,
+    "card_number_collected": false,
+    "cvv_collected": false,
+    "otp_collected": false,
+    "private_key_touched": false,
+    "old_invoice_reused": false
+  }
+}
