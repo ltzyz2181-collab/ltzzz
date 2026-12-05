@@ -182,3 +182,16 @@ test('F7 派单时就已逾期 → deadline_passed_at_dispatch', () => {
   });
   assert.ok(r.problems.some(p => p.code === 'deadline_passed_at_dispatch' && p.deadline === '2026-12-03T09:00:00Z'));
 });
+
+test('回看历史日期且缺 dispatched_at_utc → 只报一条 dispatched_at_missing，不误判逾期', () => {
+  const items = [item({task_id: 'T-A', deadline: '2026-12-03T09:00:00Z'}), item({task_id: 'T-B', deadline: '2026-12-03T09:00:00Z'})];
+  const r = auditDispatch({openItems: open, dispatch: {items}, seats: SEATS, now: '2026-12-05T10:00:00Z', date: '2026-12-02'});
+  assert.equal(r.problems.filter(p => p.code === 'dispatched_at_missing').length, 1);
+  assert.equal(r.problems.filter(p => p.code === 'deadline_passed_at_dispatch').length, 0);
+});
+
+test('当天检查且缺 dispatched_at_utc → 仍以 now 为派单时刻判逾期', () => {
+  const r = auditDispatch({openItems: open, dispatch: {items: [item({deadline: '2026-12-01T09:00:00Z'})]}, seats: SEATS, now: '2026-12-05T10:00:00Z', date: '2026-12-05'});
+  assert.ok(r.problems.some(p => p.code === 'deadline_passed_at_dispatch'));
+  assert.ok(!r.problems.some(p => p.code === 'dispatched_at_missing'));
+});
