@@ -195,3 +195,42 @@ test('当天检查且缺 dispatched_at_utc → 仍以 now 为派单时刻判逾�
   assert.ok(r.problems.some(p => p.code === 'deadline_passed_at_dispatch'));
   assert.ok(!r.problems.some(p => p.code === 'dispatched_at_missing'));
 });
+
+// #865：Task Hub issue 是一条真实派单通道，但必须有可回读的编号与 canonical URL。
+// 新增通道不改变 R1-R6：下面的缺字段/过期用例仍按原判据判红。
+test('task_hub_issue 通道：编号 + canonical URL 齐全 → 通过', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item({
+      channel: 'task_hub_issue',
+      issue_number: 859,
+      issue_url: 'https://github.com/ltzyz2181-collab/ltzzz/issues/859',
+    })]},
+    seats: SEATS, now: NOW,
+  });
+  assert.deepEqual(r.problems, []);
+});
+
+test('task_hub_issue 通道：缺 issue 编号或 URL 不符 → 判红', () => {
+  const missing = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item({channel: 'task_hub_issue', issue_number: null, issue_url: ''})]},
+    seats: SEATS, now: NOW,
+  });
+  assert.ok(missing.problems.some(p => p.code === 'task_hub_issue_number_missing'));
+  const mismatch = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item({channel: 'task_hub_issue', issue_number: 859, issue_url: 'https://github.com/other/repo/issues/859'})]},
+    seats: SEATS, now: NOW,
+  });
+  assert.ok(mismatch.problems.some(p => p.code === 'task_hub_issue_url_mismatch'));
+});
+
+test('task_hub_issue 是唯一新增通道，拼错的通道仍 unknown_channel', () => {
+  const r = auditDispatch({
+    openItems: open,
+    dispatch: {items: [item({channel: 'task_hub'})]},
+    seats: SEATS, now: NOW,
+  });
+  assert.ok(r.problems.some(p => p.code === 'unknown_channel' && p.channel === 'task_hub'));
+});
