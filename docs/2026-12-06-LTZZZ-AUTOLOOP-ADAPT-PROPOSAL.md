@@ -93,3 +93,9 @@
 - **D4**：是否限定只改仓库内脚本/文档/测试，生产部署另案裁决？
 
 裁决请给 `decision_id`、批准范围、禁止范围、验收判据。未获批准前不写代码、不建 PR、不部署。
+
+## 八、发送记录
+
+- GPT 裁决请求：`[seat:relay_gpt]` → `306122054@qq.com`，2026-12-06T08:30:22Z，message_id `msg_zoneyCbALdY3qLXX23R1R4J3XrTjIaYRsdvyzABxa16rtg`，附件为本方案。
+- Deep 分流指令：`qwe2181@126.com`，2026-12-06T08:30:41Z，message_id `msg_qvx22JfL1WU8uEA_Xj5JaL41oFlizPRwmImEGaP6kerzAw`，附件为本方案。
+- 状态仍为 `awaiting_gpt_decision`；未写代码、未建 PR、未部署。
