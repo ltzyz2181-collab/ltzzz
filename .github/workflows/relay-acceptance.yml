@@ -1,8 +1,21 @@
 name: Relay proxy live acceptance
+# 三档触发，互不混淆：
+#   - pull_request：只跑语法与单测，不联网、不写回执。
+#   - schedule / workflow_dispatch：只读探测（匿名鉴权闸 + 可选带 token 只读预算状态），
+#     零付费、零上游模型调用，回执写 knowledge/results/relay-seat/probes/。
+#   - workflow_dispatch：默认 mode=readonly 只跑只读探测；只有显式 mode=full 才跑原有付费验收 probe。
+# 定时任务绝不进入付费 probe，避免站点探测变成成本行为。
 
 on:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
+      mode:
+        description: readonly = 只读探测（默认，零付费）；full = 只读探测 + 原有付费验收
+        type: choice
+        options: [readonly, full]
+        default: readonly
       reason:
         description: why this live probe is being run
         required: false
@@ -11,12 +24,75 @@ on:
         description: space separated claude-tier candidates, first working one wins (haiku is 503-unavailable and is not a default candidate)
         required: false
         default: claude-sonnet-4-6
+  pull_request:
+    paths:
+      - 'scripts/relay-readonly-probe.mjs'
+      - 'scripts/tests/relay-readonly-probe.test.mjs'
+      - '.github/workflows/relay-acceptance.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/relay-readonly-probe.mjs'
+      - 'scripts/tests/relay-readonly-probe.test.mjs'
+      - '.github/workflows/relay-acceptance.yml'
 
 permissions:
   contents: read
 
 jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax check
+        run: node --check scripts/relay-readonly-probe.mjs
+      - name: Node tests
+        run: node --test scripts/tests/relay-readonly-probe.test.mjs
+
+  readonly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      LTZZZ_RELAY_PROXY_URL: https://relay.ltzzz.com/v1
+      RELAY_PROXY_ACCESS_TOKEN: ${{ secrets.RELAY_PROXY_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'main'
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read-only probe (no paid calls)
+        run: node scripts/relay-readonly-probe.mjs
+      - name: Preserve probe receipt
+        if: always()
+        run: |
+          shopt -s nullglob
+          FILES=(knowledge/results/relay-seat/probes/*.json)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo 'no probe receipt to preserve'
+            exit 0
+          fi
+          ARGS=()
+          for f in "${FILES[@]}"; do ARGS+=(--recreate "$f"); done
+          node tools/push-receipt-commit.mjs "${ARGS[@]}" --message 'relay readonly probe receipt'
+
+  # 原有付费验收：只在人工 workflow_dispatch 且 mode=full 时运行；
+  # 定时任务与默认 readonly 手动触发都不会进入这里。
   probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'full'
     runs-on: ubuntu-latest
     env:
       LTZZZ_RELAY_PROXY_URL: https://relay.ltzzz.com/v1
