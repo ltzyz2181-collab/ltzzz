@@ -125,8 +125,16 @@ jobs:
         run: |
           git config user.name 'ltzzz-bot'
           git config user.email 'bot@ltzzz.com'
-          git add knowledge/results/deploy-receipt-mail/ knowledge/results/seat-mail/outbox/ 2>/dev/null || true
-          if git diff --staged --quiet; then
+          # 2026-12-06 run 47604116821：两条回执都写入成功，但 `git add A B` 里
+          # knowledge/results/seat-mail/outbox/ 在新 checkout 上不存在，git 先校验
+          # 全部 pathspec 再暂存，整条命令失败被 `|| true` 吞掉，两个已生成的回执
+          # 都没进提交。改为逐目录判断存在再 add，避免一个缺失目录拖垮全部。
+          ADDED=0
+          for p in knowledge/results/deploy-receipt-mail knowledge/results/seat-mail/outbox; do
+            [ -e "$p" ] || continue
+            if git add -- "$p"; then ADDED=1; fi
+          done
+          if [ "$ADDED" = 0 ] || git diff --staged --quiet; then
             echo 'no deploy mail receipt change'
             exit 0
           fi
