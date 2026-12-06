@@ -1,0 +1,19 @@
+[{
+  "date": "2026-12-05",
+  "evolution_id": "EVO-20261205-01",
+  "fact": "2026-12-06T00:31Z 的 deep-superagent-daily（run 47588171001，head 31408d1）step 15 判红：check-dispatch-coverage --date 2026-12-05 返回 dispatch_required，actionable=46 / dispatch_items=0 / files.missing=[dispatch-2026-12-05.json]。同日 12-06 之所以 ok:true，是因为该文件由人手补写（仅 1 条），流水线自身从未产出过任何 dispatch-<date>.json。也就是说：闸读的文件没有生产者，绿不绿取决于有没有人手动补，而不是取决于当天是否真的派了单。",
+  "lesson": "门禁读的文件必须有代码生产者，且生产者只能从真实证据（Task Hub issue 号或邮件 message_id）生成；靠人手补写的台账会让门禁变成看运气。既要防漏派（0 条判红），也要防补写造假（禁止编造 message_id、禁止把计划写成已派）。",
+  "checklist": [
+    "新增/确认 dispatch-<date>.json 的唯一生产者，并在 PR 里画出调用图",
+    "items 逐条带 task_id/seat/deliverable/acceptance/deadline/channel 与真实证据",
+    "同日重复运行幂等：只增不删、不重复追加",
+    "测试覆盖：生产者未跑仍需判红；跑过则逐条对应；二次运行不重复",
+    "不得放宽 dispatch-coverage 判据，不得修改 GATE_EFFECTIVE_FROM"
+  ],
+  "enforced_by": {
+    "checker": "scripts/check-dispatch-coverage.mjs",
+    "tests": "scripts/tests/dispatch-coverage.test.mjs（新增生产者用例）",
+    "workflow": ".github/workflows/deep-superagent-daily.yml",
+    "failure_mode": "生产者缺失或未运行 → dispatch_required；编造 message_id → mail_message_id_missing"
+  }
+}]

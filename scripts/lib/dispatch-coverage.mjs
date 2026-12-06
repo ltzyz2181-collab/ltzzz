@@ -18,6 +18,11 @@
 export const REQUIRED_ITEM_FIELDS = Object.freeze(['task_id','seat','deliverable','acceptance','deadline','channel']);
 const MAIL_CHANNELS = new Set(['agent_mail','shared_mailbox','own_mailbox']);
 const MESSAGE_ID_RE = /^<[^<>@\s]+@[^<>\s]+>$/;
+// #865：每日席位卡的真实派发通道是 Task Hub issue。它不是邮件也不是队列，
+// 但同样能逐条回读核验（issue_number + canonical issue_url）。新增该通道不改变
+// R1-R6 的任何既有判据：字段、席位、期限、回信接手规则全部照旧。
+const TASK_HUB_ISSUE_CHANNEL = 'task_hub_issue';
+const ISSUE_URL_BASE = 'https://github.com/ltzyz2181-collab/ltzzz/issues/';
 
 // 派单闸 2026-12-01 才上线。拿它去判更早的日期属于「用新闸判旧账」：
 // 那些日期本来就没有 dispatch-<date>.json，硬判会把没要求派单的历史日期误报成缺口。
@@ -96,7 +101,20 @@ export function auditDispatch({openItems = [], dispatch = null, seats = [], now 
     if (item?.channel === 'dispatch_queue' && !String(item?.to || '').startsWith('ops/dispatch/queue/')) {
       problems.push({code: 'queue_path_missing', task_id: item?.task_id ?? null, to: item?.to ?? null});
     }
-    if (item?.channel && !MAIL_CHANNELS.has(item.channel) && item.channel !== 'dispatch_queue') {
+    if (item?.channel === TASK_HUB_ISSUE_CHANNEL) {
+      const number = Number(item?.issue_number);
+      if (!Number.isInteger(number) || number <= 0) {
+        problems.push({code: 'task_hub_issue_number_missing', task_id: item?.task_id ?? null});
+      } else if (String(item?.issue_url || '') !== ISSUE_URL_BASE + number) {
+        problems.push({
+          code: 'task_hub_issue_url_mismatch',
+          task_id: item?.task_id ?? null,
+          issue_number: number,
+          issue_url: item?.issue_url ?? null,
+        });
+      }
+    }
+    if (item?.channel && !MAIL_CHANNELS.has(item.channel) && item.channel !== 'dispatch_queue' && item.channel !== TASK_HUB_ISSUE_CHANNEL) {
       problems.push({code: 'unknown_channel', task_id: item?.task_id ?? null, channel: item.channel});
     }
     if (item?.deadline) {

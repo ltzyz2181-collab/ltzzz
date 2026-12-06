@@ -19,6 +19,11 @@ on:
       - 'scripts/build-deep-backlog-triage.mjs'
       - 'scripts/dispatch-card-queue.mjs'
       - 'scripts/publish-daily-cards.mjs'
+      - 'scripts/record-dispatch-ledger.mjs'
+      - 'scripts/lib/dispatch-coverage.mjs'
+      - 'scripts/check-dispatch-coverage.mjs'
+      - 'scripts/tests/dispatch-ledger.test.mjs'
+      - 'scripts/tests/dispatch-coverage.test.mjs'
       - 'workers/deep-superagent/index.js'
       - 'scripts/tests/deep-superagent-daily.test.mjs'
       - 'scripts/tests/deep-superagent-queue.test.mjs'
@@ -61,6 +66,9 @@ jobs:
           node --check scripts/build-deep-backlog-triage.mjs &&
           node --check scripts/dispatch-card-queue.mjs &&
           node --check scripts/publish-daily-cards.mjs &&
+          node --check scripts/record-dispatch-ledger.mjs &&
+          node --check scripts/lib/dispatch-coverage.mjs &&
+          node --check scripts/check-dispatch-coverage.mjs &&
           node --check scripts/dispatch-daily.mjs &&
           node --check tools/push-receipt-commit.mjs &&
           node --check scripts/check-owner-escalation.mjs &&
@@ -76,6 +84,8 @@ jobs:
           scripts/tests/dispatch-daily-card.test.mjs
           scripts/tests/build-deep-backlog-triage.test.mjs
           scripts/tests/dispatch-card-queue.test.mjs
+          scripts/tests/dispatch-coverage.test.mjs
+          scripts/tests/dispatch-ledger.test.mjs
           scripts/tests/publish-daily-cards.test.mjs
           scripts/tests/dispatch-wiring.test.mjs
           scripts/tests/push-receipt-commit.test.mjs
@@ -98,7 +108,7 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/dispatch-daily.mjs --apply
+        run: node scripts/dispatch-daily.mjs --apply | tee "$RUNNER_TEMP/seat-dispatch.json"
       - name: Build trusted evidence readset, reserve idempotent daily attempt, and reconcile
         env:
           LTZZZ_AGENT_TOKEN: ${{ secrets.LTZZZ_AGENT_TOKEN }}
@@ -133,6 +143,26 @@ jobs:
         run: >-
           node scripts/publish-daily-cards.mjs
           --date "$CARD_DATE" --suffix 1 --skip-generate
+
+      # #865：dispatch-<date>.json 的代码生产者。只从 Task Hub issue 回读真实派单
+      # （dispatch-daily.mjs --apply 的 create/already_exists 结果 + GitHub API 的
+      # created_at/标题/正文），没有可核验证据就写空 items 让闸照常判红。
+      # 先取 origin/main 上的旧台账做合并，保证并发运行和人工补写的条目只增不删。
+      - name: Record the dispatch ledger from real dispatch evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          DATE=$(date -u +%F)
+          git fetch origin main --depth=1 || true
+          MERGE=""
+          if git cat-file -e "origin/main:knowledge/results/deep-superagent/dispatch-${DATE}.json" 2>/dev/null; then
+            git show "origin/main:knowledge/results/deep-superagent/dispatch-${DATE}.json" > "$RUNNER_TEMP/main-dispatch-ledger.json"
+            MERGE="--merge-from $RUNNER_TEMP/main-dispatch-ledger.json"
+          fi
+          node scripts/record-dispatch-ledger.mjs --date "$DATE" --issues "$RUNNER_TEMP/seat-dispatch.json" $MERGE --apply
+          node tools/push-receipt-commit.mjs --recreate "knowledge/results/deep-superagent/dispatch-${DATE}.json" --message "dispatch ledger ${DATE}"
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
