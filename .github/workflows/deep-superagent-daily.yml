@@ -79,6 +79,7 @@ jobs:
           node --check scripts/lib/daily-email.mjs &&
           python3 -m py_compile scripts/imap-readback.py &&
           node --test scripts/tests/deep-superagent-daily.test.mjs
+          scripts/tests/deep-daily-dispatch-coupling.test.mjs
           scripts/tests/daily-email-send.test.mjs
           scripts/tests/deep-superagent-queue.test.mjs
           scripts/tests/deep-superagent.test.mjs
@@ -119,7 +120,12 @@ jobs:
       # Deep 自己读共享信箱（Gmail 全箱 + QQ 306122054@qq.com 只读 IMAP）。
       # 凭据沿用既有 secrets；QQ_IMAP_* 缺失时回退到同一邮箱的 MAIL_SMTP_*。
       # 并发锁被 mail-intake-phase2 占用或单通道失败时不阻断当日派单，证据照常写出。
+      # 2026-12-06（#883）：模型监督失败不得阻断邮件读取与分流。
+      # run 47601570092 的 step 5 因 Kimi 504 判红后，step 6-9 被整体跳过，
+      # 当天既没读共享信箱，也没派单。以下四步改为 always()，独立于模型结果执行；
+      # step 5 仍会把 run 判红，不掩盖模型席失败。
       - name: Read the shared mailboxes before triage
+        if: always()
         continue-on-error: true
         env:
           GMAIL_IMAP_USER: ${{ secrets.GMAIL_IMAP_USER }}
@@ -132,13 +138,16 @@ jobs:
       # 公开积压分流单 -> DAILY 分诊卡 + OPS 执行卡 -> 两次纯净提交 -> 补派未消费卡。
       # 卡已存在但从未进队列时，旧逻辑会 PUSHED=0 永久跳过；现在按首次新增提交补派。
       - name: Build the backlog triage brief
+        if: always()
         run: |
           DATE=$(date -u +%F)
           echo "CARD_DATE=$DATE" >> "$GITHUB_ENV"
           node scripts/build-deep-backlog-triage.mjs --date "$DATE"
       - name: Write the DAILY and OPS cards
+        if: always()
         run: node scripts/dispatch-daily-card.mjs --date "$CARD_DATE" --suffix 1
       - name: Commit the brief and cards, then dispatch every unconsumed card
+        if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
