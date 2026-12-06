@@ -1,0 +1,37 @@
+{
+ "schema": "ltzzz.relay.readonly-probe.v1",
+ "at": "2026-12-06T03:30:46.417Z",
+ "target": "https://relay.ltzzz.com/v1",
+ "checks": [
+  {
+   "name": "anonymous_budget_state_auth_gate",
+   "ok": false,
+   "http": 401,
+   "code": null,
+   "duration_ms": 162,
+   "note": "匿名 GET /v1/budget/state 必须是 401 proxy_unauthorized（只到鉴权闸）"
+  },
+  {
+   "name": "anonymous_chat_auth_gate",
+   "ok": false,
+   "http": 401,
+   "code": null,
+   "duration_ms": 45,
+   "note": "匿名 POST /v1/chat/completions 在鉴权处被拒，未发生上游调用"
+  },
+  {
+   "name": "authenticated_budget_state_readonly",
+   "ok": false,
+   "http": 401,
+   "code": null,
+   "duration_ms": 40,
+   "note": "带 token GET /v1/budget/state 200，只读预算状态"
+  }
+ ],
+ "verdict": "unreachable",
+ "paid_calls": 0,
+ "upstream_calls": 0,
+ "model_calls": 0,
+ "secrets_included": false,
+ "token_used": true
+}
