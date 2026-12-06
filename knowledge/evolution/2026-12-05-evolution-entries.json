@@ -1,19 +1,56 @@
-[{
-  "date": "2026-12-05",
-  "evolution_id": "EVO-20261205-01",
-  "fact": "2026-12-06T00:31Z 的 deep-superagent-daily（run 47588171001，head 31408d1）step 15 判红：check-dispatch-coverage --date 2026-12-05 返回 dispatch_required，actionable=46 / dispatch_items=0 / files.missing=[dispatch-2026-12-05.json]。同日 12-06 之所以 ok:true，是因为该文件由人手补写（仅 1 条），流水线自身从未产出过任何 dispatch-<date>.json。也就是说：闸读的文件没有生产者，绿不绿取决于有没有人手动补，而不是取决于当天是否真的派了单。",
-  "lesson": "门禁读的文件必须有代码生产者，且生产者只能从真实证据（Task Hub issue 号或邮件 message_id）生成；靠人手补写的台账会让门禁变成看运气。既要防漏派（0 条判红），也要防补写造假（禁止编造 message_id、禁止把计划写成已派）。",
-  "checklist": [
-    "新增/确认 dispatch-<date>.json 的唯一生产者，并在 PR 里画出调用图",
-    "items 逐条带 task_id/seat/deliverable/acceptance/deadline/channel 与真实证据",
-    "同日重复运行幂等：只增不删、不重复追加",
-    "测试覆盖：生产者未跑仍需判红；跑过则逐条对应；二次运行不重复",
-    "不得放宽 dispatch-coverage 判据，不得修改 GATE_EFFECTIVE_FROM"
-  ],
-  "enforced_by": {
-    "checker": "scripts/check-dispatch-coverage.mjs",
-    "tests": "scripts/tests/dispatch-coverage.test.mjs（新增生产者用例）",
-    "workflow": ".github/workflows/deep-superagent-daily.yml",
-    "failure_mode": "生产者缺失或未运行 → dispatch_required；编造 message_id → mail_message_id_missing"
+[
+  {
+    "date": "2026-12-05",
+    "evolution_id": "EVO-20261205-01",
+    "fact": "2026-12-06T00:31Z 的 deep-superagent-daily（run 47588171001，head 31408d1）step 15 判红：node scripts/check-dispatch-coverage.mjs --date 2026-12-05 返回 dispatch_required，actionable=46 / dispatch_items=0，files.missing=[knowledge/results/deep-superagent/dispatch-2026-12-05.json]。同日 12-06 之所以 ok:true，是因为该文件由人手补写（仅 1 条）；流水线自身从未产出过任何 dispatch-<date>.json。闸读的文件没有生产者，绿不绿取决于有没有人手动补。",
+    "lesson": "门禁读的文件必须有代码生产者，且只能从真实证据（Task Hub issue 号或邮件 message_id）生成。既要防漏派（0 条判红），也要防补写造假（禁止编造 message_id、禁止把计划写成已派）。",
+    "checklist": [
+      "新增/确认 dispatch-<date>.json 的唯一生产者，并在 PR 里画出调用图",
+      "items 逐条带 task_id/seat/deliverable/acceptance/deadline/channel 与真实证据",
+      "同日重复运行幂等：只增不删、不重复追加",
+      "测试覆盖：生产者未跑仍需判红；跑过则逐条对应；二次运行不重复",
+      "不得放宽 dispatch-coverage 判据，不得修改 GATE_EFFECTIVE_FROM"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-dispatch-coverage.mjs",
+      "tests": "scripts/tests/dispatch-coverage.test.mjs（新增生产者用例）",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "生产者缺失或未运行 → dispatch_required；编造 message_id → mail_message_id_missing"
+    }
+  },
+  {
+    "date": "2026-12-05",
+    "evolution_id": "EVO-20261205-02",
+    "fact": "2026-12-05T03:50:27Z 原厂 Deep 只读 IMAP 巡检 306122054@qq.com INBOX（window_days=1，messages_in_window=20，uid 332-351），产出 knowledge/results/deep-superagent/mail-imap-deep-2026-12-05.json。回查邮箱：20 封 message_id 全部真实存在，无伪造；但按时间重算，巡检前 24 小时实际只有 6 封，另外 14 封是 12-01 至 12-04 的旧邮件，被“最近 20 封 UID”这个窗口一起读进来；前 24h 内未覆盖的唯一一封是 FC2 广告。同时 uid332（Gemini 兜底四问）的后续 uid333-336 已在同一线程写明【作废·owner 已直令取消全部限制】，仍被标成 needs_gpt=true。",
+    "lesson": "邮件窗口必须按时间（24h）算，不能用“最近 N 封 UID”代替；同一 thread 内后到的【作废】/【撤回】必须覆盖先前结论，否则会把作废件当待裁决上抛。",
+    "checklist": [
+      "巡检窗口用 IMAP SINCE/SENTBEFORE 时间边界，并在回执里写 window_start_utc/window_end_utc",
+      "按 In-Reply-To/References 合线程，取线程内最后一封的状态（作废/撤回/更正优先）",
+      "上抛裁决前先在同一 thread 搜“作废/撤回/更正/非Owner”，命中则改记 closed_superseded",
+      "回执里分别写 window_total / read / not_read，不得只写 read"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-owner-escalation.mjs 与 mail-intake 线程合并",
+      "tests": "scripts/tests/mail-intake*.test.mjs（待补 thread-supersede 用例）",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "作废件仍上抛 → 误报待裁决；窗口非时间窗 → 回执 window 字段缺失"
+    }
+  },
+  {
+    "date": "2026-12-05",
+    "evolution_id": "EVO-20261205-03",
+    "fact": "同一份巡检把 20 封分成 15 封已闭环（自家日报/作废/改派通知）与 5 封需动手（uid332 GPT 裁决、uid339 desktop_claude 4 项待执行、uid344/345/346 meta/xai 分流请求），next_steps 也写出来了，但当天真实派单 0 条；12-06 intake 的 open_items 仍是 200 条，age 0.7-1.9 天的 [seat:xai] 六封（含一封【撤回】）同样只有登记、没有派发。",
+    "lesson": "“读出清单 + 写 next_steps”不是分流。清单里每一条 B_deploy/C_gpt 必须落到一次真实派发（issue 号或 message_id）；否则当天就该判 dispatch_gap，不能写成已分流。",
+    "checklist": [
+      "巡检产物里每个 actionable 项必须有 dispatch_ref（issue# 或 message_id），为空即未分流",
+      "当天派单数少于需动手数时，回执写 dispatch_gap，不得写“分流完成”",
+      "【撤回】类邮件要把先前派出的卡一并标记 superseded，不能只登记新邮件"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-dispatch-coverage.mjs",
+      "tests": "scripts/tests/check-dispatch-coverage.test.mjs",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "需动手>0 且派单=0 → dispatch_required"
+    }
   }
-}]
+]
