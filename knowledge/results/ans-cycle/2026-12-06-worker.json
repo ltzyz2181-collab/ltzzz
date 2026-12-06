@@ -1,0 +1,17 @@
+{
+  "finding": "syncDailyBoard 中 generation_unknown_no_repurchase 状态缺少可执行回收路径，导致席位永久阻塞 hasUnverifiedBoard 且不会产生失败证据或远端回读。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "knowledge/results/ans-cycle/2026-12-05-reviewer.json",
+    "workers/pulse-worker/tasks.js"
+  ],
+  "minimal_patch": "在 syncDailyBoard 的席位循环中，对 generation_unknown_no_repurchase 状态增加有界恢复：若本地不存在唯一完整产物，则基于原位数据生成不可变失败证据，提交 fail_task，并在回读失败时仅标记 failure_sync_unknown 而非清空状态。具体改动如下：\n\n1. 在触发集合中增加 generation_unknown_no_repurchase：\n   const FAILURE_SYNC_STATUSES = new Set(['missing_required_section','generation_failed_no_repurchase','geneneration_unknown_no_repurchase','failure_sync_unknown','failed_no_repurchase']);\n\n2. 新增辅助函数 createFailureArtifact：\n   async function createFailureArtifact(root, record, agent, seat) {\n     const failureRecord = {\n       schema_version: 1,\n       date: record.date,\n       run_key: record.run_key,\n       task_id: seat.assignment.id,\n       logical_seat: agent,\n       status: 'incomplete_or_failed',\n       reason: seat.sync_reason || 'generation_outcome_unknown_no_replay',\n       failure_kind: 'incomplete_or_failed_provider_output',\n       at: new Date().toISOString()\n     };\n     const bytes = Buffer.from(JSON.stringify(failureRecord, null, 2) + '\\n');\n     const hash = digest(bytes);\n     const relative = `knowledge/results/daily-board/failures/${record.date}-${agent}-${hash}.json`;\n     fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });\n     fs.writeFileSync(path.join(root, relative), bytes, { flag: 'wx' });\n     seat.failure_artifact = { path: relative, sha256: hash };\n     return seat.failure_artifact;\n   }\n\n3. 在 syncFailedSeat 内允许无 artifact 但存在 failure_artifact 的绑定：\n   - 在进入时若 seat.artifact 为 null 且 seat.failure_artifact 存在，则使用 failure_artifact 生成命令证据，路径与哈希校验均指向 failure_artifact。\n\n4. 在 syncDailyBoard 循环中，捕获到 generation_unknown_no_repurchase 时：\n   - 若 recoverArtifact 已失败，且 classification 为 artifact_missing，调用 createFailureArtifact 生成不可变证据；\n   - 将状态置为 failure_sync_unknown 并保存台账；\n   - 下一轮由 FAILURE_SYNC_STATUSES 包含的状态进入 syncFailedSeat 完成远端提交与回读。\n\n5. 注入失败证据时钟：使用 record.at 或 ledger 中已有运行时间，不新引入 new Date()；若必须使用当前时间，仅在测试阶段接受。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --check scripts/tests/ans-cycle.test.mjs",
+    "node --test scripts/tests/reflection-harness.test.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "git diff -- scripts/lib/daily-task-board.mjs"
+  ],
+  "remaining_blocker": "尚未在真实工作树应用补丁并运行 CI；尚未验证 fail_task 的远端回读和 hasUnverifiedBoard 清零。"
+}
