@@ -80,6 +80,7 @@ jobs:
           python3 -m py_compile scripts/imap-readback.py &&
           node --test scripts/tests/deep-superagent-daily.test.mjs
           scripts/tests/deep-daily-dispatch-coupling.test.mjs
+          scripts/tests/deep-daily-mail-receipt.test.mjs
           scripts/tests/daily-email-send.test.mjs
           scripts/tests/deep-superagent-queue.test.mjs
           scripts/tests/deep-superagent.test.mjs
@@ -227,13 +228,21 @@ jobs:
           DATE=$(date -u +%F)
           node scripts/daily-ops-summary.mjs --date "$DATE" || true
           set +e
-          node scripts/daily-email-send.mjs --date "$DATE" --meta-dir knowledge/results/deep-superagent/daily-merge --receipts-dir knowledge/results/deep-superagent/daily-merge/send-receipts
-          code=$?
+          node scripts/daily-email-send.mjs --date "$DATE" --meta-dir knowledge/results/deep-superagent/daily-merge --receipts-dir knowledge/results/deep-superagent/daily-merge/send-receipts 2>&1 | tee "$RUNNER_TEMP/daily-send.log"
+          code=${PIPESTATUS[0]}
           set -e
           echo "MAIL_EXIT=$code" >> "$GITHUB_ENV"
-          # 回执必须落 main：01:07 的 daily-ops-report 在全新 checkout 里要靠它判重，
-          # 否则同日同主题会再发一封（主题变化则允许再发，见 MAIL-AND-WAKE-PROTOCOL 第 9 节）。
-          DETAILED=$(ls -1 knowledge/results/deep-superagent/daily-merge/send-receipts/${DATE}-*.json 2>/dev/null | tail -1 || true)
+          # 2026-12-06（#883）：必须锁定本次 run 的详细回执，不能用 ls|tail -1。
+          # 回执文件名是哈希，tail -1 会挑到当天更早的旧回执；watchdog 因而用旧
+          # message_id 判“已送达”。run 47605530720 就出现了这种情况。
+          DETAILED=$(node -e '
+          const fs=require("fs");
+          const lines=fs.readFileSync(process.argv[1],"utf8").trim().split(/\r?\n/);
+          for(let i=lines.length-1;i>=0;i--){try{const j=JSON.parse(lines[i]);if(j&&j.receipt){process.stdout.write(String(j.receipt));break}}catch{}}
+          ' "$RUNNER_TEMP/daily-send.log")
+          if [ -n "$DETAILED" ] && [ -f "$DETAILED" ]; then
+            echo "DAILY_SEND_RECEIPT=$DETAILED" >> "$GITHUB_ENV"
+          fi
           for file in "knowledge/results/deep-superagent/daily-merge/send-${DATE}.json" "$DETAILED"; do
             if [ -n "$file" ] && [ -f "$file" ]; then
               node tools/push-receipt-commit.mjs --recreate "$file" --message "daily mail receipt ${DATE}" || true
@@ -246,8 +255,25 @@ jobs:
         if: always()
         run: |
           DATE=$(date -u +%F)
-          RECEIPT=$(ls -1 knowledge/results/deep-superagent/daily-merge/send-receipts/${DATE}-*.json 2>/dev/null | tail -1 || true)
-          if [ -z "$RECEIPT" ]; then
+          RECEIPT="${DAILY_SEND_RECEIPT:-}"
+          if [ -z "$RECEIPT" ] || [ ! -f "$RECEIPT" ]; then
+            # 兜底：按 utc_timestamp 取当天最新回执，而不是按哈希文件名排序。
+            RECEIPT=$(node -e '
+            const fs=require("fs"),path=require("path");
+            const dir="knowledge/results/deep-superagent/daily-merge/send-receipts";
+            const date=process.argv[1];
+            let best=null;
+            for(const f of fs.readdirSync(dir)){
+              if(!f.startsWith(date+"-")||!f.endsWith(".json"))continue;
+              try{const j=JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
+                const t=Date.parse(j.utc_timestamp||j.at_utc||"");
+                if(Number.isFinite(t)&&(!best||t>best.t))best={t,f:path.join(dir,f)};
+              }catch{}
+            }
+            if(best)process.stdout.write(best.f);
+            ' "$DATE")
+          fi
+          if [ -z "$RECEIPT" ] || [ ! -f "$RECEIPT" ]; then
             echo "::error::daily_mail_receipt_missing_${DATE}"
             exit 1
           fi
@@ -261,8 +287,12 @@ jobs:
             console.error("::error::daily_mail_not_delivered status="+status+" reason="+reason);
             process.exit(1);
           }
-          console.log("daily_mail_ok status="+status+" message_id="+(r.message_id||""));
-          ' "$RECEIPT"
+          if(r.date&&String(r.date)!==process.argv[2]){
+            console.error("::error::daily_mail_receipt_date_mismatch receipt="+String(r.date)+" expected="+process.argv[2]);
+            process.exit(1);
+          }
+          console.log("daily_mail_ok status="+status+" message_id="+(r.message_id||"")+" receipt="+process.argv[1]);
+          ' "$RECEIPT" "$DATE"
 
       # 2026-12-01 owner 事故：19 封邮件全"登记+文档"、0 派单，却报"分流完成"。
       # 邮件必须照发，所以这里只记录缺口，不阻断发信。
