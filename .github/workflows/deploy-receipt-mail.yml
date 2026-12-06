@@ -1,0 +1,134 @@
+name: Deploy receipt mail
+# 部署回执自动发信：只要 main 新增一张 ops/deploy-receipts/*.json，就把
+# receipt_id / run_id / status / blockers 四项交给 scripts/send-mail.py 的单一出口。
+# 本工作流不直连 SMTP、不读取 Secret 值、不发邮件正文/金额/凭据。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ops/deploy-receipts/*.json'
+  workflow_dispatch:
+    inputs:
+      receipt:
+        description: '回执路径；留空取最近一张 ops/deploy-receipts/*.json'
+        required: false
+        default: ''
+  pull_request:
+    paths:
+      - 'scripts/deploy-receipt-mail.mjs'
+      - 'scripts/tests/deploy-receipt-mail.test.mjs'
+      - 'scripts/send-mail.py'
+      - 'scripts/lib/mail_egress.py'
+      - '.github/workflows/deploy-receipt-mail.yml'
+permissions: {contents: read}
+concurrency: {group: deploy-receipt-mail, cancel-in-progress: false}
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Syntax check
+        run: |
+          node --check scripts/deploy-receipt-mail.mjs
+          python3 -m py_compile scripts/send-mail.py scripts/lib/mail_egress.py
+      - name: Node tests
+        run: node --test scripts/tests/deploy-receipt-mail.test.mjs
+
+  send:
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' && github.repository == 'ltzyz2181-collab/ltzzz'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: write, issues: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 'main', fetch-depth: 0, persist-credentials: true}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+
+      - name: Determine the new deploy receipts
+        id: pick
+        env:
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          INPUT_RECEIPT: ${{ inputs.receipt }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/receipts.txt"
+          : > "$OUT"
+          if [ -n "${INPUT_RECEIPT:-}" ]; then
+            printf '%s\n' "$INPUT_RECEIPT" >> "$OUT"
+          elif [ -n "${BEFORE:-}" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+            && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            git diff --name-only "$BEFORE" "$SHA" -- 'ops/deploy-receipts/*.json' >> "$OUT"
+          else
+            git show --name-only --pretty=format: "$SHA" -- 'ops/deploy-receipts/*.json' >> "$OUT"
+          fi
+          if [ ! -s "$OUT" ]; then
+            ls -1t ops/deploy-receipts/*.json 2>/dev/null | head -1 >> "$OUT" || true
+          fi
+          sed -i '/^$/d' "$OUT"
+          echo "new deploy receipts:"
+          cat "$OUT"
+
+      - name: Mail each new receipt through the single egress
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AUTOLOOP_MAIL_TO: ${{ vars.AUTOLOOP_MAIL_TO || 'ltzyz2181@gmail.com' }}
+          AUTOLOOP_MAIL_CC: '306122054@qq.com'
+          MAIL_FROM_SEAT: 'deploy-receipt-notifier'
+        run: |
+          set -uo pipefail
+          FILE_LIST="$RUNNER_TEMP/receipts.txt"
+          if [ ! -s "$FILE_LIST" ]; then
+            echo "no new deploy receipt; nothing to mail"
+            exit 0
+          fi
+          FAILED=0
+          while IFS= read -r FILE; do
+            [ -f "$FILE" ] || continue
+            ID=$(node -e 'const r=require("./"+process.argv[1]);process.stdout.write(String(r.receipt_id||""))' "$FILE")
+            if [ -z "$ID" ]; then
+              echo "::error::deploy_receipt_id_missing file=$FILE"
+              FAILED=1
+              continue
+            fi
+            SEND_RECEIPT="knowledge/results/deploy-receipt-mail/${ID}.send.json"
+            if [ -f "$SEND_RECEIPT" ] && node -e '
+              const r=require("./"+process.argv[1]);
+              process.exit(["sent","queued_issue","queued_file"].includes(String(r.status||""))?0:1);
+            ' "$SEND_RECEIPT"; then
+              echo "already mailed receipt=$ID status=$(node -e 'process.stdout.write(String(require("./"+process.argv[1]).status||""))' "$SEND_RECEIPT")"
+              continue
+            fi
+            echo "mailing receipt=$ID"
+            if ! node scripts/deploy-receipt-mail.mjs --receipt "$FILE" --send; then
+              echo "::error::deploy_receipt_mail_failed receipt=$ID"
+              FAILED=1
+            fi
+          done < "$FILE_LIST"
+          exit "$FAILED"
+
+      - name: Preserve deploy mail receipts
+        if: always()
+        run: |
+          git config user.name 'ltzzz-bot'
+          git config user.email 'bot@ltzzz.com'
+          git add knowledge/results/deploy-receipt-mail/ knowledge/results/seat-mail/outbox/ 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo 'no deploy mail receipt change'
+            exit 0
+          fi
+          git commit -m 'deploy receipt mail receipts'
+          node tools/push-receipt-commit.mjs
