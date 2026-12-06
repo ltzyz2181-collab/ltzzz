@@ -1,0 +1,34 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261207-DAILY-1",
+ "package_id": "LTZZZ-DEEP-DAILY-20261207-1",
+ "prompt": "内部任务，公开仓库事实，不含客户数据、不含邮件正文、不含金额与凭据。\n\n【任务】2026-12-07 Deep 每日巡检与分流。只做判定与分流。\n\n【GROUP A｜邮件待回（10 条，status=pending_no_reply）】\nA1 ref=msg_rwlyKt29oqMHNpX510MuTwJvcAuHE8j6sUsN-djdHzd1pQ age_days=237.3 status=pending_no_reply 短标题=实盘裁决即执行、执行器待 key（资金/凭据类）\nA2 ref=msg_nwfaiQrsRjVm-4yrp5-IfSjAuk9JsItm7KAJW6fTwsO0Qw age_days=237.1 status=pending_no_reply 短标题=Deep 能力评估卡待判\nA3 ref=msg_RNMton0daA7T7Ddyc-WHZzGZiUFl8cKdtHTUy-v7jAlFHA age_days=207.6 status=pending_no_reply 短标题=三项阻塞 + relay 席位重开\nA4 ref=msg_J6SeawiWffb-sFFIj_OA-JF4_-BxCIVHYooinUyKATf4DA age_days=142.8 status=pending_no_reply 短标题=2026-12 提案待裁决\nA5 ref=msg_iwroVEbBfIrNY1Np8L4-C1Eqoz8ykylHvH-3KldVlaQIvw age_days=93.0 status=pending_no_reply 短标题=虚拟卡开通是否测试（资金类）\nA6 ref=msg_N6su7sGMZLtrqAx8KdMN_pX9J3BPAK4lk3ThpSSiiAL2Rw age_days=91.8 status=pending_no_reply 短标题=Gemini/Veo 代理范围待裁\nA7 ref=msg_FZOGUKjcyWy7-Ud5MQ0NVGNe6ajvoTf7-VAQGZkMRMR-Ew age_days=71.5 status=pending_no_reply 短标题=Deep 派单两项待执行裁决\nA8 ref=msg_NSp6-8ZHFICIQv07qokD2YZPTqQPNZWx4h85fg-sWEJi8Q age_days=38.1 status=pending_no_reply 短标题=请先等 Deep 综合稿再裁决\nA9 ref=msg_r3vnOwiCTxOLp7Cy33A4CffslNw2_9E3ilLfJahWNXa2GA age_days=38.1 status=pending_no_reply 短标题=AI 雇佣 AI 改流程：Deep 主办分流\nA10 ref=msg_npURBOtPOKIbNSeu4Fez1tQF9UGn3XcXgsZoKRf3Atrs1g age_days=32.2 status=pending_no_reply 短标题=Skill 成熟度与月度欠裁\n\n【GROUP B｜开放 PR（4 条，status=open）】\nB1 ref=pr:857 age_days=1.3 status=open 短标题=IVE-1 规划稿待 GPT/Deep 评\nB2 ref=pr:840 age_days=2.9 status=open 短标题=凭据身份登记表待合并决定\nB3 ref=pr:781 age_days=4.7 status=open 短标题=治理文档漂移更正待合并决定\nB4 ref=pr:764 age_days=4.9 status=open 短标题=探针回执长期未合\n\n【GROUP C｜仓库运行观测（4 条）】\nC1 ref=run:47690366176 age_days=0.2 status=failure 短标题=Task Hub 24h 未领取自动改派步骤失败\nC2 ref=oversight:latest age_days=0.0 status=unknown 短标题=监督积压 348 条、302 条未复核\nC3 ref=dispatch:2026-12-04 age_days=2.9 status=gap 短标题=派单台账缺 dispatched_at_utc\nC4 ref=queue:47579172978 age_days=1.0 status=completed_pending_external_acceptance 短标题=上轮队列 13 条待裁、未验收\n\n【固定 route 集合（只能选这五个）】\ncoordinator_close_with_receipt、needs_gpt_decision、needs_owner_decision、blocked_evidence_needed、deploy_confirm_only。\n\n【规则，按顺序生效】\n1. 命中资金、退款终态、签名、私钥/助记词/根密钥、钱包/Safe、付款或凭据发放的，一律 needs_gpt_decision；只有 owner 本人可决定的账号注册、实名、支付授权，才走 needs_owner_decision。\n2. 已有 GPT 回信且与本项匹配的，记 decided_pending_execution，不得再判 needs_gpt_decision；没有匹配回信才可判待裁。\n3. 缺一手证据、日志读不到、回执未回读、状态为 unknown 的，判 blocked_evidence_needed；不得凭标题或席位口供判可关闭。\n4. 只补写回执、确认已合并/已部署状态、补齐记录，且证据已在仓库可回读的，判 coordinator_close_with_receipt。\n5. 需要部署但属生产环境的，只判 deploy_confirm_only，只做状态确认与记录，不自行部署。\n6. 本条是授权负面条款，不是分流规则：任何席位不得合并 PR、不得做生产部署、不得改合约或支付语义、不得发起资金动作、不得改 allowedAgents、不得伪造 review receipt。不得用第 6 条作为任何 ref 的路由理由。\n\n【Deep 执行席输出格式】\n每个 ref 只输出一行，不写开场、不写总结：\nROUTE | <ref> | <route> | <不超过 60 字理由> | <证据 ref>\n禁止输出 summary 字段、tasks 字段、JSON 计划或整段复述；禁止把规则 6 当路由理由。\n\n【独立审计席输出格式】\n每个 ref 只输出一行：\nCHECK | <ref> | AGREE 或 DISAGREE | <不超过 60 字理由>\n不复述任务，不输出 summary 字段或 tasks 字段。\n",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/deep-superagent/mail-intake/latest.json",
+   "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+   "knowledge/results/dispatch/oversight/latest.json"
+  ],
+  "code_change": false
+ }
+}
