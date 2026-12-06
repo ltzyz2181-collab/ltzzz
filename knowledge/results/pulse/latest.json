@@ -510,18 +510,11 @@
     "dispatch_paused": false,
     "automatic_recovery": true,
     "concurrency": 1,
-    "investment_hold": false,
+    "investment_hold": true,
     "paused_agents": [],
     "all_tasks_independent_review": true
   },
   "events": [
-    {
-      "id": "daily-failure-2026-12-01-qianwen-1c7b7ec5251f7e0e",
-      "type": "controller_fail_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-11-30T18:09:00.296Z"
-    },
     {
       "id": "daily-review-2026-12-01-1c7b7ec5251f7e0e",
       "type": "controller_review_task",
@@ -1792,17 +1785,23 @@
       "actor": "qianwen",
       "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
       "at": "2026-12-06T07:41:10.861Z"
+    },
+    {
+      "id": "wallet_unknown:1796545431613",
+      "type": "sensor_unavailable",
+      "at": "2026-12-06T08:23:51.613Z",
+      "sensor": "wallet_balance"
     }
   ],
   "agents": {
     "doubao": {
       "failures": 0,
-      "successes": 14974,
+      "successes": 14988,
       "offline": false,
       "name": "doubao",
       "ok": true,
       "http": 200,
-      "latency_ms": 7,
+      "latency_ms": 17,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1812,12 +1811,12 @@
     },
     "deepseek": {
       "failures": 0,
-      "successes": 14974,
+      "successes": 14988,
       "offline": false,
       "name": "deepseek",
       "ok": true,
       "http": 200,
-      "latency_ms": 7,
+      "latency_ms": 16,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1827,24 +1826,9 @@
     },
     "kimi": {
       "failures": 0,
-      "successes": 14974,
+      "successes": 14988,
       "offline": false,
       "name": "kimi",
-      "ok": true,
-      "http": 200,
-      "latency_ms": 7,
-      "paused": false,
-      "dispatch_allowed": true,
-      "max_concurrency": 1,
-      "priority_multiplier": 1,
-      "observation": "independent_http",
-      "evidence": "http_health_only_not_generation"
-    },
-    "grok": {
-      "failures": 0,
-      "successes": 14948,
-      "offline": false,
-      "name": "grok",
       "ok": true,
       "http": 200,
       "latency_ms": 15,
@@ -1855,14 +1839,29 @@
       "observation": "independent_http",
       "evidence": "http_health_only_not_generation"
     },
+    "grok": {
+      "failures": 0,
+      "successes": 14962,
+      "offline": false,
+      "name": "grok",
+      "ok": true,
+      "http": 200,
+      "latency_ms": 6,
+      "paused": false,
+      "dispatch_allowed": true,
+      "max_concurrency": 1,
+      "priority_multiplier": 1,
+      "observation": "independent_http",
+      "evidence": "http_health_only_not_generation"
+    },
     "qianwen": {
       "failures": 0,
-      "successes": 14974,
+      "successes": 14988,
       "offline": false,
       "name": "qianwen",
       "ok": true,
       "http": 200,
-      "latency_ms": 13,
+      "latency_ms": 15,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1872,12 +1871,12 @@
     },
     "wep3": {
       "failures": 0,
-      "successes": 14974,
+      "successes": 14988,
       "offline": false,
       "name": "wep3",
       "ok": true,
       "http": 200,
-      "latency_ms": 7,
+      "latency_ms": 79,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1887,25 +1886,20 @@
     }
   },
   "cooldowns": {
-    "wallet_unknown": 1796540918531,
+    "wallet_unknown": 1796545431613,
     "collector_transport": 1792041866310,
     "wallet_drop": 1792416520100
   },
   "wallet": {
     "name": "wallet_balance",
-    "ok": true,
-    "units": "210869201",
-    "balance_usdc": "210.869201",
+    "ok": false,
+    "error": "rpc_unavailable",
     "address": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
-    "chain_id": 8453,
-    "rpc": "https://base-rpc.publicnode.com",
-    "evidence": "eth_chainId_and_eth_call_balanceOf",
-    "low": false,
-    "sudden_drop": false
+    "chain_id": 8453
   },
   "mode": "parasympathetic",
   "active_controller": "gpt",
-  "ran_at": "2026-12-06T07:38:41.955Z",
+  "ran_at": "2026-12-06T08:48:57.953Z",
   "version": "0.3.8-dispatch-channels",
   "model_calls": 0,
   "financial_execution": false,
@@ -1917,90 +1911,6 @@
     "note": "未配置主动消息渠道；告警保存在/status，由外部工作流检查。"
   },
   "history": [
-    {
-      "at": "2026-12-05T07:37:23.657Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T07:42:23.736Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T07:47:26.794Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T07:52:29.849Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T07:57:29.934Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:02:32.997Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:07:33.080Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:12:33.164Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:17:36.219Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 1
-    },
-    {
-      "at": "2026-12-05T08:22:36.299Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:27:39.359Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:32:42.415Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:37:42.506Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-05T08:42:42.562Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
     {
       "at": "2026-12-05T08:47:42.655Z",
       "mode": "parasympathetic",
@@ -3644,12 +3554,96 @@
       "mode": "parasympathetic",
       "unhealthy": [],
       "alerts": 0
+    },
+    {
+      "at": "2026-12-06T07:43:44.986Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T07:48:45.083Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T07:53:45.163Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T07:58:45.240Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:03:48.306Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:08:48.398Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:13:48.474Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:18:48.553Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:23:51.613Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 1
+    },
+    {
+      "at": "2026-12-06T08:28:54.673Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:33:54.756Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:38:54.802Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:43:54.885Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-06T08:48:57.953Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
     }
   ],
   "collector_health": "observed",
   "incentives": {
-    "at": "2026-12-06T01:01:40.003Z",
-    "source_commit": "ffdd0140780a5abba71acf0d0ecc3a78cf179a09",
+    "at": "2026-12-06T08:53:45.476Z",
+    "source_commit": "451d3ea54ccdbff54cd686d0a0e0acf64e479d60",
     "input_sha256": "cf28fa6cdc81e17193ed6633aa229f71467ddf3797fef76134ab2fc155105a40",
     "verification": "recomputed_from_hashed_independent_receipts",
     "profiles": {
@@ -7884,7 +7878,7 @@
   "daily_dispatch_date": "2026-12-06",
   "last_balance": {
     "units": "210869201",
-    "at": 1796542721955
+    "at": 1796546634885
   },
   "dispatches": [
     {
@@ -8097,7 +8091,7 @@
   "task_board_schema_version": 4,
   "autonomic_feedback": {
     "version": 1,
-    "observed_at": "2026-12-06T07:38:41.955Z",
+    "observed_at": "2026-12-06T08:48:57.953Z",
     "cases": [],
     "open_cases": 0,
     "action_taken": {
@@ -8106,20 +8100,20 @@
       "dispatch_paused": false
     },
     "follow_up_receipt": {
-      "previous_observation_at": "2026-12-06T07:33:41.900Z",
-      "current_observation_at": "2026-12-06T07:38:41.955Z",
-      "next_probe_due_at": "2026-12-06T07:43:41.955Z"
+      "previous_observation_at": "2026-12-06T08:43:54.885Z",
+      "current_observation_at": "2026-12-06T08:48:57.953Z",
+      "next_probe_due_at": "2026-12-06T08:53:57.953Z"
     },
     "scope": "actual_health_dispatch_reflexes_not_arbitrary_patch_deployment",
     "financial_execution": false,
     "model_generation_proven": false,
     "real_money_penalty": false
   },
-  "state_revision": 14510,
-  "state_updated_at": "2026-12-06T07:41:10.861Z",
+  "state_revision": 14525,
+  "state_updated_at": "2026-12-06T08:53:45.567Z",
   "durable_revision": "pulse-state-v2",
   "stale": false,
-  "alarm_at": 1796543021955,
+  "alarm_at": 1796547237953,
   "controllers": [
     "gpt",
     "qianwen"
