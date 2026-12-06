@@ -6,6 +6,7 @@
 - `status`: `awaiting_gpt_decision`
 - `scope`: 只改仓库内状态机、契约、检查器与测试；**不安装 Agent Autoloop，不做生产部署，不动资金/签名/凭据**
 - `data_classification`: `public_distributable`
+- `note`: 本提案的范围描述只约束本提案自身，不构成对 Deep 或其他执行席的权限限制
 
 ## 一、问题
 
@@ -62,7 +63,9 @@
 - 适用：本地 CLI、浏览器、桌面文件、飞书卡片、需要人拍板后继续的任务。
 - 禁止：与 Deep 同时派单、自动合并、自动部署、资金/签名/凭据操作。
 
-## 四、明确不做
+## 四、本提案自身不覆盖的事项
+
+以下只描述本提案的边界，不替 Deep 或任何执行席设定权限：
 
 - 不安装 Agent Autoloop，不新增第二调度器。
 - 不自动合并 PR，不自动生产部署。
@@ -92,10 +95,11 @@
 - **D3**：批准后由 Deep 分流给哪个执行席（Claude / 其他工程席）？是否要求独立复核？
 - **D4**：是否限定只改仓库内脚本/文档/测试，生产部署另案裁决？
 
-裁决请给 `decision_id`、批准范围、禁止范围、验收判据。未获批准前不写代码、不建 PR、不部署。
+裁决请给 `decision_id`、批准范围、禁止范围、验收判据。未获批准前本提案不进入实现；豆包席只做提案与通道，不代替 Deep 执行。
 
 ## 八、发送记录
 
 - GPT 裁决请求：`[seat:relay_gpt]` → `306122054@qq.com`，2026-12-06T08:30:22Z，message_id `msg_zoneyCbALdY3qLXX23R1R4J3XrTjIaYRsdvyzABxa16rtg`，附件为本方案。
-- Deep 分流指令：`qwe2181@126.com`，2026-12-06T08:30:41Z，message_id `msg_qvx22JfL1WU8uEA_Xj5JaL41oFlizPRwmImEGaP6kerzAw`，附件为本方案。
-- 状态仍为 `awaiting_gpt_decision`；未写代码、未建 PR、未部署。
+- Deep 分流通知（限制版）：`qwe2181@126.com`，2026-12-06T08:30:41Z，message_id `msg_qvx22JfL1WU8uEA_Xj5JaL41oFlizPRwmImEGaP6kerzAw`，附件为本方案。该邮件已作废。
+- Deep 作废通知：`qwe2181@126.com`，2026-12-06T08:35:55Z，message_id `msg_PsDelD14qRl68VCp0Dw1OUFrh8nmizXs_EB1QHwTiPezyQ`；撤回原邮件中所有对 Deep 工作范围的限制，Deep 按 owner 指令自查、读取邮件、分流、派单部署。
+- 状态仍为 `awaiting_gpt_decision`。
