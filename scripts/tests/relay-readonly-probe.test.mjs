@@ -6,16 +6,16 @@ import path from 'node:path';
 import {SCHEMA, probeReadonly, writeProbeReceipt} from '../relay-readonly-probe.mjs';
 
 const reply = (status, body) => ({status, ok: status >= 200 && status < 300, json: async () => body});
-const unauthorized = () => reply(401, {ok: false, code: 'proxy_unauthorized'});
+const unauthorized = () => reply(401, {error: {code: 'proxy_unauthorized'}});
 const SECRET = 'relay-secret-token-should-never-be-written';
 
 function routedFetch({anonState = unauthorized(), anonChat = unauthorized(), authState} = {}) {
   const seen = [];
   const fetchImpl = async (url, options = {}) => {
     seen.push({url, method: options.method, headers: options.headers || {}});
-    const authorization = (options.headers || {}).authorization || '';
+    const seatToken = (options.headers || {})['x-ltzzz-seat-token'] || '';
     if (url.endsWith('/chat/completions')) return anonChat;
-    if (authorization) return authState ?? reply(200, {ok: true, balance_usd: 12.34, limits: {}});
+    if (seatToken) return authState ?? reply(200, {ok: true, balance_usd: 12.34, limits: {}});
     return anonState;
   };
   return {fetchImpl, seen};
@@ -41,6 +41,9 @@ test('匿名两个入口都 401 proxy_unauthorized、带 token 只读 200 时 ve
   assert.deepEqual(seen.map((call) => call.method), ['GET', 'POST', 'GET']);
   assert.match(seen[0].url, /\/v1\/budget\/state$/);
   assert.match(seen[1].url, /\/v1\/chat\/completions$/);
+  // worker.mjs 只认 x-ltzzz-seat-token；Bearer 会被当匿名 401。
+  assert.equal(seen[2].headers['x-ltzzz-seat-token'], SECRET);
+  assert.equal(seen[2].headers.authorization, undefined);
   // 回执只允许状态码/错误码，不落 token 与余额。
   const serialized = JSON.stringify(report);
   assert.doesNotMatch(serialized, new RegExp(SECRET));
