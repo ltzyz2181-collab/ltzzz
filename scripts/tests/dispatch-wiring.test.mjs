@@ -111,6 +111,10 @@ test('apply 只创建一次；重复运行按 task_id 判为已存在', async ()
   const second = await dispatchPlan({plan, client, apply: true});
   assert.equal(second.created, 0);
   assert.equal(second.already_exists, 2);
+  // 重跑时也要回读 issue 编号：dispatch-<date>.json 账本生产者只认带 number 的卡，
+  // 否则「卡已存在」会被误判成「当天没有派单证据」。
+  assert.deepEqual(second.cards.map((card) => card.number), first.cards.map((card) => card.number));
+  assert.deepEqual(second.cards.map((card) => card.url), first.cards.map((card) => card.url));
   assert.equal(client.calls.filter(([route, method]) => route === 'issues' && method === 'POST').length, 2);
 });
 

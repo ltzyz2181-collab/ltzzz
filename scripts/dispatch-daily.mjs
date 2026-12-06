@@ -120,19 +120,26 @@ export function readPlan({root = REPO_ROOT, planPath = null, date = asDate(), se
 export async function dispatchPlan({plan, client = null, apply = false} = {}) {
   if (!plan || !Array.isArray(plan.cards)) throw Error('dispatch_plan_invalid');
   const existingIds = new Set();
+  const existingByTaskId = new Map();
   if (apply) {
     if (!client) throw Error('dispatch_client_required');
     const issues = await client.listOpenDispatches();
     for (const issue of issues) {
       const id = taskField(issue?.body, 'task_id');
-      if (id) existingIds.add(id);
+      if (id) {
+        existingIds.add(id);
+        // 回读编号：record-dispatch-ledger.mjs 只认带 number 的卡。
+        // 重跑时卡已存在，若这里不返回 number，账本生产者会当作「没有派单证据」。
+        if (!existingByTaskId.has(id)) existingByTaskId.set(id, issue);
+      }
     }
   }
   const results = [];
   for (const card of plan.cards) {
     const base = {task_id: card.task_id, seat: card.seat, title: card.title, labels: card.labels, source: card.source};
     if (existingIds.has(card.task_id)) {
-      results.push({...base, status: 'already_exists'});
+      const issue = existingByTaskId.get(card.task_id);
+      results.push({...base, status: 'already_exists', number: issue?.number ?? null, url: issue?.html_url ?? null});
       continue;
     }
     if (!apply) {
