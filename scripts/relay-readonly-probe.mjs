@@ -38,7 +38,11 @@ async function timed(fetchImpl, url, options = {}) {
   }
 }
 
-const codeOf = (result) => (typeof result?.body?.code === 'string' ? result.body.code.slice(0, 80) : null);
+// Worker 的错误体是 {error: {code}}；兼容旧的平铺 {code} 便于旧回执读取。
+const codeOf = (result) => {
+  const code = result?.body?.error?.code ?? result?.body?.code;
+  return typeof code === 'string' ? code.slice(0, 80) : null;
+};
 
 export async function probeReadonly({
   baseUrl = process.env.LTZZZ_RELAY_PROXY_URL || DEFAULT_BASE_URL,
@@ -60,7 +64,8 @@ export async function probeReadonly({
   const authState = token
     ? await timed(fetchImpl, `${base}/budget/state`, {
       method: 'GET',
-      headers: {accept: 'application/json', authorization: `Bearer ${token}`},
+      // worker.mjs authorized() 只认 x-ltzzz-seat-token；Bearer 会被当成匿名 401。
+      headers: {accept: 'application/json', 'x-ltzzz-seat-token': token},
     })
     : {http: null, ok: false, body: null, duration_ms: null, skipped: true};
 
