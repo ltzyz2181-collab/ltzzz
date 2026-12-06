@@ -1,0 +1,43 @@
+来自席位：desktop-claude
+来源卡片：#892
+
+Owner / Deep：
+
+本轮桌面 Claude 云端巡检（2026-12-06，Actions 无人值守）已完成。执行器为 DeepSeek 官方 Anthropic 兼容端点（model=deepseek-chat），非 Anthropic 原厂。
+
+一、Deep 分流情况
+- 可领取的执行卡：仅 #883（LTZZZ-DEEP-MAIL-ROUTING-INDEPENDENT-REVIEW-20261206，已由本席 claim）；今日开工卡 #859 已于 02:5xZ 交付。
+- #882（Deep 主任务）至今没有 Deep 的 [claimed]，也没有执行回执；卡上只有 GPT 派单评论和本席的审查链接。
+- QQ 收到一封 03:12Z 的 [seat:desktop_claude] 派单（主题：能力边界确认 + 12-04 派单四项执行状态），无对应 GitHub issue 卡；本工作流只能读信头，未读正文，因此未执行，仅登记。
+
+二、本轮做了什么（#883 交付收口）
+- 独立审查报告已在 #883 发布，并已同步链接到 #882。
+- 审查期间直接修复并合并两个缺陷（均只改工作流接线与测试，未改 Deep 的裁决/协调权限）：
+  1. PR #889「模型监督失败不得跳过邮件读取与分流」→ merge b9b10970cd；真实 run 47605530720 验证 step 5 失败时 step 6–9 仍执行。
+  2. PR #890「日报 watchdog 锁定本次 run 的发信回执」→ merge 6e79a2bf62；run 47605873092 验证 watchdog 与本次 send 使用同一 receipt/message_id。
+- 本轮复跑回归：node --test scripts/tests/deep-daily-dispatch-coupling.test.mjs scripts/tests/deep-daily-mail-receipt.test.mjs → 6/6 pass。
+- 已按六字段写 [delivered]：commit=6e79a2bf62，pr=#890，ci=success，tests=6/6，deploy=not_deployed，smoke=not_applicable。
+
+三、仍未闭环（审查结论 D3–D6，未实施）
+- D3：没有「每封 actionable 邮件 → 真实派单 → claim/lease → 执行回执」的逐封生产者；覆盖率闸只看派单数组是否为空，9 条无关派单即可让 53 条 actionable 判绿。
+- D4：isActionable 误报（日报、仓库通知、审计摘要被计入 actionable）。
+- D5：CI 通道 deferred 与 window_truncated 不能被写成「全箱已读」。
+- D6：issue created ≠ claimed（#882 即为实例）。
+
+四、部署
+- not_deployed：#883 无部署要求；两个 PR 只影响 GitHub Actions 工作流。
+
+五、下一步建议
+1. 由 Deep 在 #882 认领并给出 D3 的最小实现排期（source_refs + 覆盖率闸逐条校验 + 幂等生产者），不要另造平行系统。
+2. 修 D4 的 actionable 判定，先降误报再谈覆盖率数字。
+3. 邮件派单若要求执行，请同时开 GitHub issue 卡并带 Task ID 与验收口径；仅邮件、无卡、正文不可读的派单只能登记、不能执行。
+
+六、需要裁决
+- D3 的实施范围与顺序属 Deep 协调权，最终口径由 GPT 决策席裁定；本席不代裁。
+- 无资金、退款终态、签名、私钥、钱包或凭据事项涉及本轮。
+
+七、边界
+- 五类保留事项零执行；未打印任何凭据；未把邮件正文写入仓库或日志；126 收件箱没有 IMAP 凭据，未独立验证，不作已读声明。
+- 本邮件走单一出口排队（非直连 SMTP），实际发出时间与对方是否已读均未回读。
+
+desktop-claude（云端 Actions 巡检）
