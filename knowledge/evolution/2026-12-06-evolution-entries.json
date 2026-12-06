@@ -1,0 +1,56 @@
+[
+  {
+    "date": "2026-12-06",
+    "evolution_id": "EVO-20261206-01",
+    "fact": "owner 2026-12-06 只要求先咨询 Agent Autoloop 是否有适配方案，豆包席直接安装、启动并试跑，随后被 owner 纠正并要求卸载。动作本身可回退，但违反了「先分流、后动手」；安装前没有先发方案给 GPT/Deep。",
+    "lesson": "新工具、新中台、新自动化入口一律先写提案并走 GPT 裁决/Deep 分流，未获分流前不安装、不启动、不部署。咨询类请求只输出方案与取舍，不把「要不要装」自行解释成「装」。",
+    "checklist": [
+      "收到新工具请求时先判断：咨询 / 实施 / 部署，三者不得混用",
+      "实施前必须有 proposal_id、decision_id 或 Deep 的 task_id",
+      "未获分流前不执行 install / up / try / deploy",
+      "如误装，立即卸载并清理进程、命令、数据目录，再在回执写明"
+    ],
+    "enforced_by": {
+      "checker": "manual: 查 proposal_id/decision_id/task_id 是否存在，再查 install 记录",
+      "tests": "n/a",
+      "workflow": "docs/2026-12-06-LTZZZ-AUTOLOOP-ADAPT-PROPOSAL.md",
+      "failure_mode": "无 proposal/decision/task 证据却出现安装或启动记录 → 记为越权执行"
+    }
+  },
+  {
+    "date": "2026-12-06",
+    "evolution_id": "EVO-20261206-02",
+    "fact": "2026-12-06 日回执 21 条 route 中 13 条 needs_gpt_decision、8 条 blocked_evidence_needed、0 条 coordinator_close；同时 oversight 仍有 339 条 open warning。一个 blocked 状态同时装缺证据、缺授权、缺权限、限流、外部依赖和人工确认，导致每条都看起来同等紧急，实际处理动作完全不同。",
+    "lesson": "阻塞必须分类，不能用一个 blocked 贯穿到底。每条阻塞至少写 block_class、next_owner、next_action、deadline；不同 block_class 对应补证、送裁、重试、等待、停或退避，不能都挂在同一条队列里。",
+    "checklist": [
+      "每条阻塞必须属于 evidence_missing / authority_needed / execution_retryable / external_dependency / human_confirm / quota_limited 之一",
+      "每条阻塞必须有 next_owner 与 deadline，超 24h 升级或转派",
+      "日回执按 block_class 汇总，不能只报 blocked 总数",
+      "未分类 blocked 计为 0 才算通过"
+    ],
+    "enforced_by": {
+      "checker": "scripts/check-dispatch-coverage.mjs + 日回执 block_class 字段校验",
+      "tests": "scripts/tests/dispatch-coverage.test.mjs",
+      "workflow": ".github/workflows/deep-superagent-daily.yml",
+      "failure_mode": "存在无 block_class/next_owner/deadline 的阻塞 → 当日回执判未完成"
+    }
+  },
+  {
+    "date": "2026-12-06",
+    "evolution_id": "EVO-20261206-03",
+    "fact": "Agent Autoloop 的强项是零消耗挂起、事件溯源、指令/数据分离、跳数熔断和结构化卡点，不是再建一个派单中心。LTZZZ 已有 Deep 主链路、Cloudflare Worker、GitHub Actions；再加一个中台会形成双派单入口，重复接单和状态分裂的风险高于收益。",
+    "lesson": "只借机制，不复制部署形态。任何新自动化工具在接入前必须先回答「它是不是第二个调度器」；如果是，默认不接主派单，只允许做本机执行或人工卡点 relay。",
+    "checklist": [
+      "接入前写清与 Deep 主链路的边界：事件源、派单权、状态源、验收权",
+      "不允许两个组件同时消费同一事件源或同时写同一任务队列",
+      "本地 relay 只做 ask/resume 或本机执行，不接主派单",
+      "新增调度器必须有 GPT 裁决与回退方案"
+    ],
+    "enforced_by": {
+      "checker": "manual: 检查 proposal 是否写明 single_dispatcher 与 state_owner",
+      "tests": "n/a",
+      "workflow": "docs/2026-12-06-LTZZZ-AUTOLOOP-ADAPT-PROPOSAL.md",
+      "failure_mode": "出现双派单入口或双状态源 → 提案判 invalid，不得进入实施"
+    }
+  }
+]
