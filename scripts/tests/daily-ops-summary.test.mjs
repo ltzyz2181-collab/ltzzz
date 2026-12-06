@@ -8,6 +8,7 @@ import {buildMailTodo,
   REQUEST_SCHEMA,
   SUMMARY_SCHEMA,
   buildEmail,
+  buildGeminiChannel,
   buildSummary,
   collectEvidence,
   extractAsks,
@@ -469,4 +470,73 @@ test('卡住分流快照缺失时记 unknown，不写成“没有卡住任务”
   assert.equal(summary.stuck.available, false);
   assert.match(summary.email.body, /卡住分流快照不可用/);
   assert.doesNotMatch(summary.email.body, /没有卡住任务/);
+});
+
+test('Gemini 通道没有调用回执时写 unknown，并明确不发起付费调用', () => {
+  const now = new Date('2026-12-05T02:00:00.000Z');
+  const summary = buildSummary({date: '2026-12-05', now, evidence: evidence({relayCalls: []})});
+  assert.equal(summary.gemini_channel.status, 'unknown');
+  assert.equal(summary.counts.gemini_channel_status, 'unknown');
+  assert.match(summary.email.subject, /Gemini=unknown/);
+  assert.match(summary.email.body, /Gemini 通道：unknown/);
+  assert.match(summary.email.body, /不发起付费调用/);
+  assert.match(summary.email.body, /本日报未新增付费调用/);
+  assert.equal(summary.paid, false);
+});
+
+test('Gemini 通道读取最近一次 503 回执，写 degraded 与失败码', () => {
+  const now = new Date('2026-12-05T02:00:00.000Z');
+  const relayCalls = [{
+    path: 'knowledge/results/relay-seat/calls/20261204T060914Z-gpt-gemini-3.8-flash-92fadfd4.json',
+    body: {
+      at: '2026-12-04T06:09:14.896Z',
+      station_model: 'gemini-3.8-flash',
+      http: 503,
+      ok: false,
+      http_error: {code: 'model_temporarily_unavailable'},
+    },
+  }];
+  const summary = buildSummary({date: '2026-12-05', now, evidence: evidence({relayCalls})});
+  assert.equal(summary.gemini_channel.status, 'degraded');
+  assert.equal(summary.gemini_channel.model, 'gemini-3.8-flash');
+  assert.equal(summary.gemini_channel.http, 503);
+  assert.equal(summary.gemini_channel.failure_code, 'model_temporarily_unavailable');
+  assert.equal(summary.gemini_channel.age_hours, 19.8);
+  assert.match(summary.email.subject, /Gemini=degraded/);
+  assert.match(summary.email.body, /Gemini 通道：degraded/);
+  assert.match(summary.email.body, /model_temporarily_unavailable/);
+});
+
+test('Gemini 通道以 at 取最新：较新的 200 覆盖较旧的 503', () => {
+  const now = new Date('2026-12-05T02:00:00.000Z');
+  const relayCalls = [
+    {
+      path: 'knowledge/results/relay-seat/calls/20261204T060914Z-gpt-gemini-3.8-flash-old.json',
+      body: {at: '2026-12-04T06:09:14.896Z', station_model: 'gemini-3.8-flash', http: 503, ok: false},
+    },
+    {
+      path: 'knowledge/results/relay-seat/calls/20261205T010000Z-gpt-gemini-3.8-flash-new.json',
+      body: {at: '2026-12-05T01:00:00.000Z', station_model: 'gemini-3.8-flash', http: 200, ok: true},
+    },
+  ];
+  const channel = buildGeminiChannel(relayCalls, now);
+  assert.equal(channel.status, 'ok');
+  assert.equal(channel.http, 200);
+  assert.equal(channel.failure_code, null);
+  assert.equal(channel.age_hours, 1);
+  assert.match(channel.source, /new\.json$/);
+});
+
+test('collectEvidence 只读 calls 目录里的 Gemini 回执，不读取其它模型', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daily-gemini-'));
+  const dir = path.join(root, 'knowledge/results/relay-seat/calls');
+  fs.mkdirSync(dir, {recursive: true});
+  fs.writeFileSync(path.join(dir, '20261204T060914Z-gpt-gemini-3.8-flash-x.json'),
+    JSON.stringify({at: '2026-12-04T06:09:14.896Z', station_model: 'gemini-3.8-flash', http: 503, ok: false}));
+  fs.writeFileSync(path.join(dir, '20261204T060958Z-gpt-claude-sonnet-4-6-x.json'),
+    JSON.stringify({at: '2026-12-04T06:09:58.986Z', station_model: 'claude-sonnet-4-6', http: 200, ok: true}));
+  const collected = collectEvidence(root, '2026-12-05');
+  assert.equal(collected.relayCalls.length, 1);
+  assert.match(collected.relayCalls[0].path, /gemini/);
+  fs.rmSync(root, {recursive: true, force: true});
 });
