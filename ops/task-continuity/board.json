@@ -1,7 +1,7 @@
 {
  "schema": "ltzzz.task-continuity.v1",
  "note": "每个立项任务只允许一个 next_action 与一个 next_owner。看板建立于 2026-11-17，滞留时长从建立时起算，不代表此前已停滞多久。",
- "updated_at": "2026-12-05T05:30:00Z",
+ "updated_at": "2026-12-06T03:01:35Z",
  "tasks": [
   {
    "id": "HIRE-PHASE1-408",
@@ -681,6 +681,34 @@
    ],
    "note": "POP3 只读头部；open_count 不可判定记 null；CI 无凭据按 vm_seat 延后。",
    "updated_at": "2026-12-05T04:05:00Z"
+  },
+  {
+   "id": "MAIL-TRIAGE-20261205-READ",
+   "title": "12-05 共享箱巡检核对：读 20 封、需动手 5 封、真实派单 0 条",
+   "state": "in_progress",
+   "next_owner": "deepseek",
+   "next_action": "按 thread 合并重判 5 封需动手邮件（332 已作废；339/344/345/346），逐条真实派单并回填 issue 号或 message_id",
+   "evidence": [
+    "knowledge/results/deep-superagent/mail-imap-deep-2026-12-05.json（20 封，2026-12-05T03:50:27Z）",
+    "回查 306122054@qq.com INBOX：20/20 message_id 存在；前 24h 实际 6 封",
+    "EVO-20261205-02 / EVO-20261205-03"
+   ],
+   "note": "332 同线程 333-336 已作废，误标 needs_gpt；其余 4 封未派出。",
+   "updated_at": "2026-12-06T03:01:35Z"
+  },
+  {
+   "id": "DISPATCH-LEDGER-PRODUCER",
+   "title": "dispatch-<date>.json 缺代码生产者，覆盖率闸每日判红",
+   "state": "in_progress",
+   "next_owner": "claude",
+   "next_action": "按 Issue #865 修生产者：真实派单后自动写/合并当日台账，补测试，出 PR",
+   "evidence": [
+    "Issue #865",
+    "run 47588171001 step 15 failure",
+    "EVO-20261205-01"
+   ],
+   "note": "12-05 无台账；12-06 台账为人工补写。",
+   "updated_at": "2026-12-06T03:01:35Z"
   }
  ]
 }
