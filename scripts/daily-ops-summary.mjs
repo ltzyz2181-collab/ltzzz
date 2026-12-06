@@ -160,6 +160,25 @@ export function collectEvidence(root = REPO_ROOT, date) {
     path: path.relative(root, abs).split(path.sep).join('/'),
     body: JSON.parse(fs.readFileSync(abs, 'utf8')),
   }));
+  // Gemini 通道状态只看 relay-seat 已落盘的调用回执；日报本身不发起任何模型调用。
+  const callsDir = path.join(root, 'knowledge/results/relay-seat/calls');
+  const relayCalls = fs.existsSync(callsDir)
+    ? fs.readdirSync(callsDir)
+      .filter((name) => name.endsWith('.json') && /gemini/i.test(name))
+      .sort()
+      .slice(-20)
+      .map((name) => {
+        const abs = path.join(callsDir, name);
+        try {
+          return {
+            path: path.relative(root, abs).split(path.sep).join('/'),
+            body: JSON.parse(fs.readFileSync(abs, 'utf8')),
+          };
+        } catch {
+          return {path: path.relative(root, abs).split(path.sep).join('/'), body: null};
+        }
+      })
+    : [];
   const intake = readJson(root, 'knowledge/results/deep-superagent/mail-intake/latest.json', null);
   const oversight = readJson(root, 'knowledge/results/dispatch/oversight/latest.json', null);
   const rulingTracker = readJson(root, 'knowledge/results/deep-superagent/ruling-tracker/latest.json', null);
@@ -169,7 +188,60 @@ export function collectEvidence(root = REPO_ROOT, date) {
   const cardsToday = fs.existsSync(tasksDir)
     ? fs.readdirSync(tasksDir).filter((name) => new RegExp(`^DEEP-SUPERAGENT-${stamp}-`).test(name)).sort()
     : [];
-  return {queueReports, dailyReports, intake, oversight, cardsToday, rulingTracker, stuck};
+  return {queueReports, dailyReports, intake, oversight, cardsToday, rulingTracker, stuck, relayCalls};
+}
+
+// Gemini 通道状态（只读）：取 relay-seat 调用回执里最近一次 gemini 调用。
+// 没有回执就写 unknown，绝不把“没测过”写成“正常”；也不在这里补发付费调用。
+export function buildGeminiChannel(calls = [], now = new Date()) {
+  const source = 'knowledge/results/relay-seat/calls/';
+  const usable = (Array.isArray(calls) ? calls : []).filter((call) => {
+    const body = call?.body;
+    if (!body || typeof body !== 'object') return false;
+    const model = String(body.station_model || body.model_served || body.routing?.requested_model || '');
+    return /gemini/i.test(model) || /gemini/i.test(String(call?.path || ''));
+  });
+  if (!usable.length) {
+    return {
+      available: false,
+      status: 'unknown',
+      reason: 'no_gemini_call_evidence',
+      model: null,
+      at: null,
+      age_hours: null,
+      stale: false,
+      http: null,
+      failure_code: null,
+      source,
+      note: `${source} 下没有 Gemini 调用回执；保持 unknown，本日报不发起付费调用`,
+    };
+  }
+  const latest = usable
+    .slice()
+    .sort((left, right) => Date.parse(right.body?.at || 0) - Date.parse(left.body?.at || 0))[0];
+  const body = latest.body || {};
+  const at = typeof body.at === 'string' ? body.at : null;
+  const atMs = Date.parse(at || '');
+  const ageHours = Number.isFinite(atMs)
+    ? Math.round(((now.getTime() - atMs) / 3600000) * 10) / 10
+    : null;
+  const okCall = body.ok === true;
+  const failureCode = okCall ? null : body.failure?.code ?? body.http_error?.code ?? 'call_not_ok';
+  return {
+    available: true,
+    status: okCall ? 'ok' : 'degraded',
+    reason: okCall ? null : 'latest_gemini_call_not_ok',
+    model: plain(body.station_model || body.model_served || body.routing?.requested_model || 'unknown', 80),
+    at,
+    age_hours: ageHours,
+    stale: ageHours !== null && ageHours > 48,
+    http: Number.isFinite(body.http) ? body.http : null,
+    failure_code: failureCode === null ? null : plain(failureCode, 80),
+    source: latest.path,
+    note: okCall
+      ? '最近一次 Gemini 调用返回成功；只表示站点可用，不等于业务验收'
+      : '最近一次 Gemini 调用未成功；按上游失败不重试规则等待站点恢复',
+  };
 }
 
 // Task Hub 卡住分流快照（knowledge/results/task-hub/stuck/latest.json）。
@@ -398,6 +470,12 @@ export function buildSummary({date, now = new Date(), evidence}) {
   if (todo.available && todo.consumeGate > 0) nextSteps.push(`有 ${todo.consumeGate} 条裁决已到但未消费：当天读正文并写 awaiting_decision，不得当作未裁决重发。`);
   const openUnread = todo.mail_open?.available ? todo.mail_open.items.filter((item) => item.ruling_unread).length : 0;
   if (openUnread > 0) nextSteps.push(`邮件/仓库待办里有 ${openUnread} 条标记“裁决已到未读”：先读正文并写 awaiting_decision，再排其他 open 项。`);
+  const geminiChannel = buildGeminiChannel(evidence.relayCalls, now);
+  if (geminiChannel.status === 'degraded') {
+    nextSteps.push(`Gemini 通道最近一次调用失败（${geminiChannel.model ?? 'unknown'} HTTP ${geminiChannel.http ?? 'unknown'} ${geminiChannel.failure_code ?? 'unknown'}）：保持等待，不重试同一调用。`);
+  } else if (geminiChannel.status === 'unknown') {
+    nextSteps.push('Gemini 通道没有调用证据：日报保持 unknown，不为此补发付费调用。');
+  }
   nextSteps.push('本日报只汇总公开回执；不合并 PR、不生产部署、不发起资金动作。');
 
   const summary = {
@@ -416,6 +494,7 @@ export function buildSummary({date, now = new Date(), evidence}) {
       note: evidence.cardsToday.length ? '政策卡由 dispatch-seat-policy 生成，Deep 主办；中转席不持裁决权' : null,
     },
     mail,
+    gemini_channel: geminiChannel,
     todo,
     counts: {
       done: done.length + dailyDone.length,
@@ -429,6 +508,7 @@ export function buildSummary({date, now = new Date(), evidence}) {
       todo_open_unread: todo.mail_open?.available ? todo.mail_open.items.filter((item) => item.ruling_unread).length : null,
       todo_intake_age_hours: intakeAgeHours,
       todo_intake_stale: intakeStale,
+      gemini_channel_status: geminiChannel.status,
     },
     next_steps: nextSteps,
     stuck,
@@ -439,6 +519,7 @@ export function buildSummary({date, now = new Date(), evidence}) {
       ruling_tracker: 'knowledge/results/deep-superagent/ruling-tracker/latest.json',
       oversight: 'knowledge/results/dispatch/oversight/latest.json',
       stuck: 'knowledge/results/task-hub/stuck/latest.json',
+      relay_seat_calls: 'knowledge/results/relay-seat/calls/',
     },
     financial_execution: false,
     paid: false,
@@ -454,7 +535,7 @@ export function buildSummary({date, now = new Date(), evidence}) {
 export function buildEmail(summary) {
   // 同日去重按主题哈希，所以主题必须覆盖「新邮件/新回信」会改变的计数：
   // 只比完成/待裁决/阻塞会漏掉“待办换了一条但总数没变”的情况。
-  const subject = `[LTZZZ日报] ${summary.date} 完成=${summary.counts.done} 待GPT裁决=${summary.counts.needs_gpt_decision} 阻塞=${summary.counts.blocked} 邮件待办=${summary.counts.todo_open_items ?? 'unknown'} 超24h=${summary.counts.todo_over_24h ?? 'unknown'}`;
+  const subject = `[LTZZZ日报] ${summary.date} 完成=${summary.counts.done} 待GPT裁决=${summary.counts.needs_gpt_decision} 阻塞=${summary.counts.blocked} 邮件待办=${summary.counts.todo_open_items ?? 'unknown'} 超24h=${summary.counts.todo_over_24h ?? 'unknown'} Gemini=${summary.counts.gemini_channel_status ?? 'unknown'}`;
   // owner 只看结果：邮件开头必须先答「做了什么 / 等谁裁决 / 下一步」，
   // 明细四段保留在下面，不替代白话段，也不把“已判定”写成“已完成”。
   const gptCount = (summary.needs_gpt_decision || []).length;
@@ -462,11 +543,16 @@ export function buildEmail(summary) {
   const gptIds = (summary.needs_gpt_decision || []).slice(0, 3).map((item) => item.task_id).filter(Boolean);
   const ownerIds = (summary.needs_owner_decision || []).slice(0, 3).map((item) => item.task_id).filter(Boolean);
   const mail = summary.mail || {};
+  const gemini = summary.gemini_channel || {status: 'unknown'};
+  const geminiLabel = gemini.status === 'unknown'
+    ? 'unknown（无 Gemini 调用回执；本日报不发起付费调用）'
+    : `${gemini.status}（最近 ${gemini.at ?? 'unknown'}，${gemini.model ?? 'unknown'} HTTP ${gemini.http ?? 'unknown'}${gemini.failure_code ? ' ' + gemini.failure_code : ''}，距今 ${gemini.age_hours ?? 'unknown'} 小时）`;
   const head = [
     '【做了什么】',
     `1. 今日 Deep 终态回执 ${summary.counts?.done ?? 'unknown'} 条；派单卡 ${summary.dispatch?.card_count ?? 'unknown'} 张。`,
     `2. 邮件摄入：Gmail=${mail.gmail_status ?? 'unknown'}，QQ=${mail.qq_status ?? 'unknown'}，Agent Mail=${mail.agent_mail_status ?? 'unknown'}。`,
     '3. 本封日报由 Deep 专用信箱 qwe2181@126.com 自动发出（126 SMTP，已抄送共享信箱）。',
+    `4. Gemini 通道：${geminiLabel}`,
     '【等你裁决】',
     `- GPT：${gptCount} 条${gptIds.length ? '（' + gptIds.join('、') + '）' : ''}`,
     `- Owner：${ownerCount} 条${ownerIds.length ? '（' + ownerIds.join('、') + '）' : ''}`,
@@ -559,6 +645,7 @@ export function buildEmail(summary) {
   lines.push(`- 待办来源：knowledge/results/deep-superagent/ruling-tracker/latest.json（超24h=${summary.counts?.todo_over_24h ?? 'unknown'}，已回未消费=${summary.counts?.todo_consume_gate ?? 'unknown'}）`);
   lines.push(`- 邮件待办来源：knowledge/results/deep-superagent/mail-intake/latest.json 的 open_items（open=${summary.counts?.todo_open_items ?? 'unknown'}，裁决未读=${summary.counts?.todo_open_unread ?? 'unknown'}）`);
   lines.push(`- Deep 队列卡：${summary.dispatch.card_count} 张；合并回执：knowledge/results/deep-superagent/daily-merge/${summary.date}.json`);
+  lines.push(`- Gemini 通道（只读 knowledge/results/relay-seat/calls/）：status=${gemini.status ?? 'unknown'}，最近=${gemini.at ?? 'unknown'}，模型=${gemini.model ?? 'unknown'}，HTTP=${gemini.http ?? 'unknown'}${gemini.failure_code ? '，失败码=' + gemini.failure_code : ''}，来源=${gemini.source ?? 'knowledge/results/relay-seat/calls/'}；本日报未新增付费调用。`);
   lines.push('- 本邮件不含邮件正文、金额、凭据或客户数据；不声称任何业务验收或生产部署。');
   return {subject, body: lines.join('\n') + '\n'};
 }
