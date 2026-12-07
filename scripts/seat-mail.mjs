@@ -57,19 +57,46 @@ export function parseMailIssue(issue) {
   };
 }
 
+// 每个席位可以有自己的发信出口：registry 里 transport=smtp_net126 的席位（deep）用 NET126_* 凭据，
+// 其余席位沿用共享 QQ 出口。凭据只存在于 relay 进程，席位本身仍然不需要持有 SMTP 凭据。
+export const TRANSPORT_ENV_MAP = {
+  smtp_net126: {host: 'NET126_SMTP_HOST', port: 'NET126_SMTP_PORT', user: 'NET126_USER', password: 'NET126_AUTH_CODE'},
+};
+
+export function resolveSeatTransport({registry, seat, env = process.env}) {
+  const id = normalizeSeatId(seat);
+  const entry = (registry?.seats || []).find((s) => normalizeSeatId(s.id) === id) || null;
+  const transport = String(entry?.transport || '');
+  const map = TRANSPORT_ENV_MAP[transport];
+  if (!map) return {transport: transport || 'default_shared', address: entry?.address || '', overrides: {}, ready: true};
+  const overrides = {
+    MAIL_SMTP_HOST: env[map.host] || '',
+    MAIL_SMTP_PORT: env[map.port] || '465',
+    MAIL_SMTP_USER: env[map.user] || '',
+    MAIL_SMTP_PASSWORD: env[map.password] || '',
+  };
+  const ready = Boolean(overrides.MAIL_SMTP_USER && overrides.MAIL_SMTP_PASSWORD);
+  return {transport, address: entry?.address || '', overrides, ready};
+}
+
 export function runSend({seat, to, subject, bodyFile, thread, env = process.env, cwd = process.cwd(), egressRelay = false}) {
   if (!to || !subject || !bodyFile) return {status: 'blocked_missing_fields', need: ['to', 'subject', 'body']};
+  // 出口按席位解析：声明了专属出口却缺凭据时 fail-closed，绝不静默改用共享箱冒充该席位发信。
+  const outlet = resolveSeatTransport({registry: loadSeatMailRegistry(cwd), seat, env});
+  if (!outlet.ready) {
+    return {status: 'blocked_missing_transport_credentials', seat, transport: outlet.transport, need: Object.values(TRANSPORT_ENV_MAP[outlet.transport] || {})};
+  }
   const python = env.AUTOLOOP_PYTHON || 'python3';
   const args = ['scripts/autoloop-mail.py', 'send', '--subject', subject, '--body-file', bodyFile, '--to', to];
   if (thread?.inReplyTo) args.push('--in-reply-to', thread.inReplyTo);
   if (thread?.referencesHeader) args.push('--references', thread.referencesHeader);
   // 单一出口：只有 relay 排空队列时才声明 relay 身份；本地手工直发不带这个标记，
   // 会被 scripts/autoloop-mail.py 的闸降级为排队。
-  const childEnv = {...env, MAIL_FROM_SEAT: seat || ''};
+  const childEnv = {...env, ...outlet.overrides, MAIL_FROM_SEAT: seat || '', MAIL_FROM_ADDRESS: outlet.address};
   if (egressRelay) childEnv.MAIL_EGRESS_SCOPE = 'relay';
   const r = spawnSync(python, args, {cwd, encoding: 'utf8', timeout: 90000, env: childEnv});
   const last = String(r.stdout || '').trim().split('\n').filter(Boolean).at(-1);
-  try { return JSON.parse(last); } catch { return {status: 'failed_unparseable', code: r.status, seat}; }
+  try { return {...JSON.parse(last), transport: outlet.transport}; } catch { return {status: 'failed_unparseable', code: r.status, seat}; }
 }
 
 const normalizeSeatId = (value) => String(value || '').trim().toLowerCase().replace(/^did:ltzzz:/, '').replace(/_/g, '-');
@@ -248,6 +275,9 @@ export async function drainQueue({token, env = process.env, cwd = process.cwd(),
       const closure = issueClosure('duplicate');
       if (closure) await client.api(`issues/${issue.number}`, {method: 'PATCH', body: closure});
       out.push({number: issue.number, seat: mail.seat, to: mail.to, status: 'duplicate', reason: dup.reason});
+      continue;
+    }
+
 
     // Owner 2026-11-30：xai 发信通道「限流，不停席位」。
     // 同一席位对同一收件人、同一诉求（主题里的 issue 号集合）60 分钟内已发满 3 封，
@@ -266,9 +296,6 @@ export async function drainQueue({token, env = process.env, cwd = process.cwd(),
       out.push({number: issue.number, seat: mail.seat, to: mail.to, status: 'rate_limited', topic: rate.topic, sent_in_window: rate.count, retry_after_utc: rate.retry_after_utc});
       continue;
     }
-      continue;
-    }
-
     const thread = buildThreadHeaders({inReplyTo: mail.inReplyTo, references: mail.references});
     const sent = runSend({seat: mail.seat, to: mail.to, subject: mail.subject, bodyFile: tmp, thread, env, cwd, egressRelay: true});
     await client.comment(issue.number, `[mail-sent] seat=${mail.seat} to=${mail.to} status=${sent.status} message_id=${sent.message_id || 'none'} in_reply_to=${thread.inReplyTo || 'none'} dedupe_key=${mail.dedupeKey || 'none'}`);

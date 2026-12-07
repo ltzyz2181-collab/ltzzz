@@ -170,11 +170,12 @@ def send(subject, body_file, to, in_reply_to="", references=""):
     with open(body_file, encoding="utf-8") as fh:
         body = fh.read()
     msg = EmailMessage()
-    msg["From"] = f"LTZZZ 自动循环 <{c['user']}>"
+    seat = (os.environ.get("MAIL_FROM_SEAT") or "").strip()
+    msg["From"] = f"LTZZZ {seat or '自动循环'} <{c['user']}>"
     msg["To"] = to
     msg["Subject"] = subject
     msg["Date"] = email.utils.formatdate(localtime=False)
-    msg["Message-ID"] = email.utils.make_msgid(domain="qq.com")
+    msg["Message-ID"] = email.utils.make_msgid(domain=(c["user"].split("@")[-1] or "qq.com"))
     if in_reply_to:
         msg["In-Reply-To"] = in_reply_to
     if references or in_reply_to:
