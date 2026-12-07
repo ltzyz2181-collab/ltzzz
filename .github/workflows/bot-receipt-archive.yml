@@ -1,0 +1,66 @@
+name: Bot Receipt Archive
+
+# Auto-archive (close as not_planned) ONLY bot-generated receipt issues older
+# than 7 days that match a conservative title whitelist and carry no protected
+# labels. Real task cards (hub:*, deep:task, priority:p1, bug, security,
+# gpt:decide, wake:request, relay:run, idea-board) are never touched.
+# Default mode is DRY-RUN; apply requires repo variable ARCHIVE_RECEIPTS=true.
+# No model call, no email, no funds, no workflow/secret/permission changes.
+
+on:
+  schedule:
+    - cron: '0 3 * * *'   # 每日 03:00 UTC ≈ 11:00 上海
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '强制 apply（仍需 ARCHIVE_RECEIPTS=true）'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: bot-receipt-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+
+      - name: Verify archiver contracts
+        run: |
+          node --check scripts/archive-bot-receipts.mjs
+          node --test scripts/tests/archive-bot-receipts.test.mjs
+
+      - name: Dry-run scan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/archive-bot-receipts.mjs --dry-run
+
+      - name: Apply (opt-in only)
+        if: ${{ vars.ARCHIVE_RECEIPTS == 'true' || github.event.inputs.apply == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/archive-bot-receipts.mjs --apply
+
+      - name: Commit evidence
+        shell: bash
+        run: |
+          git config user.name "ltzzz-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add knowledge/results/dispatch/bot-receipt-archive-*.json
+          if git diff --cached --quiet; then
+            echo "no evidence changes"
+          else
+            git commit -m "chore(bot-receipt-archive): evidence $(date -u +%F) [skip ci]"
+            git push origin HEAD:main
+          fi
