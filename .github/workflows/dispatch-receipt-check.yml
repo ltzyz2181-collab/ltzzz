@@ -27,7 +27,7 @@ jobs:
           node-version: '20'
 
       - name: Run receipt checker tests
-        run: node --test scripts/tests/dispatch-receipts.test.mjs scripts/tests/patrol-dispatch-linear.test.mjs
+        run: node --test scripts/tests/dispatch-receipts.test.mjs scripts/tests/patrol-dispatch-linear.test.mjs scripts/tests/patrol-seat-selfcheck.test.mjs
 
       - name: Patrol dispatch receipts, channels and Linear mirror
         id: patrol
@@ -43,6 +43,19 @@ jobs:
             echo "::warning::structural blockers found; see knowledge/results/patrol/dispatch-*.json"
           fi
 
+      - name: Seat channel self-check
+        id: selfcheck
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          status=0
+          node scripts/patrol-seat-selfcheck.mjs --ensure --write-config || status=$?
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::seat channel self-check has blockers; see knowledge/results/patrol/selfcheck-*.json"
+          fi
       - name: Check yesterday and today (Asia/Shanghai)
         id: check
         shell: bash
@@ -62,7 +75,7 @@ jobs:
         run: |
           git config user.name "ltzzz-actions"
           git config user.email "actions@users.noreply.github.com"
-          git add knowledge/results/deep-superagent/dispatch-receipts-*.json knowledge/results/patrol/
+          git add knowledge/results/deep-superagent/dispatch-receipts-*.json knowledge/results/patrol/ config/seat-channel-capability-20261206.json
           if git diff --cached --quiet; then
             echo "no receipt changes"
           else

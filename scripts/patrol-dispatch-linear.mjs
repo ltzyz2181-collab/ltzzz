@@ -81,7 +81,8 @@ export async function runPatrol({ root = process.cwd(), dates = [], now = new Da
     }
     const counts = summarise(items);
     const blockers = buildBlockers({ items, linear });
-    const report = { schema: SCHEMA, date, generated_at_utc: new Date().toISOString(), read_only: true, writes_performed: false, linear_mirror: { status: linear.status, open_count: linear.open_count ?? null, issue_count: linear.issue_count ?? null, age_hours: linear.age_hours ?? null, stale: Boolean(linear.stale) }, counts, items, blockers };
+    const deepQueue = summarizeQueue(latestQueueReceipt(root));
+    const report = { schema: SCHEMA, date, generated_at_utc: new Date().toISOString(), read_only: true, writes_performed: false, deep_queue: deepQueue, linear_mirror: { status: linear.status, open_count: linear.open_count ?? null, issue_count: linear.issue_count ?? null, age_hours: linear.age_hours ?? null, stale: Boolean(linear.stale) }, counts, items, blockers };
     reports.push(report);
 
     fs.mkdirSync(path.join(root, PATROL_DIR), { recursive: true });
@@ -90,6 +91,7 @@ export async function runPatrol({ root = process.cwd(), dates = [], now = new Da
     const base = readJson(patrolFile) || { schema: 'ltzzz.patrol.v1', date, status: 'ok', blocking_main_pipeline: false, items: [] };
     base.dispatch_tracking = { path: PATH_HINT(date), counts, blockers: blockers.map(b => b.code) };
     base.linear_mirror = report.linear_mirror;
+    base.deep_queue = deepQueue;
     fs.writeFileSync(patrolFile, JSON.stringify(base, null, 2) + '\n');
   }
 
@@ -97,6 +99,33 @@ export async function runPatrol({ root = process.cwd(), dates = [], now = new Da
   return { schema: 'ltzzz.patrol.dispatch.run.v1', at_utc: new Date().toISOString(), read_only: true, reports, blockers };
 }
 
+function latestQueueReceipt(root) {
+  const dir = path.join(root, DISPATCH_DIR);
+  let best = null;
+  let names = [];
+  try { names = fs.readdirSync(dir); } catch { return null; }
+  for (const name of names) {
+    const match = /^queue-(\d+)-attempt-(\d+)\.json$/.exec(name);
+    if (!match) continue;
+    const key = Number(match[1]) * 10 + Number(match[2]);
+    if (!best || key > best.key) best = { key, name };
+  }
+  return best ? readJson(path.join(dir, best.name)) : null;
+}
+
+function summarizeQueue(receipt) {
+  if (!receipt) return null;
+  const items = Array.isArray(receipt.items) ? receipt.items : [];
+  const counts = { items: items.length, accepted: 0, deployed: 0, needs_gpt_decision: 0, failed: 0 };
+  for (const entry of items) {
+    const job = entry.job || {};
+    if (job.accepted === true) counts.accepted += 1;
+    if (job.deployed === true) counts.deployed += 1;
+    if (String(job.status || '').includes('needs_gpt_decision')) counts.needs_gpt_decision += 1;
+    else if (String(entry.status || '').includes('fail')) counts.failed += 1;
+  }
+  return { file: 'queue-' + receipt.run_id + '-attempt-' + receipt.run_attempt + '.json', run_id: receipt.run_id, status: receipt.status, at_utc: receipt.at_utc, counts };
+}
 function PATH_HINT(date) { return 'knowledge/results/patrol/dispatch-' + date + '.json'; }
 
 function render(result) {
@@ -104,6 +133,7 @@ function render(result) {
   for (const report of result.reports) {
     if (report.status) { lines.push('- ' + report.date + ': ' + report.status); continue; }
     const c = report.counts;
+    if (report.deep_queue) lines.push('  Deep 队列：run ' + report.deep_queue.run_id + '，卡 ' + report.deep_queue.counts.items + '，accepted ' + report.deep_queue.counts.accepted + '，deployed ' + report.deep_queue.counts.deployed + '，待 GPT ' + report.deep_queue.counts.needs_gpt_decision);
     lines.push('- ' + report.date + ': 派出 ' + c.dispatched + '，部署有证据 ' + c.deployed_with_evidence + '，有回执 ' + c.receipt_ack + '，等待中 ' + c.awaiting_reply + '，超时 ' + c.overdue + '，关单无回执 ' + c.closed_without_receipt + '，无回音 ' + c.silent);
     for (const item of report.items) {
       const fb = item.fallback?.recommended_channel ? '→ 改走 ' + item.fallback.recommended_channel : '→ 无可用备用通道';
