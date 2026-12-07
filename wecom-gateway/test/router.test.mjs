@@ -49,6 +49,69 @@ test('/whoami 始终允许并返回会话信息', async () => {
   }
 });
 
+test('/whoami 返回部署自检字段且不回显任何凭据', async () => {
+  const { deps, dir } = await makeDeps({
+    config: {
+      isBootstrapAuth: false,
+      allowedUserids: ['other'],
+      orchestratorConfigured: true,
+      orchestratorUrl: 'https://user:pass@api-orch.test/orchestrate?key=ORCHKEY',
+      maxReplyChars: 20000,
+      secret: 'SUPERSECRET',
+      notifyToken: 'NOTIFYTOKEN123',
+      orchestratorKey: 'ORCHKEY',
+      botId: 'bot_abcdef123456'
+    },
+    runtime: {
+      service: 'ltzzz-wecom-gateway',
+      version: '0.1.0',
+      hostname: 'host-a',
+      instanceId: 'host-a-123',
+      pid: 123,
+      nodeEnv: 'production',
+      commit: 'abcdef1234567890',
+      cluster: 'gw-test',
+      botId: 'bot_abcdef123456',
+      startedAt: Date.now() - 5000,
+      orchestratorConfigured: true,
+      upstream: 'https://user:pass@api-orch.test/orchestrate?key=ORCHKEY',
+      secrets: { botSecret: true, notifyToken: true, orchestratorKey: true }
+    }
+  });
+  try {
+    const result = await routeMessage({ ...ctx, text: '/whoami' }, deps);
+    const reply = result.reply;
+    assert.equal(result.task, null);
+    // 必含字段
+    assert.match(reply, /ltzzz-wecom-gateway/);
+    assert.match(reply, /host-a/);
+    assert.match(reply, /0\.1\.0/);
+    assert.match(reply, /production/);
+    assert.match(reply, /Asia\/Shanghai/);
+    assert.match(reply, /chat-1/);
+    assert.match(reply, /https:\/\/api-orch\.test\/orchestrate/);
+    assert.match(reply, /gw-test/);
+    assert.match(reply, /bot_secret 已配置/);
+    assert.match(reply, /notify_token 已配置/);
+    assert.match(reply, /orchestrator_key 已配置/);
+    // 绝不回显凭据
+    for (const secret of ['SUPERSECRET', 'NOTIFYTOKEN123', 'ORCHKEY', 'user:pass']) {
+      assert.ok(!reply.includes(secret), `回复中不应出现 ${secret}`);
+    }
+    assert.ok(reply.length < 2000, 'whoami 回复应短于 2000 字符');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('/whoami 时间按 Asia/Shanghai 输出且格式固定', async () => {
+  const result = await routeMessage({ ...ctx, text: '/whoami' }, (await makeDeps()).deps);
+  const stamp = result.reply.match(/时间：(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \+08:00 \(Asia\/Shanghai\)/);
+  assert.ok(stamp, `未匹配到时间字段：${result.reply.split('\n').find((l) => l.startsWith('时间'))}`);
+  const hour = Number(stamp[1].slice(11, 13));
+  assert.ok(hour >= 0 && hour <= 23, `小时越界：${hour}`);
+});
+
 test('allowlist 外用户被拒绝', async () => {
   const { deps, dir, auditEvents } = await makeDeps({
     config: { isBootstrapAuth: false, allowedUserids: ['owner'], orchestratorConfigured: false, maxReplyChars: 20000 }

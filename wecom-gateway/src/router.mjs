@@ -2,6 +2,7 @@
 // 原则：Gateway 只做入口、路由、审计，不替各 AI 席位做业务裁决。
 
 import { TASK_STATES } from './task-store.mjs';
+import { sanitizeUpstream } from './instance.mjs';
 
 function truncate(text, max) {
   const s = String(text == null ? '' : text);
@@ -27,7 +28,7 @@ function helpText(config) {
   return [
     '**LTZZZ调度台 · 命令**',
     '',
-    '- `/whoami` 查看你的 userid / 会话信息',
+    '- `/whoami` 部署自检：服务名、实例、版本、服务端时间、chat_id、上游（不含凭据）',
     '- `/ping` 连通性探测',
     '- `/status` 网关状态与任务统计',
     '- `/task <内容>` 建任务并交给编排服务（未配置编排时只登记）',
@@ -54,14 +55,63 @@ function statusText(deps) {
   ].join('\n');
 }
 
-function whoamiText(ctx) {
+// 固定输出 Asia/Shanghai 时间，不依赖进程 TZ，避免部署机时区不一致。
+function formatShanghai(date) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Shanghai',
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+    .formatToParts(date)
+    .reduce((acc, p) => {
+      if (p.type !== 'literal') acc[p.type] = p.value;
+      return acc;
+    }, {});
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second} +08:00 (Asia/Shanghai)`;
+}
+
+function maskId(value) {
+  const s = String(value || '');
+  if (!s) return '(空)';
+  if (s.length <= 8) return `${s.slice(0, 2)}…`;
+  return `${s.slice(0, 8)}…`;
+}
+
+/**
+ * /whoami：部署自检。不带任何凭据值，只回布尔状态。
+ * 不依赖上下文之外的鉴权，任何能与机器人单聊的成员都可触发。
+ */
+function whoamiText(ctx, deps) {
+  const runtime = (deps && deps.runtime) || {};
+  const config = (deps && deps.config) || {};
+  const status = deps && deps.getGatewayStatus ? deps.getGatewayStatus() : {};
+  const secrets = runtime.secrets || {};
+  const upstream = sanitizeUpstream(runtime.upstream || config.orchestratorUrl);
+  const yes = (v) => (v ? '已配置' : '未配置');
+  const startTs = Number(runtime.startedAt || 0);
+  const uptimeSec = status.uptimeSec ?? (startTs ? Math.round((Date.now() - startTs) / 1000) : 0);
+  const authLabel = config.isBootstrapAuth
+    ? 'bootstrap（未设白名单）'
+    : `allowlist（${(config.allowedUserids || []).length} 人）`;
+
   return [
-    '**你的会话信息**',
+    '**LTZZZ调度台 · whoami（部署自检）**',
     '',
-    `userid：\`${ctx.userid || '(空)'}\``,
-    `chattype：\`${ctx.chattype || '(空)'}\``,
-    `chatid：\`${ctx.chatid || '(空)'}\``,
-    `msgid：\`${ctx.msgid || '(空)'}\``
+    `服务：\`${runtime.service || 'ltzzz-wecom-gateway'}\``,
+    `实例：\`${runtime.hostname || '(unknown)'}\` · instance_id \`${runtime.instanceId || '(未设置)'}\` · pid ${runtime.pid ?? '(未知)'}`,
+    `环境：\`${runtime.nodeEnv || 'production'}\` · 版本 \`${runtime.version || config.version || 'unknown'}\`${runtime.commit ? ` · commit \`${String(runtime.commit).slice(0, 12)}\`` : ''}`,
+    `时间：${formatShanghai(new Date())} · 已运行 ${uptimeSec}s`,
+    `连接：${status.connected ? 'ws connected' : 'ws 未连接'} / ${status.authenticated ? 'authenticated' : '未认证'}`,
+    `会话：chattype \`${ctx.chattype || '(空)'}\` · chat_id \`${ctx.chatid || '(空)'}\` · userid \`${ctx.userid || '(空)'}\``,
+    `上游：${runtime.orchestratorConfigured ? upstream : '未配置（本地登记）'}${runtime.cluster ? ` · cluster \`${runtime.cluster}\`` : ''}`,
+    `凭据（仅布尔）：bot_secret ${yes(secrets.botSecret)} · notify_token ${yes(secrets.notifyToken)} · orchestrator_key ${yes(secrets.orchestratorKey)}`,
+    `bot_id：\`${maskId(runtime.botId || config.botId)}\``,
+    `鉴权：${authLabel}；/whoami 不受白名单限制（供首次抓取 userid）`
   ].join('\n');
 }
 
@@ -131,7 +181,7 @@ export async function routeMessage(ctx, deps) {
 
   // 自报身份命令始终允许，用于首次拿到 userid 后配置 allowlist。
   if (lower === '/whoami' || lower === 'whoami') {
-    return { reply: whoamiText(ctx), task: null };
+    return { reply: whoamiText(ctx, deps), task: null };
   }
 
   if (lower === '/help' || lower === 'help' || lower === '?') {
@@ -176,4 +226,4 @@ export async function routeMessage(ctx, deps) {
   return handleTask(taskText, ctx, deps);
 }
 
-export { isAuthorized, truncate, helpText, formatTask };
+export { isAuthorized, truncate, helpText, formatTask, whoamiText, formatShanghai, sanitizeUpstream };

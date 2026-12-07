@@ -67,22 +67,30 @@ node --env-file=.env src/gateway.mjs
 | `ORCHESTRATOR_URL` | 否 | 例如 `https://api-orch.ltzzz.com/orchestrate` |
 | `ORCHESTRATOR_KEY` | 否 | 与 Worker 的 `ORCHESTRATOR_KEY` 一致；只放运行环境 |
 | `MAX_REPLY_CHARS` | 否 | 默认 20000，防超长回复 |
+| `GATEWAY_INSTANCE_ID` | 否 | 实例标识；默认 `<hostname>-<pid>`，多机部署时建议显式设置 |
+| `GATEWAY_CLUSTER` | 否 | 集群/环境名，出现在 `/whoami` 的上游一栏 |
+| `GATEWAY_GIT_COMMIT` | 否 | 部署的 commit；systemd 里可由打包脚本写入，出现在 `/health` 与 `/whoami` |
+| `NODE_ENV` | 否 | 默认 `production`，出现在 `/health` 与 `/whoami` |
 
 ## 命令
 
-- `/whoami` 查看 userid / chattype / chatid / msgid（首次配置白名单用）
+- `/whoami` 部署自检（**不受白名单限制**，任何能与机器人单聊的成员都可触发）：服务名、hostname / instance_id、`NODE_ENV`、版本（package.json version）、可选 commit、Asia/Shanghai 服务端时间与运行时长、chat_id、userid、上游端点（已去掉 query/userinfo）与集群名、三项凭据是否已配置（只回布尔）。凭据值永不回显。
 - `/ping` 连通性
 - `/status` 连接、任务统计、鉴权与编排状态
 - `/task <内容>` 建任务；配置编排时调用并回摘要，未配置只登记
 - `/tasks` 最近 5 个任务
 - 直接发文本 = `/task`
 
+### 白名单配置方式
+
+`WECOM_ALLOWED_USERIDS` 逗号分隔，例如 `zhangsan,lisi`。为空时是 bootstrap 模式（所有人可用），只适合首次抓 userid：让目标成员给机器人发一次 `/whoami`，从回复里取 `userid`，写入白名单后重启服务。`/whoami` 本身永远绕过白名单，回复里只有非敏感身份信息。
+
 ## HTTP 接口
 
 只监听回环时可不配 token；对外监听必须配。
 
 ```bash
-# 健康检查（无需鉴权）
+# 健康检查（无需鉴权；返回含 hostname / version / instanceId / nodeEnv / commit / timezone，可与 /whoami 对账）
 curl http://127.0.0.1:8787/health
 
 # 主动通知

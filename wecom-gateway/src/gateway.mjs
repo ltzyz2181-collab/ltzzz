@@ -14,9 +14,19 @@ import { AuditLog } from './audit.mjs';
 import { TaskStore } from './task-store.mjs';
 import { MessageDeduper } from './dedupe.mjs';
 import { routeMessage } from './router.mjs';
+import { buildRuntime, healthIdentity } from './instance.mjs';
 import { callOrchestrator } from './orchestrator.mjs';
 
-const VERSION = '0.1.0';
+// 版本号以 package.json 为唯一来源，保证 /health 与 /whoami 永远一致。
+async function loadVersion() {
+  try {
+    const raw = await readFile(new URL('../package.json', import.meta.url), 'utf8');
+    return String(JSON.parse(raw).version || '').trim() || '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
+const VERSION = await loadVersion();
 
 function log(...args) {
   console.log(new Date().toISOString(), ...args);
@@ -132,6 +142,7 @@ async function main() {
   await deduper.load();
 
   const startedAt = Date.now();
+  const runtime = buildRuntime({ version: VERSION, config, startedAt });
   const gatewayStatus = {
     connected: false,
     authenticated: false,
@@ -141,6 +152,7 @@ async function main() {
 
   const deps = {
     config,
+    runtime,
     audit,
     taskStore,
     getGatewayStatus: () => ({
@@ -275,7 +287,7 @@ async function main() {
         return json(res, 200, {
           ok: true,
           service: 'ltzzz-wecom-gateway',
-          version: VERSION,
+          ...healthIdentity(runtime),
           botId: config.botId,
           connected: gatewayStatus.connected,
           authenticated: gatewayStatus.authenticated,
