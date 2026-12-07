@@ -1,33 +1,58 @@
 {
- "schema": "ltzzz.patrol.v1",
- "date": "2026-12-05",
- "generated_at_utc": "2026-12-04T23:02:02Z",
- "basis": "ops/deep-superagent/MERGED-PATROL-INSTRUCTIONS.md（2026-11-28 变更后仅保留第 6 项；第 7 项三数 owner 暂停）",
- "items": [
-  {
-   "id": "6 日课补跑",
-   "status": "failed_then_fixed",
-   "evidence": [
-    "run 47442309995 workflow_dispatch",
-    "step: Fail when yesterday's dispatch coverage has gaps → deadline_passed_at_dispatch ×4 (date 2026-12-03)",
-    "fix commit fa579e45b",
-    "node --test scripts/tests/dispatch-coverage.test.mjs → 20/20",
-    "check-dispatch-coverage --date 2026-12-03/2026-12-04 → exit 0, ok:true"
-   ],
-   "detail": "补跑已按巡检要求触发（当日 Asia/Shanghai 无 schedule run）。失败根因为 R6 用回看时刻比 deadline，已修；未重复触发该工作流以免二次付费派单，端到端确认点落在 12-06 自然 schedule。"
+  "schema": "ltzzz.patrol.v1",
+  "date": "2026-12-05",
+  "generated_at_utc": "2026-12-04T23:02:02Z",
+  "basis": "ops/deep-superagent/MERGED-PATROL-INSTRUCTIONS.md（2026-11-28 变更后仅保留第 6 项；第 7 项三数 owner 暂停）",
+  "items": [
+    {
+      "id": "6 日课补跑",
+      "status": "failed_then_fixed",
+      "evidence": [
+        "run 47442309995 workflow_dispatch",
+        "step: Fail when yesterday's dispatch coverage has gaps → deadline_passed_at_dispatch ×4 (date 2026-12-03)",
+        "fix commit fa579e45b",
+        "node --test scripts/tests/dispatch-coverage.test.mjs → 20/20",
+        "check-dispatch-coverage --date 2026-12-03/2026-12-04 → exit 0, ok:true"
+      ],
+      "detail": "补跑已按巡检要求触发（当日 Asia/Shanghai 无 schedule run）。失败根因为 R6 用回看时刻比 deadline，已修；未重复触发该工作流以免二次付费派单，端到端确认点落在 12-06 自然 schedule。"
+    },
+    {
+      "id": "7 三数",
+      "status": "skipped",
+      "reason": "owner_paused_20261123",
+      "detail": "owner 2026-11-23 暂停三数采集与补记，不列入待裁决。"
+    },
+    {
+      "id": "停用项 1-5",
+      "status": "retired",
+      "detail": "记忆库/视频流水线/网站可访问性/WorkBuddy/微信公众平台自 2026-11-28 起停用，不产出条目。"
+    }
+  ],
+  "duration_sec": null,
+  "note": "合并项为低优先，失败不阻断主流水线；本日主流水线照常完成。",
+  "dispatch_tracking": {
+    "path": "knowledge/results/patrol/dispatch-2026-12-05.json",
+    "counts": {
+      "dispatched": 2,
+      "deployed_with_evidence": 0,
+      "receipt_ack": 0,
+      "awaiting_reply": 0,
+      "overdue": 2,
+      "closed_without_receipt": 0,
+      "silent": 0
+    },
+    "blockers": [
+      "no_verified_alternative_channel",
+      "overdue_no_receipt",
+      "no_verified_alternative_channel",
+      "overdue_no_receipt"
+    ]
   },
-  {
-   "id": "7 三数",
-   "status": "skipped",
-   "reason": "owner_paused_20261123",
-   "detail": "owner 2026-11-23 暂停三数采集与补记，不列入待裁决。"
-  },
-  {
-   "id": "停用项 1-5",
-   "status": "retired",
-   "detail": "记忆库/视频流水线/网站可访问性/WorkBuddy/微信公众平台自 2026-11-28 起停用，不产出条目。"
+  "linear_mirror": {
+    "status": "ok",
+    "open_count": 29,
+    "issue_count": 39,
+    "age_hours": 2.6,
+    "stale": false
   }
- ],
- "duration_sec": null,
- "note": "合并项为低优先，失败不阻断主流水线；本日主流水线照常完成。"
 }
