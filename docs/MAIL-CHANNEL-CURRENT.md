@@ -329,3 +329,13 @@ owner 2026-11-23 指令：**同意开 mail:send relay 限权给 Meta，不给 PA
 - **只计真发出去的**：没有 `smtp_message_id` 的条目不计入配额，避免失败重试把自己锁死。
 - **可调**：环境变量 `SEAT_MAIL_RATE_WINDOW_MINUTES`（默认 60）、`SEAT_MAIL_RATE_MAX_PER_TOPIC`（默认 3）。总配额常量见 `DEFAULT_TOTAL_LIMIT`。
 - **覆盖不到的路径**：席位若绕过 `seat-mail` 直接用 owner 的 SMTP 发信，本限流不生效；那条路径由读侧「刷屏折叠」（第十四节）兜底，产物里记 `suppressed_burst`。
+
+## 十六、Owner 腾讯企业邮（2026-12-07，仅登记不分配）
+
+- **地址**：`litianzhu@szyzgzyxzrgs.wecom.work`，腾讯企业邮（企业微信域名）。
+- **网页登录**：`https://exmail.qq.com/login`，走企业微信/微信验证；当前页面显示「未信任当前计算机」。该验证不是单独网页密码。
+- **客户端密码**：owner 已在 `设置 → 账户 → 客户端专用密码` 生成一枚，用途标记 `办公PC`；只显示一次，值由 owner 保存到密码管理器/本地 600 文件。
+- **仓库边界**：本文件与 `config/seat-mail-registry.json` 只登记地址、用途、凭据名称 `EXMAIL_OWNER_CLIENT_PASSWORD` 和位置说明；**不登记密码值**，不写进 Git、CI、日志或回执。
+- **分配口径**：当前 `owner_only_reserved`，不分配给任何 AI。以后确需给 AI 使用，必须由 owner 明确指令，并优先使用专用别名/独立邮箱；如仍用主邮箱，应单独签发新密码、只给一个席位（首选 Deep），不得把同一密码给多个模型。
+- **不作为网页登录密码**：客户端专用密码只用于 IMAP/SMTP/手机邮件 App；IMAP `imap.exmail.qq.com:993`、SMTP `smtp.exmail.qq.com:465`。
+- **微软邮箱不可替代**：Outlook/Microsoft 365 同样要求外网；无外网时换邮箱不解决 Claude 等席位无法直连的问题。
