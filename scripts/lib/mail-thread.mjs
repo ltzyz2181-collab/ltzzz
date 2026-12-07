@@ -141,11 +141,12 @@ export function isRateLimited(ledger, {
     if (!entry || !entry.smtp_message_id) continue;
     if (normalizeSeatForMail(entry.seat) !== seatId) continue;
     if (String(entry.to == null ? '' : entry.to).trim().toLowerCase() !== toNorm) continue;
+    const ts = Date.parse(entry.ts || '');
+    // 窗口外的历史邮件不参与任何计数：否则一个席位发得越多，之后越永久被挡（2026-12-07 实测）。
+    if (!Number.isFinite(ts) || ts < cutoff) continue;
     // 同一个席位+收件人的总发出量先计数，再判断是否同诉求。
     total += 1;
     if (topicKeyOf(entry.subject) !== topic) continue;
-    const ts = Date.parse(entry.ts || '');
-    if (!Number.isFinite(ts) || ts < cutoff) continue;
     count += 1;
     if (oldest === null || ts < oldest) oldest = ts;
   }

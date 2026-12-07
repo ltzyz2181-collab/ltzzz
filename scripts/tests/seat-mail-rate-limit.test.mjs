@@ -135,3 +135,12 @@ test('drainQueue 已接线：限流分支只评论、不摘标签、不关卡', 
   assert.doesNotMatch(branch, /PATCH/, '限流时不能关闭卡片');
   assert.doesNotMatch(branch, /runSend/, '限流时不能真的发信');
 });
+
+test('窗口外的历史邮件不计入总配额（否则发得越多越永久被挡）', () => {
+  const entries = [];
+  for (let m = 0; m < 30; m += 1) entries.push(entry({ts: at(-24 * 60 + m), subject: '[seat:xai] 老账 #' + (900 + m)}));
+  const ledger = {schema: 'x', entries};
+  const next = isRateLimited(ledger, {seat: 'xai', to: 'ltzyz2181@gmail.com', subject: '[seat:xai] [LTZZZ][自查] 通道自证 #914', now: T0});
+  assert.equal(next.total_in_window, 0);
+  assert.equal(next.limited, false);
+});
