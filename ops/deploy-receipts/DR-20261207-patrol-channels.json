@@ -1,0 +1,99 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261207-patrol-channels",
+  "target": "patrol-channels-health",
+  "platform": "github-actions",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "bce8ffdc8caa57b8fc00ad8afbce153a2b584639",
+  "code_path": ".github/workflows/patrol-memory.yml",
+  "code_paths": [
+    "scripts/patrol-channels.mjs",
+    "config/patrol-channels.json",
+    "scripts/tests/patrol-channels.test.mjs",
+    ".github/workflows/patrol-memory.yml",
+    "ops/dispatch/tasks/PATROL-CHANNELS-20261207.md"
+  ],
+  "deployed_at": "2026-12-07T02:21:22Z",
+  "code_sha256": {
+    "scripts/patrol-channels.mjs": "da750649539bdfa8e3593a0a6fbc3c06fe1cd4125f4cd55334e666fd838f3cec",
+    "config/patrol-channels.json": "932940645e44c16f82fca9ff780b6d40ecabe98b4b4d8ecffc5adf4437d814d4",
+    "scripts/tests/patrol-channels.test.mjs": "a5ae9a1a842dcc12a5a07bf005c469b203eea7fd7c05f7f1027d26c21c60973e",
+    ".github/workflows/patrol-memory.yml": "5d3fd5e8d07f1582d46f499410628b0da5bfb0c1d581c8727ea6193a16fc9edc",
+    "ops/dispatch/tasks/PATROL-CHANNELS-20261207.md": "2dc3f347d84be5f0f0735d95ee8a4352c8d7700e6924f0bd82b142e09e0e43a2"
+  },
+  "verified": [
+    {
+      "kind": "local_channel_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/patrol-channels.test.mjs => tests 7 / pass 7 / fail 0（模拟网络，无真实外呼）"
+    },
+    {
+      "kind": "pr_merged",
+      "result": "ok",
+      "evidence": "PR #901 head 7290764f67242148d5a202772c701313a0ba2118 base 7dec7a59bbfc099dd54f6f498b0c97bfdc48a206，CI offline success，merge sha bce8ffdc8caa57b8fc00ad8afbce153a2b584639"
+    },
+    {
+      "kind": "main_file_readback",
+      "result": "ok",
+      "evidence": "GitHub contents API 回读 main：5 个文件字节 SHA256 与补丁包一致（见 code_sha256）；workflow blob e68a134c，6004 字节"
+    },
+    {
+      "kind": "workflow_dispatch_success",
+      "result": "ok",
+      "evidence": "run 47735007244（run_number 79，workflow_dispatch，head bce8ffdc）conclusion=success；步骤 3 探测/5 通道测试/6 通道巡检/7 提交均 success；步骤 8 required-channel 守卫 skipped"
+    },
+    {
+      "kind": "artifact_readback",
+      "result": "ok",
+      "evidence": "main 提交 4cab74a5d068（2026-12-07T02:21:22Z）写入 memory/daily/channels-2026-12-07.json：overall=ok，memory-gateway/daily-automation/doubao-proxy 均 HTTP 200；随后另一条 run 47735153933 覆盖为 blob 90b82216（overall 仍 ok）"
+    },
+    {
+      "kind": "red_drill_required_channel_down",
+      "result": "ok",
+      "evidence": "隔离分支 drill/patrol-required-fail-20261207（commit 2340e212，仅把必需通道 URL 改为 patrol-drill-no-such-host.<whitelisted-domain>，并把 push 目标改到该分支）dispatch run 47735195587：步骤 6 输出 overall=fail，memory-gateway 必需 fail http_404；步骤 8 Fail the run if a required channel is down 执行 exit 1（::error::required channel unhealthy）；run conclusion=failure。演练后分支删除，main 未被演练改动"
+    },
+    {
+      "kind": "drill_branch_cleanup",
+      "result": "ok",
+      "evidence": "DELETE /git/refs/heads/drill/patrol-required-fail-20261207 => 204；再次 GET 该 ref => 404"
+    },
+    {
+      "kind": "deploy_receipt_schema_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/deploy-receipt.test.mjs => tests 7 / pass 7 / fail 0"
+    }
+  ],
+  "blockers": [],
+  "next_action": "同日第二次 run 若健康响应字节与首跑不同，会在 memory/daily/patrol-<day>.md 与 channels-<day>.json 上产生 rebase 冲突，push 步骤按新规则判红（演练 run 47735195587 步骤 7 即此现象；同日另有一条非本席发起的 run 47735153933 使 main 前进到 9db2b527）。建议后续单开 PR 改为幂等覆盖或 git pull --rebase -X theirs，并用同日双 run 实测；本次未改。",
+  "executor": {
+    "seat": "desktop-claude",
+    "client": "Claude Code CLI (desktop, Windows 11, Git Bash + WSL node)",
+    "note": "补丁作者为外部 Claude（无仓库推送权限）；本席负责审查、合并、部署、验收与回执。"
+  },
+  "boundaries": {
+    "paid_model_calls": false,
+    "secrets_changed": false,
+    "linear_write": false,
+    "email_sent": false,
+    "funds_or_wallet": false,
+    "force_push": false,
+    "patch_author_had_push_rights": false
+  },
+  "status_layers": {
+    "draft": "completed (external Claude patch package)",
+    "tested": "local 7/7 (mock network)",
+    "merged": "bce8ffdc8caa57b8fc00ad8afbce153a2b584639",
+    "deployed": "run 47735007244 success; artifact commit 4cab74a5d068 on main",
+    "submitted": "workflow_dispatch run + channel artifacts committed",
+    "platform_accepted": "GitHub Actions success; 3/3 channels HTTP 200; required-channel red drill run 47735195587 failure as expected"
+  },
+  "receipt_file_sha256": "8235c87fce90039c7d9c19b060c569265a847d99c4b2bcd1f08514f330b975e1",
+  "receipt_file_sha256_rule": "sha256 over this file's UTF-8 bytes with LF newlines, after replacing the 64-hex value of receipt_file_sha256 with 64 ASCII '0' characters",
+  "notes": [
+    "补丁来源：外部 Claude 的 patrol-channels-patch.zip；作者声明无推送权限，未部署。本席按任务单 PATROL-CHANNELS-20261207 完成部署与验收。",
+    "run 47735153933（run_number 80，2026-12-07T02:22:25Z）不是本席发起；它使 main 前进到 9db2b527，导致演练分支在 pull --rebase 时与同日产物冲突。该冲突是产物文件同日覆盖问题，不是通道健康问题。",
+    "演练只改了必需通道 URL 与 push 目标，未把坏配置推回 main；演练分支已删除。",
+    "Telegram / X / 邮件通道没有公开健康地址，未纳入；通道失败目前只让 GitHub Actions 变红，没有主动通知。",
+    "未改任何 Secret、Linear 写权限、资金、钱包、邮件发送或付费模型调用。"
+  ]
+}
