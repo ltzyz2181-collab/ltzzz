@@ -22,9 +22,14 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
-      - name: Probe live endpoints + write dry-run summary (no AI keys)
+      - name: Probe Linear read-only channel
         env:
-          DAY: ${{ steps.date.outputs.day }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        run: |
+          set -euo pipefail
+          node scripts/patrol-linear-health.mjs /tmp/linear-health.json
+
+      - name: Probe live endpoints + write dry-run summary (no model calls)
         run: |
           set -euo pipefail
           DAY=$(date -u +%F)
@@ -42,13 +47,14 @@ jobs:
           echo "$HEALTH" > /tmp/health.json
           echo "$MANIFEST" > /tmp/manifest.json
           echo "$DAILY_HEALTH" > /tmp/daily.json
+          LINEAR_HEALTH=$(cat /tmp/linear-health.json 2>/dev/null || echo '{}')
 
           {
             echo "# Memory patrol · ${DAY}"
             echo
             echo "- mode: dry-run / inspect only"
-            echo "- no API keys used"
-            echo "- r2 not required"
+            echo "- no model calls, no R2, no payment"
+            echo "- one read-only Linear API credential used for channel health"
             echo "- trigger: GitHub Actions schedule (UTC 00:00 / CST 08:00) or workflow_dispatch"
             echo
             echo "## Gateway /health"
@@ -74,6 +80,12 @@ jobs:
             echo '```json'
             echo "$DOUBAO_HEALTH"
             echo '```'
+            echo
+            echo "## Linear read-only channel"
+            echo
+            echo '```json'
+            echo "$LINEAR_HEALTH"
+            echo '```'
           } > "memory/daily/patrol-${DAY}.md"
 
           # 用 python 从文件读取 JSON，生成 summary
@@ -83,6 +95,7 @@ jobs:
           health = json.load(open('/tmp/health.json'))
           manifest = json.load(open('/tmp/manifest.json'))
           daily = json.load(open('/tmp/daily.json'))
+          linear = json.load(open('/tmp/linear-health.json'))
           files = manifest.get('files') or []
           read_order = manifest.get('read_order') or []
           dry = daily.get('dry_run', True)
@@ -91,12 +104,17 @@ jobs:
           lines.append('')
           lines.append('- mode: **dry-run**')
           lines.append('- writer: GitHub Actions patrol (T022)')
-          lines.append('- no API keys, no model calls, no R2, no payment')
+          lines.append('- no model calls, no R2, no payment; one read-only Linear API credential')
           lines.append(f'- gateway_ok: {health.get("ok")}')
           lines.append(f'- gateway_source: {health.get("sources") or [manifest.get("source")]}')
           lines.append(f'- r2_bound: {health.get("r2_bound")}')
           lines.append(f'- daily_worker_ok: {daily.get("ok")}')
           lines.append(f'- daily_worker_dry_run: {dry}')
+          lines.append(f'- linear_channel_ok: {linear.get("ok")}')
+          lines.append(f'- linear_channel_status: {linear.get("status")}')
+          lines.append(f'- linear_http: {linear.get("http")}')
+          lines.append(f'- linear_issue_count: {linear.get("issue_count")}')
+          lines.append('- linear_writes_performed: false')
           lines.append('')
           lines.append('## Read order (Gateway)')
           lines.append('')
@@ -119,6 +137,7 @@ jobs:
 
       - name: Commit patrol log + summary
         run: |
+          set -euo pipefail
           git config user.name "ltzzz-patrol"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add memory/daily/patrol-*.md memory/daily/summary-*.md
@@ -127,5 +146,9 @@ jobs:
             exit 0
           fi
           git commit -m "chore(patrol): daily memory inspect + dry-run summary"
-          git pull --rebase origin main || true
+          git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Fail if Linear read-only channel is unhealthy
+        run: |
+          node -e "const fs=require('node:fs'); const r=JSON.parse(fs.readFileSync('/tmp/linear-health.json','utf8')); if(!r.ok){ console.error('linear channel unhealthy: '+r.status+' http='+r.http); process.exit(1); } console.log('linear channel ok: '+r.status+' http='+r.http);"
