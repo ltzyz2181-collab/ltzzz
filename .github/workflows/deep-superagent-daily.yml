@@ -39,6 +39,8 @@ on:
       - 'scripts/check-owner-escalation.mjs'
       - 'scripts/check-blocker-handoff.mjs'
       - 'scripts/check-claim-only.mjs'
+      - 'scripts/read-linear-mirror.mjs'
+      - 'scripts/tests/read-linear-mirror.test.mjs'
       - 'scripts/tests/check-owner-escalation.test.mjs'
       - 'scripts/tests/check-blocker-handoff.test.mjs'
       - 'scripts/tests/check-claim-only.test.mjs'
@@ -75,6 +77,7 @@ jobs:
           node --check scripts/check-owner-escalation.mjs &&
           node --check scripts/check-blocker-handoff.mjs &&
           node --check scripts/check-claim-only.mjs &&
+          node --check scripts/read-linear-mirror.mjs &&
           node --check scripts/daily-email-send.mjs &&
           node --check scripts/lib/daily-email.mjs &&
           python3 -m py_compile scripts/imap-readback.py &&
@@ -96,6 +99,7 @@ jobs:
           scripts/tests/check-owner-escalation.test.mjs
           scripts/tests/check-blocker-handoff.test.mjs
           scripts/tests/check-claim-only.test.mjs
+          scripts/tests/read-linear-mirror.test.mjs
   execute:
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.repository == 'ltzyz2181-collab/ltzzz'
     runs-on: ubuntu-latest
@@ -118,6 +122,23 @@ jobs:
           LTZZZ_AGENT_TOKEN: ${{ secrets.LTZZZ_AGENT_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/run-deep-superagent-daily.mjs
+      # 2026-12-06：巡检必须读 Linear 镜像。此前全仓没有任何一处读它，
+      # 于是"Linear 里有没有活"只能靠猜。只读文件，不调 Linear API、不写 Linear。
+      # 导出在 01:00Z、巡检在 00:30Z，所以镜像天然是昨天那份：超过 26h 判 stale 并写进回执。
+      - name: Read the Linear mirror (read-only)
+        if: always()
+        run: |
+          DAY="knowledge/results/deep-superagent/daily-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}.json"
+          node scripts/read-linear-mirror.mjs \
+            --out "knowledge/results/deep-superagent/linear-mirror-$(date -u +%F).json" \
+            --merge "$DAY" | tee "$RUNNER_TEMP/linear-mirror.json"
+          node -e '
+          const fs=require("fs");
+          const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/linear-mirror.json","utf8"));
+          const line="linear_mirror status="+r.status+" open="+(r.open_count==null?"-":r.open_count)+" total="+(r.issue_count==null?"-":r.issue_count)+" age_h="+(r.age_hours==null?"-":r.age_hours)+(r.stale?" STALE":"");
+          console.log(line);
+          if(r.status!=="ok"||r.stale){fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"- "+line+"\n")}
+          '
       # Deep 自己读共享信箱（Gmail 全箱 + QQ 306122054@qq.com 只读 IMAP）。
       # 凭据沿用既有 secrets；QQ_IMAP_* 缺失时回退到同一邮箱的 MAIL_SMTP_*。
       # 并发锁被 mail-intake-phase2 占用或单通道失败时不阻断当日派单，证据照常写出。
