@@ -1,0 +1,42 @@
+{
+  "accepted": false,
+  "artifact_sha256": "49b0378ff3667d97cc703af81d3ebaafb49dadd2ea2e72fe9411a394a3dc6a8f",
+  "reasons": [
+    "核心故障定位与源码一致：syncDailyBoard 在 recoverArtifact 后，仅将 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase 送入 syncFailedSeat；generation_unknown_no_repurchase 不在集合内。",
+    "卡死链路成立：generation_started 恢复失败后会被改写为 generation_unknown_no_repurchase；随后正常同步分支要求 seat.artifact 存在且状态属于 generated_pending_sync、sync_unknown、submitted_pending_review、review_unknown、completed_draft_review、rejected_draft_review，因此无 artifact 的该状态会被 continue 跳过。",
+    "hasUnverifiedBoard 明确将 generation_unknown_no_repurchase 计为未验证状态，因此该席位在当前实现下会持续导致看板未清零。",
+    "recoverArtifact 的边界与 finding 一致：它只接受唯一通过 validateArtifact 的完整 artifact；validateArtifact 要求 body.status === 'complete'，无 artifact、零个或多个候选均不会恢复，也不会重新调用模型。",
+    "workers/pulse-worker/tasks.js 的 fail_task 语义支持问题分析：任务必须仍由对应 agent claimed，接受 evidence_path、evidence_sha256 和固定 failure_kind=incomplete_or_failed_provider_output，成功后进入 failed_no_repurchase。",
+    "但补丁草稿仍不是可直接复核应用的完整工程实物：没有统一 diff、补丁文件、完整函数最终版本、插入位置上下文或回归测试改动。",
+    "createFailureArtifact 的函数签名包含 validateArtifact，但函数体没有使用该参数；交付也未说明这是冗余参数还是预期执行额外校验，规格不完整。",
+    "createFailureArtifact 在第一轮只写本地 artifact、更新台账并 continue，下一轮才可能进入 syncFailedSeat；该控制流虽被文字说明，但没有完整代码或测试证明状态迁移、重试和幂等行为。",
+    "syncFailedSeat 在发送 fail_task 前要求 readRemote(a.path) 已能读到同一哈希；交付没有给出提交并发布该失败证据的工程步骤，仅在 remaining_blocker 中说明仍需执行器完成，因此闭环不可由本草稿复核。",
+    "建议 artifact 的 integrity 为 {status:'missing_required_section'}，但实际 output 为空且 provider_status 表示结果未知；该语义是否应归类为缺失章节、未知结果或其他失败类型没有规格依据，也没有测试确认。",
+    "createFailureArtifact 使用 fs.writeFileSync(..., {flag:'wx'})，若同内容 artifact 已存在会抛 EEXIST；调用点没有 try/catch，可能中断整个 syncDailyBoard，交付未说明幂等恢复策略。",
+    "交付未提供针对 generation_started 崩溃恢复失败、本地失败证据生成、远端证据缺失、fail_task 命令、响应丢失重试、重复运行、failure_receipt 回写和 hasUnverifiedBoard 清零的测试。",
+    "所列 verification_commands 均未在本次审核中执行，只能作为待验证命令，不能证明语法、测试或 CI 通过。",
+    "evidence_paths 中 knowledge/results/ans-cycle/2026-12-06-reviewer.json 是另一份评审材料，且其内容针对的 artifact_sha256 与本次不同；它不能替代当前补丁的可应用性证据。"
+  ],
+  "unverified": [
+    "无法从消息文本独立重算整个交付对象的原始字节 SHA-256，只能严格回传给定 artifact_sha256。",
+    "未实际执行 node --check scripts/lib/daily-task-board.mjs。",
+    "未实际执行 node --test scripts/tests/ans-cycle.test.mjs。",
+    "未实际执行 node --test scripts/tests/reflection-harness.test.mjs。",
+    "未实际执行 git diff -- scripts/lib/daily-task-board.mjs。",
+    "未验证建议片段能无冲突应用到真实工作树。",
+    "未验证 createFailureArtifact 的 JSON schema、字段绑定、换行、哈希、路径、独占写入、重复写入和台账保存行为。",
+    "未验证新增失败证据是否满足 syncFailedSeat 的全部本地绑定校验及未来回归测试要求。",
+    "未验证失败证据如何提交到 Git 并发布到 raw.githubusercontent.com 对应 main 版本。",
+    "未验证远端 raw 可读性、缓存延迟、提交可见性以及第二轮同步时序。",
+    "未验证 generation_unknown_no_repurchase 到 failure_sync_unknown 再到 failed_no_repurchase 的完整状态迁移。",
+    "未验证 failure_verified、failure_receipt、accepted、paid、tx_hash 和 hasUnverifiedBoard 的最终状态。",
+    "未验证 fail_task 命令幂等、网络响应丢失、control 去重、快照刷新和远端回读行为。",
+    "未验证网络异常、429/5xx、鉴权失败、snapshot 过期、owner 冲突、证据哈希不一致等分类仍正确。",
+    "未验证补丁不会破坏 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase 的既有失败路径。",
+    "未验证 recoverArtifact、正常 artifact 提交流程、lineage、报告生成和独立评审流程与合成失败证据共存。",
+    "未验证 scripts/tests/ans-cycle.test.mjs 与 scripts/tests/reflection-harness.test.mjs 的实际内容和覆盖范围。",
+    "未验证补丁已写盘、提交、合并、CI 通过、部署或上线。",
+    "未验证部署回执、目标环境、制品 SHA、生产版本或线上关键行为。",
+    "未验证模型调用次数、API 费用、采购、支付、转账或其他资金事项。"
+  ]
+}

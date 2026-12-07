@@ -1,0 +1,16 @@
+{
+  "finding": "scripts/lib/daily-task-board.mjs 的 syncDailyBoard 中，generation_unknown_no_repurchase 状态（generation_started 恢复失败后的标记）不在失败同步触发集合内，且后续正常同步分支因缺少 artifact 而 continue 跳过，导致该席位永久卡死且 hasUnverifiedBoard 持续为 true。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "knowledge/results/ans-cycle/2026-12-06-reviewer.json",
+    "workers/pulse-worker/tasks.js"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 的 syncDailyBoard 函数中，将失败同步触发条件的 seat.artifact 硬性依赖放宽。具体修改：\n\n1. 在文件顶部新增辅助函数 createFailureArtifact：\n```js\nfunction createFailureArtifact(root, record, agent, seat, digest, validateArtifact) {\n  const error = 'generation_unknown_no_repurchase_no_artifact';\n  const artifact = {\n    schema_version: 1,\n    date: record.date,\n    task_id: seat.assignment.id,\n    logical_seat: agent,\n    actual_provider: null,\n    actual_model: null,\n    reported_model: null,\n    model_source: null,\n    source_commit: record.source_commit,\n    run_key: record.run_key,\n    output: '',\n    finish_reason: null,\n    tokens_used: null,\n    request_id: null,\n    integrity: { status: 'missing_required_section', reason: error, required_sections: [] },\n    required_sections: [],\n    status: 'incomplete_or_failed',\n    provider_status: error,\n    accepted: false,\n    paid: false,\n    tx_hash: null\n  };\n  const bytes = JSON.stringify(artifact, null, 2) + '\\n';\n  const hash = digest(bytes);\n  const relative = `knowledge/results/daily-board/artifacts/${record.date}-${agent}-${hash}.json`;\n  const file = path.join(root, relative);\n  fs.mkdirSync(path.dirname(file), { recursive: true });\n  fs.writeFileSync(file, bytes, { flag: 'wx' });\n  seat.artifact = { path: relative, sha256: hash };\n  seat.status = 'failure_sync_unknown';\n  seat.sync_reason = error;\n  saveLedger(root, record);\n}\n```\n\n2. 修改 syncDailyBoard 中失败同步条件，允许无 artifact 的 generation_unknown_no_repurchase 先写入失败证据再进入 syncFailedSeat：\n```js\nif (seat.assignment && seat.claim_verified && ['missing_required_section', 'generation_failed_no_repurchase', 'failure_sync_unknown', 'failed_no_repurchase'].includes(seat.status)) {\n  await syncFailedSeat({root, record, agent, seat, snapshot, command, readRemote, now});\n  continue;\n}\nif (seat.assignment && seat.claim_verified && seat.status === 'generation_unknown_no_repurchase' && !seat.artifact) {\n  createFailureArtifact(root, record, agent, seat, digest, validateArtifact);\n  continue;\n}\n```\n\n3. 保证 createFailureArtifact 写出的失败证据满足 syncFailedSeat 对 artifact 路径和 body.status === 'incomplete_or_failed' 的既有校验，使下一轮 sync 能继续将远端 fail_task 命令发出并回读。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "node --test scripts/tests/reflection-harness.test.mjs",
+    "git diff -- scripts/lib/daily-task-board.mjs"
+  ],
+  "remaining_blocker": "未实际写盘、未提交、未执行 CI、未部署；createFailureArtifact 涉及的 Git 提交与 raw.githubusercontent.com 远端可读性仍需工程执行器完成后回读验证。"
+}
