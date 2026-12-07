@@ -42,7 +42,7 @@
     {
       "kind": "same_day_double_dispatch",
       "result": "ok",
-      "evidence": "同日连续两次 workflow_dispatch：run 47736794905（run_number 82，02:36:54Z success）与 run 47736802273（83，02:36:58Z success）；两次步骤 3 Guard 日志均为 patrol-guard: skip=false reason=manual_run；两次提交 5632ba74b0be、20fc2f0509d3；第二次在 dispatch head 3cc07933 上检出，靠 git pull --rebase -X theirs 合并 main 后成功推送"
+      "evidence": "同日连续两次 workflow_dispatch：run 47736794905（run_number 82，02:36:54Z success）与 run 47736802273（83，02:36:58Z success）；两次步骤 3 Guard 日志均为 patrol-guard: skip=false reason=manual_run；两次提交 5632ba74b0be、20fc2f0509d3；两次 run 的 Checkout 日志均为 git checkout --force -B main refs/remotes/origin/main；第二次运行时 origin/main 已含第一次提交（提交 20fc2f05 的父提交为 5632ba74），步骤 8 日志 Rebasing (1/1) Successfully rebased，无 CONFLICT"
     },
     {
       "kind": "artifact_readback_after_manual_runs",
@@ -81,12 +81,12 @@
     "submitted": "same-day double workflow_dispatch success (47736794905 / 47736802273)",
     "platform_accepted": "pending 3-day scheduled-run evidence"
   },
-  "receipt_file_sha256": "6d1bd0b931a2854e134cac79cfe3ec01419394f7356bd92066ae6a87acfa387f",
+  "receipt_file_sha256": "60b9690084d279120a47d38c1ebcf19c998ac1cad6d72323f48ec52ac5446f98",
   "receipt_file_sha256_rule": "sha256 over this file's UTF-8 bytes with LF newlines, after replacing the 64-hex value of receipt_file_sha256 with 64 ASCII '0' characters",
   "notes": [
     "补丁来源：外部 Claude 的 patrol-pr1（用户以对话正文提供，与压缩包内容一致）；作者声明无推送权限、未部署。",
     "Guard 步骤位于 Checkout 之后、Setup Node 之前，使用 runner 预装 node；两次真实 run 的步骤 3 均 success。",
-    "同日两次手动触发按 concurrency 串行；第二次从 dispatch head 检出，未包含第一次提交，`git pull --rebase -X theirs` 是它能成功推送的原因。",
+    "同日两次手动触发按 concurrency 串行；checkout 均为 `git checkout --force -B main refs/remotes/origin/main`，第二次运行时 origin/main 已含第一次提交（20fc2f05 的父提交为 5632ba74），rebase 日志为 Successfully rebased、无 CONFLICT；`-X theirs` 未在本次触发，保留为同日冲突兜底。",
     "未改任何 Secret、Linear 写权限、资金、钱包、邮件发送或付费模型调用。"
   ]
 }
