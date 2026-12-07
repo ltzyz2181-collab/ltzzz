@@ -14,7 +14,7 @@ concurrency:
 
 permissions:
   contents: write
-  issues: read
+  issues: write
 
 jobs:
   check:
@@ -27,7 +27,7 @@ jobs:
           node-version: '20'
 
       - name: Run receipt checker tests
-        run: node --test scripts/tests/dispatch-receipts.test.mjs scripts/tests/patrol-dispatch-linear.test.mjs scripts/tests/patrol-seat-selfcheck.test.mjs
+        run: node --test scripts/tests/dispatch-receipts.test.mjs scripts/tests/patrol-dispatch-linear.test.mjs scripts/tests/patrol-seat-selfcheck.test.mjs scripts/tests/audit-task-stops.test.mjs
 
       - name: Patrol dispatch receipts, channels and Linear mirror
         id: patrol
@@ -56,6 +56,14 @@ jobs:
           if [ "$status" -ne 0 ]; then
             echo "::warning::seat channel self-check has blockers; see knowledge/results/patrol/selfcheck-*.json"
           fi
+      - name: Task stop audit and wake never-claimed seats
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          node scripts/audit-task-stops.mjs --write --wake || echo "::warning::stop audit reported a structural input gap"
+
       - name: Check yesterday and today (Asia/Shanghai)
         id: check
         shell: bash
