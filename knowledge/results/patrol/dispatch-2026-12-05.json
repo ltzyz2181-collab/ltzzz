@@ -1,7 +1,7 @@
 {
   "schema": "ltzzz.patrol.dispatch.v1",
   "date": "2026-12-05",
-  "generated_at_utc": "2026-12-07T04:06:35.368Z",
+  "generated_at_utc": "2026-12-07T04:07:41.563Z",
   "read_only": true,
   "writes_performed": false,
   "linear_mirror": {
@@ -39,6 +39,13 @@
         "tried_channel": "task_hub_issue",
         "candidates": [
           {
+            "channel": "issue",
+            "mechanism": true,
+            "consumer": "proven",
+            "usable": true,
+            "reason": "issue_channel_available"
+          },
+          {
             "channel": "agent_mail",
             "mechanism": true,
             "consumer": "unverified",
@@ -60,8 +67,8 @@
             "reason": "no_verified_consumer"
           }
         ],
-        "recommended_channel": null,
-        "blocker": "no_verified_alternative_channel"
+        "recommended_channel": "issue",
+        "blocker": null
       },
       "issue_state": null
     },
@@ -82,6 +89,13 @@
       "fallback": {
         "tried_channel": "task_hub_issue",
         "candidates": [
+          {
+            "channel": "issue",
+            "mechanism": true,
+            "consumer": "unverified",
+            "usable": false,
+            "reason": "issue_channel_available"
+          },
           {
             "channel": "agent_mail",
             "mechanism": true,
@@ -111,12 +125,6 @@
     }
   ],
   "blockers": [
-    {
-      "code": "no_verified_alternative_channel",
-      "task_id": "LTZZZ-SEAT-DAILY-20261205-DESKTOP-CLAUDE",
-      "seat": "desktop_claude",
-      "detail": "已经走 task_hub_issue，无可验证的备用渠道；等多久也不会自动有回复"
-    },
     {
       "code": "overdue_no_receipt",
       "task_id": "LTZZZ-SEAT-DAILY-20261205-DESKTOP-CLAUDE",

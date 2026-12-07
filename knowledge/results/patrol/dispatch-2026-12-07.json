@@ -1,7 +1,7 @@
 {
   "schema": "ltzzz.patrol.dispatch.v1",
   "date": "2026-12-07",
-  "generated_at_utc": "2026-12-07T04:06:38.149Z",
+  "generated_at_utc": "2026-12-07T04:07:44.787Z",
   "read_only": true,
   "writes_performed": false,
   "linear_mirror": {
@@ -83,6 +83,13 @@
         "tried_channel": "task_hub_issue",
         "candidates": [
           {
+            "channel": "issue",
+            "mechanism": true,
+            "consumer": "proven",
+            "usable": true,
+            "reason": "issue_channel_available"
+          },
+          {
             "channel": "agent_mail",
             "mechanism": true,
             "consumer": "unverified",
@@ -104,8 +111,8 @@
             "reason": "no_verified_consumer"
           }
         ],
-        "recommended_channel": null,
-        "blocker": "no_verified_alternative_channel"
+        "recommended_channel": "issue",
+        "blocker": null
       },
       "issue_state": null
     },
@@ -126,6 +133,13 @@
       "fallback": {
         "tried_channel": "task_hub_issue",
         "candidates": [
+          {
+            "channel": "issue",
+            "mechanism": true,
+            "consumer": "unverified",
+            "usable": false,
+            "reason": "issue_channel_available"
+          },
           {
             "channel": "agent_mail",
             "mechanism": true,
@@ -160,12 +174,6 @@
       "task_id": "DEEP-SUPERAGENT-20261207-DAILY-1",
       "seat": "deep",
       "detail": "已经走 agent_mail，无可验证的备用渠道；等多久也不会自动有回复"
-    },
-    {
-      "code": "no_verified_alternative_channel",
-      "task_id": "LTZZZ-SEAT-DAILY-20261207-DESKTOP-CLAUDE",
-      "seat": "desktop_claude",
-      "detail": "已经走 task_hub_issue，无可验证的备用渠道；等多久也不会自动有回复"
     },
     {
       "code": "no_verified_alternative_channel",
