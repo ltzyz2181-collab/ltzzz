@@ -1,0 +1,92 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261207-patrol-pr1",
+  "target": "patrol-multi-slot-guard",
+  "platform": "github-actions",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "3cc07933b3ceb16f0f25a4f727ce7bc8f373098c",
+  "code_path": ".github/workflows/patrol-memory.yml",
+  "code_paths": [
+    "scripts/patrol-guard.mjs",
+    "scripts/tests/patrol-guard.test.mjs",
+    ".github/workflows/patrol-memory.yml"
+  ],
+  "deployed_at": "2026-12-07T02:36:35Z",
+  "deployment_status": "merged_and_manually_verified_pending_3day_schedule_acceptance",
+  "code_sha256": {
+    "scripts/patrol-guard.mjs": "5f88225781b6988e84f46c330c8b8660c718b0f1a7cbd4a2007a6cb69766feda",
+    "scripts/tests/patrol-guard.test.mjs": "573477e2dc151f4d185aca2279a5050aedf7e4b9c9e66ec6abd72f56c4c8eb6f",
+    ".github/workflows/patrol-memory.yml": "8e1e507cb792d22d5d472d5305dc1acc03fca44e9b3a1d9d51ba0ad166cbc058"
+  },
+  "verified": [
+    {
+      "kind": "local_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/patrol-channels.test.mjs scripts/tests/patrol-guard.test.mjs => tests 14 / pass 14 / fail 0（模拟数据，无联网）"
+    },
+    {
+      "kind": "pr_merged",
+      "result": "ok",
+      "evidence": "PR #905 head bd4713658fed735960ca473ae4395b5bf6f0baf6 base c346639293aaf3ba3ec90ae7877f8352f8384aac；CI offline success（PatchGate A1/A2、Workpool 为既有 startup_failure 基线）；merge 3cc07933b3ceb16f0f25a4f727ce7bc8f373098c，merged_at 2026-12-07T02:36:35Z"
+    },
+    {
+      "kind": "main_file_readback",
+      "result": "ok",
+      "evidence": "GitHub contents API 回读 main：guard 1419 字节 blob fc180703、guard 测试 1811 字节 blob f63fa6c2、workflow 6475 字节 blob b2cd19f2；SHA256 见 code_sha256"
+    },
+    {
+      "kind": "guard_cli_real_files",
+      "result": "ok",
+      "evidence": "用 main 真实产物（patrol-2026-12-07.md blob aee45cf7、channels-2026-12-07.json blob eb499c29，overall=ok）跑 `GITHUB_EVENT_NAME=schedule node scripts/patrol-guard.mjs` => skip=true reason=done_today_ok；把整体改 fail => skip=false reason=channels_fail；workflow_dispatch => skip=false reason=manual_run"
+    },
+    {
+      "kind": "same_day_double_dispatch",
+      "result": "ok",
+      "evidence": "同日连续两次 workflow_dispatch：run 47736794905（run_number 82，02:36:54Z success）与 run 47736802273（83，02:36:58Z success）；两次步骤 3 Guard 日志均为 patrol-guard: skip=false reason=manual_run；两次提交 5632ba74b0be、20fc2f0509d3；第二次在 dispatch head 3cc07933 上检出，靠 git pull --rebase -X theirs 合并 main 后成功推送"
+    },
+    {
+      "kind": "artifact_readback_after_manual_runs",
+      "result": "ok",
+      "evidence": "main 20fc2f05 上 memory/daily/channels-2026-12-07.json overall=ok，memory-gateway/daily-automation/doubao-proxy 均 HTTP 200（218/123/86ms）"
+    },
+    {
+      "kind": "three_day_schedule_acceptance",
+      "result": "pending",
+      "evidence": "合并发生在 2026-12-07T02:36Z，下一个定时点为 UTC 06:00；截至回执生成时只取得手动运行记录，没有连续 3 天的定时运行证据（每天 1 次 chore(patrol) 提交、首次 UTC 时刻、必需通道失败后的下一时间点重试）"
+    }
+  ],
+  "blockers": [
+    "3 天定时运行证据未取得：合并后尚未跨过任何定时点，无法验证每天 1 次提交、首次 UTC 时刻是否提前、以及必需通道失败后下一时间点是否重试",
+    "GitHub 整天不触发 schedule 时 guard 无效，外部触发不在本补丁范围"
+  ],
+  "next_action": "在 2026-12-07 至 2026-12-10 的 UTC 00/06/12/18 定时运行后回读：按 memory/daily 路径统计每天 chore(patrol) 提交数、记录每天首次运行 UTC 时刻并对比 04:58/05:21、另做一次必需通道失败演练确认下一时间点重试。证据齐全前只写 merged，不写 deployed/platform_accepted。",
+  "executor": {
+    "seat": "desktop-claude",
+    "client": "Claude Code CLI (desktop, Windows 11, Git Bash + WSL node)",
+    "note": "补丁作者为外部 Claude（无推送权限、未部署）；本席负责审查、合并、手动验收与回执。"
+  },
+  "boundaries": {
+    "paid_model_calls": false,
+    "secrets_changed": false,
+    "linear_write": false,
+    "email_sent": false,
+    "funds_or_wallet": false,
+    "force_push": false
+  },
+  "status_layers": {
+    "draft": "completed (external Claude patch)",
+    "tested": "local 14/14 (mock data)",
+    "merged": "3cc07933b3ceb16f0f25a4f727ce7bc8f373098c",
+    "deployed": "manual verification only; scheduled deployment not claimed",
+    "submitted": "same-day double workflow_dispatch success (47736794905 / 47736802273)",
+    "platform_accepted": "pending 3-day scheduled-run evidence"
+  },
+  "receipt_file_sha256": "6d1bd0b931a2854e134cac79cfe3ec01419394f7356bd92066ae6a87acfa387f",
+  "receipt_file_sha256_rule": "sha256 over this file's UTF-8 bytes with LF newlines, after replacing the 64-hex value of receipt_file_sha256 with 64 ASCII '0' characters",
+  "notes": [
+    "补丁来源：外部 Claude 的 patrol-pr1（用户以对话正文提供，与压缩包内容一致）；作者声明无推送权限、未部署。",
+    "Guard 步骤位于 Checkout 之后、Setup Node 之前，使用 runner 预装 node；两次真实 run 的步骤 3 均 success。",
+    "同日两次手动触发按 concurrency 串行；第二次从 dispatch head 检出，未包含第一次提交，`git pull --rebase -X theirs` 是它能成功推送的原因。",
+    "未改任何 Secret、Linear 写权限、资金、钱包、邮件发送或付费模型调用。"
+  ]
+}
