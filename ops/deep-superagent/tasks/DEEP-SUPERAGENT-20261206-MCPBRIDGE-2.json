@@ -1,0 +1,22 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261206-MCPBRIDGE-2",
+ "package_id": "LTZZZ-MCP-CHANNEL-20261206-2",
+ "prompt": "内部任务，仅公开仓库事实；不含邮件正文、不含金额、不含任何秘密值。\n\n【本卡性质】重派卡。上一张 DEEP-SUPERAGENT-20261206-MCPBRIDGE-1 已由队列消费（run 47744279565），协调席拆出 doubao/qianwen/kimi 三席；其中 qianwen 提交的 scripts/tests/ltzzz-mcp-bridge.test.mjs 被独立复核否决（sha256 eee05e9fd129a97cb5bcf01775693a9764c179ded8ddfc2d5e4f1f4751354914），理由：引用了不存在的导出 ltzzzBridge、server.mjs 尚未入库、使用 describe/it 未导入测试框架、无 token 用例逻辑自相矛盾、声称已创建但无写入证据、缺 README 与 config.example 与结果文件。本卡不采信该稿，按下列精确规格重做。若 GPT 决策队列对上一张另有裁决，以 GPT 裁决为准，本卡产物可被其覆盖或作废，不得据此声称已验收。\n\n【目标产物（四件，缺一不算完成）】\nA tools/codex-mcp/ltzzz-bridge/server.mjs —— 只读 MCP 桥接层，Node 内置模块，零第三方依赖。要求：\n  A1 使用 @modelcontextprotocol/sdk 之外的方式不可行时，改为纯 stdio JSON-RPC 实现，不引入 npm 安装步骤；若确需 SDK 则在 README 写清并锁版本，但优先零依赖。\n  A2 六个只读工具：repo_status、issues_list、issue_get、dispatch_ledger、board_task、rulings；全部只发 GET。\n  A3 token 解析顺序：LTZZZ_GH_TOKEN -> GITHUB_TOKEN -> git credential fill（10 秒超时）；解析失败返回空串，仍以无 Authorization 方式请求，不得抛错、不得打印 token。\n  A4 数据读 GitHub main：先 api.github.com/repos/<slug>/contents/<path>?ref=main，失败再退 raw.githubusercontent.com/<slug>/main/<path>。\n  A5 rulings 字段：subject 取 subject_short || subject || title，截断 120；并输出 task_id、status、action（截断 120）、counts。\n  A6 所有文本输出统一截断，禁止把整份大文件原样回传。\nB tools/codex-mcp/ltzzz-bridge/README.md —— 安装（复制到 ~/.codex/mcp/）、config.toml 注册片段（不含键值）、逐工具自测命令、故障排查。\nC tools/codex-mcp/ltzzz-bridge/config.example.toml —— 只写 env 变量名与路径占位，明确标注禁止写入任何键值。\nD knowledge/results/mcp-channel/2026-12-06.json —— 记录：4 个服务（apisrouter 12 工具、linear-readonly 39 工具、ltzzz-bridge 6 工具、node_repl 4 工具）；6 次真实调用（repo_status/issues_list/issue_get#894/dispatch_ledger/board_task/rulings）；已修复项（rulings 字段回退）；未打通段（GPT 网页端无 HTTPS 端点，仅设计）；失败与回滚方式；状态 draft/tested/merged/deployed 四态，无回读证据一律写 false。\n\n【测试规格（必须真实跑通并把输出粘回）】\nE scripts/tests/ltzzz-mcp-bridge.test.mjs 必须用 node:test + node:assert/strict，由 node --test 执行，禁止 describe/it（那是 mocha/jest 语法）。必须能离线、无 token 运行：\n  E1 用注入的 fetch stub（导出可替换的 fetch 或环境钩子），不得真连网。\n  E2 断言 subject 回退链：subject_short 存在时优先；缺失时退 subject；再缺退 title；全缺为空串。\n  E3 断言条目缺 task_id/action/counts 时不抛异常，字段为 null。\n  E4 断言无 token 时请求头不含 Authorization，且日志不出现 token 片段。\n  E5 断言所有请求 method 恒为 GET，且模块不导出任何写方法。\n  E6 断言超长文本被截断到约定长度。\n  E7 验收判据：node --test scripts/tests/ltzzz-mcp-bridge.test.mjs 退出码 0，输出贴进回执。\n\n【安全收口（只报路径与行号，不复制值）】\nF1 检索 .secrets-local 是否被 git 跟踪；若被跟踪，移除并补 .gitignore。\nF2 检索仓库内是否仍有明文 key/token（形如 sk-、ghp_、bearer 赋值）落在配置或文档，只报 path:line。\nF3 生成凭据轮换清单：列出需在各自控制台重新签发的项名称，不写值、不写有效期以外的敏感信息。\n\n【席位分工】\n- doubao：A、B、C 三件实现。\n- claude-relay：独立撰写并运行 E 测试（不得复用 doubao 的测试文件内容，必须自己按规格写一遍），给出真实 node --test 输出。\n- kimi：D 与 F 三件，外加 GPT 网页端接入设计稿与风险清单（鉴权、来源限制、只读最小面、审计日志），不得创建公网监听、隧道、反向代理。\n- deep：汇总，逐件核对是否有 commit 与可回读证据；缺证据的标 not_done，不得写 done。\n\n【规则】\n1 五类保留：资金及资金处分、退款终态、签名、私钥/助记词/根密钥、钱包（含五签）。命中只记 escalate_to=gpt。\n2 任何秘密值不得打印、提交、外发或以示例形式落库。\n3 不得声称已创建/已修复而不给出文件路径与 commit；本卡产物合并前必须 deep-autonomy-verify 通过。\n4 一次 push 只新增本卡，不得改动其它 Deep 卡。\n5 不得以旧邮件禁令或旧余额不足口径作为阻塞理由。\n\n【输出格式】\n先 250 字内写结论与逐席结果，然后每件产物一个整文件块：\n<<<FILE:path>>>\n...\n<<<END>>>\n最后附 node --test 的真实输出原文。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {"seat": "deep", "role": "primary_executor", "decision_authority": false},
+  {"seat": "claude-relay", "role": "independent_review", "decision_authority": false},
+  {"seat": "gpt-relay", "role": "independent_review", "decision_authority": false}
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "config/dispatch-seat-policy-20261117.json",
+   "knowledge/results/deep-superagent/queue-47744279565-attempt-1.json"
+  ],
+  "code_change": true,
+  "deploy": {"workflow": "deep-autonomy-verify.yml"}
+ }
+}
