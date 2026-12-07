@@ -106,13 +106,13 @@ export function auditFrom(root = process.cwd(), { now = Date.now(), staleHours =
 
 // 从未认领 = 派单侧漏投，不是阻塞。按席位通道补一次叫醒；同一任务只叫一次。
 export const WAKE_MAX = 5;
-export const WAKE_MAX_LATE_HOURS = 72;
+export const WAKE_MAX_LATE_HOURS = 36;
 
 export function pickWakeTargets(items = [], { seatAddress = () => null, alreadyWoken = new Set() } = {}) {
   const candidates = items
     .filter((i) => i.stop_class === 'never_claimed' && Number.isFinite(i.hours_late) && i.hours_late > 0 && i.hours_late <= WAKE_MAX_LATE_HOURS)
     .filter((i) => !alreadyWoken.has(i.id))
-    .sort((a, b) => (b.hours_late || 0) - (a.hours_late || 0));
+    .sort((a, b) => (a.hours_late || 0) - (b.hours_late || 0)); // 最近的逾期优先，陈旧欠单只统计不轰炸
   const newestPerSeat = new Map();
   for (const item of candidates) {
     // 同一席位只叫最新那张，历史欠单不重复轰炸。

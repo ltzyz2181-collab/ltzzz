@@ -59,11 +59,11 @@ test('汇总按类计数并给出待处理清单', () => {
   assert.equal(s.never_claimed[0].seat, 'deepseek');
 });
 
-test('只叫醒逾期但未超过 72h 的未认领任务，同席位只叫最新一张', () => {
+test('只叫醒逾期 36h 内的未认领任务，同席位只叫最新一张', () => {
   const items = [
-    { id: 'A-old', seat: 'doubao', stop_class: 'never_claimed', hours_late: 90 },
+    { id: 'A-old', seat: 'doubao', stop_class: 'never_claimed', hours_late: 40 },
     { id: 'A-new', seat: 'doubao', stop_class: 'never_claimed', hours_late: 16 },
-    { id: 'B', seat: 'qianwen', stop_class: 'never_claimed', hours_late: 40 },
+    { id: 'B', seat: 'qianwen', stop_class: 'never_claimed', hours_late: 30 },
     { id: 'C', seat: 'xai', stop_class: 'never_claimed', hours_late: -3 },
     { id: 'D', seat: 'meta', stop_class: 'unexplained_stop', hours_late: 10 },
   ];
