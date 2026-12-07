@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "component": "wecom-gateway",
+  "scope": "LTZZZ调度台 企业微信智能机器人长连接恢复",
+  "symptoms": [
+    "2026-12-07 08:31–08:57 多次 errcode=853000 invalid bot_id or secret"
+  ],
+  "root_cause": "本地 .env 与 ~/.ltzzz/secrets/wecom-bot.json 的 Secret 与机器人详情页当前 Secret 不一致；两处彼此一致但都抄错（长度同为43，逐字符混淆）",
+  "fix": [
+    "以机器人详情页为准更新 .env 与本地密钥存储（不记录明文）",
+    "src/gateway.mjs 增加 describeError()，/notify 失败返回真实 errcode 并写 notify_failed 审计",
+    "README 增加 853000 / 846607 / 授权到期排查"
+  ],
+  "verification": {
+    "unit_tests": "13/13 pass",
+    "config_check": "ok",
+    "long_connection": [
+      "2026-12-07T09:23:32.060Z authenticated",
+      "2026-12-07T09:26:47.583Z authenticated (patched)",
+      "2026-12-07T09:28:14.517Z authenticated (detached)"
+    ],
+    "health": {
+      "authenticated": true,
+      "connected": true
+    },
+    "inbound_reply": "pending: 需 owner 在企业微信给机器人发 /ping",
+    "proactive_notify": "blocked by errcode=846607（企业微信侧频控/需先建立会话）"
+  },
+  "known_limits": [
+    "机器人权限授权有效期至 2026-12-14 00:19，到期需重新授权",
+    "长连接单实例：桌面与云主机不可同时开"
+  ],
+  "not_done": [
+    "未删除或重建机器人",
+    "未改资金/签名/钱包/凭据外发",
+    "未部署到云主机"
+  ],
+  "artifacts": {
+    "audit": "wecom-gateway/data/audit-2026-12-07.jsonl (local, gitignored)"
+  }
+}
