@@ -2,7 +2,10 @@ name: Patrol Memory Gateway
 
 on:
   schedule:
-    - cron: "0 0 * * *"    # UTC 00:00 = 北京 08:00 每日
+    - cron: "0 0 * * *"
+    - cron: "0 6 * * *"
+    - cron: "0 12 * * *"
+    - cron: "0 18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +25,12 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
+      - name: Guard (skip if today's patrol already ok; manual runs never skip)
+        id: guard
+        run: node scripts/patrol-guard.mjs
+
       - name: Probe live endpoints + write dry-run summary (no AI keys)
+        if: steps.guard.outputs.skip != 'true'
         run: |
           set -euo pipefail
           DAY=$(date -u +%F)
@@ -116,21 +124,22 @@ jobs:
           PY
 
       - name: Setup Node
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Channel tests (no network)
-        run: node --test scripts/tests/patrol-channels.test.mjs
+        if: steps.guard.outputs.skip != 'true'
+        run: node --test scripts/tests/patrol-channels.test.mjs scripts/tests/patrol-guard.test.mjs
 
       - name: Channel patrol (read-only GET, no secrets)
         id: channels
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         run: node scripts/patrol-channels.mjs config/patrol-channels.json
 
       - name: Commit patrol log + summary
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "ltzzz-patrol"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -141,7 +150,7 @@ jobs:
           fi
           git commit -m "chore(patrol): daily memory inspect + dry-run summary"
           for i in 1 2 3; do
-            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then exit 0; fi
             git rebase --abort 2>/dev/null || true
             sleep $((i*3))
           done
@@ -149,7 +158,7 @@ jobs:
           exit 1
 
       - name: Fail the run if a required channel is down
-        if: always() && steps.channels.outputs.overall == 'fail'
+        if: always() && steps.guard.outputs.skip != 'true' && steps.channels.outputs.overall == 'fail'
         run: |
           echo "::error::required channel unhealthy; see memory/daily/channels-*.md"
           exit 1
