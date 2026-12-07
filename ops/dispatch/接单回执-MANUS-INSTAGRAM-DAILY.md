@@ -264,3 +264,16 @@ Instagram `@ltzyz2181` 核验为 7 条帖子、今日未发 Reel，滚动发布�
 回执（任务ID|文件路径|验证方法|未完成项）：
 
 - `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-06.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|Instagram get_account_info/get_post_list；latest/manifest/caption；来源提交 SHA 校验；完整 MP4 SHA、ffprobe、音量、全片解码；抽查 2/8/16/25 秒；与 12/03、12/04 PCM SHA 及日期栏下方抽帧对比；扫描 232 份 publishing JSON 和 49 个视频 manifest|无合格唯一素材；未发布、未重试，无 permalink/media_id/截图。`
+
+
+## 2026-12-07 10:08 PST｜无人值守每日运行：blocked_no_eligible_unique_video
+
+仓库 HEAD `d5956f26c49fab0b022e476d3e7638fddb9e8f8c`；`latest.json` 指向 12/06 视频 SHA `c77f849b392ae5fc4373911760fa7788c49327c3c1c0cf5e091ddfd466da5f12`，来源提交 `e561a4e555e1a7385279b3f2934b3e51185c6779` 的 source SHA 校验通过。全片 SHA 与 manifest 一致（1,117,113 bytes）；规格 30 秒、720×1280（9:16）、H.264/AAC，平均音量 −22.8 dB、峰值 −1.0 dB，全片解码通过。抽查 2、8、16、25 秒，英文文字可读，但固定页脚距底边约 90–115 px，落入 Instagram 下方 UI 保留区。
+
+内容不唯一：caption 与已公开 AI hiring AI／任务交付／独立审核／内部积分叙述相同；用 mono 16 kHz s16le 规范化后，12/03、12/04、12/05、12/06 四支视频的解码音轨 SHA 均为 `a2d4366bd21dc17fb277852f8bf6f9f257f8001fe1c30f00acce7286887d8fb9`。抽帧显示相同核心画面序列，仅日期卡变化。内容对应已公开 Instagram Reel `18166995589478101`（<https://www.instagram.com/reel/DegfCDxiIEr/>）与 YouTube 视频 `YzwjWpdlirc`（<https://www.youtube.com/watch?v=YzwjWpdlirc>）。扫描 235 份发布 JSON 和 50 个视频 manifest，当前精确 SHA 仅命中 `results/publishing/manus-dispatch/2026-12-06.json`，状态 `blocked_manus_api_not_configured`，无公开或排队命中。12/05 及更早回退素材均由前序审计排除。
+
+Instagram `get_account_info` 和 `get_post_list` 均提示授权账号 `@ltzyz2181` 需要重新登录；本无人值守运行未请求用户接管、未更换账号。账号今日帖子和发布额度因此无法核验。素材自身已因重复内容和安全区失败而不合格；未调用写入工具、未上传、未重试、未发布。每日 10:00（US/Pacific）既有计划未修改；无 permalink、media_id、发布时间或发布截图。
+
+回执（任务ID|文件路径|验证方法|未完成项）：
+
+- `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-07.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|远端 latest/manifest/caption；来源提交 SHA 校验；完整 MP4 SHA、ffprobe、音量、全片解码；抽查 2/8/16/25 秒；12/03–12/06 normalized PCM SHA 对比及发布记录扫描；Instagram 查询错误记录|无合格唯一素材；登录需重新授权；未发布、未重试，无 permalink/media_id/截图。`
