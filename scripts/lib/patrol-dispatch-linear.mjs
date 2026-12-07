@@ -72,13 +72,13 @@ export function classifyItem(item, { now, mailRefs = [], issue = null, selfLogin
 export function fallbackFor(item, { seatCapabilities = {}, issue = null } = {}) {
   const cap = seatCapabilities?.[item?.seat] || {};
   const candidates = [];
-  if (item?.issue) {
+  if (item?.issue || item?.channel === 'task_hub_issue') {
     candidates.push({
       channel: 'issue',
       mechanism: true,
       consumer: cap.issue_consumer || 'unverified',
       usable: cap.issue_consumer === 'proven',
-      reason: issue && String(issue.state) === 'closed' ? 'issue_closed_reopen_required' : 'issue_open',
+      reason: !item?.issue ? 'issue_channel_available' : (issue && String(issue.state) === 'closed' ? 'issue_closed_reopen_required' : 'issue_open'),
     });
   }
   for (const channel of ['agent_mail', 'shared_mailbox', 'own_mailbox']) {

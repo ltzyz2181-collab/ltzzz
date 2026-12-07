@@ -74,3 +74,9 @@ test('无备用通道进阻塞并计入 summary', () => {
   assert.ok(codes.includes('no_verified_alternative_channel'));
   assert.equal(summarise(items).silent, 1);
 });
+test('task_hub_issue 超时后可用已证实的 issue 通道兜底', () => {
+  const caps = { desktop_claude: { issue_consumer: 'proven', mail_consumer: 'unverified' } };
+  const f = fallbackFor({ ...item, seat: 'desktop_claude', channel: 'task_hub_issue', issue: null }, { seatCapabilities: caps });
+  assert.equal(f.recommended_channel, 'issue');
+  assert.equal(f.candidates.find(c => c.channel === 'issue').reason, 'issue_channel_available');
+});
