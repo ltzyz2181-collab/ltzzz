@@ -1,0 +1,125 @@
+{
+  "schema": "ltzzz.mcp-acceptance.v1",
+  "checked_at_utc": "2026-12-07T06:40:24.508Z",
+  "task_id": "LTZZZ-DESKTOP-MCP-ACCEPTANCE-20261207",
+  "bridge": {
+    "server": "mcp__ltzzz_bridge",
+    "transport": "desktop Codex MCP",
+    "mode": "read_only"
+  },
+  "method": "重启后由桌面 Codex 实际调用六个工具各一次，记录返回的第一手字段；不采信服务端自测声明。",
+  "summary": {
+    "tools_declared": 6,
+    "tools_called": 6,
+    "tools_ok": 6,
+    "tools_failed": 0,
+    "verdict": "read_path_usable",
+    "boundary": "六工具全部只读：本验收证明 GPT/Codex/LTZZZ 的读取链路可用，不证明写入、提交、发信或部署链路；写入仍走 GitHub token + CI。"
+  },
+  "tools": [
+    {
+      "name": "ltzzz_repo_status",
+      "status": "ok",
+      "sample": {
+        "repo": "C:\\Users\\李天柱\\Desktop\\ltzzz-repo",
+        "branch": "feat/order-closure",
+        "head": "f18796067",
+        "dirty_files": 87,
+        "commits_behind_origin_main": 4593
+      },
+      "proves": "能读到本地工作树真实状态（含脏文件与落后提交数），不是缓存回显"
+    },
+    {
+      "name": "ltzzz_issues_list",
+      "status": "ok",
+      "args": {
+        "seat": "desktop-claude",
+        "state": "open",
+        "limit": 5
+      },
+      "sample": {
+        "returned": 5,
+        "first": "#873",
+        "last": "#859"
+      },
+      "proves": "能按 seat 标签筛 open issue"
+    },
+    {
+      "name": "ltzzz_issue_get",
+      "status": "ok",
+      "args": {
+        "number": 928
+      },
+      "sample": {
+        "number": 928,
+        "state": "closed",
+        "comments": 1,
+        "first_comment": "[mail-sent] seat=deep ... message_id=<...@126.com>"
+      },
+      "proves": "能取单条 issue 正文与评论，且与今天实际发信回执一致"
+    },
+    {
+      "name": "ltzzz_dispatch_ledger",
+      "status": "ok",
+      "sample": {
+        "file": "dispatch-2026-12-07.json",
+        "date": "2026-12-07",
+        "actionable_items": 47,
+        "dispatch_items": 4,
+        "seat_replies": 0
+      },
+      "proves": "能读到 GitHub main 上的当日派单台账并给出计数"
+    },
+    {
+      "name": "ltzzz_board_task",
+      "status": "ok",
+      "args": {
+        "limit": 5
+      },
+      "sample": {
+        "total": 56,
+        "by_state": {
+          "in_review": 10,
+          "done": 18,
+          "waiting_owner": 4,
+          "blocked_decision": 4,
+          "waiting_external": 5,
+          "ready": 5,
+          "in_progress": 9,
+          "blocked_credential": 1
+        },
+        "updated_at": "2026-12-07T01:40:00Z"
+      },
+      "proves": "能读到看板全量统计与最近更新时间"
+    },
+    {
+      "name": "ltzzz_rulings",
+      "status": "ok",
+      "args": {
+        "limit": 3
+      },
+      "sample": {
+        "file": "rulings-consumed-2026-12-07.json",
+        "count": 2,
+        "decision_ids": [
+          "GPT-USMART-PAPER-ONLY-20261201-01"
+        ],
+        "new_rulings_today": 0,
+        "answered_but_unread": 0
+      },
+      "proves": "能读到已消费裁决与当日计数"
+    }
+  ],
+  "freshness": {
+    "dispatch_ledger_date": "2026-12-07",
+    "board_updated_at": "2026-12-07T01:40:00Z",
+    "rulings_file": "rulings-consumed-2026-12-07.json"
+  },
+  "not_covered": [
+    "写入/GitHub 提交",
+    "Issue 创建与评论",
+    "发信",
+    "部署",
+    "资金与签名"
+  ]
+}

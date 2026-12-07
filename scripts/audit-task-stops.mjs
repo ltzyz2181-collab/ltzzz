@@ -77,10 +77,13 @@ function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
 
-export function auditFrom(root = process.cwd(), { now = Date.now(), staleHours = 24 } = {}) {
-  const oversight = readJson(path.join(root, 'knowledge/results/dispatch/oversight/latest.json'));
+export function auditFrom(root = process.cwd(), { now = Date.now(), staleHours = 24, date = '' } = {}) {
+  const sourceFile = date
+    ? 'knowledge/results/dispatch/oversight/' + date + '.json'
+    : 'knowledge/results/dispatch/oversight/latest.json';
+  const oversight = readJson(path.join(root, sourceFile));
   if (!oversight || !Array.isArray(oversight.tasks)) {
-    return { schema: SCHEMA, generated_at_utc: new Date(now).toISOString(), status: 'blocked_no_oversight_input', items: [] };
+    return { schema: SCHEMA, generated_at_utc: new Date(now).toISOString(), audit_date: date || null, source: sourceFile, status: 'blocked_no_oversight_input', items: [] };
   }
   const boards = new Map();
   const exists = (p) => fs.existsSync(path.join(root, p));
@@ -97,7 +100,8 @@ export function auditFrom(root = process.cwd(), { now = Date.now(), staleHours =
     schema: SCHEMA,
     generated_at_utc: new Date(now).toISOString(),
     stale_hours: staleHours,
-    source: 'knowledge/results/dispatch/oversight/latest.json',
+    audit_date: date || null,
+    source: sourceFile,
     status: 'ok',
     summary: summariseStops(items),
     items,
@@ -189,12 +193,16 @@ export async function wakeNeverClaimed(result, { cwd = process.cwd(), token = pr
 }
 
 export async function main(argv = process.argv.slice(2), { cwd = process.cwd() } = {}) {
-  const result = auditFrom(cwd);
+  const flag = (name) => { const i = argv.indexOf('--' + name); return i >= 0 && argv[i + 1] ? argv[i + 1] : ''; };
+  const auditDate = flag('date');
+  const asOf = flag('asof') || (auditDate ? auditDate + 'T23:59:59Z' : '');
+  const now = asOf ? Date.parse(asOf) : Date.now();
+  const result = auditFrom(cwd, { now, date: auditDate });
   if (result.status === 'ok' && argv.includes('--wake')) {
     result.wake = await wakeNeverClaimed(result, { cwd }).catch((e) => ({ error: String(e?.message || e) }));
   }
   if (argv.includes('--write') && result.status === 'ok') {
-    const day = new Date().toISOString().slice(0, 10);
+    const day = auditDate || new Date().toISOString().slice(0, 10);
     const out = path.join(cwd, 'knowledge/results/patrol', 'stop-audit-' + day + '.json');
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, JSON.stringify(result, null, 2) + '\n', 'utf8');
