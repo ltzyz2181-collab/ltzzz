@@ -23,8 +23,6 @@ jobs:
           fetch-depth: 0
 
       - name: Probe live endpoints + write dry-run summary (no AI keys)
-        env:
-          DAY: ${{ steps.date.outputs.day }}
         run: |
           set -euo pipefail
           DAY=$(date -u +%F)
@@ -117,15 +115,41 @@ jobs:
           print('wrote', f'memory/daily/summary-{day}.md')
           PY
 
+      - name: Setup Node
+        if: always()
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Channel tests (no network)
+        run: node --test scripts/tests/patrol-channels.test.mjs
+
+      - name: Channel patrol (read-only GET, no secrets)
+        id: channels
+        if: always()
+        run: node scripts/patrol-channels.mjs config/patrol-channels.json
+
       - name: Commit patrol log + summary
+        if: always()
         run: |
           git config user.name "ltzzz-patrol"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add memory/daily/patrol-*.md memory/daily/summary-*.md
+          git add memory/daily/patrol-*.md memory/daily/summary-*.md memory/daily/channels-*.md memory/daily/channels-*.json
           if git diff --cached --quiet; then
             echo "no patrol log change"
             exit 0
           fi
           git commit -m "chore(patrol): daily memory inspect + dry-run summary"
-          git pull --rebase origin main || true
-          git push origin HEAD:main
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i*3))
+          done
+          echo "::error::patrol push failed after 3 attempts"
+          exit 1
+
+      - name: Fail the run if a required channel is down
+        if: always() && steps.channels.outputs.overall == 'fail'
+        run: |
+          echo "::error::required channel unhealthy; see memory/daily/channels-*.md"
+          exit 1
