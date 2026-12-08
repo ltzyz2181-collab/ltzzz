@@ -8,6 +8,7 @@ const DEFAULTS = {
   maxReplyChars: 20000,
   allowedUserids: [],
   notifyToken: '',
+  seatTokens: {},
   orchestratorUrl: '',
   orchestratorKey: '',
   orchestratorTimeoutMs: 60_000
@@ -18,6 +19,40 @@ function parseList(value) {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+// GATEWAY_SEAT_TOKENS 是 seat -> token 的 JSON 对象。
+// 解析失败、空 token、过短 token、重复 token、保留席位名都 fail-closed，避免审计串席。
+function parseSeatTokens(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return {};
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error('GATEWAY_SEAT_TOKENS 必须是 JSON 对象');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('GATEWAY_SEAT_TOKENS 必须是 JSON 对象');
+  }
+  const out = {};
+  const seen = new Set();
+  for (const [rawSeat, rawToken] of Object.entries(parsed)) {
+    const seat = String(rawSeat || '').trim();
+    if (!/^[a-z0-9][a-z0-9_-]{0,31}$/i.test(seat)) {
+      throw new Error(`GATEWAY_SEAT_TOKENS 席位名不合法：${seat || '(空)'}`);
+    }
+    if (seat.toLowerCase() === 'legacy') {
+      throw new Error('GATEWAY_SEAT_TOKENS 不能使用保留席位名 legacy');
+    }
+    const token = String(rawToken || '').trim();
+    if (!token) throw new Error(`GATEWAY_SEAT_TOKENS 席位 ${seat} 的 token 为空`);
+    if (token.length < 16) throw new Error(`GATEWAY_SEAT_TOKENS 席位 ${seat} 的 token 长度不足 16`);
+    if (seen.has(token)) throw new Error('GATEWAY_SEAT_TOKENS 存在重复 token');
+    seen.add(token);
+    out[seat] = token;
+  }
+  return out;
 }
 
 function parsePort(value) {
@@ -44,12 +79,18 @@ export function loadConfig(env = process.env) {
 
   const dataDir = String(env.WECOM_DATA_DIR || DEFAULTS.dataDir).trim() || DEFAULTS.dataDir;
   const notifyToken = String(env.GATEWAY_NOTIFY_TOKEN || '').trim();
+  const seatTokens = parseSeatTokens(env.GATEWAY_SEAT_TOKENS);
+  // 旧 token 与任一席位 token 相同会造成席位归属歧义，直接拒绝。
+  if (notifyToken && Object.values(seatTokens).includes(notifyToken)) {
+    throw new Error('GATEWAY_NOTIFY_TOKEN 不能与席位 token 相同');
+  }
   const httpHost = String(env.GATEWAY_HTTP_HOST || DEFAULTS.httpHost).trim() || DEFAULTS.httpHost;
   const httpPort = parsePort(env.GATEWAY_HTTP_PORT);
 
-  // 生产环境要求：对外监听时必须配置通知令牌，否则 fail-closed。
-  if (httpHost !== '127.0.0.1' && httpHost !== 'localhost' && !notifyToken) {
-    throw new Error('GATEWAY_HTTP_HOST 不是回环地址时必须配置 GATEWAY_NOTIFY_TOKEN');
+  // 生产环境要求：对外监听时必须配置席位令牌或旧版通知令牌，否则 fail-closed。
+  const hasSeatTokens = Object.keys(seatTokens).length > 0;
+  if (httpHost !== '127.0.0.1' && httpHost !== 'localhost' && !notifyToken && !hasSeatTokens) {
+    throw new Error('GATEWAY_HTTP_HOST 不是回环地址时必须配置 GATEWAY_NOTIFY_TOKEN 或 GATEWAY_SEAT_TOKENS');
   }
 
   const allowedUserids = parseList(env.WECOM_ALLOWED_USERIDS);
@@ -66,6 +107,8 @@ export function loadConfig(env = process.env) {
     httpHost,
     httpPort,
     notifyToken,
+    seatTokens,
+    hasSeatTokens,
     allowedUserids,
     orchestratorUrl,
     orchestratorKey,
@@ -88,6 +131,8 @@ export function publicConfig(config) {
     auth: config.isBootstrapAuth ? 'bootstrap(allow-all)' : 'allowlist',
     allowedUserids: config.allowedUserids,
     notifyTokenConfigured: Boolean(config.notifyToken),
+    seatTokensConfigured: Boolean(config.hasSeatTokens),
+    seatTokenCount: Object.keys(config.seatTokens || {}).length,
     orchestratorConfigured: Boolean(config.orchestratorUrl),
     maxReplyChars: config.maxReplyChars
   };

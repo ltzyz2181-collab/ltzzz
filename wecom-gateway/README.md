@@ -63,7 +63,8 @@ node --env-file=.env src/gateway.mjs
 | `WECOM_ALLOWED_USERIDS` | 否 | 逗号分隔白名单；为空时 bootstrap 允许所有人，抓到 userid 后必须配 |
 | `GATEWAY_HTTP_HOST` | 否 | 默认 `127.0.0.1`；非回环必须配 token |
 | `GATEWAY_HTTP_PORT` | 否 | 默认 `8787` |
-| `GATEWAY_NOTIFY_TOKEN` | 否 | `/notify`、`/task`、`/tasks` 的 Bearer token；对外监听时必填 |
+| `GATEWAY_NOTIFY_TOKEN` | 否 | 旧版单 token；`/notify`、`/task`、`/tasks` 的 Bearer token，审计记为 `seat=legacy` |
+| `GATEWAY_SEAT_TOKENS` | 否 | 多席位 token，JSON：`{"seat":"token"}`；与旧 token 至少配一个才能对外监听，详见 [SEATS.md](SEATS.md) |
 | `ORCHESTRATOR_URL` | 否 | 例如 `https://api-orch.ltzzz.com/orchestrate` |
 | `ORCHESTRATOR_KEY` | 否 | 与 Worker 的 `ORCHESTRATOR_KEY` 一致；只放运行环境 |
 | `MAX_REPLY_CHARS` | 否 | 默认 20000，防超长回复 |
@@ -93,11 +94,19 @@ node --env-file=.env src/gateway.mjs
 # 健康检查（无需鉴权；返回含 hostname / version / instanceId / nodeEnv / commit / timezone，可与 /whoami 对账）
 curl http://127.0.0.1:8787/health
 
-# 主动通知
+# 主动通知（旧版单 token）
 curl -X POST http://127.0.0.1:8787/notify \
   -H "Authorization: Bearer $GATEWAY_NOTIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"chatid":"USERID_OR_CHATID","content":"**LTZZZ** 日报已生成"}'
+
+# 多席位：使用 GATEWAY_SEAT_TOKENS 中对应席位的 token；响应与审计都带 seat
+curl -X POST http://127.0.0.1:8787/notify \
+  -H "Authorization: Bearer $DESKTOP_CLAUDE_SEAT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"chatid":"USERID_OR_CHATID","content":"**LTZZZ** desktop-claude 回执"}'
+# => {"ok":true,...,"seat":"desktop-claude"}；见 SEATS.md
+
 
 # 外部建任务
 curl -X POST http://127.0.0.1:8787/task \
@@ -113,7 +122,7 @@ curl http://127.0.0.1:8787/tasks -H "Authorization: Bearer $GATEWAY_NOTIFY_TOKEN
 
 1. Secret 只从环境变量读取；`.env` 与 `data/` 已 gitignore。
 2. 同一 Bot 只能一个长连接：`data/gateway.lock` 防双开。
-3. 对外监听不配 `GATEWAY_NOTIFY_TOKEN` 直接启动失败（fail-closed）。
+3. 对外监听不配 `GATEWAY_NOTIFY_TOKEN` 或 `GATEWAY_SEAT_TOKENS` 直接启动失败（fail-closed）；席位 token 重复、为空或使用保留名 `legacy` 同样拒绝启动。
 4. 白名单为空时是 bootstrap 模式，只适合首次抓 userid；抓到后立即写入 `WECOM_ALLOWED_USERIDS`。
 5. Gateway 不持有资金、不签名、不改 GitHub Issue 状态；v1 只回写评论/摘要的能力尚未接。
 

@@ -88,6 +88,7 @@ export class TaskStore {
         chattype: event.chattype,
         chatid: event.chatid || '',
         text: event.text || '',
+        seat: event.seat || '',
         state: 'received',
         createdAt: event.at || new Date().toISOString(),
         updatedAt: event.at || new Date().toISOString(),
@@ -158,7 +159,7 @@ export class TaskStore {
     return Boolean(task && TERMINAL_STATES.has(task.state));
   }
 
-  async create({ msgid, userid, chattype, chatid = '', text = '' }, now = new Date()) {
+  async create({ msgid, userid, chattype, chatid = '', text = '', seat = '' }, now = new Date()) {
     await this.load();
     const existing = this.getByMsgid(msgid);
     if (existing) return { task: existing, duplicate: true };
@@ -173,6 +174,7 @@ export class TaskStore {
       chattype,
       chatid,
       text,
+      seat,
       at
     };
     await this.append(event);
