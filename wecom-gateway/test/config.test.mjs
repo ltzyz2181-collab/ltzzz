@@ -39,3 +39,43 @@ test('allowlist 与编排配置被正确解析', () => {
   assert.equal(pub.orchestratorConfigured, true);
   assert.equal(pub.notifyTokenConfigured, false);
 });
+
+test('GATEWAY_SEAT_TOKENS 解析为 seat -> token，公开配置只暴露数量', () => {
+  const config = loadConfig({
+    ...base,
+    GATEWAY_SEAT_TOKENS: JSON.stringify({ 'desktop-claude': 'a'.repeat(32), 'desktop-gpt': 'b'.repeat(32) })
+  });
+  assert.equal(config.seatTokens['desktop-claude'], 'a'.repeat(32));
+  assert.equal(config.seatTokens['desktop-gpt'], 'b'.repeat(32));
+  assert.equal(config.hasSeatTokens, true);
+  const pub = publicConfig(config);
+  assert.equal(pub.seatTokensConfigured, true);
+  assert.equal(pub.seatTokenCount, 2);
+  const serialized = JSON.stringify(pub);
+  assert.ok(!serialized.includes('a'.repeat(32)), '公开配置不得出现 token 值');
+  assert.ok(!serialized.includes('b'.repeat(32)), '公开配置不得出现 token 值');
+});
+
+test('GATEWAY_SEAT_TOKENS 非法输入 fail-closed', () => {
+  assert.throws(() => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{bad' }), /JSON 对象/);
+  assert.throws(() => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '[]' }), /JSON 对象/);
+  assert.throws(() => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{"x":""}' }), /token 为空/);
+  assert.throws(
+    () => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{"legacy":"t1"}' }),
+    /保留席位名 legacy/
+  );
+  assert.throws(
+    () => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{"a":"same","b":"same"}' }),
+    /重复 token/
+  );
+});
+
+test('对外监听可只配席位 token', () => {
+  const config = loadConfig({
+    ...base,
+    GATEWAY_HTTP_HOST: '0.0.0.0',
+    GATEWAY_SEAT_TOKENS: JSON.stringify({ 'desktop-claude': 'a'.repeat(32) })
+  });
+  assert.equal(config.httpHost, '0.0.0.0');
+  assert.equal(config.hasSeatTokens, true);
+});
