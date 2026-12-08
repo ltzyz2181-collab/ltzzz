@@ -7,7 +7,7 @@
 `GATEWAY_SEAT_TOKENS` 是 `seat -> token` 的 JSON 对象，只放在受保护的 `.env` 或运行环境密钥中，不进仓库、不进 Issue、不打印：
 
 ```bash
-# 每个 token 建议 >=32 位随机字符
+# 每个 token 至少 16 位，建议 >=32 位随机字符
 export GATEWAY_SEAT_TOKENS='{"desktop-claude":"<token-a>","desktop-gpt":"<token-b>"}'
 ```
 
@@ -21,8 +21,8 @@ openssl rand -hex 32
 
 - 必须是 JSON 对象，不能是数组或字符串。
 - 席位名只允许字母、数字、`_`、`-`，长度 1-32，且不能叫 `legacy`。
-- 每个 token 不能为空，且不同席位不能共用同一个 token。
-- 旧的 `GATEWAY_NOTIFY_TOKEN` 仍可用，审计记为 `seat=legacy`；建议迁移完成后移除。
+- 每个 token 不能为空，长度至少 16，且不同席位不能共用同一个 token。
+- 旧的 `GATEWAY_NOTIFY_TOKEN` 仍可用，审计记为 `seat=legacy`；但不能与任一席位 token 相同，建议迁移完成后移除。
 
 ## 2. 调用示例
 

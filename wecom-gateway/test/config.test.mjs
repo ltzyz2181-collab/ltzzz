@@ -60,13 +60,24 @@ test('GATEWAY_SEAT_TOKENS 非法输入 fail-closed', () => {
   assert.throws(() => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{bad' }), /JSON 对象/);
   assert.throws(() => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '[]' }), /JSON 对象/);
   assert.throws(() => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{"x":""}' }), /token 为空/);
+  assert.throws(() => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{"x":"short"}' }), /长度不足 16/);
   assert.throws(
     () => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{"legacy":"t1"}' }),
     /保留席位名 legacy/
   );
+  const same = 'x'.repeat(16);
   assert.throws(
-    () => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: '{"a":"same","b":"same"}' }),
+    () => loadConfig({ ...base, GATEWAY_SEAT_TOKENS: JSON.stringify({ a: same, b: same }) }),
     /重复 token/
+  );
+  assert.throws(
+    () =>
+      loadConfig({
+        ...base,
+        GATEWAY_NOTIFY_TOKEN: 'c'.repeat(32),
+        GATEWAY_SEAT_TOKENS: JSON.stringify({ 'desktop-claude': 'c'.repeat(32) })
+      }),
+    /不能与席位 token 相同/
   );
 });
 

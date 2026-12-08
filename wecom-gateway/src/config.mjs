@@ -22,7 +22,7 @@ function parseList(value) {
 }
 
 // GATEWAY_SEAT_TOKENS 是 seat -> token 的 JSON 对象。
-// 解析失败、空 token、重复 token、保留席位名都 fail-closed，避免审计串席。
+// 解析失败、空 token、过短 token、重复 token、保留席位名都 fail-closed，避免审计串席。
 function parseSeatTokens(value) {
   const raw = String(value || '').trim();
   if (!raw) return {};
@@ -47,6 +47,7 @@ function parseSeatTokens(value) {
     }
     const token = String(rawToken || '').trim();
     if (!token) throw new Error(`GATEWAY_SEAT_TOKENS 席位 ${seat} 的 token 为空`);
+    if (token.length < 16) throw new Error(`GATEWAY_SEAT_TOKENS 席位 ${seat} 的 token 长度不足 16`);
     if (seen.has(token)) throw new Error('GATEWAY_SEAT_TOKENS 存在重复 token');
     seen.add(token);
     out[seat] = token;
@@ -79,6 +80,10 @@ export function loadConfig(env = process.env) {
   const dataDir = String(env.WECOM_DATA_DIR || DEFAULTS.dataDir).trim() || DEFAULTS.dataDir;
   const notifyToken = String(env.GATEWAY_NOTIFY_TOKEN || '').trim();
   const seatTokens = parseSeatTokens(env.GATEWAY_SEAT_TOKENS);
+  // 旧 token 与任一席位 token 相同会造成席位归属歧义，直接拒绝。
+  if (notifyToken && Object.values(seatTokens).includes(notifyToken)) {
+    throw new Error('GATEWAY_NOTIFY_TOKEN 不能与席位 token 相同');
+  }
   const httpHost = String(env.GATEWAY_HTTP_HOST || DEFAULTS.httpHost).trim() || DEFAULTS.httpHost;
   const httpPort = parsePort(env.GATEWAY_HTTP_PORT);
 
