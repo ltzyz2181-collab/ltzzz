@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "at": "2026-12-08T20:01:19.525Z",
+  "at": "2026-12-08T21:01:22.621Z",
   "timezone": "Asia/Shanghai",
   "tasks": [
     {
@@ -1502,15 +1502,15 @@
       "date": "2026-12-09",
       "issuer": "gpt",
       "assigned_to": "gpt",
-      "phase": "dispatch_missing",
+      "phase": "recorded_dispatches",
       "due_at": "2026-12-09T17:00:00+08:00",
       "evidence": [
         "knowledge/results/control/2026-12-09.json"
       ],
       "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
-      "issue": "dispatch_missing",
+      "issue": "recorded_dispatches",
       "overdue": false,
-      "status": "not_due"
+      "status": "evidence_present_scope_limited"
     },
     {
       "id": "DAILY-2026-12-09-claude",
@@ -1541,6 +1541,41 @@
       "issue": "external_pr_route_reference_only",
       "overdue": false,
       "status": "delivery_channel_reference_not_completion"
+    },
+    {
+      "id": "QIANWEN-RETURN-2026-12-09",
+      "date": "2026-12-09",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "phase": "external_return_claim_missing",
+      "acceptance_reference_verified": false,
+      "submission_verified": false,
+      "independent_review_verified": false,
+      "accepted": false,
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-09.json"
+      ],
+      "actual_provider": null,
+      "model": null,
+      "claim_verified": false,
+      "claim_status": "authenticated_claim_unverified",
+      "missing_stages": [
+        "authenticated_claim"
+      ],
+      "delivery_status": "not_verified",
+      "native_generation_verified": false,
+      "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
+      "due_at": "2026-12-09T22:00:00+08:00",
+      "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
+      "separate_external_return": true,
+      "issued_by": "coordinator_rules_no_model",
+      "native_qianwen_dispatch": false,
+      "deployed": false,
+      "related_formal_daily_task_id": "DAILY-2026-12-09-qianwen",
+      "formal_daily_cannot_satisfy_this_task": true,
+      "issue": "external_return_claim_missing",
+      "overdue": false,
+      "status": "not_due"
     },
     {
       "id": "DAILY-2026-12-09-deepseek",
@@ -1639,6 +1674,21 @@
       "status": "not_due"
     },
     {
+      "id": "REAL-HIRE-20261209-CLAUDE-01",
+      "date": "2026-12-09",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "phase": "blocked_reconcile_existing_attempt",
+      "due_at": "2026-12-09T12:00:00+08:00",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261209.json"
+      ],
+      "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
+      "issue": "blocked_reconcile_existing_attempt",
+      "overdue": false,
+      "status": "not_due"
+    },
+    {
       "id": "CONTROL-CLAIM-REPAIR-20261018",
       "date": "2026-10-18",
       "issuer": "claude",
@@ -1718,8 +1768,8 @@
   "supervisor": "qianwen",
   "executed_by": "repository_rules",
   "native_qianwen_call": false,
-  "source_commit": "74358116a504dbdc3573e85cab7c0484c8a58ef0",
-  "run_id": "48148824393",
+  "source_commit": "f8fb9de47758d3a6fe44a8d76a1631733d163457",
+  "run_id": "48160336720",
   "model_calls": 0,
   "new_paid_schedules": 0,
   "paid": false,
@@ -10238,7 +10288,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-03.json",
         "knowledge/results/ans-cycle/2026-12-03-worker.json",
@@ -10267,7 +10317,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261203.json"
       ],
@@ -10294,7 +10344,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-03.json"
       ],
@@ -10321,7 +10371,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-03.json",
         "knowledge/results/daily-board/artifacts/2026-12-03-deepseek-535a4a9cb7eb68ed887671c38fea1f4b0df16efd25c48594531d18800ebc0d6f.json"
@@ -10349,7 +10399,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-03.json",
         "knowledge/results/daily-board/artifacts/2026-12-03-doubao-36c4a130032555becae12f91e368cea3cdd6df63f6b4a5ce1f5ac2912264f51d.json"
@@ -10377,7 +10427,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-03.json",
         "knowledge/results/daily-board/artifacts/2026-12-03-grok-292b6a64f82aa8672ab2e4c35c03bad4b50135f9f962a42afb56563203ac0c8f.json"
@@ -10405,7 +10455,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-03.json",
         "knowledge/results/daily-board/artifacts/2026-12-03-qianwen-6e8f27b6fb485c984ba9cced79550f832acc5b87f8dbf060184c40354681552e.json"
@@ -10432,7 +10482,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-04.json",
         "knowledge/results/ans-cycle/2026-12-04-worker.json",
@@ -10460,7 +10510,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261204.json"
       ],
@@ -10486,7 +10536,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-04.json"
       ],
@@ -10512,7 +10562,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-04.json",
         "knowledge/results/daily-board/artifacts/2026-12-04-deepseek-8fe44fdcc41af1c79a34e02429fbe6d221460cd81d735a7ffcbf0752e490cf6d.json"
@@ -10539,7 +10589,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-04.json",
         "knowledge/results/daily-board/artifacts/2026-12-04-grok-25ef8afbeb5c41e93cc35e60aff5ec662afd6b0cda0bce6b3603c4a372bd310f.json"
@@ -10566,7 +10616,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-04.json",
         "knowledge/results/daily-board/artifacts/2026-12-04-qianwen-4d4f9f561124a6d5adeb311cd0026112cb98098da8dc15f4a7d4384ae86c2cb1.json"
@@ -10592,7 +10642,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261205.json"
       ],
@@ -10617,7 +10667,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-05.json",
         "knowledge/results/ans-cycle/2026-12-05-worker.json",
@@ -10644,7 +10694,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/control/2026-12-04.json"
       ],
@@ -10669,7 +10719,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/control/2026-12-04.json"
       ],
@@ -10694,7 +10744,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-05.json"
       ],
@@ -10719,7 +10769,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-05.json",
         "knowledge/results/daily-board/artifacts/2026-12-05-deepseek-4c7e27bc1b53a303dd0ac9e5842cdb1bd7042f438767ae789072cef51d68bf17.json"
@@ -10745,7 +10795,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-05.json",
         "knowledge/results/daily-board/artifacts/2026-12-05-doubao-3a06020568b96b7019b56b4cb6ea8768b25d11d546609ee3ef642a373a8b130b.json"
@@ -10771,7 +10821,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-05.json",
         "knowledge/results/daily-board/artifacts/2026-12-05-grok-0ce83c61bf4c62c9d92bffb229080aa4a8b63e0d7aa4b120cc18b58b776fe80e.json"
@@ -10797,7 +10847,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-05.json",
         "knowledge/results/daily-board/artifacts/2026-12-05-qianwen-53192289f989d8be97b8b14a5abfc8023924c16bde9b9ec5387026948091f440.json"
@@ -10822,7 +10872,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261206.json"
       ],
@@ -10846,7 +10896,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-06.json",
         "knowledge/results/ans-cycle/2026-12-06-worker.json",
@@ -10872,7 +10922,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/control/2026-12-05.json"
       ],
@@ -10896,7 +10946,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/control/2026-12-05.json"
       ],
@@ -10920,7 +10970,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-06.json"
       ],
@@ -10944,7 +10994,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-06.json",
         "knowledge/results/daily-board/artifacts/2026-12-06-deepseek-32cf3406fa08379851ba4f2765977b1d4049de26d29e173319d8f9117846dd7c.json"
@@ -10969,7 +11019,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-06.json",
         "knowledge/results/daily-board/artifacts/2026-12-06-doubao-7c7c7ecc242d009b64ac2271ac9e8a6af62ec7995dd374ddde16147cda63694c.json"
@@ -10994,7 +11044,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-06.json",
         "knowledge/results/daily-board/artifacts/2026-12-06-grok-a218511ae2c9487a6e542bf27ab9bd96275f7c528d63c4fef8b325b8861bac1f.json"
@@ -11019,7 +11069,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-06.json",
         "knowledge/results/daily-board/artifacts/2026-12-06-qianwen-4e5a44bc593a0ea262ae682a945a2b715ffa46a3d37159587cde7adf296c9224.json"
@@ -11043,7 +11093,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261207.json"
       ],
@@ -11066,7 +11116,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-07.json",
         "knowledge/results/ans-cycle/2026-12-07-worker.json",
@@ -11091,7 +11141,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/control/2026-12-06.json"
       ],
@@ -11114,7 +11164,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/control/2026-12-06.json"
       ],
@@ -11137,7 +11187,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-07.json"
       ],
@@ -11160,7 +11210,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-07.json",
         "knowledge/results/daily-board/artifacts/2026-12-07-deepseek-aa9d16b039d9ba2d7234daa8a1202ea6c827da3a06d2987cef5e974e837d243a.json"
@@ -11184,7 +11234,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-07.json",
         "knowledge/results/daily-board/artifacts/2026-12-07-doubao-d67be6d4c4ceee06e7d8da2eae0befc31d7a7ecc47c1a907d5e63ef161abc914.json"
@@ -11208,7 +11258,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-07.json",
         "knowledge/results/daily-board/artifacts/2026-12-07-grok-4237f016b9e94409edf77eefa311efa2bb8b35ad9ee21c0d14f1417600b0000b.json"
@@ -11232,7 +11282,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-07.json",
         "knowledge/results/daily-board/artifacts/2026-12-07-qianwen-b520fd04dcbfd5aea9290d8dfa783a461bd9ef199caa520b6207d738e63c71f3.json"
@@ -11255,7 +11305,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261208.json"
       ],
@@ -11277,7 +11327,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-08.json",
         "knowledge/results/ans-cycle/2026-12-08-worker.json",
@@ -11301,7 +11351,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-08.json"
       ],
@@ -11323,7 +11373,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-08.json",
         "knowledge/results/daily-board/artifacts/2026-12-08-deepseek-d7226e5f4f2dbe7ed85486722fef7565884c2b730a4d59c91884e72b984f5626.json"
@@ -11346,7 +11396,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-08.json",
         "knowledge/results/daily-board/artifacts/2026-12-08-doubao-16f0a86ccd08cae75d9792f9bc438cf460044bb550a153080708970bcca6ba75.json"
@@ -11369,7 +11419,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-08.json",
         "knowledge/results/daily-board/artifacts/2026-12-08-grok-d1d3e5e01b8e516d99a496d62e108094db4973420dc1708ece1bf5563d0c0efa.json"
@@ -11392,7 +11442,7 @@
         "2026-12-09"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-08T20:01:19.525Z",
+      "last_observed_at": "2026-12-08T21:01:22.621Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-08.json",
         "knowledge/results/daily-board/artifacts/2026-12-08-qianwen-b8c07636d12032c144668ce86dcc654c8cc42d244ca0c5e671949a2390b6604a.json"
@@ -11423,16 +11473,16 @@
   "scope": "repository_evidence_and_reminder_dispatch_not_execution_or_independent_native_audit",
   "stage_counts": {
     "scope": "verified_in_scanned_sources_not_total_project_completion",
-    "tasks_observed": 75,
-    "dispatch_records": 74,
+    "tasks_observed": 77,
+    "dispatch_records": 77,
     "claims_verified": 28,
     "submissions_verified": 24,
     "independent_reviews_verified": 25,
     "drafts_accepted": 13,
     "engineering_deliveries_verified": 0,
     "production_deployments_verified": 0,
-    "scope_limited_evidence_records": 16,
-    "not_due": 5
+    "scope_limited_evidence_records": 17,
+    "not_due": 6
   },
   "backlog": {
     "open_warning_cases": 364,
