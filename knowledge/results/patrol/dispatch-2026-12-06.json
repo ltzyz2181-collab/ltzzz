@@ -1,14 +1,14 @@
 {
   "schema": "ltzzz.patrol.dispatch.v1",
   "date": "2026-12-06",
-  "generated_at_utc": "2026-12-08T10:08:16.534Z",
+  "generated_at_utc": "2026-12-08T23:24:32.113Z",
   "read_only": true,
   "writes_performed": false,
   "deep_queue": {
-    "file": "queue-47954501035-attempt-1.json",
-    "run_id": "47954501035",
+    "file": "queue-48180710628-attempt-1.json",
+    "run_id": "48180710628",
     "status": "queue_results_verified",
-    "at_utc": "2026-12-08T00:32:11.707Z",
+    "at_utc": "2026-12-08T22:51:37.050Z",
     "counts": {
       "items": 1,
       "accepted": 0,
@@ -21,17 +21,17 @@
     "status": "ok",
     "open_count": 29,
     "issue_count": 39,
-    "age_hours": 3.7,
+    "age_hours": 11.9,
     "stale": false
   },
   "counts": {
     "dispatched": 9,
     "deployed_with_evidence": 1,
-    "receipt_ack": 1,
-    "awaiting_reply": 1,
-    "overdue": 2,
-    "closed_without_receipt": 3,
-    "silent": 1
+    "receipt_ack": 0,
+    "awaiting_reply": 0,
+    "overdue": 4,
+    "closed_without_receipt": 4,
+    "silent": 0
   },
   "items": [
     {
@@ -41,10 +41,10 @@
       "to": "qwe2181@126.com",
       "issue": null,
       "deadline": "2026-12-06T23:59:59Z",
-      "state": "receipt_ack",
+      "state": "overdue",
       "overdue": true,
       "reassigned": false,
-      "mail_ack_count": 1,
+      "mail_ack_count": 0,
       "issue_reply_count": 0,
       "deploy_evidence": null,
       "claim_without_commit": false,
@@ -85,8 +85,8 @@
       "to": "306122054@qq.com",
       "issue": 870,
       "deadline": "2026-12-08T12:00:00Z",
-      "state": "awaiting_reply",
-      "overdue": false,
+      "state": "overdue",
+      "overdue": true,
       "reassigned": true,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -137,7 +137,7 @@
       "issue": 871,
       "deadline": "2026-12-08T12:00:00Z",
       "state": "closed_without_receipt",
-      "overdue": false,
+      "overdue": true,
       "reassigned": false,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -188,7 +188,7 @@
       "issue": 872,
       "deadline": "2026-12-08T12:00:00Z",
       "state": "closed_without_receipt",
-      "overdue": false,
+      "overdue": true,
       "reassigned": false,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -239,7 +239,7 @@
       "issue": 873,
       "deadline": "2026-12-08T12:00:00Z",
       "state": "deployed_with_evidence",
-      "overdue": false,
+      "overdue": true,
       "reassigned": true,
       "mail_ack_count": 0,
       "issue_reply_count": 2,
@@ -294,7 +294,7 @@
       "issue": 874,
       "deadline": "2026-12-08T12:00:00Z",
       "state": "closed_without_receipt",
-      "overdue": false,
+      "overdue": true,
       "reassigned": false,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -344,8 +344,8 @@
       "to": "306122054@qq.com",
       "issue": 875,
       "deadline": "2026-12-08T12:00:00Z",
-      "state": "silent",
-      "overdue": false,
+      "state": "closed_without_receipt",
+      "overdue": true,
       "reassigned": false,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -359,7 +359,7 @@
             "mechanism": true,
             "consumer": "unverified",
             "usable": false,
-            "reason": "issue_open"
+            "reason": "issue_closed_reopen_required"
           },
           {
             "channel": "agent_mail",
@@ -386,7 +386,7 @@
         "recommended_channel": null,
         "blocker": "no_verified_alternative_channel"
       },
-      "issue_state": "unknown"
+      "issue_state": "closed"
     },
     {
       "task_id": "LTZZZ-SEAT-DAILY-20261206-DESKTOP-CLAUDE",
@@ -494,9 +494,27 @@
   "blockers": [
     {
       "code": "no_verified_alternative_channel",
+      "task_id": "DEEP-SUPERAGENT-20261206-DAILY-1",
+      "seat": "deep",
+      "detail": "已经走 agent_mail，无可验证的备用渠道；等多久也不会自动有回复"
+    },
+    {
+      "code": "overdue_no_receipt",
+      "task_id": "DEEP-SUPERAGENT-20261206-DAILY-1",
+      "seat": "deep",
+      "detail": "deadline=2026-12-06T23:59:59Z 已过，无回执"
+    },
+    {
+      "code": "no_verified_alternative_channel",
       "task_id": "LTZZZ-SKILL-AUDIT-20261205-01",
       "seat": "qianwen",
       "detail": "已经走 shared_mailbox，无可验证的备用渠道；等多久也不会自动有回复"
+    },
+    {
+      "code": "overdue_no_receipt",
+      "task_id": "LTZZZ-SKILL-AUDIT-20261205-01",
+      "seat": "qianwen",
+      "detail": "deadline=2026-12-08T12:00:00Z 已过，无回执"
     },
     {
       "code": "no_verified_alternative_channel",
