@@ -1,11 +1,6 @@
 {
   "available": true,
   "command_ids": [
-    "daily-claim-2026-11-05-doubao-b904906ad9d29de0",
-    "daily-claim-2026-11-05-grok-b904906ad9d29de0",
-    "daily-claim-2026-11-05-qianwen-b904906ad9d29de0",
-    "daily-submit-2026-11-05-deepseek-b904906ad9d29de0",
-    "daily-submit-2026-11-05-doubao-b904906ad9d29de0",
     "daily-submit-2026-11-05-grok-b904906ad9d29de0",
     "daily-submit-2026-11-05-qianwen-b904906ad9d29de0",
     "daily-review-2026-11-05-b904906ad9d29de0",
@@ -500,7 +495,12 @@
     "daily-submit-2026-12-08-doubao-9dd1cf7b6e561c39",
     "daily-submit-2026-12-08-grok-9dd1cf7b6e561c39",
     "daily-failure-2026-12-08-qianwen-9dd1cf7b6e561c39",
-    "daily-review-2026-12-08-9dd1cf7b6e561c39"
+    "daily-review-2026-12-08-9dd1cf7b6e561c39",
+    "ans-claim-2026-12-08-deepseek",
+    "ans-claim-2026-12-08-doubao",
+    "ans-submit-2026-12-08-worker",
+    "ans-submit-2026-12-08-reviewer",
+    "ans-review-2026-12-08"
   ],
   "manual": {},
   "limits": {
@@ -510,58 +510,11 @@
     "dispatch_paused": false,
     "automatic_recovery": true,
     "concurrency": 1,
-    "investment_hold": false,
+    "investment_hold": true,
     "paused_agents": [],
     "all_tasks_independent_review": true
   },
   "events": [
-    {
-      "id": "wallet_unknown:1796232025397",
-      "type": "sensor_unavailable",
-      "at": "2026-12-02T17:20:25.397Z",
-      "sensor": "wallet_balance"
-    },
-    {
-      "id": "daily-submit-2026-12-03-deepseek-c29c8f3329b1fe83",
-      "type": "controller_submit_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-02T17:20:45.688Z"
-    },
-    {
-      "id": "daily-failure-2026-12-03-doubao-c29c8f3329b1fe83",
-      "type": "controller_fail_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-02T17:20:46.303Z"
-    },
-    {
-      "id": "daily-submit-2026-12-03-grok-c29c8f3329b1fe83",
-      "type": "controller_submit_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-02T17:20:46.811Z"
-    },
-    {
-      "id": "daily-submit-2026-12-03-qianwen-c29c8f3329b1fe83",
-      "type": "controller_submit_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-02T17:20:47.164Z"
-    },
-    {
-      "id": "daily-review-2026-12-03-grok-c29c8f3329b1fe83",
-      "type": "controller_review_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-02T17:20:47.414Z"
-    },
-    {
-      "id": "wallet_unknown:1796236544921",
-      "type": "sensor_unavailable",
-      "at": "2026-12-02T18:35:44.921Z",
-      "sensor": "wallet_balance"
-    },
     {
       "id": "wallet_unknown:1796240172922",
       "type": "sensor_unavailable",
@@ -1795,17 +1748,64 @@
       "type": "sensor_unavailable",
       "at": "2026-12-08T08:00:58.289Z",
       "sensor": "wallet_balance"
+    },
+    {
+      "id": "wallet_unknown:1796720471351",
+      "type": "sensor_unavailable",
+      "at": "2026-12-08T09:01:11.351Z",
+      "sensor": "wallet_balance"
+    },
+    {
+      "id": "wallet_unknown:1796724990625",
+      "type": "sensor_unavailable",
+      "at": "2026-12-08T10:16:30.625Z",
+      "sensor": "wallet_balance"
+    },
+    {
+      "id": "ans-claim-2026-12-08-deepseek",
+      "type": "controller_claim_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2026-12-08T10:58:29.742Z"
+    },
+    {
+      "id": "ans-claim-2026-12-08-doubao",
+      "type": "controller_claim_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2026-12-08T10:58:29.912Z"
+    },
+    {
+      "id": "ans-submit-2026-12-08-worker",
+      "type": "controller_submit_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2026-12-08T10:59:19.165Z"
+    },
+    {
+      "id": "ans-submit-2026-12-08-reviewer",
+      "type": "controller_submit_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2026-12-08T10:59:19.330Z"
+    },
+    {
+      "id": "ans-review-2026-12-08",
+      "type": "controller_review_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2026-12-08T10:59:19.492Z"
     }
   ],
   "agents": {
     "doubao": {
       "failures": 0,
-      "successes": 15554,
+      "successes": 15587,
       "offline": false,
       "name": "doubao",
       "ok": true,
       "http": 200,
-      "latency_ms": 22,
+      "latency_ms": 29,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1815,12 +1815,12 @@
     },
     "deepseek": {
       "failures": 0,
-      "successes": 15554,
+      "successes": 15587,
       "offline": false,
       "name": "deepseek",
       "ok": true,
       "http": 200,
-      "latency_ms": 22,
+      "latency_ms": 28,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1830,12 +1830,12 @@
     },
     "kimi": {
       "failures": 0,
-      "successes": 15554,
+      "successes": 15587,
       "offline": false,
       "name": "kimi",
       "ok": true,
       "http": 200,
-      "latency_ms": 22,
+      "latency_ms": 19,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1845,12 +1845,12 @@
     },
     "grok": {
       "failures": 0,
-      "successes": 15528,
+      "successes": 15561,
       "offline": false,
       "name": "grok",
       "ok": true,
       "http": 200,
-      "latency_ms": 23,
+      "latency_ms": 19,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1860,12 +1860,12 @@
     },
     "qianwen": {
       "failures": 0,
-      "successes": 15554,
+      "successes": 15587,
       "offline": false,
       "name": "qianwen",
       "ok": true,
       "http": 200,
-      "latency_ms": 23,
+      "latency_ms": 27,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1875,12 +1875,12 @@
     },
     "wep3": {
       "failures": 0,
-      "successes": 15554,
+      "successes": 15587,
       "offline": false,
       "name": "wep3",
       "ok": true,
       "http": 200,
-      "latency_ms": 67,
+      "latency_ms": 62,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1890,25 +1890,20 @@
     }
   },
   "cooldowns": {
-    "wallet_unknown": 1796716858289,
+    "wallet_unknown": 1796724990625,
     "collector_transport": 1792041866310,
     "wallet_drop": 1792416520100
   },
   "wallet": {
     "name": "wallet_balance",
-    "ok": true,
-    "units": "210869201",
-    "balance_usdc": "210.869201",
+    "ok": false,
+    "error": "rpc_unavailable",
     "address": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
-    "chain_id": 8453,
-    "rpc": "https://base-rpc.publicnode.com",
-    "evidence": "eth_chainId_and_eth_call_balanceOf",
-    "low": false,
-    "sudden_drop": false
+    "chain_id": 8453
   },
   "mode": "parasympathetic",
   "active_controller": "gpt",
-  "ran_at": "2026-12-08T08:10:58.476Z",
+  "ran_at": "2026-12-08T10:56:43.282Z",
   "version": "0.3.8-dispatch-channels",
   "model_calls": 0,
   "financial_execution": false,
@@ -1920,204 +1915,6 @@
     "note": "未配置主动消息渠道；告警保存在/status，由外部工作流检查。"
   },
   "history": [
-    {
-      "at": "2026-12-07T08:09:58.579Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:14:58.666Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:19:58.756Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:24:58.841Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:29:58.934Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:34:58.988Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:39:59.077Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:44:59.161Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T08:50:02.246Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 1
-    },
-    {
-      "at": "2026-12-07T08:55:02.336Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:00:05.417Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:05:05.511Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:10:05.595Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:15:05.686Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:20:05.834Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:25:08.911Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:30:11.992Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:35:15.076Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:40:15.169Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:45:15.286Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:50:15.382Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T09:55:15.513Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:00:15.609Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:05:18.682Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 1
-    },
-    {
-      "at": "2026-12-07T10:10:18.791Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:15:18.878Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:20:18.965Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:25:22.038Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:30:25.103Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:35:28.171Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:40:31.250Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:45:31.340Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-07T10:50:34.403Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
     {
       "at": "2026-12-07T10:55:37.466Z",
       "mode": "parasympathetic",
@@ -3644,6 +3441,204 @@
     },
     {
       "at": "2026-12-08T08:10:58.476Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:16:01.541Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:21:01.669Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:26:01.756Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:31:01.842Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:36:01.930Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:41:02.018Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:46:05.086Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:51:05.201Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T08:56:08.270Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:01:11.351Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 1
+    },
+    {
+      "at": "2026-12-08T09:06:14.466Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:11:17.532Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:16:20.595Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:21:20.698Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:26:20.789Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:31:20.880Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:36:20.967Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:41:24.034Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:46:24.128Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:51:27.195Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T09:56:27.276Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:01:27.366Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:06:27.473Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:11:27.559Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:16:30.625Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 1
+    },
+    {
+      "at": "2026-12-08T10:21:30.710Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:26:30.801Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:31:30.890Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:36:33.946Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:41:34.037Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:46:37.108Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:51:40.169Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-08T10:56:43.282Z",
       "mode": "parasympathetic",
       "unhealthy": [],
       "alerts": 0
@@ -7801,7 +7796,7 @@
       "id": "ANS-2026-12-08-deepseek",
       "agent": "deepseek",
       "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
-      "status": "assigned",
+      "status": "rejected_draft_review",
       "source": "coordinator_rules_zero_model_baseline",
       "assigned_to": "deepseek",
       "execution_chain": "ans",
@@ -7809,13 +7804,33 @@
       "created_at": "2026-12-07T16:02:07.758Z",
       "origin": "logical_gpt_coordinator_rules_not_native_gpt_call",
       "paid": false,
-      "tx_hash": null
+      "tx_hash": null,
+      "claimed_by": "deepseek",
+      "claim_actor": "qianwen",
+      "claimed_at": "2026-12-08T10:58:29.742Z",
+      "claim_kind": "authenticated_executor_declaration_not_native_model_proof",
+      "evidence_path": "knowledge/results/ans-cycle/2026-12-08-worker.json",
+      "evidence_sha256": "43595e95bcf2ff1f089c1d5ae88a06bf8ed11b7b226c6239ac1190e689df2f32",
+      "submitted_at": "2026-12-08T10:59:19.165Z",
+      "model_execution_verified": false,
+      "review": {
+        "scope": "engineering_draft_only",
+        "accepted": false,
+        "worker_actual_provider": "deepseek",
+        "reviewer_actual_provider": "doubao",
+        "evidence_path": "knowledge/results/ans-cycle/2026-12-08-reviewer.json",
+        "evidence_sha256": "44874625638586fbabc53226001b8fa848e30592f9aa2d8a090201202728dd6c",
+        "reviewed_sha256": "43595e95bcf2ff1f089c1d5ae88a06bf8ed11b7b226c6239ac1190e689df2f32",
+        "at": "2026-12-08T10:59:19.492Z",
+        "provenance": "authenticated_executor_attestation"
+      },
+      "deployed": false
     },
     {
       "id": "ANS-2026-12-08-doubao",
       "agent": "doubao",
       "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
-      "status": "assigned",
+      "status": "submitted_pending_review",
       "source": "coordinator_rules_zero_model_baseline",
       "assigned_to": "doubao",
       "execution_chain": "ans",
@@ -7823,7 +7838,15 @@
       "created_at": "2026-12-07T16:02:07.758Z",
       "origin": "logical_gpt_coordinator_rules_not_native_gpt_call",
       "paid": false,
-      "tx_hash": null
+      "tx_hash": null,
+      "claimed_by": "doubao",
+      "claim_actor": "qianwen",
+      "claimed_at": "2026-12-08T10:58:29.912Z",
+      "claim_kind": "authenticated_executor_declaration_not_native_model_proof",
+      "evidence_path": "knowledge/results/ans-cycle/2026-12-08-reviewer.json",
+      "evidence_sha256": "44874625638586fbabc53226001b8fa848e30592f9aa2d8a090201202728dd6c",
+      "submitted_at": "2026-12-08T10:59:19.330Z",
+      "model_execution_verified": false
     },
     {
       "id": "DAILY-2026-12-08-deepseek",
@@ -7953,7 +7976,7 @@
   "daily_dispatch_date": "2026-12-08",
   "last_balance": {
     "units": "210869201",
-    "at": 1796717458476
+    "at": 1796726494037
   },
   "dispatches": [
     {
@@ -8166,7 +8189,7 @@
   "task_board_schema_version": 4,
   "autonomic_feedback": {
     "version": 1,
-    "observed_at": "2026-12-08T08:10:58.476Z",
+    "observed_at": "2026-12-08T10:56:43.282Z",
     "cases": [],
     "open_cases": 0,
     "action_taken": {
@@ -8175,20 +8198,20 @@
       "dispatch_paused": false
     },
     "follow_up_receipt": {
-      "previous_observation_at": "2026-12-08T08:05:58.381Z",
-      "current_observation_at": "2026-12-08T08:10:58.476Z",
-      "next_probe_due_at": "2026-12-08T08:15:58.476Z"
+      "previous_observation_at": "2026-12-08T10:51:40.169Z",
+      "current_observation_at": "2026-12-08T10:56:43.282Z",
+      "next_probe_due_at": "2026-12-08T11:01:43.282Z"
     },
     "scope": "actual_health_dispatch_reflexes_not_arbitrary_patch_deployment",
     "financial_execution": false,
     "model_generation_proven": false,
     "real_money_penalty": false
   },
-  "state_revision": 15119,
-  "state_updated_at": "2026-12-08T08:14:19.880Z",
+  "state_revision": 15157,
+  "state_updated_at": "2026-12-08T10:59:19.492Z",
   "durable_revision": "pulse-state-v2",
   "stale": false,
-  "alarm_at": 1796717758476,
+  "alarm_at": 1796727703282,
   "controllers": [
     "gpt",
     "qianwen"
