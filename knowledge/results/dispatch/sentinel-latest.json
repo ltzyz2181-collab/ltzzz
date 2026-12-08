@@ -1,57 +1,34 @@
 {
-  "at": "2026-12-08T17:01:24.115Z",
+  "at": "2026-12-08T18:01:20.466Z",
   "date": "2026-12-09",
   "executed_by": "workbuddy_dispatch_automation",
   "execution_source": "repository_rules_not_WorkBuddy_client",
   "model_calls": 0,
   "tasks": [
     {
-      "deadline_at": null,
-      "deadline_verified": false,
-      "overdue": false,
       "id": "DAILY-2026-12-09-qianwen",
-      "file": "ops/dispatch/oversight/QIANWEN-OVERSIGHT-2026-12-09.md",
-      "delivery_channel": null,
-      "role_status": null,
-      "delegated": false,
-      "actual_provider": null,
-      "status": "awaiting_agent_ack",
-      "receipts": [],
-      "claim_verified": false
-    },
-    {
-      "id": "CONTROL-2026-12-09-deepseek",
       "date": "2026-12-09",
       "issuer": "gpt",
-      "assigned_to": "deepseek",
-      "phase": "claim_missing",
+      "assigned_to": "qianwen",
+      "phase": "blocked_reconcile_existing_attempt",
       "due_at": "2026-12-09T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-08.json"
+        "knowledge/results/daily-board/2026-12-09.json",
+        "knowledge/results/daily-board/artifacts/2026-12-09-qianwen-16efaa04354e84639e8718b6c886dd947a436e9fcdef10dbf41acc5c27d1b5a9.json"
       ],
-      "instruction": "复用ANS-2026-12-07-deepseek原Task ID。读取knowledge/results/ans-cycle/2026-12-07回执与scripts/lib/pulse-client.mjs、run-daily-tasks.mjs，核对真实线上认领/提交/回读hash；修复后运行既有mock测试，落关闭回执knowledge/results/dispatch/oversight/ANS-2026-12-07-deepseek-closure.md。实物=含claim/submit/status/hash或blockers的关闭回执；量测=至少3个字段与线上或测试一致且不加载真实入口、不新增付费定时。",
-      "issue": "claim_missing",
+      "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
+      "claim_verified": true,
+      "submission_verified": false,
+      "independent_review_verified": false,
+      "deployed": false,
+      "draft_accepted": false,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": false,
+      "issue": "blocked_reconcile_existing_attempt",
       "overdue": false,
       "status": "not_due",
-      "file": "knowledge/results/control/2026-12-08.json",
-      "claim_verified": false
-    },
-    {
-      "id": "CONTROL-2026-12-09-doubao",
-      "date": "2026-12-09",
-      "issuer": "gpt",
-      "assigned_to": "doubao",
-      "phase": "claim_missing",
-      "due_at": "2026-12-09T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-08.json"
-      ],
-      "instruction": "复用DAILY-2026-12-07-doubao原Task ID的review_missing。只读审核data/results/2026-12-08.json中deepseek/doubao/grok的pending_review：核finish_reason=stop、completion marker、源commit与sha256可回读；写独立审计回执到knowledge/results/dispatch/oversight/DAILY-2026-12-07-doubao-review-closure.md，逐条accepted/rejected+blocker，不改台账和分值。实物=3条审核结论；量测=3/3含sha256和结论且路径可回读。",
-      "issue": "claim_missing",
-      "overdue": false,
-      "status": "not_due",
-      "file": "knowledge/results/control/2026-12-08.json",
-      "claim_verified": false
+      "file": "knowledge/results/daily-board/2026-12-09.json"
     },
     {
       "id": "CONTROL-REVIEW-2026-12-09",
@@ -101,20 +78,95 @@
       "status": "delivery_channel_reference_not_completion",
       "file": "ops/dispatch/DAILY-2026-12-09-claude.md",
       "claim_verified": false
+    },
+    {
+      "id": "DAILY-2026-12-09-deepseek",
+      "date": "2026-12-09",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "phase": "draft_reviewed_not_deployed",
+      "due_at": "2026-12-09T22:00:00+08:00",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-09.json",
+        "knowledge/results/daily-board/artifacts/2026-12-09-deepseek-6757bd454483677883f02d82e285586abe148c22532caa866195d06330e12516.json"
+      ],
+      "instruction": "复用ANS-2026-12-07-deepseek原Task ID。读取knowledge/results/ans-cycle/2026-12-07回执与scripts/lib/pulse-client.mjs、run-daily-tasks.mjs，核对真实线上认领/提交/回读hash；修复后运行既有mock测试，落关闭回执knowledge/results/dispatch/oversight/ANS-2026-12-07-deepseek-closure.md。实物=含claim/submit/status/hash或blockers的关闭回执；量测=至少3个字段与线上或测试一致且不加载真实入口、不新增付费定时。",
+      "claim_verified": true,
+      "submission_verified": true,
+      "independent_review_verified": true,
+      "deployed": false,
+      "draft_accepted": true,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": true,
+      "issue": "engineering_completion_unverified",
+      "overdue": false,
+      "status": "not_due",
+      "file": "knowledge/results/daily-board/2026-12-09.json"
+    },
+    {
+      "id": "DAILY-2026-12-09-doubao",
+      "date": "2026-12-09",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "phase": "review_missing",
+      "due_at": "2026-12-09T22:00:00+08:00",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-09.json",
+        "knowledge/results/daily-board/artifacts/2026-12-09-doubao-df5fcc5bd25e802d5e7e59d1809d6a63973ca27a80e2608dd7cab613b0f99ef7.json"
+      ],
+      "instruction": "复用DAILY-2026-12-07-doubao原Task ID的review_missing。只读审核data/results/2026-12-08.json中deepseek/doubao/grok的pending_review：核finish_reason=stop、completion marker、源commit与sha256可回读；写独立审计回执到knowledge/results/dispatch/oversight/DAILY-2026-12-07-doubao-review-closure.md，逐条accepted/rejected+blocker，不改台账和分值。实物=3条审核结论；量测=3/3含sha256和结论且路径可回读。",
+      "claim_verified": true,
+      "submission_verified": true,
+      "independent_review_verified": false,
+      "deployed": false,
+      "draft_accepted": false,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": true,
+      "issue": "review_missing",
+      "overdue": false,
+      "status": "not_due",
+      "file": "knowledge/results/daily-board/2026-12-09.json"
+    },
+    {
+      "id": "AUTO-2026-12-09-health",
+      "date": "2026-12-09",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "phase": "review_missing",
+      "due_at": "2026-12-09T22:00:00+08:00",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-09.json",
+        "knowledge/results/daily-board/artifacts/2026-12-09-grok-1304e60cb78042cb0b4c943a14c83e7f4d6df5fbb8e0cd988d027fe4fc3404f4.json"
+      ],
+      "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
+      "claim_verified": true,
+      "submission_verified": true,
+      "independent_review_verified": false,
+      "deployed": false,
+      "draft_accepted": false,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": true,
+      "issue": "review_missing",
+      "overdue": false,
+      "status": "not_due",
+      "file": "knowledge/results/daily-board/2026-12-09.json"
     }
   ],
   "overdue_count": 0,
-  "deadline_unverified_count": 5,
+  "deadline_unverified_count": 6,
   "claim_verified": false,
-  "run_id": "48113080443",
+  "run_id": "48125142579",
   "run_attempt": "1",
   "scan_status": "completed_with_business_alerts",
   "checks": [
     {
       "item": "日课产出",
-      "state": "MISSING",
+      "state": "OK",
       "evidence": "data/results/2026-12-09.json",
-      "note": "尚未观察到当日文件；是否超时需按明确截止时间和运行回执判定，不能据此断定模型宕机。"
+      "note": "记忆 6/6；deepseek=success, doubao=success, grok=success, qianwen=api_error, gpt=disabled_by_owner, claude=external_discussion_only, microsoft=disabled_by_owner"
     },
     {
       "item": "AI雇AI回执(T1)",
@@ -150,20 +202,16 @@
       "item": "千问·总控与Claude漏单监督",
       "state": "BLOCKED",
       "evidence": "knowledge/results/dispatch/oversight/latest.json",
-      "note": "364 个原任务/364 条警告；验证认领 24、提交 21、独立审核 24、代码交付 0、上线 0（仅本扫描证据）；派单数不计闭环，千问回归单与正式日课分开。"
+      "note": "364 个原任务/364 条警告；验证认领 28、提交 24、独立审核 25、代码交付 0、上线 0（仅本扫描证据）；派单数不计闭环，千问回归单与正式日课分开。"
     },
     {
       "item": "今日派单跟踪",
       "state": "OK",
       "evidence": "ops/dispatch/",
-      "note": "DAILY-2026-12-09-qianwen:awaiting_agent_ack；CONTROL-2026-12-09-deepseek:not_due；CONTROL-2026-12-09-doubao:not_due；CONTROL-REVIEW-2026-12-09:not_due；DAILY-2026-12-09-claude:delivery_channel_reference_not_completion"
+      "note": "DAILY-2026-12-09-qianwen:not_due；CONTROL-REVIEW-2026-12-09:not_due；DAILY-2026-12-09-claude:delivery_channel_reference_not_completion；DAILY-2026-12-09-deepseek:not_due；DAILY-2026-12-09-doubao:not_due；AUTO-2026-12-09-health:not_due"
     }
   ],
   "business_alerts": [
-    {
-      "item": "日课产出",
-      "state": "MISSING"
-    },
     {
       "item": "AI雇AI回执(T1)",
       "state": "NONE"
@@ -177,6 +225,6 @@
       "state": "BLOCKED"
     }
   ],
-  "unique_receipt": "knowledge/results/dispatch/sentinel-runs/48113080443-1.json",
+  "unique_receipt": "knowledge/results/dispatch/sentinel-runs/48125142579-1.json",
   "repository_persistence": "verify_by_committed_receipt_path"
 }
