@@ -1,0 +1,87 @@
+{
+  "receipt_id": "DR-20261209-wecom-seat-gateway",
+  "kind": "企微网关 @seat 分流 + /result 回执：本机运行实例部署验证（非公网上线）",
+  "status": "partial",
+  "recorded_at": "2026-12-09T09:06:05.621Z",
+  "target": {
+    "host": "桌面 Windows（世章）",
+    "endpoint": "http://127.0.0.1:8787",
+    "public_entry": null
+  },
+  "runtime": {
+    "pid": 25856,
+    "lock": {
+      "pid": 25856,
+      "host": "世章",
+      "at": "2026-12-09T08:58:41.494Z"
+    },
+    "command": "node --env-file=.env src/gateway.mjs",
+    "workdir": "C:/Users/李天柱/Desktop/ltzzz-repo/wecom-gateway"
+  },
+  "code": {
+    "head": "7b895c9a48b674a151142247f1fecf077539a9a0",
+    "branch": "feat/order-closure",
+    "note": "运行代码来自工作区：gateway.mjs/router.mjs 为未提交修改，其余网关文件在该分支为未跟踪；不可绑定到已合并 commit",
+    "hashes": {
+      "wecom-gateway/src/gateway.mjs": "99b6b206fe7b0665a06e7d35d9e31587d30fa403e18e745792e12d27d78a8441",
+      "wecom-gateway/src/router.mjs": "fc614f0f82448e4c9f36ef89dc67414553e9b7ec1880a7f5dde144fa4c083445",
+      "wecom-gateway/src/config.mjs": "0c8064f9078109ed463e3aea401dfdedc95c29bade48d5f3ca309605005285a1",
+      "wecom-gateway/src/task-store.mjs": "99f6f692157c34e4285405b7c1e43ecd5d0380a9f9da85b569c231027d2d11e6"
+    }
+  },
+  "verify": {
+    "health": {
+      "ok": true,
+      "service": "ltzzz-wecom-gateway",
+      "version": "0.1.0",
+      "connected": true,
+      "authenticated": true,
+      "uptimeSec": 444,
+      "tasks": {
+        "received": 1,
+        "routed": 1,
+        "running": 0,
+        "blocked": 0,
+        "done": 23,
+        "failed": 0,
+        "cancelled": 0
+      },
+      "dedupeSize": 30,
+      "orchestratorConfigured": true,
+      "seatTokenCount": 12,
+      "auth": "allowlist",
+      "lastError": ""
+    },
+    "tests": {
+      "command": "cd wecom-gateway && npm test",
+      "result": "17 pass / 0 fail",
+      "ran_at": "2026-12-09T09:06:05.625Z"
+    },
+    "seat_dispatch_evidence": [
+      {
+        "task_id": "LTZ-20261209-0005",
+        "chattype": "single",
+        "state": "done",
+        "card": "ops/dispatch/inbox/desktop_claude/ORCH-20261209085758-desktop_claude.md"
+      },
+      {
+        "task_id": "LTZ-20261209-0007",
+        "chattype": "group",
+        "state": "done",
+        "card": "ops/dispatch/inbox/desktop_claude/ORCH-20261209085854-desktop_claude.md"
+      }
+    ]
+  },
+  "blockers": [
+    "运行代码未提交、未合并：PR #950 仍 open，main 与工作区不一致，当前实例无法由 commit 复现",
+    "仅监听 127.0.0.1:8787，无公网入口（#947 原阻塞项）",
+    "无进程守护/开机自启；当前为手动启动实例",
+    "服务号 JS-SDK 签名不在本回执范围：目标服务号 wxdabcfdf41f413f33 的本机无 AppSecret，且单 IP 白名单被证伪（R10 待裁决）"
+  ],
+  "next_action": [
+    "由 desktop-gpt 或 xai 独立复核 PR #950；合并后从干净 checkout 重新部署并回读",
+    "owner 决定公网入口方案（Cloudflare Tunnel/反代/微信云托管）",
+    "为网关增加受管自启（计划任务或 Windows 服务），并写入 GATEWAY_GIT_COMMIT"
+  ],
+  "boundary": "未动资金/退款终态/签名/私钥/五签；未打印凭据；未改微信后台；未重启生产进程。"
+}
