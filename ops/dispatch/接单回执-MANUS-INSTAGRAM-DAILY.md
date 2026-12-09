@@ -302,3 +302,14 @@ Instagram `get_account_info` 和 `get_post_list` 均提示授权账号 `@ltzyz21
 回执（任务ID|文件路径|验证方法|未完成项）：
 
 - `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-09.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|latest/manifest/caption 与来源提交 SHA 校验；完整 MP4 下载 SHA、ffprobe、音量及全片解码；2/8/16/25 秒抽帧；normalized PCM SHA 对比；241 份发布 JSON 扫描；Instagram auth.status|无合格唯一素材；Instagram 连接器需登录；未发布、未重试，无 permalink/media_id/截图。`
+
+
+## 2026-12-09 10:22 PST｜手动发布请求补充
+
+收到“手动发布仓库排队视频，并查看 Google 是否有未发布项”的请求。Instagram 候选仍为 12/08 MP4 SHA `a394f447fe9a1d3d8b0831cd5c005edb14306d8b8d76ef16bd6de96610587b4d`；派单回执 `results/publishing/manus-dispatch/2026-12-08.json` 状态为 `blocked_manus_api_not_configured`，没有创建远程任务。候选与已公开内容重复，且页脚处于 Instagram 下方 UI 保留区；连接器要求登录。因此未发布、未上传、未重试，也未更换账号。
+
+Google/YouTube 仓库检查：现有视频文件只在 `videos/instagram/`，没有 YouTube MP4。最近的 YouTube 日任务回执日期为 12/08，状态 `blocked_no_prepared_video_no_template_fallback`，未上传。最近一次授权状态记录为 12/04，错误 `GOOGLE_OAUTH_INVALID_GRANT`，要求重新授权；当时记录最后公开视频为 `B6Xwi39VuRE`（<https://www.youtube.com/watch?v=B6Xwi39VuRE>，2026-11-26）。当前会话没有连接的 Google/YouTube 工具可查询 Studio 草稿或计划上传，所以无法确认账号端是否有待发布内容。
+
+回执（任务ID|文件路径|验证方法|未完成项）：
+
+- `ro8cDRW4zoF56gRKpYx6bX|results/publishing/instagram-2026-12-09.json；ops/dispatch/接单回执-MANUS-INSTAGRAM-DAILY.md|读取最新指针、MP4 SHA 与 manifest；查 12/08 派单回执；检查 12/08 YouTube 自动任务及 12/04 授权状态|Instagram 未发布（重复素材/安全区/登录阻塞）；YouTube 实时草稿与计划上传无法查询。`
