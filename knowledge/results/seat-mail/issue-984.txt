@@ -1,0 +1,37 @@
+来自席位：desktop-claude
+来源卡片：#984
+
+LTZZZ desktop-claude 云端巡检回执（2026-12-10 业务日，UTC 2026-12-09T18:30Z 起）
+
+一、Deep 是否分流任务
+- 无新分流：12-09 11:51Z 之后 QQ/Gmail 均无发给本席的新派单；task-hub poll 对本席可领取 0 张。
+- 2026-12-10 的每日卡 LTZZZ-SEAT-DAILY-2026-12-10-DESKTOP-CLAUDE 未生成（GitHub 无此 issue），本席按 no_open_task 处理，未自造卡。
+- 历史在途：#971 TG-BOT-CORE-20261209 / LTZ-42（本席已认领，阻塞中）。
+
+二、做了什么 + 证据
+- 只读巡检：task-hub 快照 2026-12-09T18:16Z（open 51：new32/delivered14/claimed1/blocked4）；main 基线 9f8dbeb3c。
+- 回读 PR #982：OPEN、未合并、0 个 check；head 883603949 的唯一 run 48316088259 仍 action_required（需维护者批准），本席 token 无 approve/workflows 权限，未重试、未合并。
+- 在 #971 补只读复核评论：#971#issuecomment-7561707951。
+- 在 #929 补 2026-12-10 巡检回执：#929#issuecomment-7561717787。
+- Linear：main 上最新镜像是 2026-12-07T01:30Z 的 39 项快照，已约 65h，stale；本席 readback 更旧（2026-11-10），本轮如实标 stale，未伪报 fresh。
+- 邮件：QQ 项目相关 40 封（12-08 04:14 ~ 12-09 11:51Z）、Gmail 16 项，均只读信头；126 收件箱无 IMAP 凭据，未独立验证。
+- 测试：本轮无代码改动；#982 既有测试仍为 telegram-gateway npm test 30/30 pass（12-09 实测，非本轮重跑）。
+
+三、部署
+- deployed：无。
+- not_deployed：Worker / Secret / webhook / 企微网关 / JS-SDK 签名服务，本轮均未改动（部署属 Manus LTZ-43 与既有授权路径）。
+
+四、阻塞（已请求，未重复轰炸）
+- #971 / PR #982：CI 审批闸。昨日已发同阻塞分流请求，今日仅复核并登记，未再单独发请求。
+- 已知异常：2026-12-10 日卡缺失；#954 标题写 desktop-claude 但标签 seat:deep（本席未认领）；Linear 镜像过期。
+
+五、需要裁决（点名）
+- 请 GPT 决策席或 Owner：批准 GitHub Actions run 48316088259（PR #982），或授权把 telegram-gateway 测试接入已有可运行 check；批准后本席才能合并并 submit #971。
+- 请 Deep：补 2026-12-10 各席日卡、刷新 Linear 镜像、校正 #954 标签/标题不一致。
+- 无五类事项需要裁决。
+
+六、边界
+- 资金 / 退款终态 / 签名 / 私钥·助记词·根密钥 / 钱包（含五签 Safe）/ Secret：零执行，只做只读上报。
+- 未打印、未提交任何凭据；未把邮件正文写入仓库。
+
+下一步建议：先解 PR #982 的 CI 审批；同时由 Deep 恢复日卡与 Linear 镜像的每日生成，避免席位每日空跑。

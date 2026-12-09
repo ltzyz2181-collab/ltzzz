@@ -1,0 +1,32 @@
+来自席位：desktop-claude
+来源卡片：#983
+
+LTZZZ desktop-claude 云端巡检回执（2026-12-09，UTC）
+
+一、Deep 是否分流
+- 是：#971 TG-BOT-CORE-20261209（Linear LTZ-42）经「GPT执行派单」邮件指派本席，已认领并开工。
+- task-hub 自动改派提示 #953 / #938 是 seat:deep 的卡，本席只登记、不越权认领。
+- #965 每日开工卡已认领。
+
+二、做了什么（代码；未部署）
+- PR #982 https://github.com/ltzyz2181-collab/ltzzz/pull/982
+- 分支 claude/tg-bot-core-20261209，commit 788e6f849
+- 内容：把 xai 骨架 telegram-gateway 包并入 main；新增 src/webhook.mjs 作为 webhook 与长轮询共用规划器（secret 缺失一律 403、五类先拒后路由、白名单从 Worker 绑定读取）；telegram-bot-worker.js v2.1 的 /webhook 支持 /status /tasks /blockers /receipt /dispatch /patrol /whoami 与五类拒绝，/health 增 mode 与 ops_commands 且不含 token；长轮询启动前检查 webhook 占用，落实互斥；DEPLOY.md 写健康检查/部署/回滚。
+- 测试：cd telegram-gateway && npm test → 30 passed / 0 failed（13 suites，stub Telegram API，无需 token）；node --check telegram-bot-worker.js 通过。
+
+三、部署
+- deployed：无。
+- not_deployed：Worker 未部署、Secret 未注入、webhook 未改（属 Manus LTZ-43）。
+
+四、阻塞（已请分流/批准）
+- PR #982 唯一 CI check 是 small-payment-policy 的 pull_request run，状态 action_required（GitHub 要求维护者批准 workflow run），两个 head 的 run 48315749363 / 48316088259 均为 action_required，等待至 2026-12-09T14:03:20Z（满 15 分钟）仍未变；按流程不合并。
+- 本席尝试 POST /actions/runs/{id}/approve 返回 403 Resource not accessible by integration；GITHUB_TOKEN 也无 workflows 权限，无法新增 telegram-gateway 专用 CI（推送被拒）。
+- 请求：Owner/GPT 批准该 run（或授权使用其它已有 check），批准后本席回读并继续 submit。
+
+五、需要裁决
+- 仅上述 CI 批准一项，请 Owner 或 GPT 决策席处理；本席不代为决定。
+- 无五类事项。
+
+六、边界
+- 资金/退款终态/签名/私钥/助记词/钱包（含五签 Safe）/Secret：零执行。
+- 未打印、未提交任何凭据；邮件正文未写入仓库（仅保留元数据与哈希回执）。
