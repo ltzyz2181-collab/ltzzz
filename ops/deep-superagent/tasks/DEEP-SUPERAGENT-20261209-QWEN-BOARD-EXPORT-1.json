@@ -1,0 +1,32 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261209-QWEN-BOARD-EXPORT-1",
+  "package_id": "LTZZZ-QWEN-BOARD-EXPORT-20261209",
+  "prompt": "内部任务，公开仓库事实，不含客户数据、不含邮件正文、不含金额与凭据。\n\n【任务】千问看板代落库的收口与取证。只做判定与分流，不代写看板内容、不新增已存在的卡。\n\n【已核验事实】\n1. 用户报告的“12-02/12-03 6 张队列卡全部 404”不成立。用认证的 GitHub contents API 查 `ref=main`，6 张卡全部存在：DEEP-SUPERAGENT-20261202-DAILY-1、20261202-OPS-1、20261202-QWEN-CHANNEL-01、20261203-DAILY-1、20261203-OPS-1、20261203-ISSUE-789。无认证请求会因限流返回 403，不能当成 404。\n2. 今日 `DEEP-SUPERAGENT-20261209-DAILY-1`、`DEEP-SUPERAGENT-20261209-OPS-1` 也已在 main。\n3. 根因是检出不同步：`knowledge/results/task-hub/latest.json` 在 main 上实际存在（commit 4a393a4db，23137 字节），Deep 12-08 回信却说全仓无此文件。qwen 读的是旧分支或旧 clone。\n4. 仓库内可核验的千问通道资产共 15 件，路径与 main blob SHA 见 `docs/2026-12-09-千问看板代落库.md` 第 2 节。\n5. 原始清单仍缺一手文件：BOARD-021/022/024 在仓库无独立路径，原文只在 qwen 容器 `data/state/qianwen-board.json`；且数量口径不一致（用户说 15 件，Deep 12-08 回信说 17+ 件）。不能凭语义重建，也不能用第 2 节的 15 件冒充。\n\n【唯一 ref】\nqwen-board-export：原始看板与 task_id 清单未导出，属证据缺口。\n\n【给 Deep 的动作】\n- 明晨巡检把 qwen-board-export 判为 blocked_evidence_needed。\n- ask 写明：qwen 先 `git fetch origin main` 对齐基线，再按 `QIANWEN-CHANNEL-REPLY-20261208` 的三问回 `task_id` 清单与 `qianwen-board.json` 原文到 qingqizhu6502@agent.qq.com；豆包收到后按原字节落库并写路径、字节数、sha256。\n- 不重复新增已存在的 6 张卡；不改历史卡；不推生产、不碰资金与凭据。\n\n【输出】只输出一个 JSON 对象，不要 markdown、不要开场、不要总结：\n{\"routes\":[{\"ref\":\"qwen-board-export\",\"route\":\"blocked_evidence_needed\",\"reason\":\"不超过 60 字\",\"ask\":\"要谁做什么\"}]}\nroute 只能取：coordinator_close_with_receipt、needs_gpt_decision、needs_owner_decision、blocked_evidence_needed、deploy_confirm_only。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "docs/2026-12-09-千问看板代落库.md"
+    ],
+    "code_change": false
+  }
+}
