@@ -1,8 +1,8 @@
 name: TG Probe (read-only)
 
 # 本机出网到 t.me / workers.dev 全断（TLS 失败 + DNS 污染），只有 GitHub 通。
-# 所以用 GitHub 的 runner 当"境外眼睛"：抓 Telegram 频道公开预览页，写回仓库。
-# 只读：不发送任何消息、不碰任何 Secret（公开预览页无需登录）。
+# 用 GitHub runner 当"境外眼睛"：抓 Telegram 频道公开预览页，写回仓库。
+# 只读：不发送任何消息、不碰任何 Secret。
 
 on:
   workflow_dispatch:
@@ -25,23 +25,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch public preview and extract post times
+      - name: Fetch public previews (with diagnostics)
         run: |
-          set -euo pipefail
-          curl -sS --max-time 30 -A "Mozilla/5.0 (compatible; ltzzz-probe)"             -o page.html https://t.me/s/ltzzz_agi_lab || true
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+          for url in "https://t.me/s/ltzzz_agi_lab" "https://t.me/ltzzz_agi_lab"; do
+            name=$(echo "$url" | tr '/:' '_')
+            code=$(curl -sS -L --max-time 30 -A "$UA" -o "page_$name.html" -w "%{http_code}" "$url" 2>"err_$name.txt")
+            echo "URL $url -> http_code=$code bytes=$(wc -c < "page_$name.html" 2>/dev/null || echo 0)"
+            head -c 300 "err_$name.txt" 2>/dev/null || true
+          done
           python3 - <<'PY'
-          import re, json, datetime, pathlib, os
-          p = pathlib.Path('page.html')
-          html = p.read_text('utf-8', 'ignore') if p.exists() else ''
-          times = re.findall(r'datetime="([^"]+)"', html)
+          import re, json, glob, datetime, pathlib
+          best = None
+          diag = []
+          for f in sorted(glob.glob('page_*.html')):
+              html = pathlib.Path(f).read_text('utf-8', 'ignore')
+              times = re.findall(r'datetime="([^"]+)"', html)
+              diag.append({"file": f, "bytes": len(html), "times": len(times), "title": (re.search(r'<title>(.*?)</title>', html, re.S).group(1)[:80] if re.search(r'<title>(.*?)</title>', html, re.S) else None)})
+              if times and (best is None or times[-1] > best[-1]):
+                  best = times
           out = {
               "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z'),
               "channel": "ltzzz_agi_lab",
-              "page_bytes": len(html),
-              "posts_found": len(times),
-              "last_post_at": times[-1] if times else None,
-              "first_on_page_at": times[0] if times else None,
-              "ok": len(times) > 0,
+              "ok": bool(best),
+              "last_post_at": best[-1] if best else None,
+              "earliest_on_page": best[0] if best else None,
+              "posts_on_page": len(best) if best else 0,
+              "requests": diag,
           }
           dest = pathlib.Path('knowledge/results/telegram-probe.json')
           dest.parent.mkdir(parents=True, exist_ok=True)
