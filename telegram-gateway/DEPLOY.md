@@ -36,8 +36,11 @@ Five-class text (资金 / 退款终态 / 签名 / 私钥·助记词 / 五签·Sa
 Everything else keeps the existing English content replies.
 
 Access control: when `TELEGRAM_ALLOWED_USER_IDS` / `TELEGRAM_ALLOWED_CHAT_IDS` are
-set, unknown users are denied; with neither set the gateway is in bootstrap mode and
-only `/start` `/help` `/whoami` work.
+set, unknown users are denied on every ops command (`/status` `/tasks` `/blockers`
+`/receipt` `/dispatch` `/patrol`); with neither set the gateway is in bootstrap mode and
+no ops command except `/whoami` works. Unknown users can still receive the public English
+navigation content (`/start` `/hire` `/results` `/agents` `/wallet` `/help`) — that path
+registers nothing and touches no operational state; by default no operations are granted.
 
 ## Health check
 

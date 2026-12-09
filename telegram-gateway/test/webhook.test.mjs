@@ -77,6 +77,11 @@ describe('webhook planning', () => {
     assert.match(r.reply, /未授权/);
   });
 
+  it('denies /dispatch for non-allowlisted users', () => {
+    const r = planWebhookReply({ update: update('/dispatch fix ci', 99, 99), env });
+    assert.equal(r.code, 'not_allowed');
+  });
+
   it('allows /whoami for non-allowlisted users', () => {
     const r = planWebhookReply({ update: update('/whoami', 99, 99), env });
     assert.equal(r.action, 'reply');
