@@ -172,7 +172,11 @@ async function handleTask(text, ctx, deps) {
 }
 
 export async function routeMessage(ctx, deps) {
-  const text = String(ctx.text || '').trim();
+  let text = String(ctx.text || '').trim();
+  // 群聊消息自带 @机器人 前缀；先剥离，否则 /help、/whoami 会被当成任务。
+  if (ctx.chattype === 'group') {
+    text = text.replace(/^@[^\s]+\s+/, '').trim();
+  }
   const lower = text.toLowerCase();
 
   if (!text) {
