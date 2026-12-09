@@ -1,7 +1,7 @@
 {
  "schema": "ltzzz.task-continuity.v1",
  "note": "每个立项任务只允许一个 next_action 与一个 next_owner。看板建立于 2026-11-17，滞留时长从建立时起算，不代表此前已停滞多久。",
- "updated_at": "2026-12-09T04:10:00.000Z",
+ "updated_at": "2026-12-09T04:20:00.000Z",
  "tasks": [
   {
    "id": "HIRE-PHASE1-408",
@@ -614,9 +614,9 @@
     "docs/2026-12-09-qwen-board-export.md",
     "ops/dispatch/inbox/qianwen/QIANWEN-CHANNEL-REPLY-20261208.md"
    ],
-   "note": "工程问题，按规则派 Deep/持有看板席位，不上抛 owner。2026-12-04 实读纠正：#826 已于 2026-12-03T07:40:16Z 由 mail-sent 机器人自动关闭（message_id=<179628361229.2566.…@qq.com>），48h 到期前提作废，改记「回信未到」监控；千问 claim_only 二次（12-03 relay 成稿未落盘），完成只认 路径+字节+sha256+回读 四件套。上行通道口径见 docs/2026-12-03-千问阻塞清单.md §6：默认 Deep 代推，自助提交仅 Issues-only 受限 PAT 且签发归 GPT。 2026-12-09 复核：6 张 12-02/12-03 卡在 main 全部存在（认证 API 200）；qwen 与 Deep 的检出不同步，task-hub/latest.json 在 main 存在但 Deep 称全仓无此文件。根因是旧 clone/旧分支，不是未送达。",
+   "note": "工程问题，按规则派 Deep/持有看板席位，不上抛 owner。2026-12-04 实读纠正：#826 已于 2026-12-03T07:40:16Z 由 mail-sent 机器人自动关闭（message_id=<179628361229.2566.…@qq.com>），48h 到期前提作废，改记「回信未到」监控；千问 claim_only 二次（12-03 relay 成稿未落盘），完成只认 路径+字节+sha256+回读 四件套。上行通道口径见 docs/2026-12-03-千问阻塞清单.md §6：默认 Deep 代推，自助提交仅 Issues-only 受限 PAT 且签发归 GPT。 2026-12-09 复核：6 张 12-02/12-03 卡在 main 全部存在（认证 API 200）；qwen 与 Deep 的检出不同步，task-hub/latest.json 在 main 存在但 Deep 称全仓无此文件。根因是旧 clone/旧分支，不是未送达。 | 2026-12-08 deep: 队列已消费(run 48223365914, queue_results_verified, route=blocked_evidence_needed)；缺的是容器 data/state/qianwen-board.json 原文，不得语义重建。",
    "unblock_condition": "审计卡重跑有回执，且 BOARD-02x 有仓库路径",
-   "updated_at": "2026-12-09T04:00:00.000Z"
+   "updated_at": "2026-12-09T04:20:00.000Z"
   },
   {
    "id": "GEMINI-FALLBACK-NODE",
@@ -765,6 +765,49 @@
    ],
    "note": "截至 2026-12-07T01:40Z 回执 0/6。",
    "updated_at": "2026-12-07T01:40:00Z"
+  },
+  {
+   "id": "WECOM-SEAT-WAKE",
+   "title": "企业微信：/task 派单 + 席位唤醒（邮件/共享邮箱前缀路由）",
+   "state": "in_progress",
+   "next_owner": "deepseek",
+   "next_action": "按各席位 RECEIPT 统计回执；kimi_global 走原生 API Key 确认；持续盯 306122054@qq.com 与 gmail 回信",
+   "evidence": [
+    "wecom-gateway/src/router.mjs",
+    "wecom-gateway/thin-orchestrator.mjs",
+    "config/seat-mailboxes.json",
+    "wecom-gateway/test/router.test.mjs 7/7"
+   ],
+   "updated_at": "2026-12-09T04:20:00.000Z",
+   "note": "2026-12-08 修复 deps.config.orchestratorConfigured 未注入 bug；@push/@wake all 可用；11 席 22 张卡已落；4 席邮件唤醒已发。"
+  },
+  {
+   "id": "TG-TELEGRAM-BRIDGE",
+   "title": "纸飞机（Telegram）：频道探活与发帖桥",
+   "state": "waiting_external",
+   "next_owner": "deepseek",
+   "next_action": "等境外出口落地后接 /pull 中继；当前用 GitHub Actions 每 30 分钟只读探活",
+   "evidence": [
+    ".github/workflows/tg-probe.yml",
+    "knowledge/results/telegram-probe.json"
+   ],
+   "updated_at": "2026-12-09T04:20:00.000Z",
+   "unblock_condition": "需要满足其一：CF 部署权限（Worker 加 /pull 与自定义域名）／一台能出网的境外主机；另频道需改为公开可预览才能读到帖子时间",
+   "note": "本机实测 api.telegram.org TLS 失败、t.me 与 workers.dev 超时、公共代理全不通；GitHub runner 可连 t.me 但频道返回 Contact 页。"
   }
- ]
+ ],
+ "owner_authority": {
+  "recorded_at": "2026-12-08T20:02:00-08:00",
+  "source": "owner direct instruction in this session",
+  "rule": "工程问题不请示 owner：实现、合并、部署、回滚、取证由执行席自行决定并留下证据。",
+  "escalate_to_gpt_only": [
+   "资金",
+   "退款终态",
+   "签名",
+   "私钥/助记词",
+   "钱包含五签 Safe"
+  ],
+  "deleted_requirement": "不再逐事请示 owner；不再要求 owner 点按以推进工程",
+  "note": "看板里 next_owner=owner 的条目，只应属于上述五类，或必须 owner 本人身份/设备（扫码、登录墙、私钥）的动作。"
+ }
 }
