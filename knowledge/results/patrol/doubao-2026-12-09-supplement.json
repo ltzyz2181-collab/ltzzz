@@ -1,0 +1,140 @@
+{
+ "schema": "ltzzz.patrol.doubao.supplement.v1",
+ "date": "2026-12-09",
+ "timezone": "Asia/Shanghai",
+ "kind": "addendum_gpt_ruling_notion_wecom",
+ "generated_at_utc": "2026-12-09T10:41:38Z",
+ "checks": [
+  {
+   "id": "2.7",
+   "name": "GPT 裁决跟踪",
+   "status": "failed",
+   "evidence": "knowledge/results/deep-superagent/ruling-tracker/latest.json(generated_at_utc=2026-12-08T22:46:37Z); gpt-ruling-mail/latest.json(今日 0 封, last_received_at_utc=2026-12-07T23:14:19-08:00)",
+   "notes": "decider=ltzyz2181@gmail.com; threads=32 answered=22 pending_no_reply=8 pending_over_24h=8; alerts 最久 255.6h; 2 条 answered_in_other_mailbox 仅 126 箱头部、正文未读(AUTOLOOP-ADAPT-20261206 / USMART-LIVE-20261130-01); consume_gate 空"
+  },
+  {
+   "id": "2.8",
+   "name": "Notion 只读",
+   "status": "unknown",
+   "evidence": "tool_search(notion-search / notion 读取页面) 两次均未返回 notion-* 工具",
+   "notes": "当前云主机未挂载 Notion MCP，无法检索 LTZZZ 工作区; 记 unknown，不用旧快照顶替"
+  },
+  {
+   "id": "2.9",
+   "name": "企业微信通道",
+   "status": "failed",
+   "evidence": "wecom-cli 1.1.0 (2026-08-17T03:10:31Z 889c555); wecom-cli auth show --status -> unauthorized",
+   "notes": "云主机侧 CLI 未授权(自 12-08); 桌面网关 /health(connected/authenticated=true) 本轮不可达, 未合并成一个状态"
+  },
+  {
+   "id": "2.1",
+   "name": "GitHub 提交(复核)",
+   "status": "ok",
+   "evidence": "git log --since=24h origin/main | wc -l = 232; head=72c5d6b16",
+   "notes": "快照/sentinel/task-hub 提交占多数"
+  },
+  {
+   "id": "2.2",
+   "name": "每日看板(复核)",
+   "status": "ok",
+   "evidence": "origin/main:knowledge/results/task-hub/latest.json generated_at=2026-12-09T10:31:27Z",
+   "notes": "open 51 (new33/claimed1/blocked4/delivered13); by_seat deep34 desktop-claude13"
+  },
+  {
+   "id": "2.3",
+   "name": "Linear 镜像(复核)",
+   "status": "ok",
+   "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json read_finished_at=2026-12-08T11:32:34Z stale_after=86400",
+   "notes": "年龄约 23.1h，未超阈值但临近; LTZ-5/7/8 In Progress, LTZ-6 Done; 39 条 issue(18 In Progress/10 Done/6 Todo/5 Backlog); source=native_linear_api_read"
+  },
+  {
+   "id": "3.9",
+   "name": "阻塞分流准备",
+   "status": "ok",
+   "evidence": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261209-DOUBAO-BLOCKS-3.json",
+   "notes": "5 条阻塞按三类标注后写卡, 邮件唤醒 Deep"
+  }
+ ],
+ "gaps": [
+  {
+   "ref": "ruling-tracker pending_over_24h",
+   "evidence": "8 线程超 24h, 最久 255.6h",
+   "seat": "gpt"
+  },
+  {
+   "ref": "deploy receipts",
+   "evidence": "ops/deploy-receipts 最新 DR-20261207-patrol-channels, 距今日 2 天无新回执, 而今日 Pages 部署 run 成功",
+   "seat": "deep"
+  },
+  {
+   "ref": "issues open 78 / >24h 60",
+   "evidence": "gh issue list; 最老 #10/#13/#14/#15/#16 (2026-10-08/09)",
+   "seat": "deep+各席"
+  },
+  {
+   "ref": "PR #950 CONFLICTING",
+   "evidence": "task/20261208-wecom-seat-tokens 2 天未解冲突",
+   "seat": "deep"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "B1",
+   "what": "GPT 裁决积压 8 线程 / 2 条正文未读",
+   "wait": "GPT 席",
+   "duration": "最久 255.6h",
+   "action": "读 126 箱正文并回裁决"
+  },
+  {
+   "id": "B2",
+   "what": "startup_failure ×6 (PatchGate A2/A1 + Workpool)",
+   "ref": "48266265924/48266268628/48266270916（deep/wecom-seat-routing-20261209）；48268443136/48268445198/48268447334（deep/wecom-mention-only-20261209）",
+   "wait": "Deep",
+   "duration": "约 1.7h",
+   "action": "pull_request_target 在无 PR 分支触发（run.pull_requests 长度=0）；补开 PR 或收敛触发条件"
+  },
+  {
+   "id": "B3",
+   "what": "部署回执断档 2 天",
+   "ref": "ops/deploy-receipts 最新 DR-20261207-patrol-channels",
+   "wait": "Deep",
+   "duration": "2 天",
+   "action": "补 12-08/12-09 部署回执或说明无部署"
+  },
+  {
+   "id": "B4",
+   "what": "Linear 镜像临近 stale",
+   "ref": "read_finished_at 2026-12-08T11:32Z",
+   "wait": "Deep/linear-board-export workflow",
+   "duration": "23.1h",
+   "action": "确认今日导出是否漏跑"
+  },
+  {
+   "id": "B5",
+   "what": "Notion 未挂载 + 云主机企微 CLI unauthorized",
+   "ref": "tool_search 无 notion-*; wecom-cli auth show=unauthorized",
+   "wait": "owner",
+   "duration": "企微自 12-08",
+   "action": "挂 Notion MCP/给 token；企微扫码授权"
+  }
+ ],
+ "risks": [
+  {
+   "what": "把 startup_failure 当成代码回归",
+   "note": "6 次均为 jobs=0 + pr_count=0, 属触发面问题, 非代码失败"
+  },
+  {
+   "what": "把 Linear 快照当实时板",
+   "note": "source=native_linear_api_read, 23.1h 龄, 不得说实时"
+  },
+  {
+   "what": "把'已派单'写成'已执行'",
+   "note": "本轮只写卡+发信, 未代改任何业务状态"
+  }
+ ],
+ "coverage_gaps": [
+  "Notion MCP 未挂载，LTZZZ Notion 工作区本轮未读",
+  "企业微信桌面网关 /health 本轮未复读（云主机 127.0.0.1 不指向桌面网关）",
+  "未读 126 箱 2 封裁决正文（只读到头部元数据）"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261209-DOUBAO-BLOCKS-3",
+ "package_id": "LTZZZ-DOUBAO-BLOCKS-20261209-3",
+ "route": "deep",
+ "source": "豆包席巡检补查 doubao-2026-12-09-supplement.json",
+ "prompt": "内部任务，公开仓库事实，不含客户数据、邮件正文、金额与凭据。\n\n【任务】把豆包席 2026-12-09 巡检发现的 5 条阻塞分流到正确责任方，能自办的直接办，需裁决的升 GPT，需 owner 的只登记不催办。不代改业务状态、不合并 PR、不部署、不动资金与凭据。\n\n【阻塞清单（附证据）】\nB2 startup_failure 六连（可 Deep 自办，优先）：run 48266265924 / 48266268628 / 48266270916 在分支 deep/wecom-seat-routing-20261209；run 48268443136 / 48268445198 / 48268447334 在分支 deep/wecom-mention-only-20261209。三者均为 PatchGate A2 / A1 / Workpool，event=pull_request_target，conclusion=startup_failure，jobs=0，API 返回的 pull_requests 数组长度为 0 —— 即分支推送时没有对应 PR。动作：要么补开 PR 让 pull_request_target 有目标，要么确认这两个分支的推送路径不该触发该组 workflow。不要把 jobs=0 写成代码失败。\n\nB3 部署回执断档（可 Deep 自办）：ops/deploy-receipts/ 最新文件仍是 DR-20261207-patrol-channels.json，12-08 与 12-09 无新回执；但 12-09 有 Deploy static site to GitHub Pages（run 48268470300 / 48267295158）与 Deploy receipt mail（48267294944）成功。动作：补 12-08/12-09 回执，或明确声明当日无生产部署。\n\nB4 Linear 镜像临近 stale（可 Deep 自办）：ops/dispatch/inbox/gpt/linear-board-latest.json read_finished_at_utc=2026-12-08T11:32:34Z，stale_after_seconds=86400，巡检时年龄 23.1h。动作：核 linear-board-export.yml 今日是否漏跑；漏跑则补一次并回读。\n\nB1 GPT 裁决积压（需 GPT 席动作，Deep 只做催办与登记）：knowledge/results/deep-superagent/ruling-tracker/latest.json 显示 pending_no_reply=8、pending_over_24h=8，最久 255.6h；另有 2 条 answered_in_other_mailbox 只在 126 箱读到头部、正文未读（task:LTZZZ-AUTOLOOP-ADAPT-20261206、task:USMART-LIVE-20261130-01）。动作：把 8 条按等待时长排序进日报待裁决段，正文未读的 2 条写明 metadata_only，不得当成已有裁决。\n\nB5 Notion 未挂载 / 企微 CLI 未授权（需 owner，只登记）：云主机 tool_search 无 notion-* 工具；wecom-cli 1.1.0 auth show --status = unauthorized（自 12-08）。动作：登记为 owner 待办，不反复催。\n\n【口径】\n- 只认本卡列的 5 条；不要重复推已存在的卡。\n- 分流结果回执写 route + 处理状态 + 证据（run id / 文件路径 / message_id）。\n- 2 小时无回执按 MAIL-AND-WAKE-PROTOCOL 第 4 节重发，6 小时升级并留 blocked-wake。",
+ "created_at_utc": "2026-12-09T10:41:38Z",
+ "created_by": "doubao",
+ "blocks": [
+  "B1",
+  "B2",
+  "B3",
+  "B4",
+  "B5"
+ ]
+}
