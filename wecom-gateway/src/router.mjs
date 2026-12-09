@@ -171,11 +171,39 @@ async function handleTask(text, ctx, deps) {
   }
 }
 
+const SEAT_ALIASES = Object.freeze({
+  gpt: 'desktop_gpt', desktop_gpt: 'desktop_gpt', relay_gpt: 'relay_gpt',
+  claude: 'desktop_claude', desktop_claude: 'desktop_claude', relay_claude: 'relay_claude',
+  grok: 'xai', xai: 'xai',
+  kimi: 'kimi_cn', kimi_cn: 'kimi_cn',
+  doubao: 'doubao', qianwen: 'qianwen', meta: 'meta', workbuddy: 'workbuddy', manus: 'manus',
+  deep: 'deep', deepseek: 'deep', codex: 'desktop_codex', desktop_codex: 'desktop_codex'
+});
+
+async function handleSeatTask(seat, taskText, ctx, deps) {
+  const { task, duplicate } = await deps.taskStore.create({
+    msgid: ctx.msgid, userid: ctx.userid, chattype: ctx.chattype, chatid: ctx.chatid, text: taskText
+  });
+  if (duplicate) return { reply: '重复消息，已有任务：\n\n' + formatTask(task), task };
+  await deps.taskStore.note(task.id, 'seat:' + seat);
+  await deps.audit.info('seat_dispatch', { task_id: task.id, seat, msgid: ctx.msgid, userid: ctx.userid });
+  try {
+    const dispatched = await deps.dispatchSeat({ seat, task, ctx, text: taskText });
+    await deps.taskStore.transition(task.id, 'routed', 'to seat:' + seat);
+    return { reply: ['已分流至 ' + seat, '任务号：' + task.id, '派单卡：' + (dispatched.path || '(未返回路径)'), '', '席位完成后会回执到本会话。'].join('\n'), task: deps.taskStore.get(task.id) };
+  } catch (error) {
+    await deps.taskStore.transition(task.id, 'failed', String(error.message || error));
+    await deps.audit.info('seat_dispatch_failed', { task_id: task.id, seat, error: String(error.message || error) });
+    return { reply: '分流到 ' + seat + ' 失败：' + truncate(error.message || error, 500), task: deps.taskStore.get(task.id) };
+  }
+}
+
 export async function routeMessage(ctx, deps) {
   let text = String(ctx.text || '').trim();
   // 群聊消息自带 @机器人 前缀；先剥离，否则 /help、/whoami 会被当成任务。
   if (ctx.chattype === 'group') {
-    text = text.replace(/^@[^\s]+\s+/, '').trim();
+    // 只剥离网关机器人自己的 @ 前缀，不能误伤 @claude / @gpt 这类席位前缀。
+    text = text.replace(/^@LTZZZ调度台\s+/i, '').trim();
   }
   const lower = text.toLowerCase();
 
@@ -199,6 +227,14 @@ export async function routeMessage(ctx, deps) {
       reply: `未授权：你的 userid 是 \`${ctx.userid || '(空)'}\`。\n请让 owner 把它加入 \`WECOM_ALLOWED_USERIDS\`。`,
       task: null
     };
+  }
+
+  const seatMatch = text.match(/^@([A-Za-z0-9_]+)\s+([\s\S]+)$/);
+  if (seatMatch) {
+    const rawSeat = seatMatch[1].toLowerCase();
+    const seat = SEAT_ALIASES[rawSeat];
+    if (seat) return handleSeatTask(seat, seatMatch[2].trim(), ctx, deps);
+    return { reply: '未知席位 @' + rawSeat + '。可用：' + [...new Set(Object.values(SEAT_ALIASES))].join(', '), task: null };
   }
 
   if (lower === '/ping' || lower === 'ping') {
