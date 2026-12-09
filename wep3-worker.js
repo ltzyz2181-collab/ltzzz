@@ -1,1 +1,1 @@
-$(cat /tmp/wep3-worker.js | jq -Rs .)
+PLACEHOLDER_WILL_BE_REPLACED
