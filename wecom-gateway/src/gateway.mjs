@@ -124,6 +124,27 @@ function extractContext(frame) {
   };
 }
 
+async function dispatchSeat({ seat, task, ctx, text }) {
+  const safeSeat = String(seat || '').replace(/[^a-z0-9_]/g, '');
+  if (!safeSeat) throw new Error('invalid_seat');
+  const repoRoot = path.resolve(process.cwd(), '..');
+  const dir = path.join(repoRoot, 'ops', 'dispatch', 'inbox', safeSeat);
+  await mkdir(dir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
+  const file = path.join(dir, 'ORCH-' + stamp + '-' + safeSeat + '.md');
+  const body = [
+    '# 派单｜' + task.id, '', '- task_id: ' + task.id, '- 承接席：' + safeSeat,
+    '- 来源：企业微信 ' + (ctx.chattype || 'single') + ' / @seat 分流',
+    '- 建立时间：' + new Date().toISOString(),
+    '- 性质：自动派单。不改资金/签名/凭据；做不到就回执 blocked，不要写 done。',
+    '', '## 任务正文', '', text, '', '## 回执', '',
+    '把结果写进同目录 ' + task.id + '-RECEIPT.md，含执行人、证据路径、状态（done/blocked）。',
+    '', '完成后调用网关：POST http://127.0.0.1:8787/result  JSON {"task_id":"' + task.id + '","content":"..."}；网关会回发到原会话。'
+  ].join('\n');
+  await writeFile(file, body, 'utf8');
+  return { path: file };
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const config = loadConfig(process.env);
@@ -159,7 +180,8 @@ async function main() {
       ...gatewayStatus,
       uptimeSec: Math.round((Date.now() - startedAt) / 1000)
     }),
-    callOrchestrator: (question) => callOrchestrator(question, config)
+    callOrchestrator: (question) => callOrchestrator(question, config),
+    dispatchSeat: (args) => dispatchSeat(args)
   };
 
   const wsClient = new AiBot.WSClient({
@@ -322,6 +344,36 @@ async function main() {
         }
         await audit.info('sent', { chatid, chars: content.length, source: 'http_notify' });
         return json(res, 200, { ok: true, chatid, chars: content.length });
+      }
+
+      if (url.pathname === '/result' && req.method === 'POST') {
+        if (!config.notifyToken) return json(res, 503, { error: 'notify_token_not_configured' });
+        if (!protectedOk) return json(res, 401, { error: 'unauthorized' });
+        const raw = await readBody(req);
+        let body; try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'invalid_json' }); }
+        const taskId = String((body && body.task_id) || '').trim();
+        const content = String((body && body.content) || '').trim();
+        if (!taskId || !content) return json(res, 400, { error: 'task_id and content are required' });
+        const task = taskStore.get(taskId);
+        if (!task) return json(res, 404, { error: 'task_not_found' });
+        const target = String(task.chatid || task.userid || '').trim();
+        if (!target) return json(res, 400, { error: 'no_target_for_task' });
+        try { await wsClient.sendMessage(target, { msgtype: 'markdown', markdown: { content: content.slice(0, config.maxReplyChars) } }); }
+        catch (error) { await audit.info('result_failed', { task_id: taskId, error: describeError(error), seat: matchedSeat }); return json(res, 502, { error: 'send_failed', detail: describeError(error) }); }
+        await taskStore.transition(taskId, 'done', 'result posted');
+        await audit.info('result_sent', { task_id: taskId, seat: matchedSeat, chars: content.length });
+        return json(res, 200, { ok: true, task_id: taskId, target: task.chattype === 'group' ? 'group' : 'single' });
+      }
+
+      if (url.pathname === '/dispatch' && req.method === 'POST') {
+        if (!config.notifyToken) return json(res, 503, { error: 'notify_token_not_configured' });
+        if (!protectedOk) return json(res, 401, { error: 'unauthorized' });
+        const raw = await readBody(req);
+        let body; try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'invalid_json' }); }
+        const ctx = { msgid: String(body.msgid || 'http-' + Date.now()), userid: String(body.userid || 'LiTianZhu'), chattype: String(body.chattype || 'single'), chatid: String(body.chatid || ''), text: String(body.text || '') };
+        if (!ctx.text.trim()) return json(res, 400, { error: 'text is required' });
+        const result = await routeMessage(ctx, deps);
+        return json(res, 200, { ok: true, reply: result.reply, task: result.task });
       }
 
       if (url.pathname === '/task' && req.method === 'POST') {
