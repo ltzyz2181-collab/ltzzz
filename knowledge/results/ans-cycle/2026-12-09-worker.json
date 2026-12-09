@@ -1,0 +1,16 @@
+{
+  "finding": "runReservedSeat 的 catch 分支生成失败 artifact 后，未将 seat.status 设置为 failure_sync_unknown，也未将 seat.artifact 保持绑定，导致后续 syncFailedSeat 无法识别该失败证据，任务卡在 generation_unknown_no_repurchase。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "scripts/tests/daily-task-board.test.mjs",
+    "knowledge/results/ans-cycle/2026-12-08-reviewer.json"
+  ],
+  "minimal_patch": "在 runReservedSeat 的 catch 分支后，将失败 artifact 与状态绑定逻辑拆分为可恢复路径：\n\n```javascript\n// 在 runReservedSeat 内，catch 之后\ncatch {\n  result = {ok:false,status:'generation_unknown',error:'provider_result_unknown'};\n}\nconst required_sections=requiredSectionsForAgent(agent);\nconst integrity = assessDelivery({output:result.output, finish_reason:result.finish_reason,required_sections});\nconst complete = result.ok === true && integrity.status === 'structurally_complete' && !/SPEND_PROPOSAL\\s*[:：]/i.test(result.output || '');\nif (!complete) {\n  const artifact = {\n    ...(result.skill?{skill:result.skill}:{}),\n    execution:finishExecution(execution,{http:result.http??null,transportOk:false,upstreamRequestId:result.upstream_request_id??null,upstreamRequestIdSource:result.upstream_request_id_source??null,data:{id:result.completion_id??null,model:null,choices:[{message:{content:result.output||''},finish_reason:result.finish_reason||null}],usage:{total_tokens:result.tokens_used??null}}}),\n    schema_version:1, date, task_id:seat.assignment?.id || null, logical_seat:agent,\n    actual_provider:null, actual_model:null, reported_model:result.model || null, model_source:result.model_source || null, source_commit:record.source_commit,\n    run_key:runKey, output:String(result.output || ''), finish_reason:result.finish_reason || null,\n    tokens_used:result.tokens_used ?? null, request_id:result.request_id || null,\n    integrity, required_sections, status:'incomplete_or_failed', provider_status:result.status || null,\n    accepted:false, paid:false, tx_hash:null\n  };\n  const bytes = JSON.stringify(artifact, null, 2)+'\\n';\n  const hash = digest(bytes);\n  const relative = `knowledge/results/daily-board/artifacts/${date}-${agent}-${hash}.json`;\n  const file = path.join(root, relative);\n  fs.mkdirSync(path.dirname(file), {recursive:true});\n  fs.writeFileSync(file, bytes, {flag:'wx'});\n  seat.artifact = {path:relative, sha256:hash};\n  seat.integrity = integrity;\n  seat.status = 'failure_sync_unknown';\n  saveLedger(root, record);\n  return {...result,execution:artifact.execution};\n}\n```\n\n同时修改 syncDailyBoard 的失败同步集合，加入 `generation_unknown_no_repurchase`：\n\n```javascript\nif(seat.assignment&&seat.claim_verified&&['missing_required_section','generation_failed_no_repurchase','generation_unknown_no_repurchase','failure_sync_unknown','failed_no_repurchase'].includes(seat.status)){await syncFailedSeat({root,record,agent,seat,snapshot,command,readRemote,now});continue;}\n```",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board.test.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "node --test scripts/tests/reflection-harness.test.mjs"
+  ],
+  "remaining_blocker": "syncFailedSeat 要求失败 artifact 已发布到 raw.githubusercontent.com/main 且可回读同一哈希；本地补丁只能落盘和绑定状态，下一轮 sync 需要先提交并推送 artifact 到远端后才能完成 failed_no_repurchase 迁移。"
+}
