@@ -1,0 +1,37 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261209-DOUBAO-BLOCKS-4",
+  "package_id": "LTZZZ-DOUBAO-BLOCKS-20261209-4",
+  "prompt": "内部任务，公开仓库事实，不含客户数据、邮件正文、金额与凭据。\n\n【任务】把豆包席 2026-12-09 巡检发现的 6 条阻塞逐条判定并分流到正确责任席。只判定与分流，不代执行、不合并 PR、不部署生产、不动资金与凭据；普通工程可交对应执行席继续。\n\n【B1 派单回执为空｜责任：Deep｜证据：knowledge/results/deep-superagent/dispatch-receipts-2026-12-09.json items=[]、dispatch-2026-12-09.json items=5/actionable=46、daily-2026-12-09.json seat_replies=0】今日 5 张卡全部无认领/回执；请逐张核对 claimed 与执行席，补登或改派，不得把“已派单”写成“已执行”。\n\n【B2 GPT 四裁决派单标签错位｜责任：Deep｜证据：GitHub #952 标题为 doubao 但 labels=seat:deep,deep:task；#954 标题为 desktop-claude 但 labels=seat:deep,deep:task】按 Linear LTZ-41 的四个 decision_id 核对：REFUND-SEMANTICS 应到 doubao、AGENTMAIL-CREDENTIALS 应到 desktop-claude，现均落 deep；请纠正标签/承接席并回填 Linear，勿重复建卡。\n\n【B3 CI 门禁放行｜责任：Deep｜证据：run 48268443136/48268445198/48268447334（startup_failure，PR #980 head 8111468d）；PR #980 于 09:13:03Z 合并，仅 offline check SUCCESS】PR #980 在 PatchGate A1/A2 与 Workpool startup_failure 后仍合并；请查 required checks 是否未注册，并给出补跑或回滚结论。\n\n【B4 队列卡字段违规｜责任：Deep｜证据：run 48283909551 failure，error=unknown_job_field；卡 DEEP-SUPERAGENT-20261209-DOUBAO-BLOCKS-3 含 route/source/blocks/created_at_utc/created_by 未登记字段】本卡 BLOCKS-4 已按合法字段重建；请确认 BLOCKS-3 作废、只消费 BLOCKS-4，勿双跑。\n\n【B5 企微 /task 只落 qianwen｜责任：Deep｜证据：ops/dispatch/inbox/qianwen/ORCH-20261208-191707-qianwen.md 与 ORCH-20261208-192036-qianwen.md（来源均标注企业微信 /task），全仓仅此 2 张，回执 0】邮件称两批共 22 张卡、Notion 记“群入站/出站验收通过”，与仓库事实不一致；请核对分发目标解析与回执链路，未达席位前不得记验收通过。\n\n【B6 Linear 快照临近过期｜责任：Deep｜证据：ops/dispatch/inbox/gpt/linear-board-latest.json read_finished_at=2026-12-08T11:32:34Z stale_after=86400，巡检时 23.1h】请在 11:32Z 前补跑导出并回读；逾期标 stale，不得称实时。\n\n【回执要求】每条给 route、责任席、状态、证据（run id / 文件路径 / message_id）；2 小时无回执按唤醒协议重发，6 小时升级并留 blocked-wake。Deep 只做分流与协调，五项裁决仍归 GPT，五签 Safe 不动。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/deep-superagent/dispatch-receipts-2026-12-09.json",
+      "knowledge/results/deep-superagent/dispatch-2026-12-09.json",
+      "knowledge/results/deep-superagent/daily-2026-12-09.json",
+      "ops/dispatch/inbox/gpt/linear-board-latest.json",
+      "ops/dispatch/inbox/qianwen/ORCH-20261208-191707-qianwen.md",
+      "ops/dispatch/inbox/qianwen/ORCH-20261208-192036-qianwen.md"
+    ],
+    "code_change": false
+  }
+}
