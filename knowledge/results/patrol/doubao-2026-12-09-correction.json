@@ -92,9 +92,9 @@
       "status": "done",
       "queried_at": "2026-12-09T10:46:00Z",
       "source_timestamp": "2026-12-09T07:52:41Z",
-      "evidence": "agently-cli +me=qingqizhu6502@agent.qq.com；inbox 今日 3 封（07:52 MEMORY、07:14 NOTION、03:28 WECOM 唤醒）全部已读；sent 今日 2 封；Deep intake status=ok, unified=2296",
+      "evidence": "agently-cli +me=qingqizhu6502@agent.qq.com；inbox 今日 3 封（07:52 MEMORY、07:14 NOTION、03:28 WECOM 唤醒）全部已读；sent 今日 4 封（原有 2 + BLOCKS-4 唤醒 + Notion 回写）；Deep intake status=ok, unified=2296",
       "blocker": "3 封均来自 Deep，邮箱路由/Notion 模板/企微唤醒已读；无本席未读积压",
-      "next_action": "按 [WAKE]/[NOTION-UPDATE] 模板回执；邮件只作唤醒，任务主账仍 GitHub/Linear"
+      "next_action": "已回读发件箱；等 Deep ACK 与 GPT 裁决记录，不再重复发同一卡"
     },
     {
       "id": "notion",
@@ -294,5 +294,100 @@
       "message_id": "msg_5QPgHQ46lddxFa7WfznmFSdfJ0GHlncub7E3txneL0cyJg",
       "queued": true
     }
-  }
+  },
+  "started_at": "2026-12-09T10:30:00Z",
+  "finished_at": "2026-12-09T10:52:43Z",
+  "checks": [
+    {
+      "id": "github_commits",
+      "name": "GitHub commits",
+      "status": "partial",
+      "evidence": "git log --since=2026-12-08T10:45:00Z = 232 commits; HEAD 052d26645; task-hub 73 / ltzzz-bot 53 / sentinel 18 / report-bot 6",
+      "notes": "blocker=自动快照占多数，未逐条核对 Task ID 关联、异常直推 main 与跨席冲突；next=抽样 diff/作者/关联 Task ID；只把 commit 存在当交付证据，不当任务完成"
+    },
+    {
+      "id": "task_board",
+      "name": "Task Board",
+      "status": "done",
+      "evidence": "knowledge/results/task-hub/latest.json open=51（new33/claimed1/blocked4/delivered13），by_seat deep34/desktop-claude13；daily-board/2026-12-09.json run_key=48119732695:1",
+      "notes": "blocker=daily-board 四席：deepseek accepted未付款；doubao/grok submitted_pending_review 且复核 verified=false；qianwen failed_no_repurchase；next=待 Deep/复核席补有效 review；qianwen 重购属资金动作，只登记不代付"
+    },
+    {
+      "id": "linear",
+      "name": "Linear 镜像",
+      "status": "partial",
+      "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json source=native_linear_api_read, workspace=LTZZZ, issue_count=39/open=29（In Progress18/Backlog5/Todo6/Done10）, stale_after=86400",
+      "notes": "blocker=巡检时年龄 23.2h，距 stale 仅约 47 分钟；deep-superagent/linear-mirror-2026-12-07.json 已 2 天，不能当最新；next=11:32Z 前补跑 linear-board-export 并回读；逾期标 stale"
+    },
+    {
+      "id": "gpt_decisions",
+      "name": "GPT 裁决",
+      "status": "failed",
+      "evidence": "Linear LTZ-41 四项 decision_id（REFUND-SEMANTICS/MEMORY-MAPPING/AGENTMAIL-CREDENTIALS/WALLET-RELEASE-PUBLICATION）；LTZ-40 最新分流 Claude LTZ-42/#971、Manus LTZ-43、xAI LTZ-44；daily-2026-12-09.json gpt_ruling_received=false, pending_no_reply=8, pending_over_24h=8, 最久255.6h",
+      "notes": "blocker=今日 0 封新裁决；8 线程超 24h；2 条 other_mailbox 只读到头部正文未读；#952 标题 doubao 却标 seat:deep，#954 标题 desktop-claude 却标 seat:deep，四裁决执行证据为空；next=Deep 纠正 #952/#954 承接席并按 decision_id 回填 Linear；GPT 补 8 线程裁决"
+    },
+    {
+      "id": "ci_runs",
+      "name": "CI runs",
+      "status": "failed",
+      "evidence": "startup_failure 6 条：48268443136/48268445198/48268447334（PR #980 head 8111468d, 09:12:59Z）、48266265924/48266268628/48266270916（同名分支 09:00Z）；PR #980 09:13:03Z 合并；Deep queue 48283909551 failure unknown_job_field；48180746984 failure coverage gap",
+      "notes": "blocker=startup_failure 无 job/step 日志，根因未取得；PR #980 在 3 条失败后仍合并，仅 offline check SUCCESS，required checks 是否注册未知；next=Deep 查 required checks 与 startup 原因，给出补跑或回滚结论；不得把最近一次成功当已修复"
+    },
+    {
+      "id": "deep_dispatch",
+      "name": "Deep dispatch cards",
+      "status": "failed",
+      "evidence": "dispatch-2026-12-09.json items=5/actionable=46/issue=960；dispatch-receipts-2026-12-09.json items=[]/summary全0；daily-2026-12-09.json seats_receipt=deepseek invalid、qianwen complete_pending_review、review_approved=false；sections.next_immediate=null、later=null",
+      "notes": "blocker=5 张卡 seat_replies=0，无法区分未认领/已认领未回写；Deep plan 截断；四段契约缺两段；BLOCKS-3 卡含未登记字段导致 queue 48283909551 unknown_job_field；next=以合法字段重建 BLOCKS-4 并只消费 BLOCKS-4；逐卡核对 claimed 与执行席"
+    },
+    {
+      "id": "deployment_receipts",
+      "name": "Deployment receipts",
+      "status": "partial",
+      "evidence": "ops/deploy-receipts 最新仍 DR-20261207-patrol-channels（code_commit bce8ffdc, run 47735007244 success, 3/3 HTTP 200）；今日 deploy-48197118932-attempt-1 status=deployment_health_and_auth_verified, model_calls=0, paid=false；Pages run 48268470300 success",
+      "notes": "blocker=12-08/12-09 无新 deploy receipt；Pages 部署成功但无同 SHA health/readback 回执；next=Deep 补 12-08/12-09 回执或声明无生产变更；Pages 补同 SHA 回读"
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "status": "done",
+      "evidence": "agently-cli +me=qingqizhu6502@agent.qq.com；inbox 今日 3 封（07:52 MEMORY、07:14 NOTION、03:28 WECOM 唤醒）全部已读；sent 今日 4 封（原有 2 + BLOCKS-4 唤醒 + Notion 回写）；Deep intake status=ok, unified=2296",
+      "notes": "blocker=3 封均来自 Deep，邮箱路由/Notion 模板/企微唤醒已读；无本席未读积压；next=已回读发件箱；等 Deep ACK 与 GPT 裁决记录，不再重复发同一卡"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "status": "done",
+      "evidence": "页面「LTZZZ 分流通达（Deep 管理）」可读；数据库「LTZZZ 分流通达」data source collection://43159f61-bb4f-817a-9984-000b37779387；2 条记录 NOTION-DISPATCH-20261209 / WECOM-GROUP-20261209，均 seat=deep/status=完成，last_edited 07:10/07:11Z",
+      "notes": "blocker=库内没有 TG-BOT-CORE/LTZ-42/43/44 对应行；Notion 是通道不是第二主账，不作为缺卡唯一依据；next=通过 Deep [NOTION-UPDATE] 回写本席巡检；不索取/保存 token"
+    },
+    {
+      "id": "wecom",
+      "name": "WeCom",
+      "status": "not_connected",
+      "evidence": "wecom-cli 1.1.0 auth show=unauthorized；curl 127.0.0.1:8787/health=000 connection refused；wecom-gateway/data 不存在；本地备份仅 audit-2026-12-07（gateway_authenticated + 1 条 received/replied）；/task 仅 2 卡均落 qianwen，0 回执",
+      "notes": "blocker=本席今日无法读取企微消息/群；网关不在本机；邮件称 22 卡与 Notion 记“群入站/出站验收通过”均与仓库 2 卡/0 回执不一致；next=Deep 核对 /task 分发目标解析与回执链路；需 owner 扫码只在确有必要时提出，不反复催"
+    },
+    {
+      "id": "cross_source",
+      "name": "Cross-source omissions/blockers",
+      "status": "failed",
+      "evidence": "6 处不一致：Notion 验收通过 vs 2 卡 0 回执；邮件 22 卡 vs 仓库 2 卡；#952/#954 标签 vs 标题/裁决承接席；PR #980 startup_failure 后仍合并；BLOCKS-3 字段违规导致 queue blocked；Linear 23.2h 临近 stale",
+      "notes": "blocker=状态口径冲突，不能由单一来源判定完成；next=全部并入 BLOCKS-4，由 Deep 逐条分流并回写；GitHub 为唯一任务主账"
+    },
+    {
+      "id": "deep_escalation",
+      "name": "Deep escalation/redispatch",
+      "status": "partial",
+      "evidence": "DEEP-SUPERAGENT-20261209-DOUBAO-BLOCKS-3 卡 queue 48283909551 blocked unknown_job_field；已用合法字段重建 DEEP-SUPERAGENT-20261209-DOUBAO-BLOCKS-4，seat=deep primary + claude/gpt review",
+      "notes": "blocker=BLOCKS-4 尚未推送/回读 queue run；BLOCKS-3 仍在 main，需明确作废避免双跑；next=推送 BLOCKS-4 单卡并核对 queue run；发 [WAKE][seat:deep] 邮件；BLOCKS-3 标 superseded"
+    },
+    {
+      "id": "tooling",
+      "name": "Tooling status",
+      "status": "partial",
+      "evidence": "gh/node/agently-cli/wecom-cli/notion MCP/linear MCP 可用；wecom-cli unauthorized；桌面网关 8787 在本机不可达",
+      "notes": "blocker=无需新装工具；企微读取缺口是授权与网关位置，不是缺 CLI；next=保持 not_connected；不新开 Bot、不抢占同一 Bot 长连接；需授权时由 Deep 登记 owner 最小动作"
+    }
+  ]
 }

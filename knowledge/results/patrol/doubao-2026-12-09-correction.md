@@ -15,7 +15,7 @@
 | CI runs | failed | 6 条 startup_failure；PR #980 于 09:13:03Z 合并；queue 48283909551 `unknown_job_field` | startup_failure 无 job/step 日志；#980 仅 offline check SUCCESS 就合并 |
 | Deep 派单卡 | failed | 5 卡/46 actionable；`dispatch-receipts` items=[]、seat_replies=0；Deep plan 截断；四段缺 next_immediate/later | BLOCKS-3 含 route/source/blocks 等未登记字段，队列已阻断 |
 | 部署回执 | partial | 最新仍 `DR-20261207-patrol-channels`；今日 Pages run 48268470300 success | 12-08/12-09 无新回执；Pages 无同 SHA 回读 |
-| Email | done | 今日 3 封（MEMORY/NOTION/WECOM 唤醒）全部已读；sent 2 封 | 已按 [WAKE]/[NOTION-UPDATE] 口径处理 |
+| Email | done | 今日收 3 封（MEMORY/NOTION/WECOM 唤醒）全部已读；发 4 封（含 BLOCKS-4 唤醒与 Notion 回写） | 已按 [WAKE]/[NOTION-UPDATE] 口径处理，等 ACK |
 | Notion | done | 「LTZZZ 分流通达（Deep 管理）」可读；库内 2 行，均 seat=deep/status=完成，07:10/07:11Z | 无 TG 子任务行；Notion 不是第二主账 |
 | WeCom | not_connected | CLI `unauthorized`；8787 `connection refused`；本机无 data，仅备份 12-07 审计 | `/task` 仅 2 卡且均落 qianwen、0 回执；与“22 卡”“群入站/出站验收通过”冲突 |
 | 跨源遗漏/阻塞 | failed | 6 处不一致，详见 JSON `coverage_matrix.cross_source` | 统一并入 BLOCKS-4，GitHub 为主账 |
