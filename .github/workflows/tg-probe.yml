@@ -1,0 +1,58 @@
+name: TG Probe (read-only)
+
+# 本机出网到 t.me / workers.dev 全断（TLS 失败 + DNS 污染），只有 GitHub 通。
+# 所以用 GitHub 的 runner 当"境外眼睛"：抓 Telegram 频道公开预览页，写回仓库。
+# 只读：不发送任何消息、不碰任何 Secret（公开预览页无需登录）。
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+  push:
+    paths:
+      - '.github/workflows/tg-probe.yml'
+
+concurrency:
+  group: tg-probe
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch public preview and extract post times
+        run: |
+          set -euo pipefail
+          curl -sS --max-time 30 -A "Mozilla/5.0 (compatible; ltzzz-probe)"             -o page.html https://t.me/s/ltzzz_agi_lab || true
+          python3 - <<'PY'
+          import re, json, datetime, pathlib, os
+          p = pathlib.Path('page.html')
+          html = p.read_text('utf-8', 'ignore') if p.exists() else ''
+          times = re.findall(r'datetime="([^"]+)"', html)
+          out = {
+              "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z'),
+              "channel": "ltzzz_agi_lab",
+              "page_bytes": len(html),
+              "posts_found": len(times),
+              "last_post_at": times[-1] if times else None,
+              "first_on_page_at": times[0] if times else None,
+              "ok": len(times) > 0,
+          }
+          dest = pathlib.Path('knowledge/results/telegram-probe.json')
+          dest.parent.mkdir(parents=True, exist_ok=True)
+          dest.write_text(json.dumps(out, ensure_ascii=False, indent=2), 'utf-8')
+          print(json.dumps(out, ensure_ascii=False))
+          PY
+
+      - name: Commit probe result
+        run: |
+          git config user.name "ltzzz-probe"
+          git config user.email "probe@ltzzz.local"
+          git add knowledge/results/telegram-probe.json
+          git diff --cached --quiet || git commit -m "chore(tg): probe $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+          git push || echo "push skipped"
