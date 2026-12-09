@@ -50,7 +50,8 @@ Deep 已要求 qwen 回三样：扫描队列的确切相对路径与 schema、17
 ## 3. 新票：今日队列卡
 
 - `DEEP-SUPERAGENT-20261209-DAILY-1`、`DEEP-SUPERAGENT-20261209-OPS-1` 已在 `main`。
-- 本次新增一张收口卡：`ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261209-QWEN-BOARD-EXPORT-1.json`，只做一件事：让 Deep 明晨巡检把“千问看板原始导出”列为证据缺口并向 qwen 取证，不再重复推已存在的卡。
+- 本次新增一张收口卡：`ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261209-QWEN-BOARD-EXPORT-2.json`，只做一件事：让 Deep 明晨巡检把“千问看板原始导出”列为证据缺口并向 qwen 取证，不再重复推已存在的卡。
+- 首版 `...-EXPORT-1.json` 的 `autonomy.repo_read` 指向中文文件名，被队列校验 `invalid_repo_read_path` 拦下（run 48223058534，`queue_blocked`），该卡未消费；已删除首版，改用 ASCII 路径重建 -2，避免留下第二张同义卡。
 
 ## 4. BOARD-021/022/024 与原始 15 件：仍缺一手文件
 
