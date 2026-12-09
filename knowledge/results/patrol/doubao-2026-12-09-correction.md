@@ -19,7 +19,7 @@
 | Notion | done | 「LTZZZ 分流通达（Deep 管理）」可读；库内 2 行，均 seat=deep/status=完成，07:10/07:11Z | 无 TG 子任务行；Notion 不是第二主账 |
 | WeCom | not_connected | CLI `unauthorized`；8787 `connection refused`；本机无 data，仅备份 12-07 审计 | `/task` 仅 2 卡且均落 qianwen、0 回执；与“22 卡”“群入站/出站验收通过”冲突 |
 | 跨源遗漏/阻塞 | failed | 6 处不一致，详见 JSON `coverage_matrix.cross_source` | 统一并入 BLOCKS-4，GitHub 为主账 |
-| Deep 升级/改派 | partial | BLOCKS-3 队列阻断；已重建合法 BLOCKS-4 | 推送后回读 queue run，并唤醒 Deep |
+| Deep 升级/改派 | partial | BLOCKS-3 队列阻断；BLOCKS-4 已送达，queue run 48284626176 success，job 终态 `needs_gpt_decision`，review approved=true | 队列因 partial_seat_coverage 转 GPT 决策队列（email_sent=false），等 GPT 记录裁决后 Deep 再改派 |
 | 工具状态 | partial | gh/node/agently-cli/wecom-cli/Notion MCP/Linear MCP 可用 | 企微缺授权与网关位置，不是缺 CLI；不新开 Bot、不抢长连接 |
 
 ## 遗漏
@@ -39,6 +39,10 @@
 4. BLOCKS-3 卡字段违规、队列阻断——已重建 BLOCKS-4，等 Deep 作废旧卡、只消费新卡。
 5. 企微分发与回执缺口（约 7.5h）——等 Deep 核对目标解析；未达席位前不得记验收通过。
 6. GPT 裁决积压 8 线程 / 2 条正文未读（最久 255.6h）——等 GPT 席回裁决，Deep 只催办。
+
+## Deep 分流卡回执
+
+`BLOCKS-4` 推送 `07a04ccdb` 后，Deep 队列 run `48284626176` 于 10:48:07Z 成功，回执 `queue-48284626176-attempt-1.json`。任务终态 `needs_gpt_decision`，不是已执行；DeepSeek 复核 `approved=true`，千问与 Kimi 两份输出未被判定越权。升级原因是 `partial_seat_coverage`，交付到 GPT 决策队列，回执显示 `email_sent=false`、`gpt_decision_recorded=false`、不需 owner 个人批准。下一步：GPT 席记录裁决，Deep 按裁决改派；本席不代 GPT 裁决、不代 Deep 执行。
 
 ## 边界
 
