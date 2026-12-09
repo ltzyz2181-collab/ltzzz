@@ -203,12 +203,12 @@ export async function routeMessage(ctx, deps) {
   // 群聊消息自带 @机器人 前缀；先剥离，否则 /help、/whoami 会被当成任务。
   if (ctx.chattype === 'group') {
     // 只剥离网关机器人自己的 @ 前缀，不能误伤 @claude / @gpt 这类席位前缀。
-    text = text.replace(/^@LTZZZ调度台\s+/i, '').trim();
+    text = text.replace(/^@LTZZZ调度台\s*/i, '').trim();
   }
   const lower = text.toLowerCase();
 
   if (!text) {
-    return { reply: '收到空消息。发 `/help` 查看命令。' };
+    return { reply: '收到 @，但没有任务内容。请把内容放在同一条消息，例如：@LTZZZ调度台 @claude 审一下这个任务' };
   }
 
   // 自报身份命令始终允许，用于首次拿到 userid 后配置 allowlist。
