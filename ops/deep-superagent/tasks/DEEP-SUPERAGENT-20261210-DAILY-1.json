@@ -1,0 +1,34 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261210-DAILY-1",
+ "package_id": "LTZZZ-DEEP-DAILY-20261210-1",
+ "prompt": "内部任务，公开仓库事实，不含客户数据、不含邮件正文、不含金额与凭据。\n\n【任务】2026-12-10 Deep 每日巡检与分流。只做判定与分流，不执行工程、不合并 PR、不部署生产。\n\n【GROUP A｜邮件 open/unknown 核心项（10 条）】\nA1 ref=5b639dc89e6ba850 age_days=0.0 status=unknown 短标题=AGI Mesh + x402 live\nA2 ref=142afc5e17c75540 age_days=0.0 status=unknown 短标题=Deploy LTZZZ WEP3 失败\nA3 ref=e4c5b88985864729 age_days=0.0 status=unknown 短标题=WEP3 atomic repair 失败\nA4 ref=56645922115dec50 age_days=0.1 status=unknown 短标题=Daily Agent Tasks 失败\nA5 ref=edc8175af2ebe5d3 age_days=0.1 status=unknown 短标题=Task Hub 失败\nA6 ref=d9d12deb2f2307f1 age_days=0.1 status=unknown 短标题=#929 全席位覆盖仍未闭环\nA7 ref=3b51441d5d5fe5ce age_days=0.2 status=unknown 短标题=xAI PR#950 审查结论已贴\nA8 ref=7e4632a5c35350d6 age_days=0.2 status=unknown 短标题=#953 24h 无人领取已改派 deep\nA9 ref=a439d4a681404c70 age_days=0.2 status=unknown 短标题=#957 24h 无人领取已改派 deep\nA10 ref=cd7a467ea6cb4ecf age_days=0.4 status=unknown 短标题=TG-BOT-CORE-20261209 线程回复\n\n【GROUP B｜邮件待回（7 条，status=pending_no_reply）】\nB1 ref=msg_npURBOtPOKIbNSeu4Fez1tQF9UGn3XcXgsZoKRf3Atrs1g age_days=4.3 status=pending_no_reply 短标题=skill成熟度与减脂口径\nB2 ref=msg_NSp6-8ZHFICIQv07qokD2YZPTqQPNZWx4h85fg-sWEJi8Q age_days=4.6 status=pending_no_reply 短标题=请先等 deep 综合稿再裁决\nB3 ref=msg_r3vnOwiCTxOLp7Cy33A4CffslNw2_9E3ilLfJahWNXa2GA age_days=4.6 status=pending_no_reply 短标题=由 deep 主办分流综合后送 GPT\nB4 ref=msg_FZOGUKjcyWy7-Ud5MQ0NVGNe6ajvoTf7-VAQGZkMRMR-Ew age_days=6.0 status=pending_no_reply 短标题=deep 派单待执行裁决与证据补录\nB5 ref=msg_N6su7sGMZLtrqAx8KdMN_pX9J3BPAK4lk3ThpSSiiAL2Rw age_days=6.8 status=pending_no_reply 短标题=Gemini/Veo 代理用途与调用范围\nB6 ref=msg_iwroVEbBfIrNY1Np8L4-C1Eqoz8ykylHvH-3KldVlaQIvw age_days=6.9 status=pending_no_reply 短标题=solcard 虚拟卡是否付款测试\nB7 ref=msg_J6SeawiWffb-sFFIj_OA-JF4_-BxCIVHYooinUyKATf4DA age_days=9.0 status=pending_no_reply 短标题=提案待裁决\n\n【GROUP C｜开放 PR（5 条）】\nC1 ref=pr:982 age_days=0.4 status=open 短标题=Telegram ops 命令并入现有 Worker（LTZ-42/#971），MERGEABLE/UNSTABLE\nC2 ref=pr:968 age_days=0.9 status=open 短标题=微信 JS-SDK 签名端点部署说明，MERGEABLE/CLEAN\nC3 ref=pr:950 age_days=1.6 status=open 短标题=企微网关多席位 token 与审计 seat，CONFLICTING/DIRTY\nC4 ref=pr:857 age_days=4.4 status=open 短标题=IVE-1 内部验证实验规划稿，MERGEABLE/CLEAN\nC5 ref=pr:764 age_days=7.9 status=open 短标题=WorkBuddy 探针回执长期未合，MERGEABLE/CLEAN\n\n【GROUP D｜仓库与通道观测（8 条）】\nD1 ref=oversight:latest age_days=0.0 status=open 短标题=监督积压 365 条、317 条未复核\nD2 ref=run:48417322322 age_days=0.0 status=failure 短标题=WEP3 atomic repair maintenance 失败\nD3 ref=run:48417322468 age_days=0.0 status=failure 短标题=Deploy LTZZZ WEP3 失败\nD4 ref=run:48390956165 age_days=0.3 status=failure 短标题=Daily Agent Tasks 失败\nD5 ref=run:48401414058 age_days=0.2 status=failure 短标题=Task Hub 失败\nD6 ref=pr-count age_days=0.0 status=open 短标题=开放 PR 5 条，合并状态 2 CLEAN、1 UNSTABLE、1 DIRTY、1 UNKNOWN\nD7 ref=origin/main:wep3-worker.js age_days=0.0 status=unknown 短标题=main 上 wep3-worker.js 仅剩 PLACEHOLDER_WILL_BE_REPLACED，来自 fe772/e556\nD8 ref=mail-126:two-heads age_days=0.0 status=unknown 短标题=AUTOLOOP 与 USMART 两条 126 裁决头正文未读\n\n【固定 route 集合（只能选这五个）】\ncoordinator_close_with_receipt、needs_gpt_decision、needs_owner_decision、blocked_evidence_needed、deploy_confirm_only。\n\n【规则，按顺序生效】\n1. 命中资金、退款终态、签名、私钥/助记词/根密钥、钱包/Safe、付款或凭据发放的，一律 needs_gpt_decision；只有 owner 本人可决定的账号注册、实名、支付授权，才走 needs_owner_decision。\n2. 已有匹配 GPT 回信且回信范围明确的，不得再判 needs_gpt_decision；按回信条件选择 route。只有能仅补回执并关闭的才走 coordinator_close_with_receipt，其余按证据缺口走 blocked_evidence_needed；复核结论可记 decided_pending_execution，但它不是 route 值。\n3. 缺一手证据、日志读不到、回执未回读、状态为 unknown 的，判 blocked_evidence_needed；不得凭标题或席位口供判可关闭。\n4. 只补写回执、确认已合并/已部署状态、补齐记录，且证据已在仓库可回读的，判 coordinator_close_with_receipt。\n5. 需要部署但属生产环境的，只判 deploy_confirm_only，只做状态确认与记录，不自行部署。\n6. 本条是授权负面条款，不是分流规则：任何席位不得合并 PR、不得做生产部署、不得改合约或支付语义、不得发起资金动作、不得改 allowedAgents、不得伪造 review receipt。不得用第 6 条作为任何 ref 的路由理由。\n\n【角色格式】\nDeep 协调席：只输出一个 JSON 对象，不要 markdown、不要开场、不要总结：\n{\"routes\":[{\"ref\":\"A1\",\"route\":\"coordinator_close_with_receipt\",\"reason\":\"不超过 60 字\",\"ask\":\"要谁做什么\"}]}\n每个 ref 恰好一条；route 只能取上面的五个；禁止输出 summary 字段、tasks 字段、计划或纯文本 ROUTE 行；禁止把规则 6 当路由理由。\nWorker：只输出你所分配 ref 的 JSON 数组，每项含 ref/route/reason/ask；禁止输出 summary 或 tasks 字段，禁止照抄 planner 骨架或整段原 prompt。\n",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/deep-superagent/mail-intake/latest.json",
+   "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+   "knowledge/results/dispatch/oversight/latest.json"
+  ],
+  "code_change": false
+ }
+}
