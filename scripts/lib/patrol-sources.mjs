@@ -53,7 +53,33 @@ export function readGitCommits(root, {exec = execFileSync, since = null, limit =
   }
 }
 
-export function readLinearMirror(root) {
+// 权威镜像按 docs/DAILY-PATROL-SPEC-20261210.md：必须有 read_finished_at_utc，
+// 超过 stale_after_seconds 标 stale；缺失或不合法标 invalid，不得用旧快照冒充最新。
+export function readLinearMirror(root, {now = new Date()} = {}) {
+  const specPath = 'ops/dispatch/inbox/gpt/linear-board-latest.json';
+  if (fs.existsSync(path.join(root, specPath))) {
+    try {
+      const body = JSON.parse(fs.readFileSync(path.join(root, specPath), 'utf8'));
+      const finishedMs = Date.parse(body.read_finished_at_utc || '');
+      if (!Number.isFinite(finishedMs)) {
+        return {status: 'invalid', reason: 'linear_mirror_missing_read_time', path: specPath, issue_count: null};
+      }
+      const ageHours = Math.round(((now.getTime() - finishedMs) / 3600000) * 10) / 10;
+      const staleAfter = Number.isFinite(body.stale_after_seconds) ? body.stale_after_seconds / 3600 : 24;
+      return {
+        status: ageHours > staleAfter ? 'stale' : 'ok',
+        path: specPath,
+        read_finished_at_utc: body.read_finished_at_utc,
+        age_hours: ageHours,
+        snapshot_status: short(body.status || 'unknown', 60),
+        issue_count: Number.isFinite(body.issue_count) ? body.issue_count : null,
+        reason: ageHours > staleAfter ? 'linear_mirror_stale' : null,
+        fallback: false,
+      };
+    } catch {
+      return {status: 'invalid', reason: 'linear_mirror_parse_failed', path: specPath, issue_count: null};
+    }
+  }
   const dir = path.join(root, 'knowledge/results/linear');
   const files = safeList(dir);
   if (!files.length) return {status: 'unknown', reason: 'linear_mirror_missing', seats: []};
@@ -76,6 +102,7 @@ export function readLinearMirror(root) {
     ok_seats: okSeats,
     total_seats: seats.length,
     reason: seats.length ? (okSeats ? null : 'linear_mirror_all_failed') : 'linear_mirror_missing',
+    fallback: true,
   };
 }
 
@@ -117,7 +144,28 @@ export function readDeepCards(root, date) {
 export function readDeployReceipts(root, {limit = 5} = {}) {
   const dir = path.join(root, 'ops/deploy-receipts');
   const files = safeList(dir);
-  if (!files.length) return {status: 'unknown', reason: 'deploy_receipts_missing', latest: []};
+  const dockets = safeList(path.join(root, 'knowledge/results/deploy'))
+    .filter((name) => /^docket-\d{8}\.json$/.test(name))
+    .slice(-limit)
+    .map((name) => {
+      const body = readJson(root, `knowledge/results/deploy/${name}`, {}) || {};
+      return {
+        path: `knowledge/results/deploy/${name}`,
+        date: body.date || null,
+        items: Array.isArray(body.items) ? body.items.length : null,
+        already_deployed: Array.isArray(body.already_deployed_do_not_repeat)
+          ? body.already_deployed_do_not_repeat.length : null,
+      };
+    });
+  if (!files.length) {
+    return {
+      status: dockets.length ? 'ok' : 'unknown',
+      reason: dockets.length ? null : 'deploy_receipts_missing',
+      count: 0,
+      latest: [],
+      dockets,
+    };
+  }
   const latest = files.slice(-limit).map((name) => {
     const body = readJson(root, `ops/deploy-receipts/${name}`, {}) || {};
     return {
@@ -133,6 +181,7 @@ export function readDeployReceipts(root, {limit = 5} = {}) {
     count: files.length,
     partial: latest.filter((item) => !['deployed', 'verified'].includes(item.deployment_status)).length,
     latest: latest.reverse(),
+    dockets,
   };
 }
 
@@ -196,7 +245,7 @@ export async function readCiRuns({env = process.env, fetchJson = fetch} = {}) {
 
 export async function readNotion({env = process.env, fetchJson = fetch} = {}) {
   const token = env.NOTION_TOKEN;
-  const databaseId = env.NOTION_DATABASE_ID;
+  const databaseId = env.NOTION_DISPATCH_DB_ID || env.NOTION_DATABASE_ID;
   if (!token || !databaseId) return {status: 'unknown', reason: 'notion_credentials_missing'};
   try {
     const response = await fetchJson(`https://api.notion.com/v1/databases/${databaseId}/query`, {
@@ -250,7 +299,7 @@ export async function collectPatrolSources({
     github_commits: readGitCommits(root, {exec, since: `${date}T00:00:00Z`}),
     ci_runs: await readCiRuns({env, fetchJson}),
     daily_board: readDailyBoard(root, date),
-    linear_mirror: readLinearMirror(root),
+    linear_mirror: readLinearMirror(root, {now}),
     gpt_rulings: readGptRulings(intake),
     deep_cards: readDeepCards(root, date),
     deploy_receipts: readDeployReceipts(root),

@@ -156,6 +156,8 @@ owner 2026-11-17 明确要求：每日巡检如果**没收到 GPT 回复的裁�
 
 owner 2026-12-09 明确要求：每日巡检必须覆盖下列输入源，巡检遗漏和阻塞；**阻塞必须建卡发 Deep 分流**；可以随时通过不同通道唤醒其他 AI，不因 owner 不跟进就搁置任务。缺工具自行安装，但不得越过既有密钥/资金/生产授权边界。
 
+本段以 `docs/DAILY-PATROL-SPEC-20261210.md`（2026-12-10 生效）为权威；两者冲突时以该 SPEC 为准。
+
 ### 每日必查的 10 个源
 
 | id | 读什么 | 读法 | 读不到时 |
@@ -163,11 +165,11 @@ owner 2026-12-09 明确要求：每日巡检必须覆盖下列输入源，巡检
 | `github_commits` | 当日 GitHub 提交 | 本地 `git log --since=<date>T00:00:00Z` | 记 `unknown` + `git_log_failed` |
 | `ci_runs` | 最近 CI 运行与失败数 | GitHub API `actions/runs`（需 `GITHUB_TOKEN`） | 记 `unknown` + `no_github_token` |
 | `daily_board` | 每日看板 | `knowledge/results/daily-board/<date>.json`（无当日则取最新并标 `stale`） | 记 `unknown` + `daily_board_missing` |
-| `linear_mirror` | Linear 镜像回读 | `knowledge/results/linear/*-readback.json` | 记 `unknown` + `linear_mirror_missing` |
+| `linear_mirror` | Linear 镜像回读 | 权威快照 `ops/dispatch/inbox/gpt/linear-board-latest.json`，必须有 `read_finished_at_utc`，超过 `stale_after_seconds` 标 `stale`；无快照时回退 `knowledge/results/linear/*-readback.json` 并标 `fallback:true` | 记 `unknown` + `linear_mirror_missing`；缺读取时间记 `invalid` + `linear_mirror_missing_read_time` |
 | `gpt_rulings` | GPT 裁决类回信 | 邮件摄入 `latest.json` 的 `gmail_rulings` | 记 `unknown` + `gpt_rulings_missing` |
 | `deep_cards` | Deep 派单卡 | `ops/deep-superagent/tasks/`（今日卡与 PATROL 卡） | 记 `unknown` + `deep_task_dir_empty` |
-| `deploy_receipts` | 部署回执 | `ops/deploy-receipts/*.json` 最近 5 条 | 记 `unknown` + `deploy_receipts_missing` |
-| `notion` | Notion 只读查询 | `NOTION_TOKEN` + `NOTION_DATABASE_ID` | 记 `unknown` + `notion_credentials_missing` |
+| `deploy_receipts` | 部署回执与部署清单 | `ops/deploy-receipts/*.json` 最近 5 条 + `knowledge/results/deploy/docket-*.json`（条目数与 `already_deployed_do_not_repeat`） | 记 `unknown` + `deploy_receipts_missing` |
+| `notion` | Notion 只读查询 | `NOTION_TOKEN` + `NOTION_DISPATCH_DB_ID`（兼容旧名 `NOTION_DATABASE_ID`） | 记 `unknown` + `notion_credentials_missing` |
 | `wecom` | 企业微信网关健康 | `WECOM_PATROL_URL`（本地巡检可设 `WECOM_PATROL_LOCAL=1` 探 `127.0.0.1:8787/health`） | 记 `unknown` + `wecom_probe_not_configured` |
 | `mail` | 邮件摄入状态 | `knowledge/results/deep-superagent/mail-intake/latest.json` | 记 `unknown` + `mail_intake_missing` |
 

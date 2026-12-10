@@ -47,7 +47,36 @@ test('Linear 镜像统计 ok 席位数', () => {
     assert.equal(result.status, 'ok');
     assert.equal(result.ok_seats, 1);
     assert.equal(result.total_seats, 2);
+    assert.equal(result.fallback, true);
     assert.equal(readLinearMirror(path.join(root, 'empty')).reason, 'linear_mirror_missing');
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('Linear 权威镜像按 SPEC 校验 read_finished_at_utc 与过期', () => {
+  const root = tmp();
+  try {
+    const now = new Date('2026-12-09T12:00:00Z');
+    write(root, 'ops/dispatch/inbox/gpt/linear-board-latest.json', {
+      status: 'verified_snapshot', issue_count: 9,
+      read_finished_at_utc: '2026-12-09T10:00:00Z', stale_after_seconds: 86400,
+    });
+    let result = readLinearMirror(root, {now});
+    assert.equal(result.status, 'ok');
+    assert.equal(result.issue_count, 9);
+    assert.equal(result.fallback, false);
+    write(root, 'ops/dispatch/inbox/gpt/linear-board-latest.json', {
+      status: 'verified_snapshot', issue_count: 9,
+      read_finished_at_utc: '2026-12-07T10:00:00Z', stale_after_seconds: 86400,
+    });
+    result = readLinearMirror(root, {now});
+    assert.equal(result.status, 'stale');
+    assert.equal(result.reason, 'linear_mirror_stale');
+    write(root, 'ops/dispatch/inbox/gpt/linear-board-latest.json', {status: 'verified_snapshot', issue_count: 9});
+    result = readLinearMirror(root, {now});
+    assert.equal(result.status, 'invalid');
+    assert.equal(result.reason, 'linear_mirror_missing_read_time');
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }
@@ -87,11 +116,14 @@ test('部署回执统计最近五条与非 deployed 状态', () => {
   try {
     write(root, 'ops/deploy-receipts/DR-1.json', {receipt_id: 'DR-1', deployment_status: 'deployed', target: 'a'});
     write(root, 'ops/deploy-receipts/DR-2.json', {receipt_id: 'DR-2', deployment_status: 'partial', target: 'b', blockers: ['x']});
+    write(root, 'knowledge/results/deploy/docket-20261209.json', {date: '2026-12-09', items: [{}, {}], already_deployed_do_not_repeat: [{}]});
     const result = readDeployReceipts(root);
     assert.equal(result.status, 'ok');
     assert.equal(result.count, 2);
     assert.equal(result.partial, 1);
     assert.equal(result.latest[0].receipt_id, 'DR-2');
+    assert.equal(result.dockets.length, 1);
+    assert.equal(result.dockets[0].items, 2);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }
@@ -118,7 +150,7 @@ test('CI 运行：无 token 记 unknown，有 token 统计失败与未完成', a
 test('Notion 缺凭据记 unknown；有凭据返回条数', async () => {
   assert.equal((await readNotion({env: {}})).reason, 'notion_credentials_missing');
   const result = await readNotion({
-    env: {NOTION_TOKEN: 't', NOTION_DATABASE_ID: 'd'},
+    env: {NOTION_TOKEN: 't', NOTION_DISPATCH_DB_ID: 'd'},
     fetchJson: async () => ({ok: true, json: async () => ({results: [{id: 1}], has_more: false})}),
   });
   assert.equal(result.status, 'ok');
