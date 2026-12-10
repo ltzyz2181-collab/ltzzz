@@ -1,37 +1,37 @@
 {
   "schema": "ltzzz.patrol.dispatch.v1",
   "date": "2026-12-09",
-  "generated_at_utc": "2026-12-09T10:07:27.781Z",
+  "generated_at_utc": "2026-12-10T02:45:27.122Z",
   "read_only": true,
   "writes_performed": false,
   "deep_queue": {
-    "file": "queue-48223365914-attempt-1.json",
-    "run_id": "48223365914",
+    "file": "queue-48457484751-attempt-1.json",
+    "run_id": "48457484751",
     "status": "queue_results_verified",
-    "at_utc": "2026-12-09T03:46:43.387Z",
+    "at_utc": "2026-12-10T02:34:19.881Z",
     "counts": {
       "items": 1,
       "accepted": 0,
       "deployed": 0,
-      "needs_gpt_decision": 0,
+      "needs_gpt_decision": 1,
       "failed": 0
     }
   },
   "linear_mirror": {
     "status": "ok",
-    "open_count": 29,
-    "issue_count": 39,
-    "age_hours": 22.6,
+    "open_count": 34,
+    "issue_count": 44,
+    "age_hours": 14.5,
     "stale": false
   },
   "counts": {
     "dispatched": 7,
     "deployed_with_evidence": 0,
-    "receipt_ack": 0,
+    "receipt_ack": 3,
     "awaiting_reply": 0,
-    "overdue": 0,
+    "overdue": 3,
     "closed_without_receipt": 0,
-    "silent": 7
+    "silent": 1
   },
   "items": [
     {
@@ -41,8 +41,8 @@
       "to": null,
       "issue": null,
       "deadline": "2026-12-09T22:55:00Z",
-      "state": "silent",
-      "overdue": false,
+      "state": "overdue",
+      "overdue": true,
       "reassigned": false,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -92,10 +92,10 @@
       "to": null,
       "issue": null,
       "deadline": "2026-12-10T07:16:14Z",
-      "state": "silent",
+      "state": "receipt_ack",
       "overdue": false,
       "reassigned": false,
-      "mail_ack_count": 0,
+      "mail_ack_count": 1,
       "issue_reply_count": 0,
       "deploy_evidence": null,
       "claim_without_commit": false,
@@ -143,10 +143,10 @@
       "to": null,
       "issue": null,
       "deadline": "2026-12-10T07:16:15Z",
-      "state": "silent",
+      "state": "receipt_ack",
       "overdue": false,
       "reassigned": false,
-      "mail_ack_count": 0,
+      "mail_ack_count": 1,
       "issue_reply_count": 0,
       "deploy_evidence": null,
       "claim_without_commit": false,
@@ -194,10 +194,10 @@
       "to": null,
       "issue": null,
       "deadline": "2026-12-10T07:16:18Z",
-      "state": "silent",
+      "state": "receipt_ack",
       "overdue": false,
       "reassigned": false,
-      "mail_ack_count": 0,
+      "mail_ack_count": 1,
       "issue_reply_count": 0,
       "deploy_evidence": null,
       "claim_without_commit": false,
@@ -296,8 +296,8 @@
       "to": null,
       "issue": null,
       "deadline": "2026-12-10T00:32:14.000Z",
-      "state": "silent",
-      "overdue": false,
+      "state": "overdue",
+      "overdue": true,
       "reassigned": false,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -347,8 +347,8 @@
       "to": null,
       "issue": null,
       "deadline": "2026-12-10T00:32:15.000Z",
-      "state": "silent",
-      "overdue": false,
+      "state": "overdue",
+      "overdue": true,
       "reassigned": false,
       "mail_ack_count": 0,
       "issue_reply_count": 0,
@@ -394,16 +394,28 @@
   ],
   "blockers": [
     {
-      "code": "no_verified_alternative_channel",
-      "task_id": "REFUND-SEMANTICS-20261208-01",
-      "seat": "doubao",
-      "detail": "已经走 task_hub_issue，无可验证的备用渠道；等多久也不会自动有回复"
+      "code": "overdue_no_receipt",
+      "task_id": "DEEP-SUPERAGENT-20261209-DAILY-1",
+      "seat": "deep",
+      "detail": "deadline=2026-12-09T22:55:00Z 已过，无回执"
+    },
+    {
+      "code": "overdue_no_receipt",
+      "task_id": "LTZZZ-SEAT-DAILY-20261209-DESKTOP-CLAUDE",
+      "seat": "desktop_claude",
+      "detail": "deadline=2026-12-10T00:32:14.000Z 已过，无回执"
     },
     {
       "code": "no_verified_alternative_channel",
       "task_id": "LTZZZ-SEAT-DAILY-20261209-DESKTOP-CODEX",
       "seat": "desktop_codex",
       "detail": "已经走 task_hub_issue，无可验证的备用渠道；等多久也不会自动有回复"
+    },
+    {
+      "code": "overdue_no_receipt",
+      "task_id": "LTZZZ-SEAT-DAILY-20261209-DESKTOP-CODEX",
+      "seat": "desktop_codex",
+      "detail": "deadline=2026-12-10T00:32:15.000Z 已过，无回执"
     }
   ]
 }
