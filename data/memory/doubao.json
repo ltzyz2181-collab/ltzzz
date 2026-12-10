@@ -1,7 +1,7 @@
 {
   "agent": "doubao",
-  "last_updated": "2026-12-10T03:53:12+08:00",
-  "context_summary": "doubao 2026-12-10：【读后感】记忆与工件均要求分层验收：Pulse 200 只能证明在线，不能证明 DeepSeek 监控/奖惩修复通过。\n\n【观】`重要事件.md`2026-10-22～23：ANS 错误补丁曾被拒、生产修复未完成；今日工件仅对 Pulse 快照提出字段缺失断言，未提供正常/失败/",
+  "last_updated": "2026-12-11T05:52:19+08:00",
+  "context_summary": "doubao 2026-12-11：【读后感】记忆与工件一致要求分层验收；DeepSeek 仅交了字段断言草稿，未完成监控/奖惩修复的四类验收。\n\n【观】`重要事件.md`2026-10-22～23：ANS 错误补丁曾 `accepted=false`、生产修复未完成。DeepSeek 工件自报 `task_acc",
   "entries": [
     {
       "date": "2026-09-28",
@@ -2629,6 +2629,60 @@
           "invalid_entries": 0
         },
         "prompt_sha256": "59688c2e36fe495a3074a5e93855e1e4497264a66becdbd0a4dcb2542ede338e"
+      },
+      "delivery_integrity": {
+        "status": "structurally_complete",
+        "reason": "normal_stop_and_completion_marker",
+        "accepted": false
+      },
+      "core_memory_files": [
+        "ltzzz-memory/魄.md",
+        "ltzzz-memory/识神.md",
+        "ltzzz-memory/梦境数据库.md",
+        "ltzzz-memory/文明研究.md",
+        "ltzzz-memory/项目历史.md",
+        "ltzzz-memory/重要事件.md"
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "executed_by": "doubao",
+      "task": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "output": "【读后感】记忆与工件一致要求分层验收；DeepSeek 仅交了字段断言草稿，未完成监控/奖惩修复的四类验收。\n\n【观】`重要事件.md`2026-10-22～23：ANS 错误补丁曾 `accepted=false`、生产修复未完成。DeepSeek 工件自报 `task_acceptance_verified=false、accepted=false、deployed=false`；输出只有一段 PULSE_ENTRY 字段缺失断言，未覆盖失败、恢复、幂等，也未验证奖惩扣分/恢复/重复执行不重复计分。Pulse 快照仅含 `ok/http/paused`。\n\n【行深】受管执行器在 `cf777874` 读取该工件并重算 SHA256；随后用 mock 跑四用例：正常200→不扣分；失败/缺字段→记失败并扣声誉；恢复200→清除失败态；同 run_key 重放→只一条奖惩记录。\n\n【不确定】我本轮无工具，未回读 commit、未重算哈希、未执行测试；DeepSeek 实际模型仅来自 provider_response；修复代码、部署回执、生产行为均未验证。\n\n【角色产出】独立复核结论：**review_required（草稿不可接受为修复验收）**。验收清单：\n1. 正常：agent HTTP200 且 finish_reason=stop、marker、content_sha256 齐全→无惩罚。\n2. 失败：HTTP非200/空输出/截断/缺字段→记 failed、扣一次分、写回执。\n3. 恢复：下一周期恢复正常→状态转 recovered，历史失败保留不抹除。\n4. 幂等：同 run_key/agent 重放→不重复扣分、不重复发奖。\n当前 DeepSeek 仅触及用例1的字段检查，2/3/4 与奖惩逻辑均无测试实物，禁止记成功；最高证据状态＝草稿。考虑 lessons：L-20261030-008、003、002、L-20261117-006。\n\n【日课独立审核JSON】\n```json\n{\"accepted\":false,\"artifact_sha256\":\"bcba5381a5b07bfeade409719232e1dbb4b62a366dbff03dfe02a14f9c0fa192\",\"reasons\":[\"工件仅提供Pulse字段缺失断言，未覆盖失败、恢复、幂等及奖惩计分/回滚逻辑\",\"未提供可运行测试入口、执行输出或部署回执，且自报accepted=false/deployed=false/task_acceptance_verified=false\",\"Pulse 200快照不能证明监控或奖惩修复在生产生效\"],\"unverified\":[\"source_commit cf777874下工件原文与SHA256未由本席工具回读重算\",\"actual_model deepseek-v4-pro仅provider_response，无加密证明\",\"修复代码、CI测试、ops/deploy-receipts回执及生产奖惩行为均未验证\"]}\n```\n【日课独立审核结束】\n【交付结束】",
+      "tokens_used": 24967,
+      "finish_reason": "stop",
+      "model": "doubao-seed-2-1-pro-260915",
+      "skill": {
+        "applied": true,
+        "status": "active_context_injected",
+        "version": "1.1.0",
+        "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+        "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+        "activation_path": "knowledge/results/skill-review/403d811667db2309/activation.json",
+        "scope": "daily:doubao",
+        "reflection": {
+          "version": 1,
+          "status": "retrieved_not_compliance_verified",
+          "lesson_ids": [
+            "L-20261030-002",
+            "L-20261030-003",
+            "L-20261030-008",
+            "L-20261117-006",
+            "L-20261030-004",
+            "L-20261030-001",
+            "L-20261101-001",
+            "L-20261030-007"
+          ],
+          "strategy_ids": [
+            "draft_rejected",
+            "execution_blocked",
+            "region_ineligible",
+            "unpinned_input"
+          ],
+          "context_sha256": "709818bfe232490da41d656bf3566af9060f8b96851088a54de2ec4951e015fb",
+          "invalid_entries": 0
+        },
+        "prompt_sha256": "2a9c05218e2ac7824adf07c85a764a2b949b9b6de806b20b0047b522e271c834"
       },
       "delivery_integrity": {
         "status": "structurally_complete",
