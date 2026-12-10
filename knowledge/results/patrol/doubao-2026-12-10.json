@@ -90,9 +90,9 @@
     {
       "id": "12",
       "name": "Deep escalation-redispatch",
-      "status": "ok",
-      "evidence": "卡 DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1 已写入并推送；唤醒邮件见 message_id",
-      "notes": "待回读 queue 终态后补 delivered"
+      "status": "partial",
+      "evidence": "卡已推送 b6c7d8448；邮件 message_id msg_KM_MZ2t53V_CaKKSbuDgQsTLBqcHl2nMsEIieMwu5PMeKA",
+      "notes": "queue 无本卡记录、deep-superagent.yml 近 3 次 skipped → 无终态，不写 delivered"
     },
     {
       "id": "13",
@@ -171,9 +171,9 @@
     },
     {
       "source": "Deep escalation-redispatch",
-      "status": "ok",
-      "evidence": "卡 DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1 已写入并推送；唤醒邮件见 message_id",
-      "notes": "待回读 queue 终态后补 delivered"
+      "status": "partial",
+      "evidence": "分流卡 DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1 已写入并推送（b6c7d8448）；唤醒邮件 msg_KM_MZ2t53V_CaKKSbuDgQsTLBqcHl2nMsEIieMwu5PMeKA（02:34:04Z）",
+      "notes": "check-card-contract 与 dispatch-seat-policy check 均 problems=[]；但 queue-*.json 尚无引用本卡的记录、deep-superagent.yml 近期 run 为 skipped，未取得 job 终态，故不写 delivered，记 partial"
     },
     {
       "source": "tooling status",
@@ -282,5 +282,15 @@
     "ops/dispatch/AI-HIRE-20261205-ASK-GPT.md",
     "ops/dispatch/AI-HIRE-20261205-HOLD-GPT.md",
     "ops/dispatch/AI-HIRE-20261205-ROUTE-DEEP.md"
-  ]
+  ],
+  "escalation": {
+    "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1.json",
+    "card_commit": "b6c7d8448",
+    "mail_to": "qwe2181@126.com",
+    "mail_subject": "[WAKE][seat:deep] 2026-12-10 豆包巡检阻塞 6 条",
+    "mail_message_id": "msg_KM_MZ2t53V_CaKKSbuDgQsTLBqcHl2nMsEIieMwu5PMeKA",
+    "mail_at": "2026-12-10T02:34:04Z",
+    "queue_state": "no_record_no_terminal_job",
+    "delivered": false
+  }
 }
