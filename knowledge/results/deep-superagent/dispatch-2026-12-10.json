@@ -1,30 +1,56 @@
 {
-  "schema": "ltzzz.dispatch.v1",
-  "date": "2026-12-10",
-  "dispatched_at_utc": "2026-12-09T22:55:00Z",
-  "source": "deep_daily_card_task_hub_record",
-  "producer": "deep-superagent-daily-main",
-  "items": [
-    {
-      "task_id": "DEEP-SUPERAGENT-20261210-DAILY-1",
-      "seat": "deep",
-      "deliverable": "对 A1-A10、B1-B7、C1-C5、D1-D8 共 29 项逐条复核并给 route；只写回执与记录，不合并 PR、不部署生产、不动资金/签名/钱包",
-      "acceptance": "每个 ref 一条 route；route 只取五个固定值；coordinator_close 有可回读证据；rule 6 不作路由理由；回执带 queue run id 与修正后的 PR 状态",
-      "deadline": "2026-12-10T12:00:00Z",
-      "channel": "task_hub_issue",
-      "issue_number": 986,
-      "issue_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/986",
-      "dispatched_at_utc": "2026-12-09T22:55:00Z",
-      "status": "dispatched",
-      "evidence": "github_issue_readback:issue986; queue_run_id=48424521850"
-    }
-  ],
-  "seat_replies": [],
-  "not_dispatched": [],
-  "dispatch_scope_note": "本日 50 条 actionable 邮件已并入卡的分组复核；队列 run 48424521850 实派 doubao/qianwen/kimi 三席，Deep 回执为统一交付。未另发邮件派单，避免重复唤醒。",
-  "counts": {
-    "actionable_items": 50,
-    "dispatch_items": 1,
-    "seat_replies": 0
+ "schema": "ltzzz.dispatch.v1",
+ "date": "2026-12-10",
+ "dispatched_at_utc": "2026-12-09T22:55:00Z",
+ "source": "deep_daily_card_task_hub_record",
+ "producer": "scripts/record-dispatch-ledger.mjs",
+ "items": [
+  {
+   "task_id": "DEEP-SUPERAGENT-20261210-DAILY-1",
+   "seat": "deep",
+   "deliverable": "对 A1-A10、B1-B7、C1-C5、D1-D8 共 29 项逐条复核并给 route；只写回执与记录，不合并 PR、不部署生产、不动资金/签名/钱包",
+   "acceptance": "每个 ref 一条 route；route 只取五个固定值；coordinator_close 有可回读证据；rule 6 不作路由理由；回执带 queue run id 与修正后的 PR 状态",
+   "deadline": "2026-12-10T12:00:00Z",
+   "channel": "task_hub_issue",
+   "issue_number": 986,
+   "issue_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/986",
+   "dispatched_at_utc": "2026-12-09T22:55:00Z",
+   "status": "dispatched",
+   "evidence": "github_issue_readback:issue986; queue_run_id=48424521850"
+  },
+  {
+   "task_id": "LTZZZ-SEAT-DAILY-20261210-DESKTOP-CLAUDE",
+   "seat": "desktop_claude",
+   "deliverable": "每日开工：轮询 Task Hub 中 seat:desktop-claude 的开放任务，最多认领一张并按协议回执；没有可领取任务时如实回报空队列。",
+   "acceptance": "node scripts/task-hub.mjs poll --seat desktop-claude 有可领取任务：node scripts/task-hub.mjs claim --issue <N> --seat desktop-claude --branch <branch>，然后按该卡交付； 没有可领取任务：在本卡评论 [blocked] reason=no_open_task evidence=<poll 摘要> need=task-hub； 24h 内无人 [claimed] 时 Task Hub 会自动改派并发出叫醒通知，原席位无需补动作。",
+   "deadline": "2026-12-11T00:31:51.000Z",
+   "channel": "task_hub_issue",
+   "issue_number": 989,
+   "issue_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/989",
+   "dispatched_at_utc": "2026-12-10T00:31:51.000Z",
+   "status": "dispatched",
+   "evidence": "github_issue_readback"
+  },
+  {
+   "task_id": "LTZZZ-SEAT-DAILY-20261210-DESKTOP-CODEX",
+   "seat": "desktop_codex",
+   "deliverable": "每日开工：轮询 Task Hub 中 seat:desktop-codex 的开放任务，最多认领一张并按协议回执；没有可领取任务时如实回报空队列。",
+   "acceptance": "node scripts/task-hub.mjs poll --seat desktop-codex 有可领取任务：node scripts/task-hub.mjs claim --issue <N> --seat desktop-codex --branch <branch>，然后按该卡交付； 没有可领取任务：在本卡评论 [blocked] reason=no_open_task evidence=<poll 摘要> need=task-hub； 24h 内无人 [claimed] 时 Task Hub 会自动改派并发出叫醒通知，原席位无需补动作。",
+   "deadline": "2026-12-11T00:31:52.000Z",
+   "channel": "task_hub_issue",
+   "issue_number": 990,
+   "issue_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/990",
+   "dispatched_at_utc": "2026-12-10T00:31:52.000Z",
+   "status": "dispatched",
+   "evidence": "github_issue_readback"
   }
+ ],
+ "seat_replies": [],
+ "not_dispatched": [],
+ "dispatch_scope_note": "本日 50 条 actionable 邮件已并入卡的分组复核；队列 run 48424521850 实派 doubao/qianwen/kimi 三席，Deep 回执为统一交付。未另发邮件派单，避免重复唤醒。",
+ "counts": {
+  "actionable_items": 50,
+  "dispatch_items": 3,
+  "seat_replies": 0
+ }
 }
