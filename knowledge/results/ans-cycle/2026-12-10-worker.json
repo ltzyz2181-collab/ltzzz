@@ -1,0 +1,17 @@
+{
+  "finding": "runReservedSeat 的 provider 调用 catch 路径与 syncDailyBoard 的失败状态机之间存在真实断点：catch 后 result={ok:false,status:'generation_unknown'}，但随后仍执行统一 artifact 构造与写入，完整性判断会把状态落到 missing_required_section 或 generation_failed_no_repurchase，而不是 generation_unknown_no_repurchase。与此同时 syncDailyBoard 对 generation_started 且 recoverArtifact 返回 false 的席位写成 generation_unknown_no_repurchase，而失败同步集合只包含 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase，不包含 generation_unknown_no_repurchase；该状态无 artifact，正常同步分支因 !seat.artifact 直接 continue，hasUnverifiedBoard 又将其列为未验证，导致席位永久卡在未清零且无法自动失败。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "workers/pulse-worker/tasks.js",
+    "knowledge/results/ans-cycle/2026-12-08-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 的 runReservedSeat 中，当 result.ok !== true 或 integrity.status 不是 structurally_complete 时，不再走完整 artifact 路径，而是构造失败 artifact 并直接落账。具体改动：\n\n1. 在 runReservedSeat 函数内，将现有通用 artifact 构造与写入逻辑包在 if (result.ok === true && integrity.status === 'structurally_complete') { ... } 中，成功路径保持原行为。\n2. 在 else 分支内：\n   const failureArtifact = {\n     schema_version: 1,\n     date,\n     task_id: seat.assignment?.id || null,\n     logical_seat: agent,\n     actual_provider: null,\n     actual_model: null,\n     reported_model: null,\n     model_source: null,\n     source_commit: record.source_commit,\n     run_key: runKey,\n     output: '',\n     finish_reason: null,\n     tokens_used: null,\n     request_id: null,\n     integrity: { status: 'generation_unknown', reason: 'provider_result_unknown' },\n     required_sections: [],\n     status: 'incomplete_or_failed',\n     provider_status: result.status || 'generation_unknown',\n     accepted: false,\n     paid: false,\n     tx_hash: null\n   };\n   const bytes = JSON.stringify(failureArtifact, null, 2) + '\\n';\n   const hash = digest(bytes);\n   const relative = `knowledge/results/daily-board/artifacts/${date}-${agent}-${hash}.json`;\n   const file = path.join(root, relative);\n   fs.mkdirSync(path.dirname(file), { recursive: true });\n   try { fs.writeFileSync(file, bytes, { flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') throw e; }\n   seat.artifact = { path: relative, sha256: hash };\n   seat.integrity = failureArtifact.integrity;\n   seat.status = 'generation_failed_no_repurchase';\n   seat.sync_reason = 'provider_generation_failed_terminal_no_retry';\n   saveLedger(root, record);\n   return { ...result, ok: false, status: 'generation_failed_no_repurchase' };\n\n3. 将 syncDailyBoard 中的失败状态集合改为包含 generation_failed_no_repurchase，并保持分类逻辑不变。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board.test.mjs",
+    "node --test scripts/tests/ans-cycle.test.mjs",
+    "node scripts/daily-task-board.mjs prepare && node scripts/run-daily-tasks.mjs",
+    "git diff --check"
+  ],
+  "remaining_blocker": "delivery-integrity.mjs 的 assessDelivery 是否接受 status:'generation_unknown' 未在本材料中验证；如果该枚举不被接受，需调整为现有合法状态或同步修改 assessDelivery 的枚举定义。"
+}
