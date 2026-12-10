@@ -1,0 +1,25 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1",
+  "package_id": "patrol-blocks-doubao-20261210",
+  "prompt": "【豆包席 2026-12-10 巡检分流】仅登记，不改业务状态；资金/签名类不在此列。\n\n1) B1 CI 门禁回归（可 Deep 自办）\nref: PatchGate A1/A2/Workpool runs 48455249388、48455247737、48455244562、48455246087、48454932223、48454930634、48454929251、48454035667、48454034311、48454032777\n证据: 6 个分支 11 条 startup_failure，event=pull_request_target、jobs=0；A2 近 60 次 55 败 5 成，5 成全部停在 2026-12-02（02:41Z–06:34Z），此后 55 连败\n等谁: Deep 定位 2026-12-02 之后的工作流或仓库设置回归\n已等: 约 8 天\n建议: 先对 12-02 之后改动的 .github/workflows 与 Actions 设置做只读 diff，再决定回滚或修配置\n\n2) B2 main CI 红（可 Deep 自办）\nref: run 48454746184 / commit 990ad003b\n证据: verify job 报 skill_adapter_out_of_sync（scripts/lib/ltzzz-skill.mjs:58），990ad003b 改 .agents/skills/ltzzz-task-execution/SKILL.md 未同步 adapter 副本\n等谁: Deep 跑同步并回绿 main\n已等: 约 8 小时\n建议: 只读比对 adapter 副本与源文件差异，定责提交席后补同步\n\n3) B3 AGI cycle 失败（需 GPT 裁决）\nref: run 48438536603\n证据: ledger 模式 cycle 失败，worker_model_failed、no_job_reached_audit，total 4/audited 0/skipped 3/blocked 1，exit 1\n等谁: GPT 裁决席确认是否即中转余额/模型供应问题\n已等: 约 10 小时\n建议: Deep 先只读取该 cycle 模型调用日志与用量，再交 GPT 判是否充值与改路由\n\n4) B4 GPT 裁决断供（需 GPT 裁决）\nref: knowledge/results/deep-superagent/ruling-tracker/latest.json、gpt-ruling-mail/latest.json\n证据: threads 30/answered 21/pending_no_reply 7/pending_over_24h 7、answered_in_other_mailbox 2(body_read=false)、alerts 9；received=false、today_count=0、last_received 2026-12-07T23:14:19-08:00\n等谁: GPT 裁决席（不得以 owner 批准代替）\n已等: 约 43 小时\n建议: 先只读区分 7 条 pending 中哪些只需复述既有裁决，减少裁决积压\n\n5) B5 部署回执不可绑定（可 Deep 自办）\nref: ops/deploy-receipts/DR-20261209-wecom-seat-gateway.json\n证据: status=partial，code.head=7b895c9a48b674a151142247f1fecf077539a9a0 但 gateway.mjs/router.mjs 为未提交修改、note 自述不可绑定已合并 commit；task_id/commit_sha/verified_at 为 null\n等谁: Deep 补可绑定 commit 的回执或将改动落分支\n已等: 约 1 天\n建议: 只读比对工作区文件哈希与分支内容，确认归属后补回执\n\n6) B6 派单 0 回执（可 Deep 自办）\nref: knowledge/results/deep-superagent/dispatch-2026-12-10.json；check-dispatch-coverage --date 2026-12-10\n证据: ok=true 但 dispatch_items 3、seat_replies 0\n等谁: Deep 逐卡跟进或改判阻塞\n已等: 当日内\n建议: 按卡标等待对象与截止时点后重跑覆盖校验\n\n纪律: 只读登记；不合并 PR、不部署、不动资金与凭据。owner 侧仅 1 条（企微扫码授权自 12-08 起未完成），本卡不催办 owner。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ]
+}

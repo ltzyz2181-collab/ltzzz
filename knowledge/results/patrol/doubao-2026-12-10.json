@@ -1,0 +1,286 @@
+{
+  "schema": "ltzzz.patrol.doubao.v1",
+  "date": "2026-12-10",
+  "started_at": "2026-12-10T10:27:30+08:00",
+  "finished_at": "2026-12-10T10:33:29+08:00",
+  "repo": {
+    "path": "/home/user/ltzzz",
+    "remote": "ltzyz2181-collab/ltzzz",
+    "branch": "main",
+    "head_at_start": "66ae965c5"
+  },
+  "checks": [
+    {
+      "id": "1",
+      "name": "GitHub commits",
+      "status": "ok",
+      "evidence": "24h 内 244 commits；头部 990ad003b docs(patrol) 新增 DAILY-PATROL-SPEC-20261210",
+      "notes": "作者：task-hub 105、bot 66、sentinel 26、ltzyz2181 11、collab 9、report-bot 6、deep 4、seat-mail 3"
+    },
+    {
+      "id": "2",
+      "name": "Task Board",
+      "status": "partial",
+      "evidence": "knowledge/results/task-hub/latest.json generated_at 2026-12-10T02:16:27.805Z，open 53",
+      "notes": "snapshot 的 tasks 无 updated_at/created_at 字段，无法按 24h 判超时；改用 state=new 34 + blocked 4 计未动"
+    },
+    {
+      "id": "3",
+      "name": "Linear",
+      "status": "ok",
+      "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json，source=native_linear_api_read，read_finished_at 2026-12-09T12:14:25.720Z，issues 44",
+      "notes": "LTZ-8/5/7 In Progress、LTZ-6 Done；快照年龄 14.3h，未超 24h，不 stale"
+    },
+    {
+      "id": "4",
+      "name": "GPT decisions",
+      "status": "failed",
+      "evidence": "ruling-tracker 2026-12-09T22:46:59Z：threads 30、answered 21、pending_no_reply 7、pending_over_24h 7、alerts 9",
+      "notes": "gpt-ruling-mail received=false、today_count=0、last_received 2026-12-07T23:14:19-08:00；约 43h 无裁决"
+    },
+    {
+      "id": "5",
+      "name": "CI runs",
+      "status": "failed",
+      "evidence": "近 24h 14 条异常；A2 55 连败自 2026-12-02、main 48454746184 skill_adapter_out_of_sync",
+      "notes": "见 B1/B2；Small payment 48440682054 结论 failure 但 0 job；Pages 48426305788 cancelled"
+    },
+    {
+      "id": "6",
+      "name": "Deep dispatch cards",
+      "status": "ok",
+      "evidence": "当日卡 2 张 DAILY-1/OPS-1，四段 sections 齐全，writes 5/merges 0/deploys 0",
+      "notes": "check-dispatch-coverage ok 但 seat_replies=0（B6）；daily patrol 段自记 rerun 48425211103 failure"
+    },
+    {
+      "id": "7",
+      "name": "deployment receipts",
+      "status": "partial",
+      "evidence": "最新 DR-20261209-wecom-seat-gateway status=partial，target 桌面本机",
+      "notes": "无 commit 绑定、代码来自未提交工作区（B5）；前 3 份 DR-20261207/1205 未见异常"
+    },
+    {
+      "id": "8",
+      "name": "Email",
+      "status": "ok",
+      "evidence": "agently-cli +me ok，主别名 qingqizhu6502@agent.qq.com；当日 inbox 0、sent 1、unread 0",
+      "notes": "sent：msg_2XE5QpYtx1Ezn4IK_CvMTouGQCiRwrY9qTUab7-eclPi4Q（Deep 每日 12-10，23:00:19Z）；GPT 裁决信 0"
+    },
+    {
+      "id": "9",
+      "name": "Notion",
+      "status": "ok",
+      "evidence": "库 LTZZZ 分流通达 db 43159f61-bb4f-81d9-a2d7-f1395ae4a129，data source collection://43159f61-bb4f-817a-9984-000b37779387",
+      "notes": "2 行：NOTION-DISPATCH-20261209、WECOM-GROUP-20261209，状态均完成，最后编辑 2026-12-09T07:11Z"
+    },
+    {
+      "id": "10",
+      "name": "WeCom",
+      "status": "not_connected",
+      "evidence": "云主机 wecom-cli auth show --status=unauthorized（自 2026-12-08）；仓库 wecom-gateway 无 data 目录，备份审计在桌面端",
+      "notes": "knowledge/results/dispatch 下无来源=企业微信 /task 的卡（0 张），inbox 仅 4 篇提及企微的文档；等 owner 扫码（O1）"
+    },
+    {
+      "id": "11",
+      "name": "cross-source omissions/blockers",
+      "status": "failed",
+      "evidence": "遗漏 4 条、阻塞 6 条（B1–B6）+ owner 1 条（O1）",
+      "notes": "明细见 gaps/blocks；未含已闭环登记内事项"
+    },
+    {
+      "id": "12",
+      "name": "Deep escalation-redispatch",
+      "status": "ok",
+      "evidence": "卡 DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1 已写入并推送；唤醒邮件见 message_id",
+      "notes": "待回读 queue 终态后补 delivered"
+    },
+    {
+      "id": "13",
+      "name": "tooling status",
+      "status": "ok",
+      "evidence": "git 2.34.1、gh 2.4.0+dfsg1、python3 3.12.11、node v22.23.4、jq 1.6、wecom-cli 1.1.0、agently-cli 1.0.18；Notion MCP ready、Linear MCP ready",
+      "notes": "agently-cli 提示 1.0.19 可用，未升级（不影响巡检）"
+    }
+  ],
+  "coverage_matrix": [
+    {
+      "source": "GitHub commits",
+      "status": "ok",
+      "evidence": "24h 内 244 commits；头部 990ad003b docs(patrol) 新增 DAILY-PATROL-SPEC-20261210",
+      "notes": "作者：task-hub 105、bot 66、sentinel 26、ltzyz2181 11、collab 9、report-bot 6、deep 4、seat-mail 3"
+    },
+    {
+      "source": "Task Board",
+      "status": "partial",
+      "evidence": "knowledge/results/task-hub/latest.json generated_at 2026-12-10T02:16:27.805Z，open 53",
+      "notes": "snapshot 的 tasks 无 updated_at/created_at 字段，无法按 24h 判超时；改用 state=new 34 + blocked 4 计未动"
+    },
+    {
+      "source": "Linear",
+      "status": "ok",
+      "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json，source=native_linear_api_read，read_finished_at 2026-12-09T12:14:25.720Z，issues 44",
+      "notes": "LTZ-8/5/7 In Progress、LTZ-6 Done；快照年龄 14.3h，未超 24h，不 stale"
+    },
+    {
+      "source": "GPT decisions",
+      "status": "failed",
+      "evidence": "ruling-tracker 2026-12-09T22:46:59Z：threads 30、answered 21、pending_no_reply 7、pending_over_24h 7、alerts 9",
+      "notes": "gpt-ruling-mail received=false、today_count=0、last_received 2026-12-07T23:14:19-08:00；约 43h 无裁决"
+    },
+    {
+      "source": "CI runs",
+      "status": "failed",
+      "evidence": "近 24h 14 条异常；A2 55 连败自 2026-12-02、main 48454746184 skill_adapter_out_of_sync",
+      "notes": "见 B1/B2；Small payment 48440682054 结论 failure 但 0 job；Pages 48426305788 cancelled"
+    },
+    {
+      "source": "Deep dispatch cards",
+      "status": "ok",
+      "evidence": "当日卡 2 张 DAILY-1/OPS-1，四段 sections 齐全，writes 5/merges 0/deploys 0",
+      "notes": "check-dispatch-coverage ok 但 seat_replies=0（B6）；daily patrol 段自记 rerun 48425211103 failure"
+    },
+    {
+      "source": "deployment receipts",
+      "status": "partial",
+      "evidence": "最新 DR-20261209-wecom-seat-gateway status=partial，target 桌面本机",
+      "notes": "无 commit 绑定、代码来自未提交工作区（B5）；前 3 份 DR-20261207/1205 未见异常"
+    },
+    {
+      "source": "Email",
+      "status": "ok",
+      "evidence": "agently-cli +me ok，主别名 qingqizhu6502@agent.qq.com；当日 inbox 0、sent 1、unread 0",
+      "notes": "sent：msg_2XE5QpYtx1Ezn4IK_CvMTouGQCiRwrY9qTUab7-eclPi4Q（Deep 每日 12-10，23:00:19Z）；GPT 裁决信 0"
+    },
+    {
+      "source": "Notion",
+      "status": "ok",
+      "evidence": "库 LTZZZ 分流通达 db 43159f61-bb4f-81d9-a2d7-f1395ae4a129，data source collection://43159f61-bb4f-817a-9984-000b37779387",
+      "notes": "2 行：NOTION-DISPATCH-20261209、WECOM-GROUP-20261209，状态均完成，最后编辑 2026-12-09T07:11Z"
+    },
+    {
+      "source": "WeCom",
+      "status": "not_connected",
+      "evidence": "云主机 wecom-cli auth show --status=unauthorized（自 2026-12-08）；仓库 wecom-gateway 无 data 目录，备份审计在桌面端",
+      "notes": "knowledge/results/dispatch 下无来源=企业微信 /task 的卡（0 张），inbox 仅 4 篇提及企微的文档；等 owner 扫码（O1）"
+    },
+    {
+      "source": "cross-source omissions/blockers",
+      "status": "failed",
+      "evidence": "遗漏 4 条、阻塞 6 条（B1–B6）+ owner 1 条（O1）",
+      "notes": "明细见 gaps/blocks；未含已闭环登记内事项"
+    },
+    {
+      "source": "Deep escalation-redispatch",
+      "status": "ok",
+      "evidence": "卡 DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1 已写入并推送；唤醒邮件见 message_id",
+      "notes": "待回读 queue 终态后补 delivered"
+    },
+    {
+      "source": "tooling status",
+      "status": "ok",
+      "evidence": "git 2.34.1、gh 2.4.0+dfsg1、python3 3.12.11、node v22.23.4、jq 1.6、wecom-cli 1.1.0、agently-cli 1.0.18；Notion MCP ready、Linear MCP ready",
+      "notes": "agently-cli 提示 1.0.19 可用，未升级（不影响巡检）"
+    }
+  ],
+  "gaps": [
+    {
+      "ref": "run:48454746184",
+      "evidence": "990ad003b 同步改 .agents/skills/ltzzz-task-execution/SKILL.md 未跑 adapter 同步，main CI 红",
+      "seat": "codex（提交者）"
+    },
+    {
+      "ref": "ops/deploy-receipts/DR-20261209-wecom-seat-gateway.json",
+      "evidence": "回执 status=partial 且无 commit 绑定、代码来自未提交工作区",
+      "seat": "deep"
+    },
+    {
+      "ref": "dispatch-2026-12-10 seat_replies=0",
+      "evidence": "3 张派单 0 席位回执",
+      "seat": "deep 及被派席位"
+    },
+    {
+      "ref": "knowledge/results/deep-superagent/daily-2026-12-10.json",
+      "evidence": "patrol 段自记 daily_rerun_run=48425211103 status=failure、failed_step=Mail delivery watchdog，未在当日修复记录中跟进",
+      "seat": "deep"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "B1",
+      "class": "deep_self",
+      "ref": "ci:48455249388/48455247737/48455244562/48455246087/48454932223/48454930634/48454929251;48454035667/48454034311/48454032777",
+      "evidence": "PatchGate A1/A2、Workpool 在 6 个分支上 11 条 startup_failure，event=pull_request_target、jobs=0；A2 近 60 次运行 55 次 startup_failure、5 次 success 全部停在 2026-12-02（02:41Z–06:34Z），此后 55 连败",
+      "wait": "Deep 定位 2026-12-02 之后的工作流/仓库设置回归",
+      "aged": "自 2026-12-02 起约 8 天",
+      "partial": "可先对 12-02 之后改动过的 .github/workflows 与仓库 Actions 设置做只读 diff"
+    },
+    {
+      "id": "B2",
+      "class": "deep_self",
+      "ref": "run:48454746184;commit:990ad003b",
+      "evidence": "main 分支 'LTZZZ Skill review and integration' verify job 报 skill_adapter_out_of_sync（scripts/lib/ltzzz-skill.mjs:58），因 990ad003b 改 .agents/skills/ltzzz-task-execution/SKILL.md 未同步 adapter 副本",
+      "wait": "Deep 跑同步脚本补 adapter 副本并回绿 main CI",
+      "aged": "自 2026-12-10T02:13:32Z 起约 8 小时",
+      "partial": "只读核对 adapter 副本与源文件差异即可先定责"
+    },
+    {
+      "id": "B3",
+      "class": "need_gpt",
+      "ref": "run:48438536603",
+      "evidence": "AGI Econ Subnet Cycle(ledger) cycle 步骤失败，reason=worker_model_failed、no_job_reached_audit，total 4/audited 0/skipped 3/blocked 1，exit 1",
+      "wait": "GPT 裁决席确认是否即 APIsRouter 中转余额/模型供应问题（本席无凭据）",
+      "aged": "自 2026-12-10T00:18:29Z 起约 10 小时",
+      "partial": "Deep 可先只读核对该 cycle 的模型调用日志与用量"
+    },
+    {
+      "id": "B4",
+      "class": "need_gpt",
+      "ref": "knowledge/results/deep-superagent/ruling-tracker/latest.json;gpt-ruling-mail/latest.json",
+      "evidence": "decider=ltzyz2181@gmail.com；threads 30 / answered 21 / pending_no_reply 7 / pending_over_24h 7 / answered_in_other_mailbox 2(body_read=false) / alerts 9；gpt-ruling-mail received=false、today_count=0、last_received_at_utc=2026-12-07T23:14:19-08:00",
+      "wait": "GPT 裁决席回裁决（不得上报 owner 代替裁决）",
+      "aged": "约 43 小时无裁决回信",
+      "partial": "可先只读区分 7 条 pending 里哪些只需 GPT 复述既有裁决"
+    },
+    {
+      "id": "B5",
+      "class": "deep_self",
+      "ref": "ops/deploy-receipts/DR-20261209-wecom-seat-gateway.json",
+      "evidence": "status=partial，target 为桌面本机 127.0.0.1:8787，code.head=7b895c9a48b674a151142247f1fecf077539a9a0（feat/order-closure）但 note 明示 gateway.mjs/router.mjs 属未提交修改、不可绑定已合并 commit；task_id/commit_sha/verified_at 为 null",
+      "wait": "Deep 补可绑定 commit 的部署回执或把改动落分支",
+      "aged": "自 2026-12-09T09:06:05Z 起约 1 天",
+      "partial": "可先只读比对工作区文件哈希与分支内容"
+    },
+    {
+      "id": "B6",
+      "class": "deep_self",
+      "ref": "knowledge/results/deep-superagent/dispatch-2026-12-10.json;run:check-dispatch-coverage --date 2026-12-10",
+      "evidence": "check-dispatch-coverage ok，dispatch_items 3、seat_replies 0，ok=true 但无席位回执",
+      "wait": "Deep 跟进 3 张派单的回执或改判阻塞",
+      "aged": "当日内",
+      "partial": "可先按卡逐张标等待对象"
+    },
+    {
+      "id": "O1",
+      "ref": "wecom-cli auth show --status",
+      "evidence": "云主机 unauthorized，自 2026-12-08 起；CLI 授权码与群邀请均过期",
+      "wait": "等 owner 扫码授权企微机器人（群邀请需企业成员 12-16 前扫）",
+      "aged": "约 2 天"
+    }
+  ],
+  "risks": [
+    "startup_failure 55 连败若长期无 PR 校验，pull_request_target 门禁形同虚设（B1）",
+    "部署回执以未提交工作区代码为运行体，易与 main 状态冲突（B5）",
+    "ruling-tracker 的 answered_in_other_mailbox=2 且 body_read=false，仅头部不可当裁决（B4）"
+  ],
+  "coverage_gaps": [
+    "Task Board snapshot 缺任务级时间戳，无法按 24h 计算超 24h 未进展",
+    "企业微信备份审计（tasks.jsonl / 群消息）在桌面端，云主机不可读，本次仅记 not_connected",
+    "startup_failure 的平台侧原因字段 GitHub API 不返回，只到「jobs=0、event=pull_request_target、自 12-02 起 55 连败」的证据层"
+  ],
+  "worktree_untracked_others": [
+    "ops/dispatch/AI-HIRE-20261205-ASK-DEEP.md",
+    "ops/dispatch/AI-HIRE-20261205-ASK-GPT.md",
+    "ops/dispatch/AI-HIRE-20261205-HOLD-GPT.md",
+    "ops/dispatch/AI-HIRE-20261205-ROUTE-DEEP.md"
+  ]
+}
