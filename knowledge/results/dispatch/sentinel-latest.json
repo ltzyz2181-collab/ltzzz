@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-10T13:01:21.902Z",
+  "at": "2026-12-10T14:01:22.414Z",
   "date": "2026-12-10",
   "executed_by": "workbuddy_dispatch_automation",
   "execution_source": "repository_rules_not_WorkBuddy_client",
@@ -37,8 +37,8 @@
       "related_formal_daily_task_id": "DAILY-2026-12-10-qianwen",
       "formal_daily_cannot_satisfy_this_task": true,
       "issue": "external_return_claim_missing",
-      "overdue": false,
-      "status": "not_due",
+      "overdue": true,
+      "status": "warning_required",
       "file": "knowledge/results/dispatch/qianwen-return-2026-12-10.json"
     },
     {
@@ -62,8 +62,8 @@
       "engineering_closeout": null,
       "requires_engineering_followup": false,
       "issue": "review_missing",
-      "overdue": false,
-      "status": "not_due",
+      "overdue": true,
+      "status": "warning_required",
       "file": "knowledge/results/daily-board/2026-12-10.json"
     },
     {
@@ -78,8 +78,8 @@
       ],
       "instruction": "复用原 Task ID ANS-2026-12-08-deepseek，只处理其 engineering_completion_unverified。先 latest 读取对应 ans-cycle 回执与 ops/deploy-receipts 最新记录；若线上任务板可认领，真实认领确认后才执行，不伪造 claim_verified。交付 knowledge/results/ans-cycle/2026-12-08 不可变工件，记录实际 provider/model、源 commit、finish_reason、usage（未知为 null），并按同一路径字节绑定 SHA256。实物交付：回执文件路径+哈希、真实测试命令与通过/失败数、blockers 与 next_action；未通过不得标记 deployed 或已验收。",
       "issue": "claim_missing",
-      "overdue": false,
-      "status": "not_due",
+      "overdue": true,
+      "status": "warning_required",
       "file": "knowledge/results/control/2026-12-09.json",
       "claim_verified": false
     },
@@ -95,8 +95,8 @@
       ],
       "instruction": "复用原 Task ID DAILY-2026-12-08-doubao，对 DeepSeek 的 ANS 2026-12-08 工件做异提供商独立审核（只读，不重新生成、不调用付费模型）。核查：finish_reason=stop 与 completion marker、claim_verified 与线上任务板状态一致、工件 SHA256 与实际字节一致、delivery_status 是否仅为 pending_review 而非 accepted。输出 knowledge/results/audit/doubao-2026-12-08-ans.md，写明审核 commit、量测命令/结果、accepted/rejected 及理由；无法读取真实工件则写阻塞，不把内部积分、mock、心跳或 pending 当通过。",
       "issue": "claim_missing",
-      "overdue": false,
-      "status": "not_due",
+      "overdue": true,
+      "status": "warning_required",
       "file": "knowledge/results/control/2026-12-09.json",
       "claim_verified": false
     },
@@ -170,8 +170,8 @@
       "engineering_closeout": null,
       "requires_engineering_followup": true,
       "issue": "revision_required",
-      "overdue": false,
-      "status": "not_due",
+      "overdue": true,
+      "status": "warning_required",
       "file": "knowledge/results/daily-board/2026-12-10.json"
     },
     {
@@ -195,8 +195,8 @@
       "engineering_closeout": null,
       "requires_engineering_followup": true,
       "issue": "review_missing",
-      "overdue": false,
-      "status": "not_due",
+      "overdue": true,
+      "status": "warning_required",
       "file": "knowledge/results/daily-board/2026-12-10.json"
     },
     {
@@ -220,8 +220,8 @@
       "engineering_closeout": null,
       "requires_engineering_followup": true,
       "issue": "blocked_reconcile_existing_attempt",
-      "overdue": false,
-      "status": "not_due",
+      "overdue": true,
+      "status": "warning_required",
       "file": "knowledge/results/daily-board/2026-12-10.json"
     },
     {
@@ -242,10 +242,10 @@
       "claim_verified": false
     }
   ],
-  "overdue_count": 1,
+  "overdue_count": 8,
   "deadline_unverified_count": 10,
   "claim_verified": false,
-  "run_id": "48551646482",
+  "run_id": "48562773673",
   "run_attempt": "1",
   "scan_status": "completed_with_business_alerts",
   "checks": [
@@ -289,13 +289,13 @@
       "item": "千问·总控与Claude漏单监督",
       "state": "BLOCKED",
       "evidence": "knowledge/results/dispatch/oversight/latest.json",
-      "note": "372 个原任务/372 条警告；验证认领 28、提交 24、独立审核 23、代码交付 0、上线 0（仅本扫描证据）；派单数不计闭环，千问回归单与正式日课分开。"
+      "note": "379 个原任务/379 条警告；验证认领 28、提交 24、独立审核 23、代码交付 0、上线 0（仅本扫描证据）；派单数不计闭环，千问回归单与正式日课分开。"
     },
     {
       "item": "今日派单跟踪",
       "state": "BLOCKED",
       "evidence": "ops/dispatch/",
-      "note": "QIANWEN-RETURN-2026-12-10:not_due；DAILY-2026-12-10-qianwen:not_due；CONTROL-2026-12-10-deepseek:not_due；CONTROL-2026-12-10-doubao:not_due；CONTROL-REVIEW-2026-12-10:evidence_present_scope_limited；DAILY-2026-12-10-claude:delivery_channel_reference_not_completion；DAILY-2026-12-10-deepseek:not_due；DAILY-2026-12-10-doubao:not_due；AUTO-2026-12-10-health:not_due；REAL-HIRE-20261210-CLAUDE-01:warning_required"
+      "note": "QIANWEN-RETURN-2026-12-10:warning_required；DAILY-2026-12-10-qianwen:warning_required；CONTROL-2026-12-10-deepseek:warning_required；CONTROL-2026-12-10-doubao:warning_required；CONTROL-REVIEW-2026-12-10:evidence_present_scope_limited；DAILY-2026-12-10-claude:delivery_channel_reference_not_completion；DAILY-2026-12-10-deepseek:warning_required；DAILY-2026-12-10-doubao:warning_required；AUTO-2026-12-10-health:warning_required；REAL-HIRE-20261210-CLAUDE-01:warning_required"
     }
   ],
   "business_alerts": [
@@ -312,6 +312,6 @@
       "state": "BLOCKED"
     }
   ],
-  "unique_receipt": "knowledge/results/dispatch/sentinel-runs/48551646482-1.json",
+  "unique_receipt": "knowledge/results/dispatch/sentinel-runs/48562773673-1.json",
   "repository_persistence": "verify_by_committed_receipt_path"
 }
