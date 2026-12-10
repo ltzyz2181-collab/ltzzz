@@ -151,3 +151,45 @@ owner 2026-11-17 明确要求：每日巡检如果**没收到 GPT 回复的裁�
 ## 每日经验记录（2026-12-03 起）
 
 每日审计回执应列出本轮实际读取的经验文件、Harness 返回的最新 lesson ID、实际应用的规则及对应改动/测试证据。只有检索到经验不算应用；`observed` 候选不得写成已采纳或已验证。若本轮新增经验项，注明 lesson ID 与当前状态，并报告 validator 结果。
+
+## 第七段（2026-12-09 起强制）：巡检源覆盖与阻塞分流（patrol_sources）
+
+owner 2026-12-09 明确要求：每日巡检必须覆盖下列输入源，巡检遗漏和阻塞；**阻塞必须建卡发 Deep 分流**；可以随时通过不同通道唤醒其他 AI，不因 owner 不跟进就搁置任务。缺工具自行安装，但不得越过既有密钥/资金/生产授权边界。
+
+### 每日必查的 10 个源
+
+| id | 读什么 | 读法 | 读不到时 |
+|---|---|---|---|
+| `github_commits` | 当日 GitHub 提交 | 本地 `git log --since=<date>T00:00:00Z` | 记 `unknown` + `git_log_failed` |
+| `ci_runs` | 最近 CI 运行与失败数 | GitHub API `actions/runs`（需 `GITHUB_TOKEN`） | 记 `unknown` + `no_github_token` |
+| `daily_board` | 每日看板 | `knowledge/results/daily-board/<date>.json`（无当日则取最新并标 `stale`） | 记 `unknown` + `daily_board_missing` |
+| `linear_mirror` | Linear 镜像回读 | `knowledge/results/linear/*-readback.json` | 记 `unknown` + `linear_mirror_missing` |
+| `gpt_rulings` | GPT 裁决类回信 | 邮件摄入 `latest.json` 的 `gmail_rulings` | 记 `unknown` + `gpt_rulings_missing` |
+| `deep_cards` | Deep 派单卡 | `ops/deep-superagent/tasks/`（今日卡与 PATROL 卡） | 记 `unknown` + `deep_task_dir_empty` |
+| `deploy_receipts` | 部署回执 | `ops/deploy-receipts/*.json` 最近 5 条 | 记 `unknown` + `deploy_receipts_missing` |
+| `notion` | Notion 只读查询 | `NOTION_TOKEN` + `NOTION_DATABASE_ID` | 记 `unknown` + `notion_credentials_missing` |
+| `wecom` | 企业微信网关健康 | `WECOM_PATROL_URL`（本地巡检可设 `WECOM_PATROL_LOCAL=1` 探 `127.0.0.1:8787/health`） | 记 `unknown` + `wecom_probe_not_configured` |
+| `mail` | 邮件摄入状态 | `knowledge/results/deep-superagent/mail-intake/latest.json` | 记 `unknown` + `mail_intake_missing` |
+
+### 回执字段（每天必须出现，不得省略）
+
+`patrol_sources: {schema:'ltzzz.patrol.sources.v1', date, status:'ok|partial|unknown', coverage:'x/10', missing:[...], wake_order:['mail','issue_seat','relay'], sources:{...}}`
+
+- 每个源至少写 `status` 与 `reason`（读不到时）；不得把 `unknown` 写成 `ok`。
+- 汇总邮件必须增加「七、巡检覆盖」段：逐源状态、覆盖数、缺失清单、唤醒顺序。
+- `status=partial` 时在 `next_steps` 写清缺失源与补法；连续两日同一源缺失按重复问题处理，换方法或补工具，不得原样重试。
+
+### 阻塞必须建卡发 Deep 分流
+
+- 当日存在 `blocked` / `unknown` / `blocked_evidence_needed` 项时，必须生成一张 Deep 队列卡：
+  `ops/deep-superagent/tasks/DEEP-SUPERAGENT-<YYYYMMDD>-PATROL-1.json`。
+- 卡只含 `task_id` / `status` / `reason` 等公开字段，经 `dispatch-seat-policy` 与卡契约校验；不含邮件正文、金额、凭据或客户数据。
+- 同一天重复运行保持幂等：已存在则不覆盖；卡生成后由既有 Deep 队列工作流消费，不直接调模型。
+- 「建卡」只证明已分流，不等于阻塞已解决；解决仍以原 Task ID 的回执为准。
+
+### 唤醒通道优先级与不搁置
+
+- 需要叫醒其他 AI 时按 **邮箱 → Issue@seat → relay** 顺序尝试；首选通道失败即换下一通道，任一成功即算已唤醒。
+- 不因 owner 未跟进就把任务留在原地；每日巡检至少推进一项自证动作（readback、补卡、补回执或换通道）。
+- 缺工具（如 Notion/企微探测凭据）时，可在既有授权内自行安装/配置只读凭据；不得为此新增付费 cron、动资金、改签名或写入超出既有 Secret 边界的凭据。
+- 读不到、未执行、未验收分别如实写 `unknown` / `not_run` / `pending`，不得用「已安排」「准备好了」冒充完成。

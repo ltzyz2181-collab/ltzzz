@@ -29,9 +29,11 @@ on:
   pull_request:
     paths:
       - 'scripts/daily-ops-summary.mjs'
+      - 'scripts/lib/patrol-sources.mjs'
       - 'scripts/send-mail.py'
       - 'scripts/run-mail-intake.mjs'
       - 'scripts/tests/daily-ops-summary.test.mjs'
+      - 'scripts/tests/patrol-sources.test.mjs'
       - 'scripts/tests/test_send_mail.py'
       - 'scripts/tests/mail-intake.test.mjs'
       - '.github/workflows/daily-ops-report.yml'
@@ -57,6 +59,7 @@ jobs:
         run: >-
           node --test
           scripts/tests/daily-ops-summary.test.mjs
+          scripts/tests/patrol-sources.test.mjs
           scripts/tests/mail-intake.test.mjs
       - name: Python sender tests (no real SMTP)
         run: python3 scripts/tests/test_send_mail.py
@@ -68,7 +71,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.repository == 'ltzyz2181-collab/ltzzz'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions: {contents: write}
+    permissions: {contents: write, actions: read}
     steps:
       - uses: actions/checkout@v4
         with: {ref: 'main', fetch-depth: 0, persist-credentials: true}
@@ -105,6 +108,13 @@ jobs:
           JS
 
       - name: Build daily merge, ruling requests and mail body
+        env:
+          # 只读巡检：GitHub 提交/CI 用内置 token；Notion/企微未配置时脚本记 unknown，不伪造。
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ vars.NOTION_DATABASE_ID }}
+          WECOM_PATROL_URL: ${{ vars.WECOM_PATROL_URL }}
         run: node scripts/daily-ops-summary.mjs --date "$REPORT_DATE"
 
       - name: Redacted step summary
@@ -170,7 +180,7 @@ jobs:
         run: |
           git config user.name 'ltzzz-report-bot'
           git config user.email 'bot@ltzzz.com'
-          git add knowledge/results/deep-superagent/daily-merge/ ops/deep-superagent/ruling-requests/ 2>/dev/null || true
+          git add knowledge/results/deep-superagent/daily-merge/ ops/deep-superagent/ruling-requests/ ops/deep-superagent/tasks/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo 'no report change'
             exit 0

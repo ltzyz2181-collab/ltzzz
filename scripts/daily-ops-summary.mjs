@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {classifyReservedFamily} from './lib/decision-families.mjs';
+import {PATROL_SCHEMA, WAKE_ORDER, collectPatrolSources, writeBlockedDispatchCard} from './lib/patrol-sources.mjs';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SUMMARY_SCHEMA = 'ltzzz.deep-superagent.daily-merge.v1';
@@ -448,6 +449,13 @@ export function buildSummary({date, now = new Date(), evidence}) {
     gmail_rulings: evidence.intake.gmail_rulings ?? {status: 'unknown', today_count: null},
   } : {status: 'unknown', at: null, age_hours: null, stale: false, gmail_status: 'unknown', qq_status: 'unknown', agent_mail_status: 'unknown', open_or_dispatch: null, gmail_rulings: {status: 'unknown', today_count: null}};
 
+  const patrol = evidence.patrol && evidence.patrol.schema === PATROL_SCHEMA
+    ? evidence.patrol
+    : {
+        schema: PATROL_SCHEMA, date, at_utc: null, status: 'unknown', wake_order: WAKE_ORDER,
+        sources: {}, missing: [], missing_count: null, coverage: 'unknown',
+      };
+
   const nextSteps = [];
   if (!evidence.cardsToday.length) nextSteps.push('今日没有新的 Deep 队列卡：检查 deep-dispatch-daily 定时是否触达，必要时手动 workflow_dispatch。');
   if (mail.status !== 'ok') nextSteps.push(`邮件摄入为 ${mail.status}：确认 Gmail / QQ IMAP 与 Agent Mail 通道；读不到时保持 unknown，不写成“没有裁决”。`);
@@ -456,6 +464,7 @@ export function buildSummary({date, now = new Date(), evidence}) {
   if (ordinaryInProgress.length) nextSteps.push(`有 ${ordinaryInProgress.length} 条上游标成 needs_gpt_decision、但不属于五类保留事项：已降级为普通工程跟进，由执行席按测试与回滚继续处理，不占用 GPT 裁决队列。`);
   if (needsOwner.length) nextSteps.push(`有 ${needsOwner.length} 条需要 owner 给值或拍板；未拍板前保持原状态。`);
   if (blocked.length) nextSteps.push(`有 ${blocked.length} 条 blocked/unknown：先补原始凭证或换通道，不原样重试。`);
+  if (patrol.missing_count > 0) nextSteps.push(`巡检有 ${patrol.missing_count} 个源读不到（${patrol.missing.join(', ')}）：按 邮箱→Issue@seat→relay 顺序唤醒，缺工具按既有授权自行安装后重跑；读不到不得写成正常。`);
   const stuck = buildStuckSummary(evidence.stuck);
   if (stuck.available) {
     const reserved = stuck.totals?.reserved_family_escalations ?? 0;
@@ -494,6 +503,12 @@ export function buildSummary({date, now = new Date(), evidence}) {
       note: evidence.cardsToday.length ? '政策卡由 dispatch-seat-policy 生成，Deep 主办；中转席不持裁决权' : null,
     },
     mail,
+    patrol_sources: patrol,
+    blocked_dispatch: {
+      required: blocked.length > 0,
+      count: blocked.length,
+      card_path: blocked.length ? `ops/deep-superagent/tasks/DEEP-SUPERAGENT-${String(date).replaceAll('-', '')}-PATROL-1.json` : null,
+    },
     gemini_channel: geminiChannel,
     todo,
     counts: {
@@ -646,6 +661,22 @@ export function buildEmail(summary) {
   lines.push(`- 邮件待办来源：knowledge/results/deep-superagent/mail-intake/latest.json 的 open_items（open=${summary.counts?.todo_open_items ?? 'unknown'}，裁决未读=${summary.counts?.todo_open_unread ?? 'unknown'}）`);
   lines.push(`- Deep 队列卡：${summary.dispatch.card_count} 张；合并回执：knowledge/results/deep-superagent/daily-merge/${summary.date}.json`);
   lines.push(`- Gemini 通道（只读 knowledge/results/relay-seat/calls/）：status=${gemini.status ?? 'unknown'}，最近=${gemini.at ?? 'unknown'}，模型=${gemini.model ?? 'unknown'}，HTTP=${gemini.http ?? 'unknown'}${gemini.failure_code ? '，失败码=' + gemini.failure_code : ''}，来源=${gemini.source ?? 'knowledge/results/relay-seat/calls/'}；本日报未新增付费调用。`);
+  lines.push('', '七、巡检覆盖');
+  if (summary.patrol_sources?.sources) {
+    const sources = summary.patrol_sources.sources;
+    for (const id of Object.keys(sources)) {
+      lines.push(`- ${id}：${sources[id]?.status ?? 'unknown'}${sources[id]?.reason ? `（${sources[id].reason}）` : ''}`);
+    }
+    lines.push(`- 覆盖：${summary.patrol_sources.coverage ?? 'unknown'}；缺失：${summary.patrol_sources.missing?.length ? summary.patrol_sources.missing.join(', ') : '无'}`);
+  } else {
+    lines.push('- 巡检源：unknown（本轮未采集）');
+  }
+  lines.push('- 唤醒顺序：邮箱→Issue@seat→relay；任一通道可用即推进，不因 owner 未跟进而搁置。');
+  if (summary.blocked_dispatch?.required) {
+    lines.push(`- 阻塞分流：${summary.blocked_dispatch.count} 条已建 Deep 卡 ${summary.blocked_dispatch.card_path}`);
+  } else {
+    lines.push('- 阻塞分流：今日无 blocked 项，不建卡。');
+  }
   lines.push('- 本邮件不含邮件正文、金额、凭据或客户数据；不声称任何业务验收或生产部署。');
   return {subject, body: lines.join('\n') + '\n'};
 }
@@ -675,6 +706,8 @@ export function writeSummary({root = REPO_ROOT, summary}) {
     contains_mail_body: false,
     secrets_included: false,
   }, null, 1) + '\n');
+
+  const blockedDispatchCard = writeBlockedDispatchCard({root, date: summary.date, blocked: summary.blocked || []});
 
   const requestDir = path.join(root, 'ops/deep-superagent/ruling-requests');
   fs.mkdirSync(requestDir, {recursive: true});
@@ -731,10 +764,11 @@ export function writeSummary({root = REPO_ROOT, summary}) {
     email_meta: path.relative(root, metaPath).split(path.sep).join('/'),
     latest: path.relative(root, latestPath).split(path.sep).join('/'),
     ruling_requests: requests,
+    blocked_dispatch_card: blockedDispatchCard,
   };
 }
 
-function main(argv = process.argv.slice(2)) {
+async function main(argv = process.argv.slice(2)) {
   const get = (flag) => {
     const index = argv.indexOf(flag);
     return index >= 0 ? argv[index + 1] : null;
@@ -742,7 +776,17 @@ function main(argv = process.argv.slice(2)) {
   const date = get('--date') || new Date().toISOString().slice(0, 10);
   const root = get('--root') || REPO_ROOT;
   try {
-    const summary = buildSummary({date, evidence: collectEvidence(root, date)});
+    const evidence = collectEvidence(root, date);
+    try {
+      evidence.patrol = await collectPatrolSources({root, date});
+    } catch (error) {
+      evidence.patrol = {
+        schema: PATROL_SCHEMA, date, at_utc: null, status: 'unknown', wake_order: WAKE_ORDER,
+        sources: {}, missing: [], missing_count: null, coverage: 'unknown',
+        error: String(error?.message || error).slice(0, 160),
+      };
+    }
+    const summary = buildSummary({date, evidence});
     if (argv.includes('--dry-run')) {
       process.stdout.write(JSON.stringify({status: 'dry_run', counts: summary.counts, subject: summary.email.subject}, null, 1) + '\n');
       return 0;
@@ -757,5 +801,5 @@ function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  process.exitCode = main();
+  process.exitCode = await main();
 }
