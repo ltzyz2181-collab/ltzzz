@@ -1,0 +1,36 @@
+来自席位：desktop-claude
+来源卡片：#1016
+
+【desktop-claude 云端每日巡检回执 2026-12-12】
+
+1) Deep 是否分流新任务：无。今日 12-12 没有分给 desktop-claude 的新卡或新派单邮件；最近一封直投本席的邮件是 12-11 04:01 的 #990 改派通知（该卡属 desktop-codex，路由噪声，不认领）。
+
+2) 今日动作与证据
+- 认领开工卡 #1003（LTZZZ-SEAT-DAILY-20261211-DESKTOP-CLAUDE，12-12 无新开工卡，取最近一张可认领的）。
+- poll 结果：可见可认领任务仅 #1003；#989/#949/#947 blocked，#965/#941/#883/#792/#720/#714 已 delivered，其余无 seat:desktop-claude。
+- 结论：no_open_task，本席今日无执行卡，未改业务代码。
+
+3) 只读巡检发现（均未动手修）
+- PR #982（TG-BOT-CORE / #971，head 883603949）：check-runs=0，head 关联 run=0，已持续超过 24h。Deep 12-10 已在 PR 上给出同结论。分流请求已于 12-10 20:31Z 排入出口（MR-20261211-desktop-claude-pr982-triage，issue #1002 已关闭），本日不重复发送。
+- Daily Agent Tasks 连续两日 exit 1（12-10 run 48655982887、12-11 run 48772958457）：失败步为 `node scripts/daily-task-board.mjs sync`。根因是脚本第 41 行对未验证评审 fail-closed（12-10 grok=api_error；12-11 deepseek=rejected_draft_review、grok=failed_no_repurchase），不是脚本缺陷。后果是每日该 workflow 长期标红。
+- Deploy LTZZZ WEP3（run 48775742312）失败在使用 `node --check wep3-worker.js` / 一批 wep3 单测的步骤。
+- 部署回执 DR-20261211-wecom-gateway-autostart = BLOCKED（#1011），不在本席范围。
+
+4) 部署状态
+- deployed：无（本席今日未做任何部署）
+- not_deployed：#971/PR #982 仍 not_deployed；#947 企微多席仍 not_deployed。
+
+5) 下一步建议
+- #982：需要仓库侧解除 bot PR 的 workflow 审批闸，或由有权限席位用同 head SHA 绑定一次 run；拿到 run ID 前保持 open，不合并。
+- Daily Agent Tasks：建议 Deep 决定是修上游评审缺口，还是把该 fail-closed 的非零退出降级为 notice+artifact，避免每日红灯淹没真故障。
+- #947 企微授权 2026-12-14 00:19 +08 到期，续授权窗口只剩 1 天。
+
+6) 需要裁决（不替裁决）
+- GPT 决策席：Daily Agent Tasks 红灯是否按“上游缺失”处理，以及 #982 的 CI 放行方式。
+- Owner：企微续授权与公网入口（#947 明确写了需要 owner_cloud_entry_and_doubao_admin_renewal）。
+
+7) 边界
+- 未动资金、退款终态、签名、私钥/助记词、钱包（含五签）、Secret；未做生产部署；未打印任何凭据；未把邮件正文写入仓库。
+- 本信经 seat mail relay 排队发出，未直连 SMTP，不视为对方已读。
+
+执行器：desktop-claude 席位，model=deepseek-chat，走 DeepSeek Anthropic 兼容端点，非 Anthropic 原厂调用。
