@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {buildMailTodo,
   buildTodoReport,
   REQUEST_SCHEMA,
@@ -339,6 +340,34 @@ test('collectEvidence 在空仓库根下返回空证据而不是抛错', () => {
     const summary = buildSummary({date: '2026-11-19', evidence: collected});
     assert.equal(summary.counts.done, 0);
     assert.equal(summary.mail.status, 'unknown');
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('日报带巡检覆盖段，并在有阻塞时建 Deep 分流卡', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daily-ops-patrol-'));
+  try {
+    fs.cpSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), 'config'), path.join(root, 'config'), {recursive: true});
+    const patrol = {
+      schema: 'ltzzz.patrol.sources.v1', date: '2026-11-19', status: 'partial', coverage: '9/10',
+      missing: ['notion'], missing_count: 1, wake_order: ['mail', 'issue_seat', 'relay'],
+      sources: {
+        github_commits: {status: 'ok', count: 2},
+        ci_runs: {status: 'ok', failed: 0},
+        notion: {status: 'unknown', reason: 'notion_credentials_missing'},
+      },
+    };
+    const summary = buildSummary({date: '2026-11-19', evidence: evidence({patrol})});
+    assert.equal(summary.patrol_sources.coverage, '9/10');
+    assert.equal(summary.blocked_dispatch.required, true);
+    assert.match(summary.email.body, /七、巡检覆盖/);
+    assert.match(summary.email.body, /notion：unknown（notion_credentials_missing）/);
+    assert.match(summary.email.body, /唤醒顺序：邮箱→Issue@seat→relay/);
+    assert.match(summary.email.body, /已建 Deep 卡/);
+    const written = writeSummary({root, summary});
+    assert.equal(written.blocked_dispatch_card.status, 'created');
+    assert.match(written.blocked_dispatch_card.path, /DEEP-SUPERAGENT-20261119-PATROL-1\.json$/);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }
