@@ -2,7 +2,7 @@
 1. 今日 Deep 终态回执 2 条；派单卡 3 张。
 2. 邮件摄入：Gmail=ok，QQ=ok，Agent Mail=not_configured_deferred。
 3. 本封日报由 Deep 专用信箱 qwe2181@126.com 自动发出（126 SMTP，已抄送共享信箱）。
-4. Gemini 通道：degraded（最近 2026-12-04T06:09:58.986Z，gemini-2.5-flash HTTP 503 model_temporarily_unavailable，距今 177.4 小时）
+4. Gemini 通道：degraded（最近 2026-12-04T06:09:58.986Z，gemini-2.5-flash HTTP 503 model_temporarily_unavailable，距今 178.2 小时）
 【等你裁决】
 - GPT：1 条（DEEP-SUPERAGENT-20261211-DOUBAO-BLOCKS-1）
 - Owner：0 条
@@ -63,20 +63,20 @@ LTZZZ 每日合并 2026-12-11（UTC）
 - 邮件摄入为 ok_deferred_channels：确认 Gmail / QQ IMAP 与 Agent Mail 通道；读不到时保持 unknown，不写成“没有裁决”。
 - 已生成 1 条 GPT 裁决请求：等 GPT 回信中的 decision_id 与原 Task ID 绑定后再执行，模型不得自行裁决。
 - 有 2 条上游标成 needs_gpt_decision、但不属于五类保留事项：已降级为普通工程跟进，由执行席按测试与回滚继续处理，不占用 GPT 裁决队列。
-- 巡检有 4 个源读不到（linear_mirror, notion, wecom, mail）：按 邮箱→Issue@seat→relay 顺序唤醒，缺工具按既有授权自行安装后重跑；读不到不得写成正常。
+- 巡检有 3 个源读不到（notion, wecom, mail）：按 邮箱→Issue@seat→relay 顺序唤醒，缺工具按既有授权自行安装后重跑；读不到不得写成正常。
 - 卡住分流升级 8 条五类保留事项给 GPT；其余普通阻塞按 BLOCKED_EVIDENCE 继续独立工作，不占 GPT 队列。
 - 有 7 条裁决请求超过 24h 无回信：按席位点名催办或改派，不要重复发同类请求。
 - Gemini 通道最近一次调用失败（gemini-2.5-flash HTTP 503 model_temporarily_unavailable）：保持等待，不重试同一调用。
 - 本日报只汇总公开回执；不合并 PR、不生产部署、不发起资金动作。
 
 五、卡住任务（只读分流）
-- 快照 generated_at=2026-12-11T15:31:27.129Z，任务=57，卡住或待分流=13，五类升级 GPT=8，BLOCKED_EVIDENCE=5，BLOCKED_EXTERNAL=0
+- 快照 generated_at=2026-12-11T16:16:32.291Z，任务=57，卡住或待分流=13，五类升级 GPT=8，BLOCKED_EVIDENCE=5，BLOCKED_EXTERNAL=0
 - by_category：blocked_evidence=5，delivered_verify_evidence=14，new_awaiting_claim=30，reserved_family=8
 - 来源：knowledge/results/task-hub/stuck/latest.json；只读引用，不关闭任务、不写 Issue、不执行五类动作。
 
 六、证据与边界
 - 邮件摄入：status=ok_deferred_channels，gmail=ok，qq=ok，agent_mail=not_configured_deferred
-- 邮件摄入快照：2026-12-11T15:17:57.334Z（距今 0.3 小时）
+- 邮件摄入快照：2026-12-11T15:17:57.334Z（距今 1 小时）
 - 今日 Gmail 裁决类回信（仅元数据）：0
 - 待办来源：knowledge/results/deep-superagent/ruling-tracker/latest.json（超24h=7，已回未消费=0）
 - 邮件待办来源：knowledge/results/deep-superagent/mail-intake/latest.json 的 open_items（open=200，裁决未读=0）
@@ -87,14 +87,14 @@ LTZZZ 每日合并 2026-12-11（UTC）
 - github_commits：ok
 - ci_runs：ok
 - daily_board：ok
-- linear_mirror：stale（linear_mirror_stale）
+- linear_mirror：ok
 - gpt_rulings：ok
 - deep_cards：ok
 - deploy_receipts：ok
 - notion：unknown（notion_credentials_missing）
 - wecom：unknown（wecom_probe_not_configured）
 - mail：ok_deferred_channels（mail_intake_not_ok）
-- 覆盖：6/10；缺失：linear_mirror, notion, wecom, mail
+- 覆盖：7/10；缺失：notion, wecom, mail
 - 唤醒顺序：邮箱→Issue@seat→relay；任一通道可用即推进，不因 owner 未跟进而搁置。
 - 阻塞分流：今日无 blocked 项，不建卡。
 - 本邮件不含邮件正文、金额、凭据或客户数据；不声称任何业务验收或生产部署。
