@@ -1,0 +1,160 @@
+{
+  "receipt_id": "DR-20261211-wecom-gateway-autostart",
+  "kind": "企微网关计划任务自启加固：指数退避 + 日志轮转（本地已部署，PR 待合并）",
+  "status": "partial",
+  "recorded_at": "2026-12-11T03:09:23Z",
+  "target": {
+    "host": "桌面 Windows（世章）",
+    "endpoint": "http://127.0.0.1:8787",
+    "public_entry": null,
+    "workdir": "C:/Users/李天柱/Desktop/ltzzz-repo/wecom-gateway"
+  },
+  "code": {
+    "branch": "feat/wecom-gateway-autostart-20261211",
+    "pr": "https://github.com/ltzyz2181-collab/ltzzz/pull/1010",
+    "pr_state": "opened",
+    "changed_files": [
+      "wecom-gateway/scripts/start-gateway.ps1",
+      "ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json"
+    ],
+    "hashes": {
+      "wecom-gateway/scripts/start-gateway.ps1": "BFB5BB773216BDB9240086D604267D89C1E0F9012229D89AB47B0FC54A83F195"
+    },
+    "previous_script_sha256": "959B3DD5645F0912D0AA3E922261290B3A60664D76217632565D9AE496F47162",
+    "note": "仅替换自启包装脚本并新增本回执；未改 src/gateway.mjs、src/router.mjs 的既有未提交改动。"
+  },
+  "runtime": {
+    "scheduled_task": {
+      "name": "LTZZZ-WeCom-Gateway",
+      "state": "Running",
+      "execute": "powershell.exe",
+      "arguments": "-NoProfile -ExecutionPolicy Bypass -File \"...\\wecom-gateway\\scripts\\start-gateway.ps1\"",
+      "trigger": "AtLogOn",
+      "restart_count": 999,
+      "restart_interval": "PT1M",
+      "multiple_instances": "IgnoreNew",
+      "role": "保留为兜底；脚本自身退避为主"
+    },
+    "supervisor": {
+      "backoff_seconds": [
+        5,
+        10,
+        20,
+        40,
+        80,
+        160,
+        300
+      ],
+      "backoff_cap_seconds": 300,
+      "stable_run_seconds": 600,
+      "reset_to_seconds": 5,
+      "log_rotate_threshold_bytes": 5242880,
+      "log_rotate_keep": [
+        "gateway.out.log.1",
+        "gateway.err.log.1"
+      ],
+      "single_instance": "沿用 src/gateway.mjs 的 data/gateway.lock，未改",
+      "env_file_override": "GATEWAY_ENV_FILE，仅用于演练；生产默认 .env"
+    }
+  },
+  "verify": {
+    "check": {
+      "command": "cd wecom-gateway && npm run check",
+      "exit_code": 0,
+      "result": "config ok；未输出任何 Secret 值",
+      "ran_at": "2026-12-11T03:09:04Z"
+    },
+    "health": {
+      "url": "http://127.0.0.1:8787/health",
+      "ok": true,
+      "connected": true,
+      "authenticated": true,
+      "uptimeSec": 33,
+      "lastError": "",
+      "seatTokenCount": 12,
+      "orchestratorConfigured": true,
+      "read_at": "2026-12-11T03:09:23Z"
+    },
+    "tests": {
+      "command": "cd wecom-gateway && npm test",
+      "result": "17 pass / 0 fail",
+      "ran_at": "2026-12-11T03:09:15Z"
+    },
+    "backoff_drill": {
+      "method": "复制 .env 到临时目录并移除 WECOM_SECRET，作为 --env-file 传入；生产 .env 未改动。演练期间计划任务停止约 60 秒。",
+      "started_at_local": [
+        "2026-12-10T19:07:57.2011310-08:00",
+        "2026-12-10T19:08:02.5143462-08:00",
+        "2026-12-10T19:08:12.7073745-08:00",
+        "2026-12-10T19:08:32.8953513-08:00"
+      ],
+      "observations": [
+        {
+          "attempt": 1,
+          "backoff_before_start_seconds": 5,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        },
+        {
+          "attempt": 2,
+          "backoff_before_start_seconds": 10,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        },
+        {
+          "attempt": 3,
+          "backoff_before_start_seconds": 20,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        },
+        {
+          "attempt": 4,
+          "backoff_before_start_seconds": 40,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        }
+      ],
+      "observed_intervals_seconds": [
+        5,
+        10,
+        20
+      ],
+      "secret_values_printed": false,
+      "restored": "删除临时残缺 env；恢复计划任务，新进程以 backoff=5s、env=.env 启动"
+    },
+    "log_rotation": {
+      "method": "隔离目录 C:/Users/李天柱/AppData/Local/Temp/gwrot，使用同一 Rotate-Log 实现；启动前注入 6MB gateway.out.log",
+      "before_bytes": 6291456,
+      "after_files": {
+        "gateway.out.log": 174,
+        "gateway.out.log.1": 6291456
+      },
+      "result": "pass",
+      "production_live_rotation": "not_run：生产日志保留了本次退避演练证据，未用伪造 6MB 文件覆盖"
+    },
+    "stable_reset": {
+      "rule": "单次运行 >= 600s 视为稳定，退避重置为 5s",
+      "observed": "重新启动计划任务后，新进程以 backoff=5s 启动",
+      "600s_threshold_exercised": false
+    }
+  },
+  "states": {
+    "draft": false,
+    "local_changed": true,
+    "local_tested": true,
+    "local_deployed": true,
+    "pr_submitted": true,
+    "second_party_readback": false,
+    "platform_accepted": false
+  },
+  "blockers": [
+    "PR 已提交待独立复核/合并，main 尚无该脚本",
+    "单次运行 >600s 重置退避只实现、未实测",
+    "生产日志在运行中超过 5MB 的在线轮转未实测（实现为“每次启动前”检查）"
+  ],
+  "next_action": [
+    "创建 PR 并等待独立复核；合并后从干净 checkout 部署并要求第二方回读",
+    "在下一次自然重启或维护窗口验证 >5MB 生产日志轮转与 600s 稳定重置"
+  ],
+  "boundary": "未打印 .env/令牌/授权码；未改 Secret、钱包、签名、Linear key；未改资金或退款语义；未把 .env 或凭据写入仓库。"
+}
