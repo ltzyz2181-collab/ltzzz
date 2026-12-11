@@ -2,7 +2,7 @@
  "schema": "ltzzz.patrol.doubao.v1",
  "date": "2026-12-11",
  "started_at": "2026-12-11T10:21:53+08:00",
- "finished_at": "2026-12-11T10:40:00+08:00",
+ "finished_at": "2026-12-11T10:36:00+08:00",
  "repo": {
   "path": "/home/user/ltzzz",
   "remote": "ltzyz2181-collab/ltzzz",
@@ -63,8 +63,8 @@
    "id": "C8",
    "name": "Email",
    "status": "ok",
-   "evidence": "agently-cli +me → qingqizhu6502@agent.qq.com（alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh；日发 50、200/h、10/min）；窗口 2026-12-10T02:20Z 起 inbox 2 封（未读 1：naicha-ltzzz@muse.ai「[LTZZZ] 奶茶部署/接入进度、授权项、阻塞与下一步回报」2026-12-11T02:20:47Z，msg_KO5-hAXxxdtrkjqlApg5y68EF1050Q53-rCYPW2JI51ZuQ），sent 5 封（当日 1：Deep 日报 msg_hImhcek-ydXd7OvfHsqJ9pMZwxp68MEUsSdtTOkUq9QzSQ，23:00:52Z）",
-   "notes": "未读 1；正文未读，交 Deep 读取并回执；本席当日未发信，仅阻塞分流时发"
+   "evidence": "agently-cli +me → qingqizhu6502@agent.qq.com（alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh；日发 50、200/h、10/min）；窗口 2026-12-10T02:20Z 起 inbox 2 封（未读 1：naicha-ltzzz@muse.ai「[LTZZZ] 奶茶部署/接入进度、授权项、阻塞与下一步回报」2026-12-11T02:20:47Z，msg_KO5-hAXxxdtrkjqlApg5y68EF1050Q53-rCYPW2JI51ZuQ），sent 6 封（当日 2：Deep 日报 msg_hImhcek-ydXd7OvfHsqJ9pMZwxp68MEUsSdtTOkUq9QzSQ，23:00:52Z）",
+   "notes": "未读 1；当日发出 2 封（Deep 日报自动发 + 本席 02:30Z 阻塞唤醒）；未读邮件正文未读，交 Deep 读取并回执；无需发 owner 的邮件（见 decisions）"
   },
   {
    "id": "C9",
@@ -83,9 +83,9 @@
   {
    "id": "C11",
    "name": "Deep escalation-redispatch",
-   "status": "partial",
-   "evidence": "昨日卡 DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1 已获队列终态：run 48457484751 success（2026-12-10T02:33:53Z），queue-48457484751-attempt-1.json status=queue_results_verified、item status=job_terminal_observed（model_calls/outputs 为 null）；今日卡 DEEP-SUPERAGENT-20261211-DOUBAO-BLOCKS-1 已写并推送，唤醒邮件见 escalation",
-   "notes": "昨日行按 results_verified+job_terminal 更正为已交付（见 corrections，不覆盖旧文件）；今日卡尚无终态（queue 两次因死 commit 在 checkout 失败，见 B2），本轮不写 delivered"
+   "status": "ok",
+   "evidence": "昨日卡 DEEP-SUPERAGENT-20261210-DOUBAO-BLOCKS-1 已达终态：run 48457484751 success、queue-48457484751-attempt-1.json status=queue_results_verified、item=job_terminal_observed；今日卡 DEEP-SUPERAGENT-20261211-DOUBAO-BLOCKS-1 随巡检 commit 79af0f818 推送后触发 queue run 48698586789（success，02:30Z→02:33Z），queue-48698586789-attempt-1.json status=queue_results_verified、item status=job_terminal_observed（model_calls null、paid false、outputs 空）",
+   "notes": "已按规格 30 判定交付（queue run 成功 + job 终态回读），但 job_terminal_observed 不等于模型执行成功，不写「已产出/已执行」；唤醒邮件 msg_geWw6DRDef5h5zb99frzkvBS4Qaeg7Dg6sZI0CGkpmf4uw"
   },
   {
    "id": "C12",
@@ -148,7 +148,7 @@
   {
    "source": "Email",
    "status": "ok",
-   "evidence": "inbox 2（未读 1）、sent 5（当日 1）；回信口径与 ruling-tracker 一致",
+   "evidence": "inbox 2（未读 1）、sent 6（当日 2：Deep 日报 msg_hImhcek…、阻塞唤醒 msg_geWw6DRD…）",
    "notes": "未读邮件正文未读，交 Deep"
   },
   {
@@ -171,9 +171,9 @@
   },
   {
    "source": "Deep escalation-redispatch",
-   "status": "partial",
-   "evidence": "12-10 卡已达 queue_results_verified + job_terminal_observed（run 48457484751 success）；12-11 卡无终态",
-   "notes": "纠正昨日 partial；今日不写 delivered"
+   "status": "ok",
+   "evidence": "12-10 卡 queue_results_verified+job_terminal_observed（run 48457484751）；12-11 卡随 79af0f818 推送，queue run 48698586789 success、item job_terminal_observed",
+   "notes": "已交付（规格 30 条件满足）；model_calls/outputs 为空，不代表执行成功"
   },
   {
    "source": "tooling status",
@@ -367,17 +367,20 @@
  ],
  "escalation": {
   "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261211-DOUBAO-BLOCKS-1.json",
-  "card_commit": null,
+  "card_commit": "79af0f818",
   "mail_to": "qwe2181@126.com",
   "mail_subject": "[WAKE][seat:deep] 2026-12-11 豆包巡检阻塞 8 条",
-  "mail_message_id": null,
-  "mail_at": null,
-  "queue_state": "pending_dispatch",
-  "delivered": false
+  "mail_message_id": "msg_geWw6DRDef5h5zb99frzkvBS4Qaeg7Dg6sZI0CGkpmf4uw",
+  "mail_at": "2026-12-11T02:30:10Z",
+  "queue_state": "queue_results_verified (job_terminal_observed)",
+  "delivered": true,
+  "queue_run": 48698586789,
+  "delivery_basis": "queue run 48698586789 success + queue-48698586789-attempt-1.json item status=job_terminal_observed；model_calls/outputs 为空"
  },
  "decisions": [
   "需裁决项 B4 随分流卡转 GPT 裁决席与 Deep，不另发 owner 邮件（owner 偏好「阻塞与裁决一律发 GPT 席位」，规格第 27 条不把 owner 批准当裁决）。",
   "企微未授权（O1）属 owner 动手项，只登记不催办。",
-  "昨日 12-10 卡按 queue 终态更正为已交付，以 corrections 记录，不覆盖旧文件。"
+  "昨日 12-10 卡按 queue 终态更正为已交付，以 corrections 记录，不覆盖旧文件。",
+  "当日主通道发信复核（规格 21）：agently-cli 发件箱当日 2 封——Deep 日报 msg_hImhcek-ydXd7OvfHsqJ9pMZwxp68MEUsSdtTOkUq9QzSQ（自动化，23:00:52Z）+ 本席阻塞唤醒 msg_geWw6DRDef5h5zb99frzkvBS4Qaeg7Dg6sZI0CGkpmf4uw（02:30:10Z），主通道已发，不判交付失败。"
  ]
 }
