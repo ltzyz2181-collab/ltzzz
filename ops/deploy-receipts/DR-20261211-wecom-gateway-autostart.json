@@ -11,8 +11,8 @@
   },
   "code": {
     "branch": "feat/wecom-gateway-autostart-20261211",
-    "pr": null,
-    "pr_state": "pending_creation",
+    "pr": "https://github.com/ltzyz2181-collab/ltzzz/pull/1010",
+    "pr_state": "opened",
     "changed_files": [
       "wecom-gateway/scripts/start-gateway.ps1",
       "ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json"
@@ -36,12 +36,23 @@
       "role": "保留为兜底；脚本自身退避为主"
     },
     "supervisor": {
-      "backoff_seconds": [5, 10, 20, 40, 80, 160, 300],
+      "backoff_seconds": [
+        5,
+        10,
+        20,
+        40,
+        80,
+        160,
+        300
+      ],
       "backoff_cap_seconds": 300,
       "stable_run_seconds": 600,
       "reset_to_seconds": 5,
       "log_rotate_threshold_bytes": 5242880,
-      "log_rotate_keep": ["gateway.out.log.1", "gateway.err.log.1"],
+      "log_rotate_keep": [
+        "gateway.out.log.1",
+        "gateway.err.log.1"
+      ],
       "single_instance": "沿用 src/gateway.mjs 的 data/gateway.lock，未改",
       "env_file_override": "GATEWAY_ENV_FILE，仅用于演练；生产默认 .env"
     }
@@ -78,12 +89,36 @@
         "2026-12-10T19:08:32.8953513-08:00"
       ],
       "observations": [
-        {"attempt": 1, "backoff_before_start_seconds": 5, "exit_code": 1, "error": "缺少 WECOM_SECRET"},
-        {"attempt": 2, "backoff_before_start_seconds": 10, "exit_code": 1, "error": "缺少 WECOM_SECRET"},
-        {"attempt": 3, "backoff_before_start_seconds": 20, "exit_code": 1, "error": "缺少 WECOM_SECRET"},
-        {"attempt": 4, "backoff_before_start_seconds": 40, "exit_code": 1, "error": "缺少 WECOM_SECRET"}
+        {
+          "attempt": 1,
+          "backoff_before_start_seconds": 5,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        },
+        {
+          "attempt": 2,
+          "backoff_before_start_seconds": 10,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        },
+        {
+          "attempt": 3,
+          "backoff_before_start_seconds": 20,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        },
+        {
+          "attempt": 4,
+          "backoff_before_start_seconds": 40,
+          "exit_code": 1,
+          "error": "缺少 WECOM_SECRET"
+        }
       ],
-      "observed_intervals_seconds": [5, 10, 20],
+      "observed_intervals_seconds": [
+        5,
+        10,
+        20
+      ],
       "secret_values_printed": false,
       "restored": "删除临时残缺 env；恢复计划任务，新进程以 backoff=5s、env=.env 启动"
     },
@@ -108,12 +143,12 @@
     "local_changed": true,
     "local_tested": true,
     "local_deployed": true,
-    "pr_submitted": false,
+    "pr_submitted": true,
     "second_party_readback": false,
     "platform_accepted": false
   },
   "blockers": [
-    "PR 尚未创建/合并，main 尚无该脚本",
+    "PR 已提交待独立复核/合并，main 尚无该脚本",
     "单次运行 >600s 重置退避只实现、未实测",
     "生产日志在运行中超过 5MB 的在线轮转未实测（实现为“每次启动前”检查）"
   ],
