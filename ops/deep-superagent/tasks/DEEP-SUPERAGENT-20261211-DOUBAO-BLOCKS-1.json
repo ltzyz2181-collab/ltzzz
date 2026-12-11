@@ -1,0 +1,35 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261211-DOUBAO-BLOCKS-1",
+ "package_id": "patrol-blocks-doubao-20261211",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/patrol/doubao-2026-12-11.json"
+  ],
+  "code_change": true,
+  "deploy": {
+   "workflow": "deep-superagent.yml"
+  }
+ },
+ "prompt": "豆包席 2026-12-11 只读巡检发现 8 条阻塞，逐条给 ref/证据/等谁/已等时长/建议动作。仅登记与分流，未合并 PR、未部署、未动资金与凭据。\n\nB1 [工程·Deep] main 分支 wep3-worker.js 被写成占位符，测试套件在 main 红。\nref: wep3-worker.js（1 行 \"PLACEHOLDER_WILL_BE_REPLACED...\"，0 个 export）\n证据: commits fe772af4f / e5568b91f（2026-12-10 06:10/06:11 +08，作者 ltzyz2181-collab）；run 48622704294（Funded invest dispatch，validate 步骤失败，12-10T18:59Z）：wep3-market.test.mjs 报 \"does not provide an export named 'MarketRuntimeV3'\"，wep3-swarm.test.mjs 报 \"does not provide an export named 'default'\"。\n等谁: Deep（恢复文件；history 2026-11-04 有同类 \"Restore wep3-worker.js after accidental overwrite\" 先例）\n已等: 约 16 小时\n建议动作: 从 22c4dc631 或上一版导出可用的 worker 恢复，或把创新端点并入正式模块后重跑 funded-relay 全套；不得保留占位符在 main。\n\nB2 [工程·Deep] Deep 队列两次运行在 checkout 失败，卡未被消费。\nref: runs 48682303033（12-11T00:31:20Z）、48682537620（12-11T00:32:55Z），workflow \"Deep Superagent queue and GPT decision bridge\"\n证据: 日志 \"fatal: remote error: upload-pack: not our ref 0a4d7a8b53997797049ec9555212eadfc210b0fd\"；该 SHA 在远端已不存在（gh api commits/0a4d7a8b... 返回 422）；checkout 失败后 \"Cannot find module tools/push-receipt-commit.mjs\"、\"scripts/report-deep-issue-result.mjs\"。\n等谁: Deep（修正 workflow_dispatch 的 card_commit 来源，或重派现存 commit）\n已等: 约 10 小时\n建议动作: 先校验传入 commit 是否存在于远端再 dispatch；失败即 fail-closed 并回执，不用已 rebase 掉的 SHA。\n\nB3 [工程·Deep] 技能适配器与源文件不同步，main 的 Skill review 红。\nref: .agents/skills/ltzzz-task-execution/SKILL.md（sha 526a182a…）vs skills/ltzzz-task-execution/SKILL.md（sha 4d36c6d2…）\n证据: 差第 7 节「每日巡检（2026-12-10 起）」；run 48454746184（push/main，12-10T02:13:32Z）job verify 报 skill_adapter_out_of_sync（scripts/lib/ltzzz-skill.mjs）。\n等谁: Deep（决定以哪个副本为准并同步）\n已等: 约 32 小时\n建议动作: 以 .agents 版为源同步 skills 版（或反向），跑 scripts/tests/ltzzz-skill.test.mjs 后再推送。\n\nB4 [裁决·GPT] 裁决回信约 51 小时为 0，7 条线程超 24 小时。\nref: knowledge/results/deep-superagent/ruling-tracker/latest.json（generated_at 2026-12-10T22:47:00Z）、gpt-ruling-mail/latest.json\n证据: pending_no_reply 7、pending_over_24h 7、alerts 8（最长 waiting_hours 238.9）、answered_in_other_mailbox 1（task LTZZZ-AUTOLOOP-ADAPT-20261206，body_read=false，仅头部）；gpt-ruling-mail last_received_at_utc 2026-12-07T23:14:19-08:00。\n等谁: GPT 裁决席（本席不代裁，不把 owner 批准当裁决）\n已等: 51 小时\n建议动作: GPT 逐条回裁决；126 箱那条先将正文读取并回填 body_read=true，未读正文前不得记\"已裁决\"。\n\nB5 [工程·Deep] PatchGate A1/A2 与 Workpool 门禁自 2026-12-02 起 55 连败，无一次成功。\nref: .github/workflows（PatchGate A1/A2、Workpool）\n证据: \"PatchGate A2 trusted base checks (no merge)\" 最近 15 次全 startup_failure，最近一次 48455244562（12-10T02:17:15Z，event=pull_request_target，jobs=0）；上一次 success 为 2026-12-02T06:34:36Z。\n等谁: Deep（配置层修复；GitHub API 不返回平台侧原因）\n已等: 9 天\n建议动作: 对比 12-02 之前的工作流配置差异（权限/触发器/语法），用一个最小 PR 复测；仍失败则提平台工单。\n\nB6 [工程·Deep] 日课部分失败，日看板 sync 退出码 1。\nref: run 48655982887（Daily Agent Tasks，schedule，12-10T21:51:14Z）\n证据: 步骤 \"Reconcile committed deliveries without model calls\" 失败，输出 {\"date\":\"2026-12-11\",\"seats\":{\"deepseek\":\"rejected_draft_review\",\"doubao\":\"submitted_pending_review\",\"grok\":\"failed_no_repurchase\",\"qianwen\":\"submitted_pending_review\"}} 后 exit 1；模型层 grok=api_error。\n等谁: Deep（先判 rejected_draft_review 与 grok 复购，再修 sync 校验）\n已等: 12 小时\n建议动作: 分别确认 grok 通道与 deepseek 草稿被判拒的原因；sync 校验失败需输出具体字段，不得只回 exit 1。\n\nB7 [执行·Deep] 派单 2 张、席位回执 0。\nref: knowledge/results/deep-superagent/dispatch-2026-12-11.json\n证据: node scripts/check-dispatch-coverage.mjs --date 2026-12-11 → dispatch_items 2、seat_replies 0、problems []\n等谁: Deep（催 claude-relay/gpt-relay 回执）\n已等: 当日\n建议动作: 按 2h/6h 梯度催收；回执使用 [ACK][seat:<id>] task_id=…。\n\nB8 [登记·Deep] 部署回执断档，最新回执仍不可绑定 commit。\nref: ops/deploy-receipts/DR-20261209-wecom-seat-gateway.json（status partial，recorded_at 2026-12-09T09:06:05Z）\n证据: 最近 3 份回执无新增；该份 code.head 7b895c9a48b6 取自未提交工作区，task_id/commit_sha/target_env/verified_at 均 null；另有 run 48668355309（Deploy static site to GitHub Pages，push，12-10T23:01:53Z）cancelled，连续两日晚间取消。\n等谁: Deep\n已等: 2 天\n建议动作: 本次部署若已生效，补一份可绑定 commit 的回执；Pages 连续取消需查明触发条件。\n\nO1 [owner·只登记] 企业微信 CLI unauthorized 已约 3 天（自 2026-12-08），需 owner 扫码；本席不催办、不启动本机 gateway 抢同一 Bot 长连接。\nO2 [待读] 收件箱 1 封未读：naicha-ltzzz@muse.ai「[LTZZZ] 奶茶部署/接入进度、授权项、阻塞与下一步回报」2026-12-11T02:20:47Z（message_id 已留档于巡检 JSON），正文未读，交 Deep 读取并回执。\n\n纪律：本卡为登记分流，不含资金、签名、放款、凭据内容；不要求合并 PR 或部署；Deep 自办项完成需回 [ACK][seat:deep] task_id=DEEP-SUPERAGENT-20261211-DOUBAO-BLOCKS-1。\n"
+}
