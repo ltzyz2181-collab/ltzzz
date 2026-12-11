@@ -3,8 +3,35 @@
  "date": "2026-12-11",
  "dispatched_at_utc": "2026-12-10T22:49:57Z",
  "source": "deep_daily_card_queue",
- "producer": "main_agent_deep_daily_pipeline",
- "items": [],
+ "producer": "scripts/record-dispatch-ledger.mjs",
+ "items": [
+  {
+   "task_id": "LTZZZ-SEAT-DAILY-20261211-DESKTOP-CLAUDE",
+   "seat": "desktop_claude",
+   "deliverable": "每日开工：轮询 Task Hub 中 seat:desktop-claude 的开放任务，最多认领一张并按协议回执；没有可领取任务时如实回报空队列。",
+   "acceptance": "node scripts/task-hub.mjs poll --seat desktop-claude 有可领取任务：node scripts/task-hub.mjs claim --issue <N> --seat desktop-claude --branch <branch>，然后按该卡交付； 没有可领取任务：在本卡评论 [blocked] reason=no_open_task evidence=<poll 摘要> need=task-hub； 24h 内无人 [claimed] 时 Task Hub 会自动改派并发出叫醒通知，原席位无需补动作。",
+   "deadline": "2026-12-12T00:31:49.000Z",
+   "channel": "task_hub_issue",
+   "issue_number": 1003,
+   "issue_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/1003",
+   "dispatched_at_utc": "2026-12-11T00:31:49.000Z",
+   "status": "dispatched",
+   "evidence": "github_issue_readback"
+  },
+  {
+   "task_id": "LTZZZ-SEAT-DAILY-20261211-DESKTOP-CODEX",
+   "seat": "desktop_codex",
+   "deliverable": "每日开工：轮询 Task Hub 中 seat:desktop-codex 的开放任务，最多认领一张并按协议回执；没有可领取任务时如实回报空队列。",
+   "acceptance": "node scripts/task-hub.mjs poll --seat desktop-codex 有可领取任务：node scripts/task-hub.mjs claim --issue <N> --seat desktop-codex --branch <branch>，然后按该卡交付； 没有可领取任务：在本卡评论 [blocked] reason=no_open_task evidence=<poll 摘要> need=task-hub； 24h 内无人 [claimed] 时 Task Hub 会自动改派并发出叫醒通知，原席位无需补动作。",
+   "deadline": "2026-12-12T00:31:49.000Z",
+   "channel": "task_hub_issue",
+   "issue_number": 1004,
+   "issue_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/1004",
+   "dispatched_at_utc": "2026-12-11T00:31:49.000Z",
+   "status": "dispatched",
+   "evidence": "github_issue_readback"
+  }
+ ],
  "dispatch_not_required_reason": "本日唯一派单经 Deep Superagent 任务卡队列，不走邮件或 GitHub Issue 通道：task_id=DEEP-SUPERAGENT-20261211-DAILY-1，card=ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261211-DAILY-1.json，queue_run=48666388885。邮件/Issue 通道无新增派单项，故 items=0。",
  "queue_dispatch": {
   "task_id": "DEEP-SUPERAGENT-20261211-DAILY-1",
@@ -16,5 +43,11 @@
   "model_calls": 5
  },
  "not_dispatched": [],
- "seat_replies": []
+ "seat_replies": [],
+ "dispatch_scope_note": "只登记能从 Task Hub issue 回读核验的真实派单；没有可核验证据时不写占位条目，交给覆盖率闸判红。",
+ "counts": {
+  "actionable_items": 42,
+  "dispatch_items": 2,
+  "seat_replies": 0
+ }
 }
