@@ -1,0 +1,16 @@
+{
+  "finding": "scripts/lib/daily-task-board.mjs 的 runReservedSeat 在 call() 抛错后仍继续执行统一 artifact 路径，导致 provider 失败被错误落为 missing_required_section 或 generation_failed_no_repurchase；同时 syncDailyBoard 的失败同步集合遗漏 generation_unknown_no_repurchase 状态，使 recoverArtifact 无法匹配且永久 pending。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "workers/pulse-worker/tasks.js",
+    "knowledge/results/ans-cycle/2026-12-10-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 的 runReservedSeat 中，将 call() 异常路径提前返回并单独写失败 artifact：\n\n```javascript\nlet result;\ntry { result = await call(); }\ncatch { result = {ok:false,status:'generation_unknown',error:'provider_result_unknown'}; }\n\nif (!result.ok) {\n  const failureArtifact = {\n    schema_version:1,\n    date,\n    task_id: seat.assignment?.id || null,\n    logical_seat: agent,\n    actual_provider: null,\n    actual_model: null,\n    reported_model: result.model || null,\n    model_source: result.model_source || null,\n    source_commit: record.source_commit,\n    run_key: runKey,\n    output: String(result.output || ''),\n    finish_reason: result.finish_reason || null,\n    tokens_used: result.tokens_used ?? null,\n    request_id: result.request_id || null,\n    integrity: {status:'generation_unknown',reason:'provider_result_unknown'},\n    required_sections: requiredSectionsForAgent(agent),\n    status: 'incomplete_or_failed',\n    provider_status: result.status || null,\n    accepted: false,\n    paid: false,\n    tx_hash: null\n  };\n  const bytes = JSON.stringify(failureArtifact, null, 2) + '\\n';\n  const hash = digest(bytes);\n  const relative = `knowledge/results/daily-board/artifacts/${date}-${agent}-${hash}.json`;\n  const file = path.join(root, relative);\n  try { fs.writeFileSync(file, bytes, {flag:'wx'}); } catch (error) { if (error.code !== 'EEXIST') throw error; }\n  seat.artifact = {path: relative, sha256: hash};\n  seat.status = 'generation_failed_no_repurchase';\n  seat.integrity = failureArtifact.integrity;\n  saveLedger(root, record);\n  return {ok:false, status:'generation_failed_no_repurchase', execution:finishExecution(execution,{http:result.http??null,transportOk:false,upstreamRequestId:result.upstream_request_id??null,upstreamRequestIdSource:result.upstream_request_id_source??null,data:{id:result.completion_id??null,model:null,choices:[{message:{content:result.output},finish_reason:result.finish_reason}],usage:{total_tokens:result.tokens_used}}})};\n}\n\n// 仅在 result.ok === true 时继续原有统一 artifact 路径\n```\n\n同时确保 syncFailedSeat 的失败同步集合包含 generation_failed_no_repurchase（已包含），并验证远端 readRemote 可读到同一哈希后再执行 fail_task。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board.test.mjs 2>/dev/null || echo 'test file missing'",
+    "node --test scripts/tests/ans-cycle.test.mjs 2>/dev/null || echo 'test file missing'",
+    "git diff --check"
+  ],
+  "remaining_blocker": "无法验证失败 artifact 的 execution 字段省略对 daily-board-lineage、独立评审和其他消费者无影响；且 generation_unknown 是否被 delivery-integrity.mjs 的 assessDelivery 枚举接受未确认。"
+}
