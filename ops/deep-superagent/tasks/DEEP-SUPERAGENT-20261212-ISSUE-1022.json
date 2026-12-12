@@ -1,0 +1,23 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261212-ISSUE-1022",
+ "package_id": "LTZZZ-DEEP-ISSUE-1022-20261212",
+ "prompt": "内部工程任务：GitHub Issue #1022《[TASK][deep] PATROL-FUNDED-INVEST-20261211-01 Funded invest dispatch validate 失败》\n来源：https://github.com/ltzyz2181-collab/ltzzz/issues/1022\n原 Task ID：PATROL-FUNDED-INVEST-20261211-01\n数据分级：public_distributable（Issue 正文本身公开；不得粘贴敏感认证信息、客户数据或邮件正文）\n\n【Issue 正文】\n## 来源\n2026-12-12 巡检漏分流，tea 指出后补卡。\n\n- Task ID: PATROL-FUNDED-INVEST-20261211-01\n- Workflow: Funded invest dispatch\n- Run: 48866530862\n- Event: schedule\n- Created: 2026-12-11T20:13:33Z\n- Head: 946b69d4eb\n- Conclusion: failure\n- Failed job: validate\n- Failed step: 6 Run node --test ...（resume-existing-aave / wep3-swarm / owner-child-allocation / confirmed-cex-resume / aave-receipt-sensor / okx-capital-funding / funded-relay / funded-invest / wep3-procurement / wep3-aave / wep3-market / external-procurement-preflight / wep3-runtime-readiness）\n- Dispatch job: skipped\n\n## 要求\n1. 读同 run 的 job/step 日志，定位哪个测试/导出 contract 失败。\n2. 给最小修复/测试修复；不得绕过测试门禁。\n3. 不执行资金、下单、签名、五签；不改预算/凭据。\n4. 附 run/job/step、失败测试名、PR/commit、验证方式。\n5. 截止：2026-12-13 18:00 Asia/Shanghai。\n\n关联 #995/#929。\n\n【给 deepseek 的任务】\n按 Issue 描述做一件最小可合并的工程改动。只输出整文件写入块，每块格式：\n<<<FILE:相对路径>>>\n文件完整内容\n<<<END>>>\n\n规则（按顺序，命中即停）：\n1 只输出写入块；不输出解释段落、不输出计划、不加 markdown 围栏。\n2 不得修改 owner 授权来源、凭据文件、资金目录与写入闸已拒绝的路径；普通 workflow、config、scripts、docs、tests 可改。\n3 若需求属于五个保留家族，只输出一行 BLOCKED_FIDUCIARY 并停止。\n4 若无法在边界内给出可验证改动，只输出一行 NO_SAFE_CHANGE 加不超过 20 个词的原因。\n5 最多 6 个文件；每个文件必须完整，且能通过 node --check 或对应格式校验。\n6 优先补测试；不得删除或弱化既有测试。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "medium",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [],
+  "code_change": true
+ },
+ "source_task_ids": [
+  "PATROL-FUNDED-INVEST-20261211-01"
+ ]
+}
