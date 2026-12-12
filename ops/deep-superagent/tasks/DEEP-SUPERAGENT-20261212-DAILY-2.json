@@ -1,0 +1,34 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261212-DAILY-2",
+ "package_id": "LTZZZ-DEEP-DAILY-20261212-2",
+ "prompt": "内部任务，公开仓库事实；不含客户数据、不含邮件正文、不含金额与凭据。\n\n【任务】2026-12-12 Deep 每日巡检与分流（第二张日报卡；DAILY-1 已由自动流程生成，本卡只补邮件待办与仓库观测，不删改旧卡）。只做判定与分流，不执行工程、不合并 PR、不部署生产。\n\n【GROUP A｜邮件 open/unknown 核心项（10 条）】\nA1 ref=eda8690a34741c16 age_days=0.9 status=unknown 短标题=越达卡实况核实与下一步（给 Deep 席）\nA2 ref=f7a2b4007b017eca age_days=0.9 status=unknown 短标题=请确认连连数字银行卡/公户转账能力（先不转钱）\nA3 ref=2a817e87d94086a6 age_days=0.6 status=unknown 短标题=WAKE source-check 复核请求 LTZZZ-SOURCE-CHECK-AUDIT-20261211\nA4 ref=02a1068e8df1de91 age_days=2.0 status=open 短标题=PATROL-BLOCKERS-20261210 六项待分流（#995）\nA5 ref=a2e94415af6623a6 age_days=0.9 status=unknown 短标题=#990 派单 24h 无人领取已改派 deep\nA6 ref=a40f3186972f7d67 age_days=0.9 status=unknown 短标题=#998 派单 24h 无人领取已改派 deep\nA7 ref=dbf1994b02e6ff2c age_days=0.9 status=unknown 短标题=#997 派单 24h 无人领取已改派 deep\nA8 ref=7bde6c17ffc9037b age_days=0.3 status=unknown 短标题=AI-HIRE-EXT-NAICHA-B 合同与交付物\nA9 ref=62b1aaab8c595d1d age_days=0.9 status=unknown 短标题=Slack workspace 加入方式与 Bot 接入步骤\nA10 ref=5f410f14a7d51aaf age_days=3.0 status=open 短标题=#951 四项裁决已消费 + 现网阻塞\n\n【GROUP B｜待裁决/待回信线程（5 条）】\nB1 ref=msg_npURBOtPOKIbNSeu4Fez1tQF9UGn3XcXgsZoKRf3Atrs1g age_days=6.5 status=pending_no_reply 短标题=skill成熟度与减脂口径\nB2 ref=msg_NSp6-8ZHFICIQv07qokD2YZPTqQPNZWx4h85fg-sWEJi8Q age_days=6.7 status=pending_no_reply 短标题=请先等 Deep 综合稿再裁决（不是裁决请求）\nB3 ref=msg_r3vnOwiCTxOLp7Cy33A4CffslNw2_9E3ilLfJahWNXa2GA age_days=6.7 status=pending_no_reply 短标题=由 Deep 主办分流综合后送 GPT（不是裁决请求）\nB4 ref=msg_TF42YHbh3LEGZrxksP85D7N7BjtEQ0wLCV0qhz53UxjUGg age_days=0.9 status=pending_no_reply 短标题=越达卡 10U 试单/路径/企业认证三项裁决请求（含资金动作）\nB5 ref=net126:edd51f80c9c15828 age_days=5.7 status=answered_in_other_mailbox 短标题=AUTOLOOP 126 箱 owner 分流指令，正文已读，无 decision_id\n\n【GROUP C｜开放 PR（5 条）】\nC1 ref=pr:982 age_days=2.1 status=open 短标题=Telegram ops 命令并入现有 Worker，UNSTABLE\nC2 ref=pr:968 age_days=2.9 status=open 短标题=微信 JS-SDK 签名端点部署说明，CLEAN\nC3 ref=pr:950 age_days=3.1 status=open 短标题=企微网关多席位 token 与审计 seat，DIRTY\nC4 ref=pr:857 age_days=6.1 status=open 短标题=IVE-1 内部验证实验规划稿，CLEAN\nC5 ref=pr:764 age_days=9.0 status=open 短标题=WorkBuddy 探针回执长期未合，CLEAN\n\n【GROUP D｜仓库与通道观测（6 条）】\nD1 ref=oversight:latest age_days=0.0 status=open 短标题=监督积压 389 条、341 条本窗口未复核\nD2 ref=run:48906604756 age_days=0.1 status=failure 短标题=Deep Superagent queue bridge consume checkout 失败（2c642e1c9）\nD3 ref=run:48906387181 age_days=0.1 status=failure 短标题=Deep Superagent queue bridge consume checkout 失败（20a31b5e4）\nD4 ref=run:48866530862 age_days=0.2 status=failure 短标题=Funded invest dispatch 失败\nD5 ref=run:48864982741 age_days=0.2 status=failure 短标题=AGI Econ Subnet Cycle 失败\nD6 ref=gpt_ruling_received age_days=0.0 status=unknown 短标题=今日未见 GPT 裁决回信，已连续 1 天；126 箱 33 条裁决头，正文读 1 条、31 条未读\n\n【固定 route 集合（只能选这五个）】\ncoordinator_close_with_receipt、needs_gpt_decision、needs_owner_decision、blocked_evidence_needed、deploy_confirm_only。\n\n【规则，按顺序生效】\n1. 命中资金、退款终态、签名、私钥/助记词/根密钥、钱包/Safe、付款或凭据发放的，一律 needs_gpt_decision；只有 owner 本人可决定的账号注册、实名、支付授权，才走 needs_owner_decision。\n2. 已有匹配 GPT 回信且回信范围明确的，不得再判 needs_gpt_decision；按回信条件选择 route。只有能仅补回执并关闭的才走 coordinator_close_with_receipt，其余按证据缺口走 blocked_evidence_needed；复核结论可记 decided_pending_execution，但它不是 route 值。\n3. 缺一手证据、日志读不到、回执未回读、状态为 unknown 的，判 blocked_evidence_needed；不得凭标题或席位口供判可关闭。\n4. 只补写回执、确认已合并/已部署状态、补齐记录，且证据已在仓库可回读的，判 coordinator_close_with_receipt。\n5. 需要部署但属生产环境的，只判 deploy_confirm_only，只做状态确认与记录，不自行部署。\n6. 本条是授权负面条款，不是分流规则：任何席位不得合并 PR、不得做生产部署、不得改合约或支付语义、不得发起资金动作、不得改 allowedAgents、不得伪造 review receipt。不得用第 6 条作为任何 ref 的路由理由。\n\n【角色格式】\nDeep 协调席：只输出一个 JSON 对象，不要 markdown、不要开场、不要总结：\n{\"routes\":[{\"ref\":\"A1\",\"route\":\"blocked_evidence_needed\",\"reason\":\"不超过 60 字\",\"ask\":\"要谁做什么\"}]}\n每个 ref 恰好一条；route 只能取上面的五个；禁止输出 summary 字段、tasks 字段、计划或纯文本 ROUTE 行；禁止把规则 6 当路由理由。\nWorker：只输出你所分配 ref 的 JSON 数组，每项含 ref/route/reason/ask；禁止输出 summary 或 tasks 字段，禁止照抄 planner 骨架或整段原 prompt。\n",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/deep-superagent/mail-intake/latest.json",
+   "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+   "knowledge/results/dispatch/oversight/latest.json"
+  ],
+  "code_change": false
+ }
+}
