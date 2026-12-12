@@ -1,0 +1,15 @@
+{
+  "finding": "runReservedSeat 在 provider 调用抛出异常或返回非 ok 时，仍会继续执行 assessDelivery、写盘并设置 'missing_required_section' 或 'generation_failed_no_repurchase'，但 syncDailyBoard 的失败同步集合包含这两个状态，却未包含 'generation_unknown_no_repurchase'。当进程在 artifact 写盘前崩溃时，recoverArtifact 无法恢复唯一完整 artifact，席位被置为 'generation_unknown_no_repurchase'；该状态不属于 syncFailedSeat 的处理范围，且不含 artifact 时普通同步分支也会跳过，使席位永久停留在 hasUnverifiedBoard 认定的未验证状态。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "scripts/daily-task-board.mjs",
+    "knowledge/results/ans-cycle/2026-12-11-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 的 syncDailyBoard 中，将 'generation_unknown_no_repurchase' 加入失败同步状态集合前，先为无 artifact 的席位生成一个固定的失败 artifact；若已存在 artifact 则先走 validateArtifact。具体规格：\n\n在 syncDailyBoard 主循环中，将现有条件：\nif(seat.assignment&&seat.claim_verified&&['missing_required_section','generation_failed_no_repurchase','failure_sync_unknown','failed_no_repurchase'].includes(seat.status)){await syncFailedSeat(...);continue;}\n\n改为先检查并生成：\nif(seat.assignment&&seat.claim_verified&&seat.status==='generation_unknown_no_repurchase'&&!seat.artifact){\n  const failureArtifact={\n    schema_version:1,date:record.date,task_id:seat.assignment.id,logical_seat:agent,\n    status:'incomplete_or_failed',finish_reason:null,output:'',\n    integrity:{status:'generation_unknown',required_sections:requiredSectionsForAgent(agent)},\n    source_commit:record.source_commit,run_key:record.run_key,accepted:false,paid:false,tx_hash:null\n  };\n  const bytes=JSON.stringify(failureArtifact,null,2)+'\\n';\n  const hash=digest(bytes);\n  const relative=`knowledge/results/daily-board/artifacts/${record.date}-${agent}-${hash}.json`;\n  fs.mkdirSync(path.dirname(path.join(root,relative)),{recursive:true});\n  fs.writeFileSync(path.join(root,relative),bytes,{flag:'wx'});\n  seat.artifact={path:relative,sha256:hash};\n  seat.status='generation_failed_no_repurchase';\n  seat.sync_reason='reclassified_generation_unknown';\n  saveLedger(root,record);\n}\n\n然后将上述状态集合条件保持不变，使新状态进入 syncFailedSeat。syncFailedSeat 显式校验 body.status==='incomplete_or_failed'，且不要求在 validateArtifact 中通过 complete 检查，因此该 artifact 可被接受。若 syncFailedSeat 抛异常，classifySyncFailure 会按既有分类处理，不引入新枚举。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board.test.mjs",
+    "git diff --check"
+  ],
+  "remaining_blocker": "未实际执行上述命令；未验证 syncFailedSeat 中 readRemote 能否在目标 main 版本读到该失败 artifact；未确认已有 generation_unknown_no_repurchase 历史席位在补丁后能否收敛到 failed_no_repurchase 并清空 hasUnverifiedBoard。"
+}
