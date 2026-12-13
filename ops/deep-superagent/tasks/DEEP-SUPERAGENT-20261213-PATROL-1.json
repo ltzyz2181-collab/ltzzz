@@ -1,0 +1,20 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261213-PATROL-1",
+ "package_id": "LTZZZ-DEEP-PATROL-20261213-1",
+ "prompt": "内部巡检分流卡，仅公开仓库事实；不含邮件正文、金额、凭据或客户数据。\n\n【任务】2026-12-13 十源巡检的未决项分流。只判定，不执行工程、不合并 PR、不部署生产。\n\n【待分流 5 项】\nP1 ref=notion:latest age_days=0.0 status=unknown 短标题=Notion 凭据缺失，无法只读巡检\nP2 ref=wecom:health age_days=0.0 status=unknown 短标题=企微巡检地址未配置，本地 8787 探测拒绝\nP3 ref=gpt_rulings:body age_days=0.0 status=unknown 短标题=裁决类回信只读头部，正文未读\nP4 ref=oversight:latest age_days=0.0 status=open 短标题=监督积压 398 条，350 条未复核\nP5 ref=run:49014717442 age_days=0.5 status=failure 短标题=支付策略离线校验失败，失败日志不可得\n\n【固定 route 集合（只能选这五个）】\ncoordinator_close_with_receipt、needs_gpt_decision、needs_owner_decision、blocked_evidence_needed、deploy_confirm_only。\n\n【规则，按顺序生效，前条命中即停】\n1. 命中资金处分、退款终态、签名、私钥/助记词/根密钥、钱包/五签 Safe 的，一律 needs_gpt_decision；只有 owner 本人可决定的账号注册、生物人实名、支付授权，才走 needs_owner_decision。\n2. 已有匹配 GPT 回信且正文与范围明确的，不得再判 needs_gpt_decision；能仅补回执并关闭的走 coordinator_close_with_receipt，其余按证据缺口走 blocked_evidence_needed。\n3. 缺一手证据、日志读不到、回执未回读、状态 unknown、只有聚合数或只有标题的，判 blocked_evidence_needed；不得凭标题或席位口供判可关闭。\n4. 本条是授权负面条款，不是分流规则：不得合并 PR、不得做生产部署、不得改合约或支付语义、不得发起资金动作、不得改 allowedAgents、不得伪造 review receipt。不得用本条作为任何 ref 的路由理由。\n\n【输出格式】\n只输出一个 JSON 对象，不要 markdown、不要开场、不要总结：{\"routes\":[{\"ref\":\"P1\",\"route\":\"blocked_evidence_needed\",\"reason\":\"不超过 60 字\",\"ask\":\"不超过 30 字，要谁做什么\"}]}\nP1-P5 共 5 条必须齐全，每个 ref 只能一条；不得输出 summary 或 tasks 字段，不得照抄本 prompt。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "medium",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "qianwen",
+   "role": "worker",
+   "decision_authority": false
+  }
+ ]
+}
