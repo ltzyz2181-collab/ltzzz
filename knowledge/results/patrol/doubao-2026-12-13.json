@@ -202,6 +202,18 @@
       "from": "unknown/missing",
       "to": "ok（可读但内容滞后）",
       "evidence": "notion_search + query_data_sources 实测返回 3 行"
+    },
+    {
+      "id": "C-20261213-01",
+      "supersedes": "checks[id=wecom].notes 中的『企业微信未授权/等 owner 扫码』",
+      "issue": "把 wecom-cli 云端无登录态等同于机器人授权失效，属口径混谈",
+      "corrected": "云主机 wecom-cli 1.1.0 `auth show --status`=unauthorized 仅代表 CLI 会话未登录；智能机器人（API 模式）授权有效期至 2026-12-14，owner 确认仍有效，未到期",
+      "evidence": {
+        "owner_statement": "2026-12-13 微信：机器人授权没到期到12月14日，你之前误报",
+        "cli_probe": "wecom-cli auth show --status = unauthorized（仅 CLI 会话）"
+      },
+      "authority": "owner",
+      "effect": "WeCom 行状态维持 not_connected（指 CLI/群消息读取不可达），但不得据此推断机器人授权失效或记为过期"
     }
   ],
   "decisions": [
@@ -278,7 +290,7 @@
       "source": "WeCom",
       "status": "not_connected",
       "evidence": "auth show = unauthorized",
-      "notes": "等扫码；桌面网关不可达"
+      "notes": "CLI 未登录≠机器人授权失效：机器人授权有效期至 2026-12-14（owner 口径，见 corrections C-20261213-01）；群消息/任务卡仍不可读，故 not_connected"
     },
     {
       "source": "cross-source omissions/blockers",
