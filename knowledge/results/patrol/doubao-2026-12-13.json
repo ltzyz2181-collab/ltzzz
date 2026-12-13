@@ -182,6 +182,10 @@
     {
       "ref": "CI startup_failure ×3",
       "risk": "jobs=0 的失败容易被误读为代码回归；实际为触发面问题，勿据此回滚代码"
+    },
+    {
+      "ref": "knowledge/results/deep-superagent/queue-49056607187-attempt-1.json",
+      "risk": "autonomy.deploy 传布尔值会被队列判 invalid_deploy；且已拒卡后续修正不会被重新入队（no_new_queue_cards），只能靠邮件通道送达"
     }
   ],
   "coverage_gaps": [
@@ -207,9 +211,13 @@
     "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261213-DOUBAO-BLOCKS-1.json",
     "mail_to": "qwe2181@126.com",
     "mail_status": "sent",
-    "queue_state": "卡已推送 commit 5d3823fd3；未见本卡 queue run，未写 delivered",
+    "queue_state": "两次 queue run 均未接收本卡：49056607187 返回 queue_blocked/error=invalid_deploy（autonomy.deploy 传 boolean）；修正后 49056768748 返回 no_new_queue_cards（队列只认新增卡文件，不重收已拒卡）",
     "mail_message_id": "msg_ZLmSZrLV3eehCeZ01o5UjFheEFE9zgwWSd2LtLDFFWxnhw",
-    "mail_sent_at_utc": "2026-12-13T02:29:52Z"
+    "mail_sent_at_utc": "2026-12-13T02:29:52Z",
+    "card_commits": [
+      "5d3823fd3",
+      "fd07df3ed"
+    ]
   },
   "coverage_matrix": [
     {
@@ -281,8 +289,8 @@
     {
       "source": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "卡已推送 5d3823fd3；唤醒信已发 qwe2181@126.com，message_id msg_ZLmSZrLV3eehCeZ01o5UjFheEFE9zgwWSd2LtLDFFWxnhw（02:29:52Z）",
-      "notes": "未取得本卡 queue run 终态前不写 delivered"
+      "evidence": "卡已推送 5d3823fd3 / 修正 fd07df3ed；queue 49056607187=queue_blocked(invalid_deploy)、49056768748=no_new_queue_cards；唤醒信 msg_ZLmSZrLV3eehCeZ01o5UjFheEFE9zgwWSd2LtLDFFWxnhw（02:29:52Z）",
+      "notes": "队列未接收，只算邮件送达；不写 delivered"
     },
     {
       "source": "tooling status",
