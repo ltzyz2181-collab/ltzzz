@@ -1,0 +1,14 @@
+{
+  "finding": "runReservedSeat 在 call() 抛异常时未提前返回，导致后续 assessDelivery/artifact 写盘流程执行，而 syncDailyBoard 的失败同步分支不包含 generation_unknown_no_repurchase 状态，形成无 artifact 的卡死席位。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "knowledge/results/ans-cycle/2026-12-12-reviewer.json"
+  ],
+  "minimal_patch": "在 runReservedSeat 的 call() 异常分支中，构造失败 artifact 后跳过后继通用 artifact 生成逻辑；在 syncDailyBoard 的失败状态集合中加入 generation_unknown_no_repurchase，并复用 syncFailedSeat 的本地失败 artifact 写盘路径。具体改动：\n\n1. runReservedSeat 中替换异常处理为：\n   catch (error) {\n     const failureArtifact = {\n       schema_version: 1, date, task_id: seat.assignment?.id || null,\n       logical_seat: agent, source_commit: record.source_commit, run_key: runKey,\n       output: '', finish_reason: null, integrity: {status: 'generation_unknown'},\n       status: 'incomplete_or_failed', provider_status: 'generation_unknown',\n       accepted: false, paid: false, tx_hash: null\n     };\n     const bytes = JSON.stringify(failureArtifact, null, 2) + '\\n';\n     const hash = digest(bytes);\n     const relative = `knowledge/results/daily-board/artifacts/${date}-${agent}-${hash}.json`;\n     fs.mkdirSync(path.dirname(path.join(root, relative)), {recursive: true});\n     try { fs.writeFileSync(path.join(root, relative), bytes, {flag: 'wx'}); } catch (e) { if (e.code !== 'EEXIST') throw e; }\n     seat.artifact = {path: relative, sha256: hash};\n     seat.status = 'generation_unknown_no_repurchase';\n     seat.integrity = {status: 'generation_unknown'};\n     saveLedger(root, record);\n     return {ok: false, status: 'generation_unknown_no_repurchase', error: 'provider_result_unknown', execution: null};\n   }\n\n2. syncDailyBoard 中失败状态集合改为：\n   if (seat.assignment && seat.claim_verified && ['missing_required_section','generation_failed_no_repurchase','generation_unknown_no_repurchase','failure_sync_unknown','failed_no_repurchase'].includes(seat.status)) { await syncFailedSeat(...); continue; }\n\n3. syncFailedSeat 的本地校验放宽为接受 body.status === 'incomplete_or_failed' 或 body.integrity?.status === 'generation_unknown'。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board.test.mjs",
+    "git diff --check"
+  ],
+  "remaining_blocker": "未验证 failureArtifact 省略 execution/model/tokens 字段对其他消费者（lineage、独立评审、报表）的兼容性，且无已执行测试输出证明上述命令通过。"
+}
