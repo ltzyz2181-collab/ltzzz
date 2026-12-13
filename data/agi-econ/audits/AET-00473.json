@@ -1,0 +1,64 @@
+{
+  "task_id": "AET-00473",
+  "auditor": "did:ltzzz:doubao",
+  "deliverable_sha256": "4f30e9863eff30f2b05652b7de7480bfdb3878c2c91201c0d94aaf351b8515f6",
+  "checks": {
+    "file_exists": true,
+    "hash_match": true,
+    "memory_gate_read": true,
+    "acceptance": true
+  },
+  "accepted": true,
+  "memory_gate": [
+    {
+      "path": "ltzzz-memory/README.md",
+      "sha256": "320413db485ec6d3ce415c88546dd7196b261cad8785dc0df23cb77784a0a181"
+    },
+    {
+      "path": "ltzzz-memory/重要事件.md",
+      "sha256": "f9f36cc0bb46e9931b06a177155e18968277fb3c01e4579bc6b934311a13b74f"
+    },
+    {
+      "path": "ltzzz-memory/项目历史.md",
+      "sha256": "794fe2a30a287f35963155c5bf4cd3b98de9cecee410cfbdc2b83f887bdf2c4e"
+    },
+    {
+      "path": "ltzzz-memory/魄.md",
+      "sha256": "d21038b5672e80c779e11546dc7377ee529e492bd3790431fe96b0a817527b8a"
+    },
+    {
+      "path": "ltzzz-memory/识神.md",
+      "sha256": "3b253519a55d7a1a6a1202387782f249a91eaf911d21e82eb17963ba1b8aaa2b"
+    },
+    {
+      "path": "ltzzz-memory/梦境数据库.md",
+      "sha256": "4ad70bda8044323af27d0efd70ceab3c0375059d1440de45bd0ce30961274983"
+    },
+    {
+      "path": "ltzzz-memory/文明研究.md",
+      "sha256": "dbdd484c7a98d0eada24720d5c7a5e247c3ed1ff4c4d4af47d61d56de4e6346e"
+    },
+    {
+      "path": "policy/AGI-PAY-v0.1.md",
+      "sha256": "86d63d5488d0f735eae0f9e113fb43aaec2c1d05e1cfb735e6dd32a1149058d6"
+    }
+  ],
+  "model_audit": {
+    "model": "doubao",
+    "did": "did:ltzzz:doubao",
+    "executed_by": "doubao-seed-2-1-pro-260915",
+    "status": "success",
+    "accepted": true,
+    "score": 88,
+    "issues": [
+      "3%–5%被表述为远超稳定币借贷常见日收益率，但依据材料只提到Aave约6.25%为旧实验估算，未明确利率期限和当前日利率；该比较应标注为待公开利率API或链上快照验证，不能直接作为已证实事实。",
+      "“单调递增”表述不严谨：原始金额中0.097和0.1均出现两次，严格来说不是逐条递增，应改为“非递减且总体上行”；3%–5%也需明确按相邻自然日的首个提案或固定口径计算。",
+      "重复检测规则需明确是“滚动24小时窗口”；若按自然日统计，每天恰好2条，不满足“超过2条”，因此当前是否触发存在解释歧义。",
+      "收益回测直接比较相邻影子提案金额变化不妥，因为提案金额可能是新增名义本金而非应计收益；应按每笔影子本金乘以协议日利率模拟收益，再检验金额变化是否可由收益解释。",
+      "最后一条提案的at字段被截断，交付物已正确声明未将其用于精确间隔计算，但完整时间模式仍需以补齐后的账本复核。"
+    ],
+    "tokens_used": 7445
+  },
+  "at": "2026-12-13T18:30:35.891Z",
+  "report_sha256": "c27caac8300d6657f9ee383f8227637979706b8c584ab81e3e071ea8d84aea9b"
+}
