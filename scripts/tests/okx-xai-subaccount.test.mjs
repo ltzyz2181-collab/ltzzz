@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import Ajv from 'ajv';
 import {
  REQUIRED_ACCOUNT_HASH,LIVE_SUBMISSION,LIMITS,xaiCredentials,okxReadClient,accountHash,mask,
- precheckSubaccount,parseRequest,assertOrderShape,assertPlanBounds,buildLimitPlan,dryRun,assertNoSecrets,xaiClientOrderId
+ precheckSubaccount,parseRequest,assertOrderShape,assertPlanBounds,buildLimitPlan,assessAffordability,dryRun,assertNoSecrets,xaiClientOrderId
 } from '../lib/okx-xai-subaccount.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
@@ -291,6 +291,73 @@ test('plan failures are reported as codes; unexpected text is never echoed',asyn
  assert.equal(leaky.plan_error,'plan_error_unclassified');assert.equal(JSON.stringify(leaky).includes('SECRET-VALUE'),false);
 });
 
+// ------------------------------------------------------------------ affordability
+// GPT-PR1058-MERGE-20261214-01 / Codex P2: the plan is sized from the request budget,
+// so readiness must compare the account's REAL available USDT with the planned spend.
+const withBalance=avail=>fakeClient({balance:OK([{details:[{ccy:'USDT',availBal:avail,eq:avail}]}])}).client;
+const REQUIRED='4.94669175'; // buy 4.94175 + 0.1% taker reserve 0.00494175 for REQUEST
+
+test('available USDT below the planned spend fails closed; the request budget is not a balance',async()=>{
+ for(const avail of ['0.1','1','4.94','4.9466']){
+  const r=await dryRun(withBalance(avail),REQUEST,{expectedHash:EXPECTED});
+  assert.equal(r.precheck.pass,false,avail);
+  assert.deepEqual(r.precheck.blockers,['usdt_covers_planned_spend'],avail);
+  assert.equal(r.precheck.status,'precheck_blocked',avail);
+  assert.equal(r.plan,null,avail);
+  assert.equal(r.plan_error,'usdt_available_below_planned_spend',avail);
+  assert.equal(r.ready_for_live_review,false,avail);
+  assert.equal(r.orders_submitted,0);
+ }
+ const r=await dryRun(withBalance('0.1'),REQUEST,{expectedHash:EXPECTED});
+ assert.equal(r.precheck.balance.usdt_available,'0.1');
+ assert.deepEqual(r.precheck.balance.planned,{buy_cost_usdt:'4.94175',fee_reserve_usdt:'0.00494175',required_usdt:REQUIRED,shortfall_usdt:'4.84669175'});
+ assert.deepEqual(r.precheck.checks.find(c=>c.id==='usdt_covers_planned_spend'),{id:'usdt_covers_planned_spend',pass:false,blocking:true});
+ assert.equal(JSON.stringify(r).includes(UID),false);
+});
+
+test('the funding boundary is exact to 1e-12 and includes the fee reserve',async()=>{
+ const exact=await dryRun(withBalance('4.946691750000'),REQUEST,{expectedHash:EXPECTED});
+ assert.equal(exact.precheck.pass,true);assert.equal(exact.ready_for_live_review,true);assert.equal(exact.plan.orders.length,2);
+ assert.equal(exact.precheck.balance.planned.required_usdt,REQUIRED);assert.equal(exact.precheck.balance.planned.shortfall_usdt,'0');
+ const short=await dryRun(withBalance('4.946691749999'),REQUEST,{expectedHash:EXPECTED});
+ assert.equal(short.ready_for_live_review,false);assert.equal(short.plan,null);assert.equal(short.precheck.balance.planned.shortfall_usdt,'0.000000000001');
+ const costOnly=await dryRun(withBalance('4.94175'),REQUEST,{expectedHash:EXPECTED});
+ assert.equal(costOnly.ready_for_live_review,false,'buy cost alone, without the fee reserve, is not enough');
+});
+
+test('the requirement follows the planned spend, not a fixed 5 USDT, and the sell leg adds nothing',async()=>{
+ const small={...REQUEST,budget_usdt:'1',sell:undefined};
+ assert.equal((await dryRun(withBalance('1'),small,{expectedHash:EXPECTED})).ready_for_live_review,true);
+ assert.equal((await dryRun(withBalance('0.9'),small,{expectedHash:EXPECTED})).ready_for_live_review,false);
+ const withSell=await dryRun(withBalance(REQUIRED),REQUEST,{expectedHash:EXPECTED});
+ const buyOnly=await dryRun(withBalance(REQUIRED),{...REQUEST,sell:undefined},{expectedHash:EXPECTED});
+ assert.equal(withSell.precheck.balance.planned.required_usdt,buyOnly.precheck.balance.planned.required_usdt);
+ assert.equal(withSell.ready_for_live_review&&buyOnly.ready_for_live_review,true);
+});
+
+test('fee reserve rounds up, uses the absolute rate, and an unknown balance fails closed',()=>{
+ const plan=rate=>({taker_fee_rate:rate,orders:[{role:'buy',notional_usdt:'0.000000000001'}]});
+ const base={checks:[],blockers:[],pass:true,status:'precheck_pass',balance:{usdt_available:'1',usdt_equity:'1',covers_max_budget:false}};
+ for(const rate of ['-0.001','0.001','+0.001']){
+  const a=assessAffordability(base,plan(rate));
+  assert.deepEqual(a.precheck.balance.planned,{buy_cost_usdt:'0.000000000001',fee_reserve_usdt:'0.000000000001',required_usdt:'0.000000000002',shortfall_usdt:'0'},rate);
+  assert.equal(a.covered,true);
+ }
+ const unknown=assessAffordability({...base,balance:null},plan('-0.001'));
+ assert.equal(unknown.covered,false);assert.equal(unknown.precheck.pass,false);assert.deepEqual(unknown.precheck.blockers,['usdt_covers_planned_spend']);
+ assert.throws(()=>assessAffordability(base,{taker_fee_rate:'-0.001',orders:[]}),/okx_afford_no_buy_leg/);
+ const earlier={...base,status:'okx_pending_rejected',checks:[{id:'pending_orders_readable',pass:false,blocking:true}],blockers:['pending_orders_readable']};
+ assert.equal(assessAffordability(earlier,plan('-0.001')).precheck.status,'okx_pending_rejected');
+});
+
+test('an earlier read failure keeps its own status and never becomes ready',async()=>{
+ const r=await dryRun(fakeClient({pending:FAIL('50011')}).client,REQUEST,{expectedHash:EXPECTED});
+ assert.equal(r.precheck.status,'okx_pending_rejected');assert.equal(r.ready_for_live_review,false);
+ assert.ok(r.precheck.blockers.includes('pending_orders_readable'));
+ const noBalance=await dryRun(fakeClient({balance:FAIL('50011')}).client,REQUEST,{expectedHash:EXPECTED});
+ assert.equal(noBalance.precheck.status,'okx_balance_rejected');assert.equal(noBalance.ready_for_live_review,false);assert.equal(noBalance.precheck.balance,null);
+});
+
 // ------------------------------------------------------------------ secrets
 test('the receipt guard blocks credential values in any leaf or substring',()=>{
  const secrets=['KEY-VALUE-123456','SECRET-VALUE-123456','pw9'];
@@ -354,6 +421,13 @@ test('CLI keeps credential values out of the receipt, stdout and stderr',()=>{
  assert.equal(receipt.credential_source,'OKX_API_*');assert.deepEqual(receipt.secrets_present,{key:true,secret:true,passphrase:true});
  assert.equal(validate(receipt),true,JSON.stringify(validate.errors));
  for(const v of Object.values(env))for(const out of [text,result.stdout,result.stderr])assert.equal(out.includes(v),false);
+});
+
+test('an under-funded dry run produces a schema-valid, non-ready receipt',async()=>{
+ const r=await dryRun(withBalance('0.1'),REQUEST,{expectedHash:EXPECTED});
+ const receipt={...baseReceipt(),status:'dry_run_plan_rejected',precheck:r.precheck,plan:null,plan_error:r.plan_error,ready_for_live_review:r.ready_for_live_review};
+ assert.equal(validate(receipt),true,JSON.stringify(validate.errors));
+ assert.equal(receipt.ready_for_live_review,false);assert.equal(receipt.orders_submitted,0);assert.equal(receipt.trade_executed,false);assert.equal(receipt.tx_hash,null);
 });
 
 test('CLI rejects an unknown phase',()=>{

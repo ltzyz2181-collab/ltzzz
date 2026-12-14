@@ -176,10 +176,31 @@ export function buildLimitPlan(input,{instrument,ticker,priceLimit,fee}){
 
 const safeCode=e=>/^[a-z0-9_:.-]{1,80}$/i.test(String(e?.message||''))?e.message:'plan_error_unclassified';
 
+// The plan is sized from the request budget, never from the account. Readiness
+// therefore also needs the REAL available USDT to cover the planned buy cost plus
+// a taker-fee reserve (rounded up). An unknown balance fails closed. The sell leg
+// is funded by the coin the buy acquires, so it adds nothing to the requirement.
+export function assessAffordability(precheck,plan){
+ const buy=plan?.orders?.find(o=>o.role==='buy');
+ if(!buy)throw Error('okx_afford_no_buy_leg');
+ const cost=raw(buy.notional_usdt,D);
+ const feeRate=raw(String(plan.taker_fee_rate).replace(/^[-+]/,''),D);
+ const reserve=(cost*feeRate+S-1n)/S;
+ const required=cost+reserve;
+ const known=typeof precheck?.balance?.usdt_available==='string';
+ const available=known?raw(precheck.balance.usdt_available,D):0n;
+ const covered=known&&available>=required;
+ const planned={buy_cost_usdt:decimal(cost,D),fee_reserve_usdt:decimal(reserve,D),required_usdt:decimal(required,D),shortfall_usdt:decimal(covered?0n:required-available,D)};
+ const checks=[...precheck.checks.filter(c=>c.id!=='usdt_covers_planned_spend'),{id:'usdt_covers_planned_spend',pass:covered,blocking:true}];
+ const blockers=checks.filter(c=>c.blocking&&!c.pass).map(c=>c.id);
+ const status=blockers.length===0?'precheck_pass':(precheck.status==='precheck_pass'?'precheck_blocked':precheck.status);
+ return {covered,precheck:{...precheck,checks,blockers,pass:blockers.length===0,status,balance:known?{...precheck.balance,planned}:precheck.balance}};
+}
+
 // Read everything needed, build the plan, and report. Never submits anything.
 export async function dryRun(client,request,{expectedHash=REQUIRED_ACCOUNT_HASH}={}){
  const precheck=await precheckSubaccount(client,{expectedHash});
- let plan=null,planError=null;
+ let plan=null,planError=null,checked=precheck;
  try{
   const req=parseRequest(request),id=req.instId,pub={publicRead:true};
   const [inst,tick,lim,fee]=await Promise.all([
@@ -191,7 +212,12 @@ export async function dryRun(client,request,{expectedHash=REQUIRED_ACCOUNT_HASH}
   for(const [name,r] of [['instrument',inst],['ticker',tick],['price_limit',lim],['trade_fee',fee]])if(!r.ok)throw Error('okx_'+name+'_read_failed');
   plan=buildLimitPlan(request,{instrument:inst.data[0],ticker:tick.data[0],priceLimit:lim.data[0],fee:fee.data[0]});
  }catch(error){planError=safeCode(error);}
- return {precheck,plan,plan_error:planError,ready_for_live_review:precheck.pass&&plan!==null,live_submission:LIVE_SUBMISSION,orders_submitted:0};
+ if(plan&&precheck.balance){
+  const affordable=assessAffordability(precheck,plan);
+  checked=affordable.precheck;
+  if(!affordable.covered){plan=null;planError='usdt_available_below_planned_spend';}
+ }
+ return {precheck:checked,plan,plan_error:planError,ready_for_live_review:checked.pass&&plan!==null,live_submission:LIVE_SUBMISSION,orders_submitted:0};
 }
 
 // Fail closed if any credential value reaches an output object.
