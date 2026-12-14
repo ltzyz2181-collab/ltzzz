@@ -1,0 +1,81 @@
+name: OKX xAI sub-account precheck and limit-order dry-run
+# Issue #1057. Read-only: GET requests only, nothing is ever submitted (the PR268
+# exchange-write guard rejects every non-GET before any IO). Secrets are injected
+# by Actions only into the single step that needs them; nothing is committed.
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'precheck = account facts only; dryrun = precheck + limit buy/sell plan (nothing submitted)'
+        type: choice
+        default: precheck
+        options: [precheck, dryrun]
+      request:
+        description: 'dryrun only. JSON: {"order_round":"XAI-20261214-01","instId":"ETH-USDT","budget_usdt":"5","buy":{"px":"..."},"sell":{"px":"..."}}'
+        default: ''
+  pull_request:
+    paths:
+      - '.github/workflows/okx-xai-subaccount.yml'
+      - 'scripts/lib/okx-xai-subaccount.mjs'
+      - 'scripts/okx-xai-subaccount.mjs'
+      - 'scripts/tests/okx-xai-subaccount.test.mjs'
+      - 'schemas/okx-xai-execution-receipt.v1.schema.json'
+permissions: {contents: read}
+concurrency:
+  group: okx-xai-subaccount-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'dispatch' }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    # No secrets here: this job also runs for pull requests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts
+      - run: node --check scripts/lib/okx-xai-subaccount.mjs && node --check scripts/okx-xai-subaccount.mjs
+      - run: node --test scripts/tests/okx-xai-subaccount.test.mjs
+  readonly:
+    needs: validate
+    # Credentials are only ever exposed to reviewed code on main.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts
+      - name: Write the dry-run request without shell interpolation
+        if: inputs.phase == 'dryrun'
+        env:
+          REQUEST_JSON: ${{ inputs.request }}
+        run: printf '%s' "$REQUEST_JSON" > "$RUNNER_TEMP/okx-xai-request.json"
+      - name: Read-only precheck or dry-run
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+          # Dedicated xAI sub-account key is preferred; the existing OKX key is only
+          # used when it is absent, and the precheck still requires the sub-account
+          # hash, sub-account status, trade-without-withdraw permission and no open orders.
+          OKX_XAI_API_KEY: ${{ secrets.OKX_XAI_API_KEY }}
+          OKX_XAI_API_SECRET: ${{ secrets.OKX_XAI_API_SECRET }}
+          OKX_XAI_API_PASSPHRASE: ${{ secrets.OKX_XAI_API_PASSPHRASE }}
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_API_SECRET: ${{ secrets.OKX_API_SECRET || secrets.OKX_SECRET_KEY }}
+          OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE || secrets.OKX_PASSPHRASE }}
+          PHASE: ${{ inputs.phase }}
+        run: |
+          if [ "$PHASE" = "dryrun" ]; then
+            node scripts/okx-xai-subaccount.mjs --phase dryrun --request "$RUNNER_TEMP/okx-xai-request.json"
+          else
+            node scripts/okx-xai-subaccount.mjs --phase precheck
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: okx-xai-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: knowledge/results/okx-xai/
+          if-no-files-found: warn
+          retention-days: 30

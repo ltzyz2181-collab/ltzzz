@@ -1,0 +1,119 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "OKX xAI sub-account execution receipt v1",
+ "description": "Receipt for issue #1057. Dry-run and precheck only: orders_submitted is always 0 and live submission is disabled by the PR268 exchange-write guard. No credential value ever appears in a receipt.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema","phase","at","run","credential_source","secrets_present","status","execution_outcome","orders_submitted","paid","trade_executed","tx_hash","live_submission","precheck","plan","plan_error","ready_for_live_review","error_code"],
+ "properties": {
+  "schema": {"const": "okx-xai-execution-receipt-v1"},
+  "phase": {"enum": ["precheck","dryrun"]},
+  "at": {"type": "string", "format": "date-time"},
+  "run": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["id","attempt","sha","event"],
+   "properties": {
+    "id": {"type": ["string","null"]},
+    "attempt": {"type": ["string","null"]},
+    "sha": {"type": ["string","null"]},
+    "event": {"type": ["string","null"]}
+   }
+  },
+  "credential_source": {"enum": ["OKX_XAI_*","OKX_API_*"], "description": "Secret name family only, never a value."},
+  "secrets_present": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["key","secret","passphrase"],
+   "properties": {"key": {"type":"boolean"}, "secret": {"type":"boolean"}, "passphrase": {"type":"boolean"}}
+  },
+  "status": {"enum": ["blocked","missing_secret_triplet","okx_read_failed","okx_config_rejected","okx_balance_rejected","okx_balance_unparseable","okx_pending_rejected","precheck_pass","precheck_blocked","dry_run_ready_for_live_review","dry_run_plan_ok_precheck_blocked","dry_run_plan_rejected"]},
+  "execution_outcome": {"enum": ["not_observed","precheck_only","dry_run_not_submitted"]},
+  "orders_submitted": {"const": 0},
+  "paid": {"const": false},
+  "trade_executed": {"const": false},
+  "tx_hash": {"type": "null"},
+  "live_submission": {"const": "disabled_by_pr268_exchange_write_guard"},
+  "precheck": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/precheck"}]},
+  "plan": {"anyOf": [{"type": "null"}, {"$ref": "#/definitions/plan"}]},
+  "plan_error": {"type": ["string","null"], "pattern": "^[a-zA-Z0-9_:.-]{1,80}$"},
+  "ready_for_live_review": {"type": "boolean"},
+  "error_code": {"type": ["string","null"], "pattern": "^[a-zA-Z0-9_:.-]{1,80}$"}
+ },
+ "definitions": {
+  "precheck": {
+   "type": "object",
+   "required": ["schema","orders_submitted","pass","status","account","permissions","balance","pending_orders","checks","blockers"],
+   "properties": {
+    "schema": {"const": "okx-xai-precheck-v1"},
+    "orders_submitted": {"const": 0},
+    "pass": {"type": "boolean"},
+    "status": {"type": "string"},
+    "account": {
+     "anyOf": [{"type": "null"}, {
+      "type": "object",
+      "required": ["uid_masked","main_uid_masked","label_masked","hash","expected_hash","hash_matches","account_type","is_subaccount"],
+      "properties": {
+       "uid_masked": {"type": ["string","null"]},
+       "main_uid_masked": {"type": ["string","null"]},
+       "label_masked": {"type": ["string","null"]},
+       "hash": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+       "expected_hash": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+       "hash_matches": {"type": "boolean"},
+       "account_type": {"type": ["string","null"]},
+       "is_subaccount": {"type": "boolean"}
+      }
+     }]
+    },
+    "permissions": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["reported","trade","withdraw"]}]},
+    "balance": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["usdt_available","usdt_equity","covers_max_budget"]}]},
+    "pending_orders": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["count","orders"]}]},
+    "checks": {"type": "array", "items": {"type": "object", "required": ["id","pass","blocking"], "properties": {"id": {"type":"string"}, "pass": {"type":"boolean"}, "blocking": {"type":"boolean"}}}},
+    "blockers": {"type": "array", "items": {"type": "string"}}
+   }
+  },
+  "orderRequest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["instId","tdMode","side","ordType","px","sz","clOrdId"],
+   "properties": {
+    "instId": {"type": "string", "pattern": "^[A-Z0-9]{2,10}-USDT$"},
+    "tdMode": {"const": "cash"},
+    "side": {"enum": ["buy","sell"]},
+    "ordType": {"const": "limit"},
+    "px": {"type": "string"},
+    "sz": {"type": "string"},
+    "clOrdId": {"type": "string", "pattern": "^lz[0-9a-f]{28}$"}
+   }
+  },
+  "plan": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["order_round","instId","tdMode","budget_usdt","taker_fee_rate","orders"],
+   "properties": {
+    "order_round": {"type": "string", "pattern": "^[A-Za-z0-9_-]{3,40}$"},
+    "instId": {"type": "string", "pattern": "^[A-Z0-9]{2,10}-USDT$"},
+    "tdMode": {"const": "cash"},
+    "budget_usdt": {"type": "string"},
+    "taker_fee_rate": {"type": "string"},
+    "orders": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 2,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role","sequence","notional_usdt","request"],
+      "properties": {
+       "role": {"enum": ["buy","sell"]},
+       "sequence": {"enum": ["first","after_buy_filled"]},
+       "sz_is_maximum": {"type": "boolean"},
+       "notional_usdt": {"type": "string"},
+       "request": {"$ref": "#/definitions/orderRequest"}
+      }
+     }
+    }
+   }
+  }
+ }
+}
