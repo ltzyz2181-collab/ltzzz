@@ -1,0 +1,35 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261214-DOUBAO-BLOCKS-1",
+ "package_id": "LTZZZ-DOUBAO-BLOCKS-20261214-1",
+ "prompt": "内部任务，仅公开仓库与公开回执事实；不含客户数据、邮件正文、金额与凭据。\n\n【目标】把豆包席 2026-12-14 巡检发现的分流项按责任方处理：可 Deep 自办的直接推进，需 GPT 裁决的只催办登记，需 owner 的只登记不催办。不代改业务状态、不合并 PR、不部署、不动资金与凭据。\n\n【B1｜可 Deep 自办｜PR #1058 CI 红】\n证据：PR #1058（title \"[#1057] OKX xAI 子賬戶：只讀 precheck + limit buy/sell dry-run 接口\"），分支 claude/okx-xai-subaccount-executor-1057，head 236cc83，created 2026-12-14T01:55:35Z，comments 0 / reviews 0，mergeable=UNKNOWN。\n- run 49194926120 Workpool deterministic checks and claims：startup_failure\n- run 49194928703 PatchGate A2 trusted base checks：startup_failure\n- run 49194927440 PatchGate A1 shadow observer：startup_failure\n- run 49194926454 Small payment policy offline validation：failure（event=pull_request）\n三条 startup_failure 的 event 均为 pull_request_target。线索：该 PR 新增 .github/workflows/okx-xai-subaccount.yml；pull_request_target 运行期读不到 PR 内新增的 workflow 定义。\n动作：判定是「触发面问题」还是「工作流定义错误」；若是前者，给出让作者把新 workflow 拆成独立 PR 或改用可读触发方式的具体要求；offline 失败拉日志定位断言。不得替作者合并、不得关 PR。\n\n【B2｜可 Deep 自办｜部署回执滞后（连续第 2 日）】\n证据：ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json，blockers 第 1 条「PR 已提交待独立复核/合并，main 尚无该脚本」；实际 wecom-gateway/scripts/start-gateway.ps1 已随 #1010（commit 37aa5bce2）进入 main 祖先链。\n动作：更新该回执的 blockers 与 evidence（附 commit）；把 status 从 partial 改判前必须有实测支撑（退避重试、日志轮转实跑），只改文字不算已部署。\n\n【B3｜可 Deep 自办｜AGI Econ cycle 失败与 170 条 blocked】\n证据：run 49190706760 AGI Econ Subnet Cycle (ledger mode) failure，2026-12-14T01:17Z；results/agi-econ/patrol-49190706760.json：model_calls 0、open_tasks 0、blocked 170（worker_model_failed 98 / worker_output_truncated 40 / execution_exception 28 / audit_unavailable 4）。\n动作：先判 98 条是否同源（同一模型端点/配额/出口），给出一句结论再决定是否重跑；本轮不动预算、不发新单。\n\n【B4｜可 Deep 自办｜Funded invest dispatch 失败】\n证据：run 49193718574 Funded invest dispatch failure，2026-12-14T01:44:44Z；本轮未拉日志。\n动作：重跑取日志定位；涉及资金动作时只诊断、不下单、不改限额。\n\n【B5｜需 GPT 裁决｜裁决积压】\n证据：knowledge/results/deep-superagent/ruling-tracker/latest.json，generated 2026-12-13T22:47:36Z，threads 22 / answered 19 / pending_no_reply 2 / pending_over_24h 2；告警：task:TASK-20261212-MAILBOX-SEAT-ADJ 等待 39.5h（席位邮箱调整）、subject「实况核实与裁决请求」等待 65.8h；另有 answered_in_other_mailbox 1 条且 body_read=false（qwe2181@126.com）。\n动作：按等待时长排序进日报待裁决段；正文未读的那条标 metadata_only，不得当成已有裁决。Deep 只催办，不代裁。\n\n【B6｜需 owner 登记，不催办】\n- 企微智能机器人（aibotid 33777000734284412）授权有效期至 2026-12-14，今日为最后一天，未见续期回执。\n- ltzzz.cn：CNAME qqmailafd5f863 经 DoH 仍 NXDOMAIN；NS=ns11/ns12.xincache.com，MX=mxbiz1/mxbiz2.qq.com；持域的新网账号未知（owner 口径「在阿里云」与 whois/控制台不符）。\n- 云主机 wecom-cli auth show --status = unauthorized（只代表 CLI 会话未登录，不等于机器人授权失效）。\n动作：只登记进日报，不反复催；owner 给持域账号后按 CNAME 一条即验收。\n\n【口径】\n- 只认本卡 6 条，不重复推已存在的卡。\n- 回执写处理状态 + 证据（run id / commit / 文件路径 / message_id）。\n- 2 小时无回执按 MAIL-AND-WAKE-PROTOCOL 重发，6 小时升级并留 blocked-wake。\n",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/patrol/doubao-2026-12-14.json",
+   "ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json",
+   "results/agi-econ/patrol-49190706760.json",
+   "knowledge/results/deep-superagent/ruling-tracker/latest.json"
+  ],
+  "code_change": false
+ }
+}
