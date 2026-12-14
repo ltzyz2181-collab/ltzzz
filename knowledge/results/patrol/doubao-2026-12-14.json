@@ -1,0 +1,296 @@
+{
+ "schema": "ltzzz.patrol.doubao.v1",
+ "date": "2026-12-14",
+ "repo": "ltzyz2181-collab/ltzzz",
+ "started_at": "2026-12-14T02:08:00Z",
+ "finished_at": "2026-12-14T02:40:00Z",
+ "worktree_untracked_others": [
+  "ops/dispatch/AI-HIRE-20261205-ASK-DEEP.md",
+  "ops/dispatch/AI-HIRE-20261205-ASK-GPT.md",
+  "ops/dispatch/AI-HIRE-20261205-HOLD-GPT.md",
+  "ops/dispatch/AI-HIRE-20261205-ROUTE-DEEP.md"
+ ],
+ "checks": [
+  {
+   "id": "github_commits",
+   "name": "GitHub 提交",
+   "status": "ok",
+   "evidence": "就近 24h origin/main 219 commits；ff 后 HEAD da8b882f4（task-hub 快照 2026-12-14 10:16 CST）",
+   "notes": "快照/哨兵占多数"
+  },
+  {
+   "id": "task_board",
+   "name": "Task Board",
+   "status": "partial",
+   "evidence": "knowledge/results/task-hub/latest.json generated 2026-12-14T02:16:42Z；open 75（new 49/blocked 8/delivered 15/lease_expired 3）；by_seat deep 48/desktop-claude 20/desktop-codex 3/xai 2/doubao 1/workbuddy 1",
+   "notes": "tasks[] 仍无 created_at/updated_at"
+  },
+  {
+   "id": "linear",
+   "name": "Linear",
+   "status": "partial",
+   "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json issue_count 47，read_finished 2026-12-13T14:02:40Z",
+   "notes": "约 12h 前快照；无 identifier"
+  },
+  {
+   "id": "gpt_decisions",
+   "name": "GPT decisions",
+   "status": "partial",
+   "evidence": "ruling-tracker latest generated 2026-12-13T22:47:36Z：threads 22/answered 19/pending_no_reply 2/pending_over_24h 2/answered_in_other_mailbox 1",
+   "notes": "qwe2181@126.com body_read=false"
+  },
+  {
+   "id": "ci_runs",
+   "name": "CI runs",
+   "status": "partial",
+   "evidence": "近 60 次运行：success 11、failure 3、startup_failure 3、cancelled 2、skipped 41；失败集中在 2026-12-14T01:17–01:55Z",
+   "notes": "3 条 startup_failure 均来自 PR 分支 claude/okx-xai-subaccount-executor-1057（236cc83）"
+  },
+  {
+   "id": "deep_dispatch",
+   "name": "Deep dispatch cards",
+   "status": "partial",
+   "evidence": "DEEP-SUPERAGENT-20261214-DAILY-1/PATROL-1 均只有 deep；OPS-1 含 claude-relay、gpt-relay 独立复核",
+   "notes": "2/3 卡缺独立复核"
+  },
+  {
+   "id": "deploy_receipts",
+   "name": "deployment receipts",
+   "status": "partial",
+   "evidence": "最近两份 DR-20261209/DR-20261211 均 partial；DR-20261211 blockers 仍写「main 尚无该脚本」",
+   "notes": "实际 wecom-gateway/scripts/start-gateway.ps1 已在 main（#1010 / 37aa5bce2）"
+  },
+  {
+   "id": "email",
+   "name": "Email",
+   "status": "ok",
+   "evidence": "qingqizhu6502@agent.qq.com：收件首 20 封未读 11；今日 CST 内发 1（Deep 日课 2026-12-13T22:59:37Z）；该域名 CNAME qqmailafd5f863 经 DoH 返回 NXDOMAIN",
+   "notes": "两封 Deep 叫醒（#1046/#1024）仍未读"
+  },
+  {
+   "id": "notion",
+   "name": "Notion",
+   "status": "ok",
+   "evidence": "notion_search LTZZZ 返回 1 页 + 1 库 + 3 行，最新编辑 2026-12-10T06:09Z",
+   "notes": "可读，内容滞后 4 天"
+  },
+  {
+   "id": "wecom",
+   "name": "WeCom",
+   "status": "not_connected",
+   "evidence": "wecom-cli auth show --status = unauthorized（CLI 会话未登录）",
+   "notes": "智能机器人授权按 owner 口径有效期至 2026-12-14，今日为最后一天"
+  }
+ ],
+ "gaps": [
+  {
+   "ref": "issue #1031",
+   "evidence": "2026-12-12T19:12:30Z 建卡，至 2026-12-14T02:25Z 才由本席认领，间隔 27h；期间无认领评论",
+   "owner_seat": "doubao",
+   "status": "closed_by_claim_2026-12-14T02:25Z"
+  },
+  {
+   "ref": "issue #1031 / task-hub",
+   "evidence": "同卡 27h 未触发 24h 自动改派；#952 曾于 2026-12-09T07:16:32Z 由 github-actions 改派 deep",
+   "owner_seat": "deep"
+  },
+  {
+   "ref": "ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json",
+   "evidence": "blockers 第 1 条「PR 已提交待独立复核/合并，main 尚无该脚本」；git show 37aa5bce2 已含 wecom-gateway/scripts/start-gateway.ps1 且在 main 祖先链",
+   "owner_seat": "deep"
+  },
+  {
+   "ref": "PR #1058",
+   "evidence": "open，created 2026-12-14T01:55:35Z，mergeable=UNKNOWN，checks：offline FAILURE、validate SUCCESS、readonly SKIPPED；另 3 条 pull_request_target 运行 startup_failure；comments 0 / reviews 0",
+   "owner_seat": "claude"
+  },
+  {
+   "ref": "knowledge/results/task-hub/latest.json",
+   "evidence": "tasks[] 字段无 created_at/updated_at，24h 无进展不可算（连续第 2 日）",
+   "owner_seat": "deep"
+  },
+  {
+   "ref": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261214-DAILY-1.json",
+   "evidence": "seats 只有 [{deep, primary_executor}]；PATROL-1 同；仅 OPS-1 有 claude-relay / gpt-relay",
+   "owner_seat": "deep"
+  }
+ ],
+ "blocks": [
+  {
+   "ref": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+   "evidence": "pending_no_reply 2 条超 24h，其一 task:TASK-20261212-MAILBOX-SEAT-ADJ 已 39.5h（席位邮箱调整无裁决）",
+   "waiting_for": "gpt",
+   "since": "2026-12-12",
+   "half_step": "可只读拉 126 邮箱正文补证，不动裁决"
+  },
+  {
+   "ref": "ltzzz.cn DNS",
+   "evidence": "DoH：qqmailafd5f863.ltzzz.cn 返回 Status 3（NXDOMAIN）；ltzzz.cn NS=ns11/ns12.xincache.com，MX=mxbiz1/mxbiz2.qq.com 已存在",
+   "waiting_for": "owner（持域的新网账号）",
+   "since": "2026-12-12",
+   "half_step": "换持域账号登录后加 CNAME 即验收；或退到腾讯托管域名先开号"
+  },
+  {
+   "ref": "wecom bot aibotid=33777000734284412",
+   "evidence": "owner 口径授权有效期至 2026-12-14；今日未见续期回执",
+   "waiting_for": "owner / deep",
+   "since": "2026-12-14",
+   "half_step": "先核后台授权到期时间截图"
+  },
+  {
+   "ref": "AGI Econ run 49190706760",
+   "evidence": "cycle 失败；patrol json：model_calls 0，open_tasks 0，blocked 170（worker_model_failed 98 / output_truncated 40 / execution_exception 28 / audit_unavailable 4）",
+   "waiting_for": "deep",
+   "since": "2026-12-14T01:17Z",
+   "half_step": "先查 98 条 model_failed 是否同一出口问题"
+  },
+  {
+   "ref": "Funded invest dispatch run 49193718574",
+   "evidence": "2026-12-14T01:44:44Z failure；本轮只取结论，未拉日志",
+   "waiting_for": "deep",
+   "since": "约 40 分钟",
+   "half_step": "重跑取日志"
+  }
+ ],
+ "risks": [
+  {
+   "ref": "DR-20261211",
+   "risk": "回执「未合并」与 main 实际已合并并存，后续席位易重复推动同一次部署（连续第 2 日）"
+  },
+  {
+   "ref": "wecom bot",
+   "risk": "授权到期日即今日，若未续期，群消息与任务卡通道会在明日中断"
+  },
+  {
+   "ref": "ltzzz.cn",
+   "risk": "owner 口径「域名在阿里云」与 whois（新网）/两家控制台实测不符，主线可能长期空转"
+  },
+  {
+   "ref": "PR #1058",
+   "risk": "PR 新增 pull_request_target workflow 会持续 startup_failure，同类新 workflow 提交会重复踩"
+  },
+  {
+   "ref": "knowledge/results/economy",
+   "risk": "经济流水线最新产出停在 2026-10-10，三数按 owner 2026-11-23 暂停，属静默区"
+  },
+  {
+   "ref": "knowledge/results/patrol/2026-12-14.json",
+   "risk": "通用巡检生成于 2026-12-13T22:57Z，未覆盖今日 01:17–01:55Z 三次失败，coverage 7/10"
+  }
+ ],
+ "coverage_gaps": [
+  "task-hub 无任务级时间戳，24h 无进展不可算",
+  "Linear 快照滞后约 12h 且无 identifier",
+  "通用巡检 coverage 7/10：notion_credentials_missing / wecom_probe_not_configured / daily_board_partial",
+  "GPT 126 邮箱正文未读（body_read=false）"
+ ],
+ "corrections": [
+  {
+   "ref": "doubao-2026-12-13.md",
+   "field": "GPT 等待时长",
+   "from": "TASK-20261212-MAILBOX-SEAT-ADJ 17.9h",
+   "to": "39.5h 仍未回",
+   "evidence": "ruling-tracker 2026-12-13T22:47:36Z 告警等待 39.5h",
+   "note": "结论不变：仍待 gpt"
+  },
+  {
+   "ref": "doubao-2026-12-13.md",
+   "field": "Email 未读来源",
+   "from": "未读 11（未拆来源）",
+   "to": "未读 11，其中 #1046(12-13T18:07Z)/#1024(12-12T11:17Z) 为 Deep 叫醒 CONTROL-2026-12-11/12-doubao 超期未认领",
+   "evidence": "message +read 两封正文；对应邮件 Issue 已自动 closed",
+   "note": "本席未按叫醒要求在 Issue 留痕，属流程遗漏；与今日认领的 #1031 非同卡"
+  }
+ ],
+ "decisions": [
+  "先补 12-14 巡检入库，再改 #1031（交付窗口 2026-12-15T10:00Z）",
+  "12-12 缺档不补造（沿昨日决定）",
+  "本轮不新增派单邮件；巡检产物直接入 main"
+ ],
+ "escalation": {
+  "card": null,
+  "mail_to": null,
+  "mail_status": "not_sent",
+  "note": "本轮只读巡检，不改状态、不动资金"
+ },
+ "coverage_matrix": [
+  {
+   "source": "GitHub commits",
+   "status": "ok",
+   "evidence": "219 commits/24h，HEAD da8b882f4",
+   "notes": "快照噪声占比高"
+  },
+  {
+   "source": "Task Board",
+   "status": "partial",
+   "evidence": "open 75（new 49/blocked 8/delivered 15/lease_expired 3），generated 02:16:42Z",
+   "notes": "无任务级时间戳"
+  },
+  {
+   "source": "Linear",
+   "status": "partial",
+   "evidence": "issue_count 47，read 2026-12-13T14:02Z",
+   "notes": "12h 前快照"
+  },
+  {
+   "source": "GPT decisions",
+   "status": "partial",
+   "evidence": "threads 22/answered 19/pending 2/over24h 2/other_mailbox 1",
+   "notes": "126 邮箱正文未读"
+  },
+  {
+   "source": "CI runs",
+   "status": "partial",
+   "evidence": "60 runs：failure 3、startup_failure 3、cancelled 2",
+   "notes": "均集中在今日 01:1x–01:5x"
+  },
+  {
+   "source": "Deep dispatch cards",
+   "status": "partial",
+   "evidence": "3 卡，2 卡缺独立复核",
+   "notes": "OPS-1 已带 claude-relay/gpt-relay"
+  },
+  {
+   "source": "deployment receipts",
+   "status": "partial",
+   "evidence": "近 2 份 partial；DR-20261211 滞后于 #1010",
+   "notes": "无 commit/run_id 字段"
+  },
+  {
+   "source": "Email",
+   "status": "ok",
+   "evidence": "未读 11；今日发 1（Deep 日课）；CNAME NXDOMAIN",
+   "notes": "身份 qingqizhu6502@agent.qq.com"
+  },
+  {
+   "source": "Notion",
+   "status": "ok",
+   "evidence": "5 结果，最新编辑 2026-12-10T06:09Z",
+   "notes": "可读，滞后 4 天"
+  },
+  {
+   "source": "WeCom",
+   "status": "not_connected",
+   "evidence": "CLI unauthorized",
+   "notes": "机器人授权今日到期，待核"
+  },
+  {
+   "source": "cross-source omissions/blockers",
+   "status": "partial",
+   "evidence": "gaps 6 / blocks 5",
+   "notes": "均带 ref 与责任席"
+  },
+  {
+   "source": "Deep escalation-redispatch",
+   "status": "partial",
+   "evidence": "#1031 认领已留痕；自动改派未触发已报 deep",
+   "notes": "未取得终态前不写 delivered"
+  },
+  {
+   "source": "tooling status",
+   "status": "ok",
+   "evidence": "git/gh(auth ok)/python3 3.12/node 22/agently-cli 1.0.18/wecom-cli 1.1.0/Notion MCP 可读",
+   "notes": "agently-cli 有 1.0.19 更新提示"
+  }
+ ]
+}
