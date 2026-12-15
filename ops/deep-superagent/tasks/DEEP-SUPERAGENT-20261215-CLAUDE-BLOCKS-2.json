@@ -1,0 +1,34 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-2",
+ "package_id": "LTZZZ-DEEP-CLAUDE-BLOCKS-20261215-2",
+ "prompt": "内部任务，公开仓库事实；不含客户数据、邮件正文、金额与凭据。本卡是 DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1 的拆分续卡：原卡因含 B1（需 GPT 裁决）被队列 run 49494554960 判 needs_gpt_decision 并整单等待，未执行 B2-B4。本卡只承接 Deep 可自办的 3 项，每项给 ref、证据、建议动作，并明确不需要 GPT 决策；B1 不在本卡。\n\nB2 [工程·Deep] AGI Econ Subnet Cycle run 49483776098 failure no_job_reached_audit 同因复发。\nref: run 49483776098（2026-12-15T06:58:14Z，schedule，main，head c19b5af6270cf4fe89394c0da2bce47571ee9f52）；workflow agi-econ-subnet.yml；Issue #1086；旧 run 49190706760 → #1076\n证据: results/agi-econ/cycle-2026-12-15.json：4 jobs，3 already_ran，1 条 status=blocked（reason=worker_model_failed；task AET-00484，worker did:ltzzz:kimi；原始 status 键值见 data/agi-econ/receipts/AET-00484.json）；outcome ok=false、reason=no_job_reached_audit、audited=0；model_calls=0、real_funds_moved=false。\n建议动作: 给出对 AET-00484 worker_model_failed 的取证清单（provider/model/request_id/HTTP/finish_reason）与根因排查方案、同因复发的回归或测试夹具建议；只读核对公开回执，不重放付费调用，不覆盖 blocked 账本，不执行五类 GPT 保留事项。\n\nB3 [数据·Deep] Notion 分流通达 3 行停滞 5 天，云巡检 unavailable。\nref: Notion 分流通达库（ID 不入库）；knowledge/results/patrol/2026-12-15.json；daily-merge/2026-12-15.json；DAILY-2 C6\n证据: 本机只读 query 2026-12-15T08:05:08Z HTTP 200，rows=3，最新 last_edited_time=2026-12-10T06:09:00Z（PATROL-20261209-GPT-8，状态=阻塞），12-11..12-15 无新行；云巡检记 notion unknown（notion_credentials_missing），Actions 缺 NOTION_TOKEN/NOTION_DATABASE_ID/WECOM_PATROL_URL。\n建议动作: 查明每日巡检 Notion 日写的现有入口/脚本与停写原因，给出 2026-12-15 补写方案与后续日写归属；凭据配置归 owner/GPT（不在本卡改 Secret）。\n\nB4 [数据·Deep] knowledge/results/patrol/2026-12-15.json 两处口径矛盾。\nref: knowledge/results/patrol/2026-12-15.json（generated_at_utc 2026-12-15T02:00:00Z）；scripts/lib/patrol-sources.mjs；scripts/tests/patrol-sources.test.mjs\n证据: (a) linear_mirror age_hours=11.9、stale_after_seconds=86400 却 status=stale、stale=true；按 readLinearMirror（ageHours > staleAfter 才 stale）应为 ok；(b) ci_runs 记 24h 3 failure，实际 branch=main 同窗口 2026-12-14T08:00Z..2026-12-15T09:00Z 分页 418 runs，failure 6：49261754126、49379459002、49380569856、49446898524、49447523038、49483776098。\n建议动作: 定位 stale 判定与 CI 24h 全量分页统计逻辑，给出修复补丁与回归测试；不得用部分页计数冒充 24h 全量。\n\n完成后请回 [ACK][seat:deep] task_id=DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-2。\n",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "results/agi-econ/cycle-2026-12-15.json",
+   "knowledge/results/patrol/2026-12-15.json",
+   "scripts/tests/patrol-sources.test.mjs"
+  ],
+  "code_change": true
+ }
+}
