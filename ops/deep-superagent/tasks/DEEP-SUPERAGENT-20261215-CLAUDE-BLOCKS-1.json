@@ -1,0 +1,37 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1",
+ "package_id": "LTZZZ-DEEP-CLAUDE-BLOCKS-20261215-1",
+ "prompt": "内部任务，公开仓库事实；不含客户数据、邮件正文、金额与凭据。桌面 Claude 席 2026-12-15 只读巡检发现 4 条新阻塞，逐条给 ref、证据、等谁、已等时长、建议动作。仅登记与分流，未合并 PR、未部署、未动资金与凭据。\n\nB1 [裁决·GPT + 取证·Deep] PR #1058 在 GPT 记录 BLOCKED 后被合入 main，缺新 head 的独立复审与 GPT 终裁记录。\nref: PR #1058（head b999245ca85e7efc9659f842b626cc72bbd5455b；merge commit 7dc92cf7a8333ed123b386d0efed9c6340e9079c；merged_at 2026-12-15T07:44:52Z；merged_by ltzyz2181-collab）；#1057 评论；https://github.com/ltzyz2181-collab/ltzzz/pull/1058\n证据: #1057 2026-12-14T19:24:11Z GPT 裁决 GPT-PR1058-MERGE-20261214-01=NEEDS_REVISION；#1058 2026-12-15T07:34:36Z GPT 评论「GPT FINAL — BLOCKED, DO NOT MERGE」；PR #1058 仍于 07:44:52Z 由 ltzyz2181-collab 合入 main；timeline 07:34 后至读取时（08:03Z）未见 Grok 独立复审或 GPT 重新终裁记录；Codex 自动 review 07:52:00Z 才覆盖 b999245c。PR 为 OKX xAI 只读 precheck/dry-run，未见真实下单或资金动作。\n等谁: GPT 决策席（Deep 只收集证据，不裁定）\n已等: 当日\n建议动作: Deep 核对是否存在未回读的 GPT 重新终裁或 Grok 独立复审；若无，交 GPT 确认该合并是否有效并补 decision_id；由 GPT 决定回滚/后补修复/门禁回归。Deep 不得自行裁定、合并、部署或触发 main Secrets precheck。\n\nB2 [工程·Deep] AGI Econ Subnet Cycle 新失败 run 49483776098，与 #1076 旧失败同因复发。\nref: run 49483776098（2026-12-15T06:58:14Z，schedule，main，head c19b5af6270cf4fe89394c0da2bce47571ee9f52）；workflow agi-econ-subnet.yml；job cycle / step 6 Run cycle；https://github.com/ltzyz2181-collab/ltzzz/actions/runs/49483776098\n证据: results/agi-econ/cycle-2026-12-15.json 与 results/agi-econ/patrol-49483776098.json：4 jobs，3 already_ran（repo review / ledger analysis / video script gate），1 条终止于 blocked（worker_model_failed；AET-00484，worker did:ltzzz:kimi；原始 status 键值见 data/agi-econ/receipts/AET-00484.json）；outcome ok=false、reason=no_job_reached_audit、audited=0；model_calls=0、real_funds_moved=false；随后仍提交 ledger b40bdab3。旧 run 49190706760 同为 no_job_reached_audit（#1076）。GitHub search 无 Issue 提及 49483776098；自动分流守卫每日 02:30 UTC 运行，06:58Z 的失败尚未被守卫建卡。\n等谁: Deep\n已等: 当日\n建议动作: 沿 AET-00484 该条 blocked 项核对 worker 实际 provider/model/request_id/HTTP/finish_reason 与错误分类；排查同因复发并给修复或 blocked+证据；用不触发付费模型的测试夹具验证，等下一自然周期观察；已终止账本只读，不得重放付费调用，不执行五类 GPT 保留事项。\n\nB3 [数据·Deep；凭据配置归 owner/GPT] Notion 分流通达停滞 5 天，云巡检因缺配置记 unknown。\nref: Notion 分流通达库（NOTION_DISPATCH_DB_ID 值不入库）；本机只读查询 2026-12-15T08:05:08Z\n证据: 只读 query HTTP 200、rows=3、has_more=false；最新 last_edited_time=2026-12-10T06:09:00Z（任务ID PATROL-20261209-GPT-8，状态阻塞），另两行 WECOM-GROUP-20261209、NOTION-DISPATCH-20261209 编辑于 2026-12-09；12-11 至 12-15 无新行。knowledge/results/patrol/2026-12-15.json 与 daily-merge/2026-12-15.json 记 notion unknown（reason notion_credentials_missing）；GitHub Actions 缺 NOTION_TOKEN/NOTION_DATABASE_ID（WECOM_PATROL_URL 亦缺）。\n等谁: Deep（凭据配置属普通工程/owner 配置，daily-merge 2026-12-15 DAILY-2 C6 已向 owner 提出，不重复催办）\n已等: 5 天\n建议动作: Deep 确认每日巡检 Notion 写入责任并补 2026-12-15 当日行；查明是否仅因 Actions 缺凭据停写，给出补写与后续日写方案。\n\nB4 [数据·Deep] 当日巡检记录 knowledge/results/patrol/2026-12-15.json 两处口径矛盾。\nref: knowledge/results/patrol/2026-12-15.json（generated_at_utc 2026-12-15T02:00:00Z）\n证据: (a) linear_mirror 记 age_hours=11.9、stale_after_seconds=86400(24h) 却 status=stale、stale=true；按 docs/DAILY-PATROL-SPEC-20261210.md 与 scripts/lib/patrol-sources.mjs readLinearMirror（ageHours > staleAfter 才 stale），11.9<24 应为 ok；(b) ci_runs 记「最近 24h 3 个 failure」，但 GitHub Actions API 同窗口 2026-12-14T08:00Z..2026-12-15T09:00Z branch=main 分页 418 runs，failure 6：49261754126、49379459002、49380569856、49446898524、49447523038、49483776098。\n等谁: Deep\n已等: 当日\n建议动作: 修巡检脚本 stale 判定与 CI 24h 完整分页统计，补回归测试；不得用部分页计数充当 24h 全量。\n\n纪律：本卡为登记分流，不含资金、签名、放款、凭据内容；不要求合并 PR 或部署。Deep 自办项完成请回 [ACK][seat:deep] task_id=DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1。\n",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/patrol/2026-12-15.json",
+   "knowledge/results/daily-board/2026-12-15.json",
+   "ops/dispatch/inbox/gpt/linear-board-latest.json",
+   "ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json",
+   "results/agi-econ/cycle-2026-12-15.json",
+   "results/agi-econ/patrol-49483776098.json"
+  ],
+  "code_change": true
+ }
+}
