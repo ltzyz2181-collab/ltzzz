@@ -91,6 +91,8 @@ export async function precheckSubaccount(client,{expectedHash=REQUIRED_ACCOUNT_H
  add('account_is_subaccount',isSub);
  add('trade_permission_present',perms.includes('trade'));
  add('withdraw_permission_absent',!perms.includes('withdraw'));
+ // Wrong or non-sub account: stop before any balance/order read so its data never reaches the receipt artifact.
+ if(hash!==expectedHash||!isSub)return done();
 
  const balance=await client('GET','/api/v5/account/balance?ccy=USDT');
  add('balance_readable',balance.ok);

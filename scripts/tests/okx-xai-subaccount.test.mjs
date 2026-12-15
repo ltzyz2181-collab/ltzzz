@@ -134,6 +134,20 @@ test('each unsafe account condition is a named blocker',async()=>{
  assert.equal(wrongHash.account.hash_matches,false);assert.deepEqual(wrongHash.blockers,['account_hash_matches_required']);
 });
 
+test('identity mismatch stops before any balance or order read',async()=>{
+ for(const [name,over,opts] of [
+  ['wrong hash (other account key)',{},{}],
+  ['main account',{config:OK([{uid:UID,mainUid:UID,perm:'read_only,trade',type:'0'}])},{expectedHash:EXPECTED}],
+  ['unknown main uid',{config:OK([{uid:UID,perm:'trade'}])},{expectedHash:EXPECTED}]
+ ]){
+  const f=fakeClient(over);
+  const r=await precheckSubaccount(f.client,opts);
+  assert.equal(r.pass,false,name);assert.equal(r.balance,null,name);assert.equal(r.pending_orders,null,name);
+  assert.deepEqual(f.calls,['GET /api/v5/account/config'],name);
+  assert.equal(JSON.stringify(r).includes('5.2'),false,name);
+ }
+});
+
 test('pending orders are listed without order ids',async()=>{
  const r=await precheckSubaccount(fakeClient({pending:OK([{instId:'ETH-USDT',side:'buy',ordType:'limit',px:'2000',sz:'0.01',state:'live',ordId:'SECRETISH-ID'}])}).client,{expectedHash:EXPECTED});
  assert.deepEqual(r.pending_orders,{count:1,orders:[{instId:'ETH-USDT',side:'buy',ordType:'limit',px:'2000',sz:'0.01',state:'live'}]});
