@@ -1,0 +1,35 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-3",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261215-3",
+  "prompt": "【本卡为该批阻塞的第三次提交，前两次均未执行任何 job】-1 因 autonomy 写成字符串被 queue_blocked（run 49446898524，error=invalid_autonomy，items=[]）；-2 因 data_classification/platform 取值不在契约（public_repo_facts/github）被 queue_blocked（run 49447523038，error=public_distributable_input_required，items=[]）。现按契约改为 public_distributable / internal，内容与 -1 完全一致；-1 与 -2 已从 tasks/ 删除（git 历史与 queue receipt 保留证据）。\n\n【本卡为 DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-1 的重试】-1 因 autonomy 写成字符串被队列判 queue_blocked（run 49446898524，status=queue_blocked，error=invalid_autonomy，items=[]，未执行任何 job）；-1 的 autonomy 已按契约改为对象并留在 tasks/ 作历史证据，队列只消费新卡，故以本卡重提同一批 6 条，内容与 -1 一致。\n\n内部任务，公开仓库事实；不含客户数据、邮件正文、金额与凭据。豆包席 2026-12-15 只读巡检发现 6 条可自办/待裁阻塞，逐条给 ref、证据、等谁、已等时长、建议动作。仅登记与分流，未合并 PR、未部署、未动资金与凭据。\n\nB1 [工程·Deep] main 上 wep3 两个测试仍红，根因是 worker 仍是占位符。\nref: wep3-worker.js（首行 PLACEHOLDER_WILL_BE_REPLACED，grep -c export = 0，最后改动 e5568b91f 2026-12-10 06:11 +08）\n证据: run 49380569856（Funded invest dispatch，schedule，main，2026-12-14T20:05:53Z）validate 失败，node --test 108 项 106 通过，not ok 10 scripts/tests/wep3-market.test.mjs、not ok 13 scripts/tests/wep3-swarm.test.mjs；同源失败可追溯到 12-10 run 48622704294。\n等谁: Deep\n已等: 5 天\n建议动作: 从 22c4dc631 或更新版本恢复导出并把创新端点并入正式模块，重跑 funded-relay 全套；不得保留占位符在 main。\n\nB2 [登记·Deep] 部署回执与仓库事实相反，连续第 3 日。\nref: ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json（status partial，recorded_at 2026-12-11T03:09:23Z，code.head=null）\n证据: blockers 第 1 条仍写「PR 已提交待独立复核/合并，main 尚无该脚本」；git show --stat 37aa5bce2 显示 #1010（自启脚本指数退避与日志轮转）已合入 main，且 git merge-base --is-ancestor 返回 yes。另有 2 条「单次运行 >600s 重置退避只实现未实测」「在线轮转未实测」属实未测。\n等谁: Deep\n已等: 3 天\n建议动作: 更新回执：绑定 commit 37aa5bce2 与本次实测 run；删除已失效 blocker；剩余两项写成明确的未实测项，不得仍以「main 无脚本」为由挂 partial。\n\nB3 [工程·Deep] 当日三张卡缺独立复核席位。\nref: ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261215-DAILY-1.json、-DAILY-2.json、-PATROL-1.json\n证据: 三卡 seats 均为 [{seat: deep, role: primary_executor}]，无 independent_review；仅 OPS-1 带 claude-relay + gpt-relay（同 12-14）。\n等谁: Deep\n已等: 2 天\n建议动作: 补 claude-relay 或 gpt-relay 独立复核；若确需豁免，写明豁免依据并让 dispatch-seat-policy check 通过。\n\nB4 [工程·Deep] 协调席输出非法，PATROL-1 落确定性兜底且复核拒绝。\nref: knowledge/results/deep-superagent/queue-49442586257-attempt-1.json（job DEEP-SUPERAGENT-20261215-PATROL-1）\n证据: plan_source=deterministic_fallback、plan_issues=[invalid_deepseek_plan]、review approved=false，复核意见「P1/P6/P10 被路由为 coordinator_close_with_receipt，但仅…」；DAILY-2 亦 approved=false（B2/C1/C4 route errors）。四卡 job.outputs 均非空，model_calls 3/5/5/3。\n等谁: Deep\n已等: 当日\n建议动作: 修协调席输出解析或收紧 prompt 契约，让非法 plan 显式失败而不是静默兜底；补一次合法 plan 的复测回执。\n\nB5 [工程·Deep] Pages 部署缺 artifact，相邻两跑结果相反。\nref: run 49379459002 Deploy static site to GitHub Pages（workflow_run，main，2026-12-14T20:00:32Z）\n证据: deploy job 报 Error: No artifacts named \"github-pages\" were found for this workflow run；同日 19:59:06 同一 workflow 为 success。\n等谁: Deep\n已等: 当日\n建议动作: 查触发 workflow_run 的上游是否被 skip/none 导致未产 artifact；在 workflow 加 artifact 存在性前置校验并 fail-closed 提示。\n\nB6 [裁决·GPT] 两条线程超 24 小时无回信，另有 126 箱仅头部未读。\nref: knowledge/results/deep-superagent/ruling-tracker/latest.json（generated 2026-12-15T01:48:20Z）\n证据: pending_no_reply 2、pending_over_24h 2；alerts：task:TASK-20261212-MAILBOX-SEAT-ADJ 66.5h、subject:实况核实与裁决请求 92.8h；answered_in_other_mailbox 1（LTZZZ-AUTOLOOP-ADAPT-20261206，ref edd51f80c9c15828，body_read=false）；other_mailbox_ruling_heads 48。\n等谁: GPT 裁决席\n已等: 66.5h / 92.8h\n建议动作: GPT 逐条回裁决；126 箱先将正文读取并回填 body_read=true。本卡只催不裁，不把 owner 批准当裁决，不重复发同名裁决请求。\n\n纪律：本卡为登记分流，不含资金、签名、放款、凭据内容；不要求合并 PR 或部署。需 owner 的 2 条（企微 CLI unauthorized 约 7 天、ltzzz.cn CNAME 仍 NXDOMAIN）只登记不催办，不写进本卡。Deep 自办项完成请回 [ACK][seat:deep] task_id=DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-1。\n\n",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/patrol/doubao-2026-12-15.json",
+      "ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json",
+      "knowledge/results/deep-superagent/queue-49442586257-attempt-1.json",
+      "knowledge/results/deep-superagent/ruling-tracker/latest.json"
+    ],
+    "code_change": true
+  }
+}
