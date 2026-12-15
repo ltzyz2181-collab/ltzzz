@@ -124,6 +124,18 @@
     1079
    ],
    "coverage_gate": "exit 0 (ok)"
+  },
+  "day_lesson": {
+   "run_id": "49443683589",
+   "event": "workflow_dispatch",
+   "status": "completed",
+   "conclusion": "success",
+   "job_status": "completed_pending_external_acceptance",
+   "model_calls": 3,
+   "created_at": "2026-12-15T02:04:37Z",
+   "completed_at": "2026-12-15T02:07:01Z",
+   "reason": "当日无 schedule run，按合并巡检保留项补跑一次",
+   "receipt": "knowledge/results/deep-superagent/daily-49443683589-attempt-1.json"
   }
  },
  "queue_runs": [
@@ -177,7 +189,8 @@
    "task_id": "DEEP-SUPERAGENT-20261215-PATROL-1",
    "qianwen_routes": 10,
    "deep_review": "approved=false; P1/P6/P10 close lacks evidence",
-   "coordinator_recheck": "P1/P6/P10->blocked; all P1-P10 blocked"
+   "coordinator_recheck": "P1/P6/P10->blocked; all P1-P10 blocked",
+   "job_reason": "coordinator_plan_unparseable; review flagged P1/P6/P10 closes"
   }
  ],
  "routes": [
@@ -385,6 +398,11 @@
     "item": "十源巡检回执落盘",
     "evidence": "knowledge/results/patrol/2026-12-15.json coverage=7/10",
     "commit": null
+   },
+   {
+    "item": "日课补跑完成",
+    "evidence": "run 49443683589 workflow_dispatch success；job_status=completed_pending_external_acceptance；receipt daily-49443683589-attempt-1.json",
+    "commit": "25afe7363"
    }
   ],
   "awaiting_decision": {
@@ -632,7 +650,20 @@
   "subject": "[LTZZZ][每日] Deep 巡检与分流",
   "sent_at_utc": "2026-12-15T02:03:31Z",
   "message_id": "msg_q4JCU0HDZR5DfIHBuqP1yEhZsGsVWc_ZF9Z9lhl6pFB-Ig",
-  "confirmation": "two_step_token"
+  "confirmation": "two_step_token",
+  "note": "日课补跑 run 49443683589 在邮件发出后完成，结果见 repo_observation.day_lesson 与 patrol.merged_patrol。"
  },
- "discipline_note": "未合并 PR、未生产部署、未动资金/退款终态/签名/私钥/钱包、未改 allowedAgents、未伪造 review receipt。"
+ "discipline_note": "未合并 PR、未生产部署、未动资金/退款终态/签名/私钥/钱包、未改 allowedAgents、未伪造 review receipt。",
+ "workflow_daily_merge": {
+  "path": "knowledge/results/deep-superagent/daily-merge/2026-12-15.json",
+  "run_id": "49443683589",
+  "counts": {
+   "done": 2,
+   "needs_gpt_decision": 2,
+   "ordinary_in_progress": 2,
+   "needs_owner_decision": 1,
+   "blocked": 0
+  },
+  "note": "自动合并日报把 OPS-1/PATROL-1 标为 GPT 待裁；本席复核认为 PATROL-1 的 coordinator_plan_unparseable 属队列格式问题，不是业务裁决，且其 P1/P6/P10 关闭已全部改 blocked；C4 仍按生产部署规则保留 needs_gpt_decision。两份计数差异在此说明。"
+ }
 }
