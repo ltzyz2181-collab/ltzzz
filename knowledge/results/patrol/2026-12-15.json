@@ -1,0 +1,93 @@
+{
+ "schema": "ltzzz.patrol.daily.v1",
+ "date": "2026-12-15",
+ "generated_at_utc": "2026-12-15T02:00:00Z",
+ "status": "partial",
+ "coverage": "7/10",
+ "sources": {
+  "github_commits": {
+   "status": "ok",
+   "reason": null,
+   "evidence": "git log --since=2026-12-15T00:00:00Z; HEAD bf540dc31",
+   "findings": "当日 main 提交 35 条可读"
+  },
+  "ci_runs": {
+   "status": "ok",
+   "reason": null,
+   "evidence": "GitHub Actions API actions/runs",
+   "findings": "最近 24h 3 个 failure：49430029506 payment policy、49380569856 Funded invest、49379459002 Pages deploy"
+  },
+  "daily_board": {
+   "status": "partial",
+   "reason": "grok_failed_no_repurchase",
+   "evidence": "knowledge/results/daily-board/2026-12-15.json",
+   "findings": "run_key 49427382785:1；deepseek/doubao accepted=true；grok failed_no_repurchase accepted=false；qianwen submitted_pending_review accepted=false"
+  },
+  "linear_mirror": {
+   "status": "stale",
+   "reason": "snapshot_older_than_stale_after_seconds",
+   "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json",
+   "findings": "issue_count=47; read_finished_at_utc=2026-12-14T15:08:41.366Z; stale_after_seconds=86400"
+  },
+  "gpt_rulings": {
+   "status": "partial",
+   "reason": "other_mailbox_heads_only_3_bodies_read",
+   "evidence": "knowledge/results/deep-superagent/gpt-ruling-mail/latest.json; ruling-tracker/latest.json; rulings-consumed-2026-12-15.json",
+   "findings": "received=true; today_count=3; other_mailbox_ruling_heads=48; bodies_read=3; answered_but_unread=0"
+  },
+  "deep_cards": {
+   "status": "ok",
+   "reason": null,
+   "evidence": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261215-DAILY-1.json; ...DAILY-2.json; ...OPS-1.json; ...PATROL-1.json",
+   "findings": "四张卡均已存在；DAILY-2/PATROL-1 已各单独推送并消费"
+  },
+  "deploy_receipts": {
+   "status": "partial",
+   "reason": "recent_two_receipts_partial",
+   "evidence": "ops/deploy-receipts/DR-20261209-wecom-seat-gateway.json; DR-20261211-wecom-gateway-autostart.json",
+   "findings": "最近 5 条中 2 条 partial；最近完整回执 2026-12-07；本席不部署"
+  },
+  "notion": {
+   "status": "unknown",
+   "reason": "notion_credentials_missing",
+   "evidence": "NOTION_TOKEN / NOTION_DISPATCH_DB_ID / NOTION_DATABASE_ID absent",
+   "findings": "未读取"
+  },
+  "wecom": {
+   "status": "unknown",
+   "reason": "wecom_probe_not_configured",
+   "evidence": "WECOM_PATROL_URL / WECOM_PATROL_LOCAL / WECOM_BASE_URL absent",
+   "findings": "未探测；12-14 实测 health HTTP=000"
+  },
+  "mail": {
+   "status": "ok",
+   "reason": null,
+   "evidence": "knowledge/results/deep-superagent/mail-intake/latest.json",
+   "findings": "Agent Mail 48/22；Gmail 2038/1966；Gmail 全箱 7576/6657；126 332 元数据；QQ not_configured；unified 2398"
+  }
+ },
+ "missing": [
+  "notion_credentials_missing",
+  "wecom_probe_not_configured",
+  "daily_board_partial"
+ ],
+ "wake_order": [
+  "mail",
+  "issue_seat",
+  "relay"
+ ],
+ "linear_mirror": {
+  "status": "stale",
+  "open_count": 37,
+  "issue_count": 47,
+  "age_hours": 11.9,
+  "stale": true,
+  "read_finished_at_utc": "2026-12-14T15:08:41.366Z",
+  "stale_after_seconds": 86400
+ },
+ "notes": [
+  "三数按 owner 2026-11-23 暂停，status=skipped。",
+  "本轮不改记忆库、不改 skill、不动资金、不写凭据、不做生产部署。",
+  "Notion/企微缺口只记 unknown，不以其他源结果顶替。"
+ ]
+}
