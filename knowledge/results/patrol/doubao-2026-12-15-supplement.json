@@ -1,0 +1,117 @@
+{
+  "schema": "ltzzz.patrol.doubao.supplement.v1",
+  "date": "2026-12-15",
+  "generated_at_utc": "2026-12-15T02:37:00Z",
+  "why": "主巡检 doubao-2026-12-15.json 落盘时（948658ea4）分流卡尚未被队列成功消费、唤醒邮件未发出、矩阵第 12 行记 pending；本补充文件登记补做与推翻结论，不覆盖主文件。",
+  "supersedes": [
+    {
+      "path": "knowledge/results/patrol/doubao-2026-12-15.json",
+      "scope": "coverage_matrix 第 12 行 Deep escalation-redispatch 由 pending 改为 delivered；其余字段仍以主文件为准"
+    }
+  ],
+  "card": {
+    "task_id": "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-3",
+    "package_id": "LTZZZ-DEEP-BLOCKS-20261215-3",
+    "path": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-3.json",
+    "commit": "e767acb10",
+    "sha256": "dc7462ebfd7294b75f1e0ea15c579537b27a69d3ef41cb1f673a88d99df6cc67",
+    "fields": [
+      "task_id",
+      "package_id",
+      "prompt",
+      "data_classification",
+      "platform",
+      "importance",
+      "seats",
+      "autonomy"
+    ],
+    "data_classification": "public_distributable",
+    "platform": "internal",
+    "seats": [
+      "deep",
+      "claude-relay",
+      "gpt-relay"
+    ],
+    "autonomy": {
+      "mode": "auto",
+      "repo_read": [
+        "knowledge/results/patrol/doubao-2026-12-15.json",
+        "ops/deploy-receipts/DR-20261211-wecom-gateway-autostart.json",
+        "knowledge/results/deep-superagent/queue-49442586257-attempt-1.json",
+        "knowledge/results/deep-superagent/ruling-tracker/latest.json"
+      ],
+      "code_change": true
+    }
+  },
+  "dispatch_retries": [
+    {
+      "attempt": 1,
+      "file": "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-1.json",
+      "commit": "d705f5949",
+      "run": 49446898524,
+      "result": "queue_blocked",
+      "error": "invalid_autonomy",
+      "items": 0,
+      "cause": "autonomy 写成字符串，契约要求 {mode:'auto',...} 对象"
+    },
+    {
+      "attempt": 2,
+      "file": "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-2.json",
+      "commit": "ac81823fa",
+      "run": 49447523038,
+      "result": "queue_blocked",
+      "error": "public_distributable_input_required",
+      "items": 0,
+      "cause": "data_classification=public_repo_facts、platform=github 不在契约，合法值为 public_distributable / internal"
+    },
+    {
+      "attempt": 3,
+      "file": "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-3.json",
+      "commit": "e767acb10",
+      "run": 49447781401,
+      "result": "queue_results_verified",
+      "items": 1,
+      "job_status": "job_terminal_observed",
+      "review_approved": true,
+      "plan_source": "coordinator",
+      "outputs": 3,
+      "model_calls": 5
+    }
+  ],
+  "old_cards_removed": [
+    "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-1.json",
+    "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-2.json"
+  ],
+  "emails": [
+    {
+      "to": "qwe2181@126.com",
+      "subject": "[WAKE][seat:deep] 2026-12-15 豆包巡检阻塞 6 条（BLOCKS-3 已入队）",
+      "at_utc": "2026-12-15T02:36:04Z",
+      "message_id": "msg_SPQ0tekc4rJfZkrbinhZDQUr7zqhMvfRsGvrgBu6xjvObA",
+      "verified": "sent 目录回读命中"
+    },
+    {
+      "to": "ltzyz2181@gmail.com",
+      "subject": "[LTZZZ][巡检] 豆包 2026-12-15 阻塞与遗漏",
+      "at_utc": "2026-12-15T02:36:12Z",
+      "message_id": "msg_SsfWYhSEkGepN66VBslYXTEnEbu6MdC0IIgk8tW6ldq_Jg",
+      "verified": "sent 目录回读命中"
+    }
+  ],
+  "coverage_matrix_row12": {
+    "item": "Deep escalation-redispatch",
+    "status": "delivered",
+    "evidence": "run 49447781401 status=queue_results_verified，receipt queue-49447781401-attempt-1.json items=1 job_terminal_observed review approved；唤醒邮件 msg_SPQ0tekc4rJfZkrbinhZDQUr7zqhMvfRsGvrgBu6xjvObA（02:36:04Z）",
+    "notes": "前两次 queue_blocked（49446898524 invalid_autonomy / 49447523038 public_distributable_input_required，items=[]），第二次后改为新卡并删除 -1/-2，git 历史与 receipt 保留证据"
+  },
+  "card_contract_lessons": [
+    "autonomy 必须为对象且 mode=auto（scripts/deep-autonomy.mjs normalizeAutonomy）",
+    "data_classification 必须为 public_distributable、platform 建议 internal（scripts/dispatch-seat-policy.mjs / deploy-deep-superagent.mjs 用法）",
+    "队列只消费本次 push 中 status=A 的新增卡，修改旧卡返回 no_new_queue_cards（scripts/run-deep-superagent-queue.mjs selectQueueCards）"
+  ],
+  "still_open": [
+    "#1031 本席任务未开工（窗口 2026-12-15T10:00Z）",
+    "Task Board 缺 created_at/updated_at，24h 无进展规则仍无法执行（partial）",
+    "需 owner 动手两条：企微 CLI unauthorized≈7 天；ltzzz.cn CNAME qqmailafd5f863 NXDOMAIN 致 xai@/claude@ 未建"
+  ]
+}
