@@ -1,0 +1,40 @@
+{
+  "accepted": false,
+  "artifact_sha256": "ac2c4036d68d5b5b68b109291893bab361cecadb90fb6698c5d92d214ecefefb",
+  "reasons": [
+    "对照 scripts/lib/daily-task-board.mjs，finding 中关于 runReservedSeat 的主要代码现象成立：call() 抛错时 catch 仅把 result 设为 {ok:false,status:'generation_unknown',error:'provider_result_unknown'}，随后没有提前返回，仍会执行 assessDelivery、构造 artifact、写盘，并把席位设置为 missing_required_section 或 generation_failed_no_repurchase。",
+    "finding 中关于 syncDailyBoard 白名单遗漏 generation_unknown_no_repurchase 的现象成立：失败同步分支只匹配 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase；generation_unknown_no_repurchase 不在其中。",
+    "无 artifact 的 generation_unknown_no_repurchase 席位无法进入普通同步分支，因为该分支要求 seat.artifact 存在；同时 hasUnverifiedBoard 将 generation_unknown_no_repurchase 列为未验证状态，因此该状态在无 artifact 时会持续暴露为未验证。",
+    "syncFailedSeat 当前确实直接访问 seat.assignment.id；若在无 assignment 的席位上调用会抛出 TypeError。不过现有 syncDailyBoard 的条件又要求 seat.assignment 存在才进入该函数，因此 finding 所指是潜在边界缺陷，而不是当前条件下已可达路径。",
+    "当前 recoverArtifact 只调用 validateArtifact，而 validateArtifact 强制 body.status === 'complete'，所以它不能恢复或绑定 status='incomplete_or_failed' 的失败 artifact；finding 对恢复缺口的判断有源码依据。",
+    "但本次交付的 minimal_patch 只是自然语言修复方案，不是可复核的统一 diff 或完整代码；未给出实际修改后的函数全文、补丁上下文、导入/schema 变更或可应用补丁，无法独立验证其语法和控制流。",
+    "minimal_patch 声称在 call() 抛错或 result.ok!==true 时构造失败 artifact，但没有精确定义失败 artifact 的完整 JSON schema；现有 runReservedSeat artifact 还包含 execution、actual_provider、actual_model、reported_model、model_source、tokens_used、request_id 等字段，补丁未说明这些字段在异常或未知返回下如何安全生成。",
+    "补丁要求 recoverArtifact 识别失败 artifact，但未给出如何区分写盘后崩溃产生的失败 artifact 与历史无 artifact 状态，也未给出目录中存在多个候选文件时的完整判定规则；仅描述需要校验哈希和绑定字段，工程可复核性不足。",
+    "补丁要求把历史 generation_unknown_no_repurchase 转为 failure_sync_unknown，但历史席位可能没有 artifact；在不重复模型调用且不能凭空补造证据的前提下，如何获得可远端回读的失败证据没有可执行设计。",
+    "交付列出新增测试，但给定材料中没有 scripts/tests/daily-task-board.test.mjs 的内容，也没有实际测试结果；无法复核 provider throw、未知结果、失败 artifact 哈希绑定、崩溃恢复、历史迁移、fail_task 幂等、远端缺失和 hasUnverifiedBoard 收敛等断言。",
+    "verification_commands 仅是待执行命令，没有输出、CI 链接、退出码或日志；不能证明 node --check、node --test、git diff --check 已通过。",
+    "remaining_blocker 对 readRemote 固定读取 raw.githubusercontent.com/main 的描述与 scripts/daily-task-board.mjs 一致；失败 artifact 若未提交并推送到 main，syncFailedSeat 的远端回读会失败。该阻塞未被补丁解除。",
+    "evidence_paths 中列出 knowledge/results/2026-12-14-reviewer.json，但该文件内容是另一份拒收评审，且其 artifact_sha256 与本次给定 hash 不同，不能作为本交付已通过或补丁已实现的证据。",
+    "该交付可作为问题分析和修复方向草稿，但不是可验收的完整工程补丁；没有证据表明建议代码已写入仓库、执行测试、提交、部署或上线。"
+  ],
+  "unverified": [
+    "无法从对话材料独立重算本次交付原字节 SHA-256，只能严格回传给定 artifact_sha256。",
+    "未实际执行 node --check scripts/lib/daily-task-board.mjs。",
+    "未实际执行 node --check scripts/daily-task-board.mjs。",
+    "未实际执行 node --test scripts/tests/daily-task-board.test.mjs，且给定材料未提供该测试文件。",
+    "未实际执行 git diff --check。",
+    "未实际查看或应用 git diff，无法验证补丁是否干净应用。",
+    "未验证建议代码的语法、导入、运行时控制流、异常处理和状态迁移。",
+    "未验证失败 artifact 的完整 schema 及其对 daily-board-lineage、data/results、pending reminders、独立评审物化和报表消费者的兼容性。",
+    "未验证 assessDelivery 的所有合法状态枚举；给定源码未包含 scripts/delivery-integrity.mjs。",
+    "未验证 fs.writeFileSync({flag:'wx'}) 在同哈希文件、异哈希文件、目录异常或磁盘失败时的恢复行为。",
+    "未验证 artifact 写盘成功但台账保存前崩溃后的幂等恢复，尤其失败 artifact 与完整 artifact 并存时的选择规则。",
+    "未验证无 assignment 席位是否应进入失败同步，以及 missing_assignment 应如何落账且不触发 Pulse fail_task。",
+    "未验证历史 generation_unknown_no_repurchase 无 artifact 席位如何在不重复模型调用、不伪造证据的前提下收敛。",
+    "未验证失败 artifact 的提交、推送、raw.githubusercontent.com/main 回读时序及缓存行为。",
+    "未验证 Pulse fail_task 在网络失败、429、5xx、鉴权失败、owner 冲突、重复命令和任务状态变化时的行为。",
+    "未验证补丁不会破坏成功 artifact、missing_required_section、generation_failed_no_repurchase、sync_unknown、review_unknown、completed_draft_review、rejected_draft_review 和 syncReviewedSeats 路径。",
+    "未验证模型调用次数、API 费用、采购、支付、转账或其他资金事项。",
+    "未验证任何提交、合并、CI、部署回执、目标环境、制品 SHA、生产版本或线上关键行为。"
+  ]
+}

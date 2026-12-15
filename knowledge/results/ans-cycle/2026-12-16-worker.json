@@ -1,0 +1,17 @@
+{
+  "finding": "runReservedSeat 在 call() 抛错或返回未知结果时仍然继续构造 artifact、写盘并置为 missing_required_section/generation_failed_no_repurchase，而 syncDailyBoard 的失败同步白名单不含 generation_unknown_no_repurchase，导致无 artifact 席位永久卡在 hasUnverifiedBoard=true，且 syncFailedSeat 无法处理未知失败的 artifact。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "knowledge/results/ans-cycle/2026-12-14-reviewer.json",
+    "scripts/daily-task-board.mjs"
+  ],
+  "minimal_patch": "在 runReservedSeat 中：1) call() 抛错或 result.ok!==true 时不在本地构造通用 artifact，改为构造失败 artifact（status='incomplete_or_failed'，含 finish_reason、provider_status、integrity），以独立文件写盘并绑定哈希；seat.status='failure_sync_unknown'。2) syncDailyBoard 的失败同步白名单增加 generation_unknown_no_repurchase，并将无 artifact 的该状态席位转为 failure_sync_unknown 后进入 syncFailedSeat；syncFailedSeat 改为在无 assignment 时安全返回并记录 missing_assignment。3) recoverArtifact 增加对失败 artifact 的识别，仅当文件与台账哈希、date、run_key、task_id、logical_seat、source_commit、status='incomplete_or_failed' 完全一致时恢复，不重复模型调用。测试脚本 scripts/tests/daily-task-board.test.mjs 增加 provider throw、未知结果、失败 artifact 哈希绑定、写盘后崩溃、历史 generation_unknown_no_repurchase 迁移、fail_task 幂等、远端缺失、hasUnverifiedBoard 收敛断言。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --check scripts/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board.test.mjs",
+    "git diff --check",
+    "git diff -- scripts/lib/daily-task-board.mjs scripts/tests/daily-task-board.test.mjs"
+  ],
+  "remaining_blocker": "readRemote 固定读取 raw.githubusercontent.com/main，失败 artifact 写盘后需先提交并推送至 main 才能被远端回读；本地验证无法证明 fail_task 前远端回读成功，需在真实提交后运行 sync 并回读失败证据哈希。"
+}
