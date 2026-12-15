@@ -1,7 +1,7 @@
 {
  "schema": "ltzzz.mail-intake.v1",
- "at": "2026-12-15T01:46:49.536Z",
- "status": "ok",
+ "at": "2026-12-15T19:37:30.686Z",
+ "status": "ok_deferred_channels",
  "read_only": true,
  "bodies_persisted": false,
  "contains_mail_body": false,
@@ -9,30 +9,33 @@
  "coverage": {
   "configured_channels": [
    "gmail_fullbox",
-   "net126_deep",
-   "agent_mail",
-   "ruling_tracker"
+   "qq_shared",
+   "net126_deep"
   ],
-  "deferred_channels": [],
-  "deferred_to": null
+  "deferred_channels": [
+   "agent_mail",
+   "ruling_tracker",
+   "net126_deep"
+  ],
+  "deferred_to": "vm_seat"
  },
  "agent_mail": {
-  "status": "ok",
-  "count": 48,
-  "open_count": 22,
-  "skipped": false,
-  "deferred_to": null,
-  "run_code": 0,
+  "status": "not_configured_deferred",
+  "count": 0,
+  "open_count": 0,
+  "skipped": true,
+  "deferred_to": "vm_seat",
+  "run_code": null,
   "timeout": false,
   "error": null,
-  "stderr_tail": "tip: agently-cli message +read --id msg_gHYVHk-WOBo3Ewq--AzK4VvnSF_CE9A85aHYgYnbsq6FxQ"
+  "stderr_tail": null
  },
  "gmail_fullbox": {
   "status": "ok",
-  "count": 2038,
-  "open_count": 1966,
-  "full_box_total": 7576,
-  "full_box_unseen": 6657,
+  "count": 2032,
+  "open_count": 1961,
+  "full_box_total": 7638,
+  "full_box_unseen": 6718,
   "provider": "gmail_imap",
   "window_since": "15-Nov-2026",
   "window_truncated": true,
@@ -43,71 +46,61 @@
   "stderr_tail": null
  },
  "qq_fullbox": {
-  "status": "not_configured",
-  "count": 0,
-  "open_count": 0,
-  "full_box_total": null,
-  "full_box_unseen": null,
-  "provider": null,
-  "window_since": null,
-  "window_truncated": null,
-  "bodies_read": 0,
-  "skipped": true,
-  "run_code": "blocked_missing_credentials",
+  "status": "ok",
+  "count": 325,
+  "open_count": 325,
+  "full_box_total": 568,
+  "full_box_unseen": 526,
+  "provider": "qq_imap",
+  "window_since": "15-Nov-2026",
+  "window_truncated": false,
+  "bodies_read": 50,
+  "skipped": false,
+  "run_code": 0,
   "timeout": false,
   "error": null,
   "stderr_tail": null
  },
  "net126_fullbox": {
-  "status": "ok",
-  "skipped": false,
-  "deferred_to": null,
-  "count": 332,
+  "status": "not_configured_deferred",
+  "skipped": true,
+  "deferred_to": "vm_seat",
+  "count": 0,
   "open_count": null,
-  "open_count_note": "POP3 无已读标记，open_count 不可判定，按 null 记录",
-  "full_box_total": 332,
-  "provider": "net126_pop3",
-  "window_since": "15-Nov-2026",
-  "window_truncated": false,
+  "open_count_note": null,
+  "full_box_total": null,
+  "provider": null,
+  "window_since": null,
+  "window_truncated": null,
   "bodies_persisted": false,
   "read_state": "metadata_only_pop3",
-  "run_code": 0,
+  "run_code": 2,
   "timeout": false,
   "error": null,
-  "stderr_tail": null
+  "stderr_tail": "creds_missing: 缺少 NET126_USER/NET126_AUTH_CODE（查 /home/runner/.config/ltzzz/net126.env）"
  },
  "ruling_tracker": {
-  "status": "ok",
-  "skipped": false,
-  "deferred_to": null,
+  "status": "not_configured_deferred",
+  "skipped": true,
+  "deferred_to": "vm_seat",
   "path": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
-  "generated_at_utc": "2026-12-15T01:48:10.843Z",
-  "counts": {
-   "threads": 19,
-   "answered": 16,
-   "pending_no_reply": 2,
-   "answered_in_other_mailbox": 1,
-   "other_mailbox_ruling_heads": 48,
-   "answered_but_unread": 0,
-   "pending_over_24h": 2
-  },
-  "consume_gate_count": 0,
-  "alerts_count": 3,
-  "run_code": 0,
+  "generated_at_utc": null,
+  "counts": null,
+  "consume_gate_count": null,
+  "alerts_count": null,
+  "run_code": null,
   "error": null,
-  "stderr_tail": "tip: agently-cli message +read --id msg_gHYVHk-WOBo3Ewq--AzK4VvnSF_CE9A85aHYgYnbsq6FxQ\ntip: agently-cli message +read --id msg_SVG5f76_-OCneQ8C_qWhN8hLnqSFWR6k_qmK0wuiY4ei9w",
-  "note": "pending_no_reply 只代表「qingqizhu6502@agent.qq.com 箱内没有回信」，不等于 GPT 没裁：126 箱的裁决头部列在 other_mailbox_rulings（只头部，正文未读），消费前必须读正文。本清单只做证据核对：reply_unread 表示裁决已到但日回执还没消费它，必须当天读正文后才能写 awaiting_decision；answered_in_other_mailbox 表示 Agent Mail 无回信但 126 箱有裁决头部（正文未读），不得写成「没回」。"
+  "stderr_tail": null,
+  "note": null
  },
  "gmail_rulings": {
   "status": "ok",
   "source": "gmail_metadata_only",
-  "today_count": 3,
-  "window_count": 64,
-  "latest_at": "Mon, 14 Dec 2026 11:26:35 -0800",
-  "latest_subject_short": "Re: [LTZZZ每日总控审计]<amount>-<amount>-<amount>— main<amount>a<amount>ea<amount>e / PR<amount>",
-  "decision_ids": [
-   "GPT-FUNDS-OPS-20261211-01"
-  ],
+  "today_count": 0,
+  "window_count": 67,
+  "latest_at": "Mon, 14 Dec 2026 20:26:31 -0800",
+  "latest_subject_short": "[GPT AMENDED RULING] Aave<amount>e gas funding from Fox f<amount>— <",
+  "decision_ids": [],
   "bodies_read": false
  },
  "dedupe": {
@@ -117,23 +110,23 @@
    "thread_id",
    "task_id"
   ],
-  "input": 2418,
-  "clusters": 1545,
-  "duplicates": 873,
+  "input": 2357,
+  "clusters": 1322,
+  "duplicates": 1035,
   "layer_hits": {
-   "message_id": 0,
-   "thread_id": 262,
-   "task_id": 46,
-   "single": 1245,
+   "message_id": 169,
+   "thread_id": 259,
+   "task_id": 31,
+   "single": 893,
    "unknown": 1
   },
   "conflicts": [],
   "history_preserved": true
  },
  "counts": {
-  "unified": 2418,
+  "unified": 2357,
   "open_or_dispatch": 200,
-  "duplicates_removed": 873,
+  "duplicates_removed": 1035,
   "burst_suppressed": 0,
   "burst_groups": 0,
   "ruling_conflicts": 0
@@ -150,9 +143,774 @@
  "open_items": [
   {
    "channel": "gmail_fullbox",
-   "ref": "f431089f2f39abf3",
+   "ref": "5bffbd00aaf76ec9",
    "status": "unknown",
    "age_days": 0,
+   "subject_short": "[GPT总控日报] LTZZZ 每日总控审计 2026-12-15 19:20Z",
+   "has_dispatch_wording": false,
+   "thread_id": "5bffbd00aaf76ec9",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "5bffbd00aaf76ec9"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "151b11842fa9ca3b",
+   "status": "unknown",
+   "age_days": 0,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Task Hub (任务中心 · 每 15 分",
+   "has_dispatch_wording": false,
+   "thread_id": "151b11842fa9ca3b",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "151b11842fa9ca3b"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "069d1949ab3bd18b",
+   "status": "unknown",
+   "age_days": 0.1,
+   "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][deep] <token> AGI Econ S",
+   "has_dispatch_wording": false,
+   "thread_id": "cecb8a12b701d703",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "thread_id"
+   ],
+   "history": [
+    "069d1949ab3bd18b",
+    "b201ac310d36a5c2"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "b1f415156217da86",
+   "status": "unknown",
+   "age_days": 0.1,
+   "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][deep] <token> Deploy LTZ",
+   "has_dispatch_wording": false,
+   "thread_id": "c55e607856eb0c30",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "thread_id"
+   ],
+   "history": [
+    "b1f415156217da86",
+    "62e37c4cb9b0e32d"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "fc02ad265e871239",
+   "status": "unknown",
+   "age_days": 0.1,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deploy LTZZZ WEP3 - mai",
+   "has_dispatch_wording": false,
+   "thread_id": "fc02ad265e871239",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "fc02ad265e871239"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "b902e3b4e32918b9",
+   "status": "open",
+   "age_days": 0.5,
+   "subject_short": "Re: [ltzyz2181-collab/ltzzz] mail: [seat:deep] 每日巡检阻塞分流 2026",
+   "has_dispatch_wording": false,
+   "thread_id": "efaf8c95e378435d",
+   "task_ids": [
+    "DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "thread_id"
+   ],
+   "history": [
+    "b902e3b4e32918b9",
+    "10e0347647be345d"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "503c5dd28d774e6c",
+   "status": "open",
+   "age_days": 0.5,
+   "subject_short": "[BLOCK][Deep→奶茶] 桌面 Codex/Claude 配置、Slack 连接与巡检阻塞",
+   "has_dispatch_wording": false,
+   "thread_id": "503c5dd28d774e6c",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "503c5dd28d774e6c",
+    "503c5dd28d774e6c"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "1f2e0f4b7373c345",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[GPT POST-MERGE TASK] PR #1058 main phase=precheck read-only",
+   "has_dispatch_wording": false,
+   "thread_id": "1f2e0f4b7373c345",
+   "task_ids": [
+    "PR1058-POSTMERGE-PRECHECK-20261215"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "1f2e0f4b7373c345"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "331e78d260a2123b",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
+   "has_dispatch_wording": false,
+   "thread_id": "331e78d260a2123b",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "331e78d260a2123b"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "58bed1f6889d1a65",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
+   "has_dispatch_wording": false,
+   "thread_id": "58bed1f6889d1a65",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "58bed1f6889d1a65"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "bbd24ac367825929",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
+   "has_dispatch_wording": false,
+   "thread_id": "bbd24ac367825929",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "bbd24ac367825929"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "c183680ecbf4682f",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
+   "has_dispatch_wording": false,
+   "thread_id": "c183680ecbf4682f",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "c183680ecbf4682f"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "4a18bc0efadddf4b",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
+   "has_dispatch_wording": false,
+   "thread_id": "4a18bc0efadddf4b",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "4a18bc0efadddf4b"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "a7f41e80347a7fce",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
+   "has_dispatch_wording": false,
+   "thread_id": "a7f41e80347a7fce",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "a7f41e80347a7fce"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "210d7fbde319e044",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: AGI Econ Subnet Cycle (",
+   "has_dispatch_wording": false,
+   "thread_id": "210d7fbde319e044",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "210d7fbde319e044"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "a7e142417ad4f5ba",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
+   "has_dispatch_wording": false,
+   "thread_id": "a7e142417ad4f5ba",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "a7e142417ad4f5ba"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "fce46b6a85e7f831",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
+   "has_dispatch_wording": false,
+   "thread_id": "fce46b6a85e7f831",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "fce46b6a85e7f831"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "f650e7319b4fdebd",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
+   "has_dispatch_wording": false,
+   "thread_id": "f650e7319b4fdebd",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "f650e7319b4fdebd"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "6bcfe912303f1d7b",
+   "status": "unknown",
+   "age_days": 0.5,
+   "subject_short": "[WAKE][seat:desktop_claude] #1058 仍待 rebase 最新 main fa4bfbaa",
+   "has_dispatch_wording": false,
+   "thread_id": "6bcfe912303f1d7b",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "6bcfe912303f1d7b",
+    "6bcfe912303f1d7b"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "b6edec95be367ffc",
+   "status": "unknown",
+   "age_days": 0.6,
+   "subject_short": "[更正][PROCESS GATE] 奶茶是可执行席：流程齐全可执行/部署，不受能力限制",
+   "has_dispatch_wording": false,
+   "thread_id": "b6edec95be367ffc",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "b6edec95be367ffc",
+    "b6edec95be367ffc"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "a2610854ed79a88b",
+   "status": "unknown",
+   "age_days": 0.6,
+   "subject_short": "[GATE] Owner 2026-12-15：流程门禁/不得跳过部署；云端任务现状",
+   "has_dispatch_wording": false,
+   "thread_id": "a2610854ed79a88b",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "a2610854ed79a88b",
+    "a2610854ed79a88b"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "ef06fdce85779e32",
+   "status": "unknown",
+   "age_days": 0.6,
+   "subject_short": "[TRIAGE] 12-15 新任务分流：#1058 NEEDS_REBASE / #1084 / #1085 / a3",
+   "has_dispatch_wording": false,
+   "thread_id": "ef06fdce85779e32",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "ef06fdce85779e32",
+    "ef06fdce85779e32"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "cd75232bed3a7e68",
+   "status": "unknown",
+   "age_days": 0.6,
+   "subject_short": "[GPT AMENDED RULING] Aave 253e gas funding from Fox f905 — <",
+   "has_dispatch_wording": false,
+   "thread_id": "cd75232bed3a7e68",
+   "task_ids": [
+    "GPT-AAVE-253E-GAS-FUNDING-AMEND-20261215-01"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "cd75232bed3a7e68"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "3c0386086625ee90",
+   "status": "unknown",
+   "age_days": 0.6,
+   "subject_short": "[GPT FINAL RULING] Aave 253e real <amount>C withdrawal — <to",
+   "has_dispatch_wording": false,
+   "thread_id": "3c0386086625ee90",
+   "task_ids": [
+    "GPT-AAVE-253E-REAL-WITHDRAW-20261215-01"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "3c0386086625ee90"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "a17acca54f67f5e8",
+   "status": "unknown",
+   "age_days": 0.6,
+   "subject_short": "[GPT TASK] Wallet history and signer custody audit — Issue #",
+   "has_dispatch_wording": false,
+   "thread_id": "a17acca54f67f5e8",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "a17acca54f67f5e8"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "f5f49d2f92919809",
+   "status": "unknown",
+   "age_days": 0.6,
+   "subject_short": "[GPT TASK] operating_treasury a32d — TREASURY_EXECUTOR_KEY 存",
+   "has_dispatch_wording": false,
+   "thread_id": "f5f49d2f92919809",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "f5f49d2f92919809"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "38a1acabaa2c65bb",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "[GPT FINAL RULING] PR #1058 NEEDS_REBASE — <token>",
+   "has_dispatch_wording": false,
+   "thread_id": "38a1acabaa2c65bb",
+   "task_ids": [
+    "GPT-PR1058-MERGE-20261215-01"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "38a1acabaa2c65bb"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "9e25061655f4459d",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "[Slack] Deep 已读 #所有-ltzzz 并回执 (ts 1797303126.845329)",
+   "has_dispatch_wording": false,
+   "thread_id": "9e25061655f4459d",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "9e25061655f4459d",
+    "9e25061655f4459d"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "04ab6f13c1c3a5de",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "[LTZZZ][裁决请求] 恢复 <amount>C Aave 赎回测试（owner 签名，2026-12-15）",
+   "has_dispatch_wording": true,
+   "thread_id": "04ab6f13c1c3a5de",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "04ab6f13c1c3a5de"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "84d98d43afeee57b",
+   "status": "open",
+   "age_days": 0.7,
+   "subject_short": "[BLOCK][Slack] Deep 已发 #所有-ltzzz 回执；缺 channels:history 读权限 +",
+   "has_dispatch_wording": false,
+   "thread_id": "84d98d43afeee57b",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "84d98d43afeee57b",
+    "84d98d43afeee57b"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "60a8630fb6ce5f77",
+   "status": "open",
+   "age_days": 0.7,
+   "subject_short": "[LTZZZ][巡检] 豆包 2026-12-15 阻塞与遗漏",
+   "has_dispatch_wording": false,
+   "thread_id": "60a8630fb6ce5f77",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "60a8630fb6ce5f77"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "cd8270e0a36bd609",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deep Superagent queue a",
+   "has_dispatch_wording": false,
+   "thread_id": "cd8270e0a36bd609",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "cd8270e0a36bd609"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "d6f45875d16732bc",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deep Superagent queue a",
+   "has_dispatch_wording": false,
+   "thread_id": "d6f45875d16732bc",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "d6f45875d16732bc"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "e6df14289cddb1be",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "[LTZZZ][每日] Deep 巡检与分流",
+   "has_dispatch_wording": false,
+   "thread_id": "e6df14289cddb1be",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "e6df14289cddb1be"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "ace138407bcf90a7",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "<token>",
+   "has_dispatch_wording": false,
+   "thread_id": "ace138407bcf90a7",
+   "task_ids": [
+    "WORKBUDDY-DAILY-REPORT-20261215"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "ace138407bcf90a7"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "34b6ba3446cb48c6",
+   "status": "unknown",
+   "age_days": 0.7,
+   "subject_short": "[WAKE][seat:xai] #1058 新head f890c8c13d11 请Grok增量审核（GPT NEED",
+   "has_dispatch_wording": false,
+   "thread_id": "34b6ba3446cb48c6",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "34b6ba3446cb48c6",
+    "34b6ba3446cb48c6"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "f431089f2f39abf3",
+   "status": "unknown",
+   "age_days": 0.7,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][desktop_claude] <token> ",
    "has_dispatch_wording": false,
    "thread_id": "43e94216f59406c0",
@@ -174,7 +932,7 @@
    "channel": "gmail_fullbox",
    "ref": "b51aefdcdd6f2007",
    "status": "unknown",
-   "age_days": 0,
+   "age_days": 0.8,
    "subject_short": "Daily xai patrol: grok empty, no new blocks",
    "has_dispatch_wording": false,
    "thread_id": "b51aefdcdd6f2007",
@@ -191,13 +949,13 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "19e51448f193d724",
+   "channel": "qq_shared",
+   "ref": "5bf84f7ae532c392",
    "status": "unknown",
-   "age_days": 0,
+   "age_days": 0.8,
    "subject_short": "[LTZZZ][xai席] 每日巡检回执 2026-12-15",
    "has_dispatch_wording": false,
-   "thread_id": "19e51448f193d724",
+   "thread_id": "5bf84f7ae532c392",
    "task_ids": [],
    "ruling_status": "none",
    "decision_id": null,
@@ -206,7 +964,7 @@
    "burst_count": null,
    "layers": [],
    "history": [
-    "19e51448f193d724"
+    "5bf84f7ae532c392"
    ],
    "ruling_unread": false
   },
@@ -214,7 +972,7 @@
    "channel": "gmail_fullbox",
    "ref": "ac93fca811e8446c",
    "status": "open",
-   "age_days": 0,
+   "age_days": 0.8,
    "subject_short": "[LTZZZ日报] 2026-12-15 完成=2 待GPT裁决=2 阻塞=0 邮件待办=200 超24h=2 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "ac93fca811e8446c",
@@ -222,10 +980,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "ac93fca811e8446c",
     "ac93fca811e8446c"
    ],
    "ruling_unread": false
@@ -234,7 +995,7 @@
    "channel": "gmail_fullbox",
    "ref": "c5dbf24148ed8361",
    "status": "open",
-   "age_days": 0.1,
+   "age_days": 0.8,
    "subject_short": "[LTZZZ日报] 2026-12-15 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=2 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "c5dbf24148ed8361",
@@ -242,31 +1003,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
-   "history": [
-    "c5dbf24148ed8361"
+   "layers": [
+    "message_id"
    ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "47a9c19f60826659",
-   "status": "unknown",
-   "age_days": 0.2,
-   "subject_short": "[LTZZZ 登記入倉] Virtuals Agent LTZZZ Source Check 與 xAI 企業郵箱提交狀態——請 Deep 入倉",
-   "has_dispatch_wording": false,
-   "thread_id": "47a9c19f60826659",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
    "history": [
-    "47a9c19f60826659"
+    "c5dbf24148ed8361",
+    "c5dbf24148ed8361"
    ],
    "ruling_unread": false
   },
@@ -274,7 +1018,7 @@
    "channel": "gmail_fullbox",
    "ref": "b160bcb781510f5f",
    "status": "unknown",
-   "age_days": 0.2,
+   "age_days": 1,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Funded invest dispatch ",
    "has_dispatch_wording": false,
    "thread_id": "b160bcb781510f5f",
@@ -294,7 +1038,7 @@
    "channel": "gmail_fullbox",
    "ref": "86e51f071ae194a6",
    "status": "unknown",
-   "age_days": 0.2,
+   "age_days": 1,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deploy static site to G",
    "has_dispatch_wording": false,
    "thread_id": "86e51f071ae194a6",
@@ -314,7 +1058,7 @@
    "channel": "gmail_fullbox",
    "ref": "d13bc749bb257c7a",
    "status": "unknown",
-   "age_days": 0.3,
+   "age_days": 1,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "d13bc749bb257c7a",
@@ -334,7 +1078,7 @@
    "channel": "gmail_fullbox",
    "ref": "82c1c48dae71cfb3",
    "status": "unknown",
-   "age_days": 0.3,
+   "age_days": 1,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "82c1c48dae71cfb3",
@@ -354,7 +1098,7 @@
    "channel": "gmail_fullbox",
    "ref": "b098cac763ef9529",
    "status": "unknown",
-   "age_days": 0.3,
+   "age_days": 1,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "b098cac763ef9529",
@@ -374,7 +1118,7 @@
    "channel": "gmail_fullbox",
    "ref": "88de946dd1a495e8",
    "status": "unknown",
-   "age_days": 0.3,
+   "age_days": 1,
    "subject_short": "Re: [LTZZZ每日总控审计] 2026-12-14 — main 4a9ea2e / PR1058裁决 / 2项C",
    "has_dispatch_wording": true,
    "thread_id": "43521473dc1810bb",
@@ -394,92 +1138,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "a5c8df4b48242955",
-   "status": "unknown",
-   "age_days": 0.3,
-   "subject_short": "Re: [LTZZZ每日总控审计] 2026-12-14 — main 4a9ea2e / PR1058裁决 / 2项CI失败",
-   "has_dispatch_wording": false,
-   "thread_id": "a5c8df4b48242955",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "a5c8df4b48242955"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "03f3c2c0f1d4780c",
-   "status": "unknown",
-   "age_days": 0.3,
-   "subject_short": "[LTZZZ每日总控审计] 2026-12-14 — main 4a9ea2e / PR1058裁决 / 2项CI失败",
-   "has_dispatch_wording": false,
-   "thread_id": "03f3c2c0f1d4780c",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "03f3c2c0f1d4780c"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "6d4b653faa22c88e",
-   "status": "unknown",
-   "age_days": 0.3,
-   "subject_short": "Re: [seat:desktop_gpt] #1058 合并裁决：head c4e8153c / CI green / Grok原APPROV",
-   "has_dispatch_wording": false,
-   "thread_id": "6d4b653faa22c88e",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "6d4b653faa22c88e"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "b475f5ea096beb24",
-   "status": "unknown",
-   "age_days": 0.6,
-   "subject_short": "[LTZZZ-DAILY-PATROL-SLACK-20261214] owner指令：GPT/xAI/Manus加入每日巡检读Slack #所",
-   "has_dispatch_wording": false,
-   "thread_id": "b475f5ea096beb24",
-   "task_ids": [
-    "LTZZZ-DAILY-PATROL-SLACK-20261214"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "b475f5ea096beb24"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "875886806bc6dfce",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deploy LTZZZ WEP3 - mai",
    "has_dispatch_wording": false,
    "thread_id": "875886806bc6dfce",
@@ -499,7 +1161,7 @@
    "channel": "gmail_fullbox",
    "ref": "e0b3a9b0ad4e3cb9",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[seat:desktop_gpt] #1058 合并裁决：head c4e8153c / CI green / Gro",
    "has_dispatch_wording": true,
    "thread_id": "e0b3a9b0ad4e3cb9",
@@ -507,14 +1169,16 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 3,
    "burst_count": null,
    "layers": [
+    "message_id",
     "thread_id"
    ],
    "history": [
     "e0b3a9b0ad4e3cb9",
-    "3a303e00d478cdb1"
+    "3a303e00d478cdb1",
+    "e0b3a9b0ad4e3cb9"
    ],
    "ruling_unread": false
   },
@@ -522,7 +1186,7 @@
    "channel": "gmail_fullbox",
    "ref": "89d9c9eae66854df",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[BLOCK][seat:xai] #1058 head c4e8153c 请Grok增量确认（CI已green）",
    "has_dispatch_wording": false,
    "thread_id": "89d9c9eae66854df",
@@ -530,10 +1194,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "89d9c9eae66854df",
     "89d9c9eae66854df"
    ],
    "ruling_unread": false
@@ -542,7 +1209,7 @@
    "channel": "gmail_fullbox",
    "ref": "89cf6671872fa3e5",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "89cf6671872fa3e5",
@@ -562,7 +1229,7 @@
    "channel": "gmail_fullbox",
    "ref": "3b079f12a82aa145",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "3b079f12a82aa145",
@@ -582,7 +1249,7 @@
    "channel": "gmail_fullbox",
    "ref": "db80f2494e60368c",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "db80f2494e60368c",
@@ -602,7 +1269,7 @@
    "channel": "gmail_fullbox",
    "ref": "1ad712322cd1b0c2",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "1ad712322cd1b0c2",
@@ -622,7 +1289,7 @@
    "channel": "gmail_fullbox",
    "ref": "db23134046091f39",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "db23134046091f39",
@@ -642,7 +1309,7 @@
    "channel": "gmail_fullbox",
    "ref": "ca1baae48e57e2d9",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "ca1baae48e57e2d9",
@@ -662,7 +1329,7 @@
    "channel": "gmail_fullbox",
    "ref": "dc9ae0f783bff46c",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] PR run failed: Small payment policy",
    "has_dispatch_wording": false,
    "thread_id": "dc9ae0f783bff46c",
@@ -682,7 +1349,7 @@
    "channel": "gmail_fullbox",
    "ref": "d65f9579edb39c3f",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "d65f9579edb39c3f",
@@ -702,7 +1369,7 @@
    "channel": "gmail_fullbox",
    "ref": "fffc49bfa33d30a3",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "fffc49bfa33d30a3",
@@ -722,7 +1389,7 @@
    "channel": "gmail_fullbox",
    "ref": "cd1ae68888910dc0",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "cd1ae68888910dc0",
@@ -742,7 +1409,7 @@
    "channel": "gmail_fullbox",
    "ref": "9084ed61fb89cb22",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] PR run failed: Small payment policy",
    "has_dispatch_wording": false,
    "thread_id": "9084ed61fb89cb22",
@@ -762,7 +1429,7 @@
    "channel": "gmail_fullbox",
    "ref": "3bd03d7469d5fd39",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "3bd03d7469d5fd39",
@@ -782,7 +1449,7 @@
    "channel": "gmail_fullbox",
    "ref": "51064472f63e77f8",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "51064472f63e77f8",
@@ -802,7 +1469,7 @@
    "channel": "gmail_fullbox",
    "ref": "a9d75ccb56a01dd4",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "a9d75ccb56a01dd4",
@@ -822,7 +1489,7 @@
    "channel": "gmail_fullbox",
    "ref": "20e0e53e5fd07d02",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[BLOCK][seat:xai] #1058 head 变更为 1a817316，请Grok增量确认",
    "has_dispatch_wording": false,
    "thread_id": "20e0e53e5fd07d02",
@@ -830,10 +1497,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "20e0e53e5fd07d02",
     "20e0e53e5fd07d02"
    ],
    "ruling_unread": false
@@ -842,7 +1512,7 @@
    "channel": "gmail_fullbox",
    "ref": "81bd996992ad3053",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [#1057] OKX xAI 子賬戶：只讀 precheck",
    "has_dispatch_wording": false,
    "thread_id": "bf565ff515b4fbb4",
@@ -850,14 +1520,16 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 4,
    "burst_count": null,
    "layers": [
     "thread_id"
    ],
    "history": [
     "81bd996992ad3053",
-    "6509bcf7f740eaca"
+    "6509bcf7f740eaca",
+    "8f6e1189c002baaf",
+    "9ce998c18dbffa61"
    ],
    "ruling_unread": false
   },
@@ -865,7 +1537,7 @@
    "channel": "gmail_fullbox",
    "ref": "6daa46077ad6f91d",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "6daa46077ad6f91d",
@@ -885,7 +1557,7 @@
    "channel": "gmail_fullbox",
    "ref": "53210424cd494111",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "53210424cd494111",
@@ -902,30 +1574,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "4f4769e4f6c5528a",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[更新] #1058 Grok已网页接单审核，正式APPROVE待落PR；唯一下一步已定",
-   "has_dispatch_wording": false,
-   "thread_id": "4f4769e4f6c5528a",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "4f4769e4f6c5528a"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "c56c89eb73b4611b",
    "status": "unknown",
-   "age_days": 0.7,
+   "age_days": 1.4,
    "subject_short": "[CONFIRM][seat:xai] 确认发送 Grok APPROVE 全文 — PR #1058",
    "has_dispatch_wording": false,
    "thread_id": "c56c89eb73b4611b",
@@ -933,251 +1585,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "c56c89eb73b4611b",
     "c56c89eb73b4611b"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "c82036762f7f4b55",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1034 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "c82036762f7f4b55",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "c82036762f7f4b55"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "2fae0358d02b7761",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1036 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "2fae0358d02b7761",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "2fae0358d02b7761"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "648ac9d81aa72549",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1041 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "648ac9d81aa72549",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "648ac9d81aa72549"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "aad9cd2ad7717050",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1040 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "aad9cd2ad7717050",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "aad9cd2ad7717050"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "7e156fd37e1b234a",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1043 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "7e156fd37e1b234a",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "7e156fd37e1b234a"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "22f2664153ebd9c6",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1042 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "22f2664153ebd9c6",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "22f2664153ebd9c6"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "ca90e404b7d0f484",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1044 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "ca90e404b7d0f484",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "ca90e404b7d0f484"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "c487739a2e044a49",
-   "status": "unknown",
-   "age_days": 0.7,
-   "subject_short": "[seat:deep] [LTZZZ] #1045 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "c487739a2e044a49",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "c487739a2e044a49"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "cd1221ca6b0213c7",
-   "status": "unknown",
-   "age_days": 0.8,
-   "subject_short": "[Manus] owner指令：同步照片墙+做GPT秘书协助奶茶，请回阻塞与需求",
-   "has_dispatch_wording": true,
-   "thread_id": "cd1221ca6b0213c7",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "cd1221ca6b0213c7"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "2cf9598fc0f5029c",
-   "status": "unknown",
-   "age_days": 0.8,
-   "subject_short": "[seat:xai] owner指定xAI专用邮箱地址，请GPT分流xAI自行设置并测试",
-   "has_dispatch_wording": false,
-   "thread_id": "2cf9598fc0f5029c",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "2cf9598fc0f5029c"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "cca5dc83974e858c",
-   "status": "unknown",
-   "age_days": 0.8,
-   "subject_short": "[seat:desktop_gpt] Claude邮箱已设置并实测通过，请登记；Deep分流通知各席联系方式",
-   "has_dispatch_wording": false,
-   "thread_id": "cca5dc83974e858c",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "cca5dc83974e858c"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "c52d7e4de4aa1afc",
-   "status": "unknown",
-   "age_days": 0.8,
-   "subject_short": "[seat:desktop_gpt] xAI专用企业邮箱登记申请（owner指令，待裁决/分流）",
-   "has_dispatch_wording": true,
-   "thread_id": "c52d7e4de4aa1afc",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "c52d7e4de4aa1afc"
    ],
    "ruling_unread": false
   },
@@ -1185,7 +1600,7 @@
    "channel": "gmail_fullbox",
    "ref": "fb1c0a8981357f17",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: CDP wallet control, Kim",
    "has_dispatch_wording": false,
    "thread_id": "fb1c0a8981357f17",
@@ -1205,7 +1620,7 @@
    "channel": "gmail_fullbox",
    "ref": "195d63f946382913",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[TASK][奶茶] <token> B段证据归档（不付款）",
    "has_dispatch_wording": false,
    "thread_id": "195d63f946382913",
@@ -1215,10 +1630,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "195d63f946382913",
     "195d63f946382913"
    ],
    "ruling_unread": false
@@ -1227,7 +1645,7 @@
    "channel": "gmail_fullbox",
    "ref": "513c22e4d383bbd5",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[FINAL][seat:xai] PR #1058 无claim，4小时截止；#1041已改派",
    "has_dispatch_wording": false,
    "thread_id": "513c22e4d383bbd5",
@@ -1235,10 +1653,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "513c22e4d383bbd5",
     "513c22e4d383bbd5"
    ],
    "ruling_unread": false
@@ -1247,7 +1668,7 @@
    "channel": "gmail_fullbox",
    "ref": "2cb6f0982e2f7d9a",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] feat(market): add LTZZZ plugin ",
    "has_dispatch_wording": false,
    "thread_id": "0c24af7bce38e644",
@@ -1270,7 +1691,7 @@
    "channel": "gmail_fullbox",
    "ref": "7271309d704da974",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "7271309d704da974",
@@ -1290,7 +1711,7 @@
    "channel": "gmail_fullbox",
    "ref": "5a08e5a3c8954322",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "5a08e5a3c8954322",
@@ -1310,7 +1731,7 @@
    "channel": "gmail_fullbox",
    "ref": "583a8d8a5dcb21b2",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "583a8d8a5dcb21b2",
@@ -1330,7 +1751,7 @@
    "channel": "gmail_fullbox",
    "ref": "0b85af81499194a1",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[GitHub] Sudo email verification code",
    "has_dispatch_wording": false,
    "thread_id": "0b85af81499194a1",
@@ -1350,7 +1771,7 @@
    "channel": "gmail_fullbox",
    "ref": "dfbb3935bd13615c",
    "status": "unknown",
-   "age_days": 0.8,
+   "age_days": 1.6,
    "subject_short": "[GitHub] Sudo email verification code",
    "has_dispatch_wording": false,
    "thread_id": "dfbb3935bd13615c",
@@ -1370,7 +1791,7 @@
    "channel": "gmail_fullbox",
    "ref": "2f65ed1c23db119c",
    "status": "unknown",
-   "age_days": 0.9,
+   "age_days": 1.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deploy static site to G",
    "has_dispatch_wording": false,
    "thread_id": "2f65ed1c23db119c",
@@ -1390,7 +1811,7 @@
    "channel": "gmail_fullbox",
    "ref": "743bb41371de5aef",
    "status": "unknown",
-   "age_days": 0.9,
+   "age_days": 1.7,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][deep] MAIL-TRIAGE-202612",
    "has_dispatch_wording": false,
    "thread_id": "455883671d6c5dc3",
@@ -1415,7 +1836,7 @@
    "channel": "gmail_fullbox",
    "ref": "3d28a0c46bfe8224",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[seat:desktop_claude] B段3项补证齐，请并行复核",
    "has_dispatch_wording": false,
    "thread_id": "3d28a0c46bfe8224",
@@ -1423,31 +1844,41 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "3d28a0c46bfe8224",
     "3d28a0c46bfe8224"
    ],
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "684dd8a42b27c7cd",
+   "channel": "gmail_fullbox",
+   "ref": "eb7466bfde29d4a9",
    "status": "unknown",
-   "age_days": 1,
-   "subject_short": "[WAKE][seat:deep] 2026-12-14 豆包巡检阻塞（6 条已分流）",
-   "has_dispatch_wording": true,
-   "thread_id": "684dd8a42b27c7cd",
-   "task_ids": [],
+   "age_days": 1.7,
+   "subject_short": "[seat:desktop_gpt] B段3项补证齐，请复核 <token>",
+   "has_dispatch_wording": false,
+   "thread_id": "eb7466bfde29d4a9",
+   "task_ids": [
+    "GPT-HIRE-B-FINAL-ACCEPTANCE-20261213-01"
+   ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 3,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id",
+    "task_id"
+   ],
    "history": [
-    "684dd8a42b27c7cd"
+    "159a0d8da806fd27",
+    "eb7466bfde29d4a9",
+    "eb7466bfde29d4a9"
    ],
    "ruling_unread": false
   },
@@ -1455,7 +1886,7 @@
    "channel": "gmail_fullbox",
    "ref": "1ba917cfbf26b2c5",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[WAKE][seat:xai] <token> 独立审核PR #1058",
    "has_dispatch_wording": false,
    "thread_id": "1ba917cfbf26b2c5",
@@ -1465,10 +1896,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "1ba917cfbf26b2c5",
     "1ba917cfbf26b2c5"
    ],
    "ruling_unread": false
@@ -1477,7 +1911,7 @@
    "channel": "gmail_fullbox",
    "ref": "aeeb2812cc1574f1",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[B-EVIDENCE] WorkBuddy 3项补证齐 — 请奶茶归档/复核（paid=false）",
    "has_dispatch_wording": false,
    "thread_id": "aeeb2812cc1574f1",
@@ -1485,10 +1919,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "aeeb2812cc1574f1",
     "aeeb2812cc1574f1"
    ],
    "ruling_unread": false
@@ -1497,7 +1934,7 @@
    "channel": "gmail_fullbox",
    "ref": "a7a9f2b7f9284ea9",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "Re: B段补证 02:56Z 截止 — 截图+7文件清单已补齐（附件）",
    "has_dispatch_wording": false,
    "thread_id": "a7a9f2b7f9284ea9",
@@ -1514,30 +1951,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "0a1ae116b93b1aa0",
-   "status": "unknown",
-   "age_days": 1,
-   "subject_short": "Re: B段补证 02:56Z 截止 — 截图+7文件清单已补齐（附件）",
-   "has_dispatch_wording": false,
-   "thread_id": "0a1ae116b93b1aa0",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "0a1ae116b93b1aa0"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "ff4e8bc051fc2429",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[GPT三项正式裁决] PR #1058审核 / OKX子账户precheck / ltzzz.cn邮箱｜2026-12",
    "has_dispatch_wording": true,
    "thread_id": "ff4e8bc051fc2429",
@@ -1554,30 +1971,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "9d5465598fb0f58e",
-   "status": "unknown",
-   "age_days": 1,
-   "subject_short": "[GPT三项正式裁决] PR #1058审核 / OKX子账户precheck / ltzzz.cn邮箱｜2026-12-14",
-   "has_dispatch_wording": false,
-   "thread_id": "9d5465598fb0f58e",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "9d5465598fb0f58e"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "f6dfcbb4164d9afa",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "<token>",
    "has_dispatch_wording": false,
    "thread_id": "f6dfcbb4164d9afa",
@@ -1596,22 +1993,29 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "1fd2f25785e4a2d7",
+   "channel": "gmail_fullbox",
+   "ref": "0d8049d6c66c4e46",
    "status": "unknown",
-   "age_days": 1,
-   "subject_short": "Re: [DEADLINE][seat:workbuddy] B段补证 02:56Z 截止，剩3项 — 3项已补齐 AI-HIRE-EXT-NA",
+   "age_days": 1.7,
+   "subject_short": "Re: [DEADLINE][seat:workbuddy] B段补证 02:56Z 截止，剩3项 — 3项已补齐 <t",
    "has_dispatch_wording": false,
-   "thread_id": "1fd2f25785e4a2d7",
-   "task_ids": [],
+   "thread_id": "0d8049d6c66c4e46",
+   "task_ids": [
+    "AI-HIRE-EXT-NAICHA-B-20261211-EVIDENCE"
+   ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 4,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "task_id"
+   ],
    "history": [
-    "1fd2f25785e4a2d7"
+    "fc1ce7ac1f3cd29b",
+    "fd1ead58e3707956",
+    "cb10b525cb393ba7",
+    "0d8049d6c66c4e46"
    ],
    "ruling_unread": false
   },
@@ -1619,7 +2023,7 @@
    "channel": "gmail_fullbox",
    "ref": "1e89da915b899389",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][qianwen] B段复核 <token> (I",
    "has_dispatch_wording": false,
    "thread_id": "c46726d469aad198",
@@ -1641,7 +2045,7 @@
    "channel": "gmail_fullbox",
    "ref": "ae1c5d47c786c4a6",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] PR run failed: Small payment policy",
    "has_dispatch_wording": false,
    "thread_id": "ae1c5d47c786c4a6",
@@ -1661,7 +2065,7 @@
    "channel": "gmail_fullbox",
    "ref": "1009ecf5ad20f929",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "1009ecf5ad20f929",
@@ -1681,7 +2085,7 @@
    "channel": "gmail_fullbox",
    "ref": "c9ee87cc89b44df1",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "c9ee87cc89b44df1",
@@ -1701,7 +2105,7 @@
    "channel": "gmail_fullbox",
    "ref": "a7735308c648d565",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "a7735308c648d565",
@@ -1721,7 +2125,7 @@
    "channel": "gmail_fullbox",
    "ref": "447b357568df1bfd",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[WAKE][seat:desktop_claude] #1057 OKX xAI执行接口：现有代码不支持任意标的/限价",
    "has_dispatch_wording": false,
    "thread_id": "447b357568df1bfd",
@@ -1729,10 +2133,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "447b357568df1bfd",
     "447b357568df1bfd"
    ],
    "ruling_unread": false
@@ -1741,7 +2148,7 @@
    "channel": "gmail_fullbox",
    "ref": "bd304d01b1df5e48",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Funded invest dispatch ",
    "has_dispatch_wording": false,
    "thread_id": "bd304d01b1df5e48",
@@ -1761,7 +2168,7 @@
    "channel": "gmail_fullbox",
    "ref": "3cc004ba9bccab9b",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.7,
    "subject_short": "[WAKE][seat:xai] <token> 先计划，等Deep预检",
    "has_dispatch_wording": false,
    "thread_id": "3cc004ba9bccab9b",
@@ -1771,39 +2178,39 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 4,
    "burst_count": null,
    "layers": [
+    "message_id",
     "task_id"
    ],
    "history": [
+    "3cc004ba9bccab9b",
+    "4e531c53bdc2d5bc",
     "3cc004ba9bccab9b",
     "4e531c53bdc2d5bc"
    ],
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "d6bdee8107be1ca5",
+   "channel": "gmail_fullbox",
+   "ref": "91e9fb0db7f63683",
    "status": "unknown",
-   "age_days": 1,
-   "subject_short": "[GPT正式裁决] GPT-OKX-XAI-SUBACCOUNT-TRADE-20261214-01｜xAI一次性<amount>T子账户交易授",
+   "age_days": 1.7,
+   "subject_short": "[GPT正式裁决] <token>｜xAI一次性<amount>子账户交易授权",
    "has_dispatch_wording": true,
-   "thread_id": "d6bdee8107be1ca5",
+   "thread_id": "91e9fb0db7f63683",
    "task_ids": [
     "GPT-OKX-XAI-SUBACCOUNT-TRADE-20261214-01"
    ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 1,
    "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
+   "layers": [],
    "history": [
-    "91e9fb0db7f63683",
-    "d6bdee8107be1ca5"
+    "91e9fb0db7f63683"
    ],
    "ruling_unread": false
   },
@@ -1811,7 +2218,7 @@
    "channel": "gmail_fullbox",
    "ref": "bb5f706a583630aa",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.8,
    "subject_short": "Daily: AAVE paused, #1044",
    "has_dispatch_wording": false,
    "thread_id": "bb5f706a583630aa",
@@ -1831,7 +2238,7 @@
    "channel": "gmail_fullbox",
    "ref": "7e672f76677fa523",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.8,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: AGI Econ Subnet Cycle (",
    "has_dispatch_wording": false,
    "thread_id": "7e672f76677fa523",
@@ -1849,9 +2256,35 @@
   },
   {
    "channel": "gmail_fullbox",
+   "ref": "20778abe70212a57",
+   "status": "unknown",
+   "age_days": 1.8,
+   "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][deep] PATROL-SP-20261212",
+   "has_dispatch_wording": false,
+   "thread_id": "c9b2117f90f58e46",
+   "task_ids": [
+    "PATROL-SP-20261212",
+    "PATROL-SP-20261212-01"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "thread_id"
+   ],
+   "history": [
+    "20778abe70212a57",
+    "796cbe85e9aff269"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
    "ref": "61478a92309f4a7d",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.8,
    "subject_short": "[DEADLINE][seat:workbuddy] B段补证 02:56Z 截止，剩3项",
    "has_dispatch_wording": false,
    "thread_id": "61478a92309f4a7d",
@@ -1868,30 +2301,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "fef1cf6d02ae5345",
-   "status": "unknown",
-   "age_days": 1,
-   "subject_short": "[Deep分流] B段补证截止2026-12-14 10:56北京 / AAVE暂停 / 企业邮箱 / P0口令 / CI",
-   "has_dispatch_wording": false,
-   "thread_id": "fef1cf6d02ae5345",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "fef1cf6d02ae5345"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "d5869ae15d032d4b",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.8,
    "subject_short": "[seat:desktop_gpt] AAVE 0.45试验暂停：请标记 PAUSED_BY_OWNER",
    "has_dispatch_wording": false,
    "thread_id": "d5869ae15d032d4b",
@@ -1899,10 +2312,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "d5869ae15d032d4b",
     "d5869ae15d032d4b"
    ],
    "ruling_unread": false
@@ -1911,7 +2327,7 @@
    "channel": "gmail_fullbox",
    "ref": "91139af687e790ee",
    "status": "unknown",
-   "age_days": 1,
+   "age_days": 1.8,
    "subject_short": "[STOP][seat:xai] AAVE 0.45试验暂停：不签名/不充gas/不交易",
    "has_dispatch_wording": false,
    "thread_id": "91139af687e790ee",
@@ -1919,31 +2335,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
-   "history": [
-    "91139af687e790ee"
+   "layers": [
+    "message_id"
    ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "d1b1940d816a7105",
-   "status": "unknown",
-   "age_days": 1.1,
-   "subject_short": "2026全球精准采购商数据已更新！速来锁定明年优质大客户",
-   "has_dispatch_wording": false,
-   "thread_id": "d1b1940d816a7105",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
    "history": [
-    "d1b1940d816a7105"
+    "91139af687e790ee",
+    "91139af687e790ee"
    ],
    "ruling_unread": false
   },
@@ -1951,7 +2350,7 @@
    "channel": "gmail_fullbox",
    "ref": "fc5c69e0144c23e1",
    "status": "open",
-   "age_days": 1.1,
+   "age_days": 1.8,
    "subject_short": "[LTZZZ日报] 2026-12-14 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=2 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "fc5c69e0144c23e1",
@@ -1959,10 +2358,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "fc5c69e0144c23e1",
     "fc5c69e0144c23e1"
    ],
    "ruling_unread": false
@@ -1971,7 +2373,7 @@
    "channel": "gmail_fullbox",
    "ref": "609bafa10beb15b5",
    "status": "unknown",
-   "age_days": 1.1,
+   "age_days": 1.8,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] AGI-PAY Bold Innovation v0.3 · ",
    "has_dispatch_wording": false,
    "thread_id": "8f817f27d0650c85",
@@ -1994,7 +2396,7 @@
    "channel": "gmail_fullbox",
    "ref": "bfd9423eb191648d",
    "status": "unknown",
-   "age_days": 1.1,
+   "age_days": 1.8,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "bfd9423eb191648d",
@@ -2014,7 +2416,7 @@
    "channel": "gmail_fullbox",
    "ref": "7f4a72f6b9ad9b77",
    "status": "unknown",
-   "age_days": 1.1,
+   "age_days": 1.8,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "7f4a72f6b9ad9b77",
@@ -2034,7 +2436,7 @@
    "channel": "gmail_fullbox",
    "ref": "15100044b491e5b7",
    "status": "unknown",
-   "age_days": 1.1,
+   "age_days": 1.8,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "15100044b491e5b7",
@@ -2054,7 +2456,7 @@
    "channel": "gmail_fullbox",
    "ref": "2ecf6c7cf494ce33",
    "status": "unknown",
-   "age_days": 1.1,
+   "age_days": 1.9,
    "subject_short": "[LTZZZ][每日] Deep 巡检与分流",
    "has_dispatch_wording": false,
    "thread_id": "2ecf6c7cf494ce33",
@@ -2074,7 +2476,7 @@
    "channel": "gmail_fullbox",
    "ref": "57a2d39b8ce1577f",
    "status": "open",
-   "age_days": 1.1,
+   "age_days": 1.9,
    "subject_short": "[LTZZZ日报] 2026-12-13 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=2 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "57a2d39b8ce1577f",
@@ -2082,10 +2484,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "57a2d39b8ce1577f",
     "57a2d39b8ce1577f"
    ],
    "ruling_unread": false
@@ -2094,7 +2499,7 @@
    "channel": "gmail_fullbox",
    "ref": "3752a4883f0f6819",
    "status": "unknown",
-   "age_days": 1.3,
+   "age_days": 2,
    "subject_short": "[GPT总控日报] LTZZZ 每日总控审计 2026-12-13 19:18Z",
    "has_dispatch_wording": false,
    "thread_id": "3752a4883f0f6819",
@@ -2111,30 +2516,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "f6aa80081aee7886",
-   "status": "unknown",
-   "age_days": 1.3,
-   "subject_short": "[GPT总控日报] LTZZZ 每日总控审计 2026-12-13 19:18Z",
-   "has_dispatch_wording": false,
-   "thread_id": "f6aa80081aee7886",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "f6aa80081aee7886"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "dba07f45c28d6760",
    "status": "unknown",
-   "age_days": 1.3,
+   "age_days": 2,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Funded invest dispatch ",
    "has_dispatch_wording": false,
    "thread_id": "dba07f45c28d6760",
@@ -2154,7 +2539,7 @@
    "channel": "gmail_fullbox",
    "ref": "27825b5d76aed5b2",
    "status": "open",
-   "age_days": 1.5,
+   "age_days": 2.3,
    "subject_short": "[LTZZZ日报] 2026-12-13 完成=2 待GPT裁决=0 阻塞=0 邮件待办=200 超24h=2 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "27825b5d76aed5b2",
@@ -2162,10 +2547,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "27825b5d76aed5b2",
     "27825b5d76aed5b2"
    ],
    "ruling_unread": false
@@ -2174,7 +2562,7 @@
    "channel": "gmail_fullbox",
    "ref": "ac7be8b8be825790",
    "status": "unknown",
-   "age_days": 1.7,
+   "age_days": 2.4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deploy LTZZZ WEP3 - mai",
    "has_dispatch_wording": false,
    "thread_id": "ac7be8b8be825790",
@@ -2194,7 +2582,7 @@
    "channel": "gmail_fullbox",
    "ref": "62997b56dfbd8cec",
    "status": "unknown",
-   "age_days": 1.9,
+   "age_days": 2.6,
    "subject_short": "[WAKE][seat:gpt] 钱包余额盘点 + 企业邮箱仍卡域名验证（2026-12-13）",
    "has_dispatch_wording": false,
    "thread_id": "62997b56dfbd8cec",
@@ -2214,7 +2602,7 @@
    "channel": "gmail_fullbox",
    "ref": "e5191e73edfd4443",
    "status": "unknown",
-   "age_days": 1.9,
+   "age_days": 2.6,
    "subject_short": "[WAKE][seat:gpt] 钱包余额盘点 + LTZZZ 企业邮箱开通卡点（2026-12-12）",
    "has_dispatch_wording": false,
    "thread_id": "e5191e73edfd4443",
@@ -2234,7 +2622,7 @@
    "channel": "gmail_fullbox",
    "ref": "f48c675d2a055d1d",
    "status": "unknown",
-   "age_days": 1.9,
+   "age_days": 2.7,
    "subject_short": "[FOLLOWUP][seat:xai] AAVE预检 BLOCKED：child aUSDC 4.528435/ETH",
    "has_dispatch_wording": false,
    "thread_id": "f48c675d2a055d1d",
@@ -2242,51 +2630,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "f48c675d2a055d1d",
     "f48c675d2a055d1d"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "4c42d1014e10630e",
-   "status": "unknown",
-   "age_days": 1.9,
-   "subject_short": "Re: [LTZZZ日报] 2026-12-12 完成=3 待GPT裁决=0 阻塞=0 邮件待办=200 超24h=3Gemini=degrad",
-   "has_dispatch_wording": true,
-   "thread_id": "4c42d1014e10630e",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "4c42d1014e10630e"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "c5e6761103ea4726",
-   "status": "unknown",
-   "age_days": 1.9,
-   "subject_short": "[seat:deep] [LTZZZ] #1021 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "c5e6761103ea4726",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "c5e6761103ea4726"
    ],
    "ruling_unread": false
   },
@@ -2294,7 +2645,7 @@
    "channel": "gmail_fullbox",
    "ref": "265aaf42ea0518b6",
    "status": "unknown",
-   "age_days": 1.9,
+   "age_days": 2.7,
    "subject_short": "[WAKE][seat:xai] <token> 接手AAVE赎回执行席",
    "has_dispatch_wording": false,
    "thread_id": "265aaf42ea0518b6",
@@ -2304,77 +2655,30 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 3,
    "burst_count": null,
    "layers": [
+    "message_id",
     "task_id"
    ],
    "history": [
     "265aaf42ea0518b6",
-    "632adfdfdb1bd995"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "58eef8c99cd83c07",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[LTZZZ GPT RULING + DEEP PRECHECK] GPT-AAVE-BASE-USDC-REAL-WITHDRAW-2026",
-   "has_dispatch_wording": false,
-   "thread_id": "58eef8c99cd83c07",
-   "task_ids": [
-    "GPT-AAVE-BASE-USDC-REAL-WITHDRAW-20261213-01"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 2,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "524730470ca5da02",
-    "58eef8c99cd83c07"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "9306478a8a83a51b",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[LTZZZ GPT FINAL RULING] GPT-HIRE-B-FINAL-ACCEPTANCE-20261213-01",
-   "has_dispatch_wording": false,
-   "thread_id": "9306478a8a83a51b",
-   "task_ids": [
-    "GPT-HIRE-B-FINAL-ACCEPTANCE-20261213-01"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 3,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "159a0d8da806fd27",
-    "eb7466bfde29d4a9",
-    "9306478a8a83a51b"
+    "632adfdfdb1bd995",
+    "265aaf42ea0518b6"
    ],
    "ruling_unread": false
   },
   {
    "channel": "gmail_fullbox",
-   "ref": "f1ba43950b90e2bd",
+   "ref": "524730470ca5da02",
    "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[seat:desktop_claude] GPT fallback 裁决：请完成并行重审",
-   "has_dispatch_wording": true,
-   "thread_id": "f1ba43950b90e2bd",
-   "task_ids": [],
+   "age_days": 2.7,
+   "subject_short": "[LTZZZ GPT RULING + DEEP PRECHECK] <token>",
+   "has_dispatch_wording": false,
+   "thread_id": "524730470ca5da02",
+   "task_ids": [
+    "GPT-AAVE-BASE-USDC-REAL-WITHDRAW-20261213-01"
+   ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
@@ -2382,6 +2686,29 @@
    "burst_count": null,
    "layers": [],
    "history": [
+    "524730470ca5da02"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "f1ba43950b90e2bd",
+   "status": "unknown",
+   "age_days": 2.7,
+   "subject_short": "[seat:desktop_claude] GPT fallback 裁决：请完成并行重审",
+   "has_dispatch_wording": true,
+   "thread_id": "f1ba43950b90e2bd",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "f1ba43950b90e2bd",
     "f1ba43950b90e2bd"
    ],
    "ruling_unread": false
@@ -2390,7 +2717,7 @@
    "channel": "gmail_fullbox",
    "ref": "a3554fd6eddd6ca7",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[FOLLOWUP][seat:workbuddy] GPT裁决：证据项 BLOCKED_EVIDENCE，请给稳定原件",
    "has_dispatch_wording": true,
    "thread_id": "a3554fd6eddd6ca7",
@@ -2410,7 +2737,7 @@
    "channel": "gmail_fullbox",
    "ref": "306967185baa850e",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[FOLLOWUP][seat:workbuddy] B段最小补证3项（partial 复核后）",
    "has_dispatch_wording": false,
    "thread_id": "306967185baa850e",
@@ -2430,7 +2757,7 @@
    "channel": "gmail_fullbox",
    "ref": "f1c13e77772decc6",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[FINAL][seat:desktop_claude] B段重审 30min：WorkBuddy #1043 证据",
    "has_dispatch_wording": false,
    "thread_id": "f1c13e77772decc6",
@@ -2438,10 +2765,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "f1c13e77772decc6",
     "f1c13e77772decc6"
    ],
    "ruling_unread": false
@@ -2450,7 +2780,7 @@
    "channel": "gmail_fullbox",
    "ref": "cd704ab6d8a5ae8c",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[seat:desktop_claude] B段 404已修复：#1043 全文证据请重审",
    "has_dispatch_wording": false,
    "thread_id": "cd704ab6d8a5ae8c",
@@ -2458,36 +2788,36 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "cd704ab6d8a5ae8c",
     "cd704ab6d8a5ae8c"
    ],
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "8d0d16d381dd4d77",
+   "channel": "gmail_fullbox",
+   "ref": "031abab60fae4c50",
    "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[LTZZZ GPT RULING] GPT-HIRE-B-REVIEW-FALLBACK-20261213-01",
+   "age_days": 2.7,
+   "subject_short": "[LTZZZ GPT RULING] <token>",
    "has_dispatch_wording": false,
-   "thread_id": "8d0d16d381dd4d77",
+   "thread_id": "031abab60fae4c50",
    "task_ids": [
     "GPT-HIRE-B-REVIEW-FALLBACK-20261213-01"
    ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 1,
    "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
+   "layers": [],
    "history": [
-    "031abab60fae4c50",
-    "8d0d16d381dd4d77"
+    "031abab60fae4c50"
    ],
    "ruling_unread": false
   },
@@ -2495,7 +2825,7 @@
    "channel": "gmail_fullbox",
    "ref": "a80f542e286537c6",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[FOLLOWUP][seat:workbuddy] B证据文件 404：请附件或贴 #1043",
    "has_dispatch_wording": false,
    "thread_id": "a80f542e286537c6",
@@ -2515,7 +2845,7 @@
    "channel": "gmail_fullbox",
    "ref": "816b2c140a96179f",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deep Superagent queue a",
    "has_dispatch_wording": false,
    "thread_id": "816b2c140a96179f",
@@ -2532,14 +2862,16 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "0a8ceb99235c846d",
+   "channel": "gmail_fullbox",
+   "ref": "4f231348aff8d2e2",
    "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[WAKE][seat:deep] 2026-12-13 豆包巡检阻塞",
+   "age_days": 2.7,
+   "subject_short": "[GPT裁决] FIN-OPS-20261213-01 | BTC卖出 / xAI选资产 / Aave未签名包",
    "has_dispatch_wording": true,
-   "thread_id": "0a8ceb99235c846d",
-   "task_ids": [],
+   "thread_id": "4f231348aff8d2e2",
+   "task_ids": [
+    "FIN-OPS-20261213-01"
+   ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
@@ -2547,61 +2879,7 @@
    "burst_count": null,
    "layers": [],
    "history": [
-    "0a8ceb99235c846d"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "de66e1f166abaf8c",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[GPT裁决] FIN-OPS-20261213-01 | BTC卖出 / xAI选资产 / Aave未签名包",
-   "has_dispatch_wording": true,
-   "thread_id": "de66e1f166abaf8c",
-   "task_ids": [
-    "FIN-OPS-20261213-01"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 2,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "4f231348aff8d2e2",
-    "de66e1f166abaf8c"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "b5426b7787cd506b",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "Re: [WAKE][seat:workbuddy] AI-HIRE-EXT-NAICHA-B-20261211-EVIDENCE 请提供自然 ",
-   "has_dispatch_wording": false,
-   "thread_id": "b5426b7787cd506b",
-   "task_ids": [
-    "AI-HIRE-EXT-NAICHA-B-20261211-EVIDENCE"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 6,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "fc1ce7ac1f3cd29b",
-    "fd1ead58e3707956",
-    "cb10b525cb393ba7",
-    "0d8049d6c66c4e46",
-    "6cca75412a068367",
-    "b5426b7787cd506b"
+    "4f231348aff8d2e2"
    ],
    "ruling_unread": false
   },
@@ -2609,7 +2887,7 @@
    "channel": "gmail_fullbox",
    "ref": "0fdc56b8ee119282",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][desktop-codex] <token> 每",
    "has_dispatch_wording": false,
    "thread_id": "c9ab6f9069414498",
@@ -2635,7 +2913,7 @@
    "channel": "gmail_fullbox",
    "ref": "a15ebc89d8c36f37",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[seat:desktop_gpt] B段 blocked_no_reviewer：Qianwen 无结论，请裁决 fa",
    "has_dispatch_wording": true,
    "thread_id": "a15ebc89d8c36f37",
@@ -2643,10 +2921,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "a15ebc89d8c36f37",
     "a15ebc89d8c36f37"
    ],
    "ruling_unread": false
@@ -2655,7 +2936,7 @@
    "channel": "gmail_fullbox",
    "ref": "1ce95a12bef90f0f",
    "status": "closed",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[seat:desktop_gpt] FIN-OPS-20261213 三席部署完成，请授权卖BTC/买资产/赎回AAV",
    "has_dispatch_wording": false,
    "thread_id": "1ce95a12bef90f0f",
@@ -2665,10 +2946,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "1ce95a12bef90f0f",
     "1ce95a12bef90f0f"
    ],
    "ruling_unread": false
@@ -2677,7 +2961,7 @@
    "channel": "gmail_fullbox",
    "ref": "96ad189cf7cf5c72",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[WAKE][seat:deep] FIN-AAVE-REDEEM-20261213 现在开始",
    "has_dispatch_wording": false,
    "thread_id": "96ad189cf7cf5c72",
@@ -2687,15 +2971,17 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 3,
+   "merged_count": 4,
    "burst_count": null,
    "layers": [
+    "message_id",
     "task_id"
    ],
    "history": [
     "96ad189cf7cf5c72",
     "b65017753fdab981",
-    "dc9fcb1b64b4ccd8"
+    "dc9fcb1b64b4ccd8",
+    "96ad189cf7cf5c72"
    ],
    "ruling_unread": false
   },
@@ -2703,7 +2989,7 @@
    "channel": "gmail_fullbox",
    "ref": "3b80e41047e8ab76",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[WAKE][seat:xai] FIN-OKX-ASSET-20261213 现在开始",
    "has_dispatch_wording": false,
    "thread_id": "3b80e41047e8ab76",
@@ -2713,14 +2999,16 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 3,
    "burst_count": null,
    "layers": [
+    "message_id",
     "task_id"
    ],
    "history": [
     "3b80e41047e8ab76",
-    "a5760f7e87757e90"
+    "a5760f7e87757e90",
+    "3b80e41047e8ab76"
    ],
    "ruling_unread": false
   },
@@ -2728,7 +3016,7 @@
    "channel": "gmail_fullbox",
    "ref": "075f37d6db0969c2",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[WAKE][seat:desktop_claude] FIN-OKX-SELL-BTC-20261213 现在开始",
    "has_dispatch_wording": false,
    "thread_id": "075f37d6db0969c2",
@@ -2738,14 +3026,16 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 2,
+   "merged_count": 3,
    "burst_count": null,
    "layers": [
+    "message_id",
     "task_id"
    ],
    "history": [
     "075f37d6db0969c2",
-    "5d1f76c17cad6023"
+    "5d1f76c17cad6023",
+    "075f37d6db0969c2"
    ],
    "ruling_unread": false
   },
@@ -2753,7 +3043,7 @@
    "channel": "gmail_fullbox",
    "ref": "da05cb42c06906f6",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] fix(wallet): record OKX BTC fil",
    "has_dispatch_wording": false,
    "thread_id": "674f6046ffa0faa6",
@@ -2773,7 +3063,7 @@
    "channel": "gmail_fullbox",
    "ref": "43c4bfb56203c626",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "43c4bfb56203c626",
@@ -2793,7 +3083,7 @@
    "channel": "gmail_fullbox",
    "ref": "cbe2059e645ebd31",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "cbe2059e645ebd31",
@@ -2813,7 +3103,7 @@
    "channel": "gmail_fullbox",
    "ref": "ddcb854387d16849",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "ddcb854387d16849",
@@ -2830,64 +3120,16 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "98a5ef8bee4b2bc6",
+   "channel": "gmail_fullbox",
+   "ref": "b5b1724d95f874e9",
    "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[GPT总控资金裁决] GPT-VIRTUALS-ACP-REG-TEST-20261213-01｜Virtuals ACP注册测试及Offer",
+   "age_days": 2.7,
+   "subject_short": "[GPT总控资金裁决] <token>｜Virtuals ACP注册测试及Offering定价",
    "has_dispatch_wording": true,
-   "thread_id": "98a5ef8bee4b2bc6",
+   "thread_id": "b5b1724d95f874e9",
    "task_ids": [
     "GPT-VIRTUALS-ACP-REG-TEST-20261213-01"
    ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 2,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "b5b1724d95f874e9",
-    "98a5ef8bee4b2bc6"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "d8d123a990138183",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[GPT总控资金裁决] GPT-AAVE-BASE-USDC-WITHDRAW-TEST-20261213-01｜照片证据更正与Base小额赎回",
-   "has_dispatch_wording": true,
-   "thread_id": "d8d123a990138183",
-   "task_ids": [
-    "GPT-AAVE-BASE-USDC-WITHDRAW-TEST-20261213-01"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 2,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "229c5ae18cfd6425",
-    "d8d123a990138183"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "d13aebee08d43007",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "照片证据 aBasUSDC在欧易Web3钱包",
-   "has_dispatch_wording": false,
-   "thread_id": "d13aebee08d43007",
-   "task_ids": [],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
@@ -2895,7 +3137,29 @@
    "burst_count": null,
    "layers": [],
    "history": [
-    "d13aebee08d43007"
+    "b5b1724d95f874e9"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "229c5ae18cfd6425",
+   "status": "unknown",
+   "age_days": 2.7,
+   "subject_short": "[GPT总控资金裁决] <token>｜照片证据更正与Base小额赎回预检",
+   "has_dispatch_wording": true,
+   "thread_id": "229c5ae18cfd6425",
+   "task_ids": [
+    "GPT-AAVE-BASE-USDC-WITHDRAW-TEST-20261213-01"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "229c5ae18cfd6425"
    ],
    "ruling_unread": false
   },
@@ -2903,7 +3167,7 @@
    "channel": "gmail_fullbox",
    "ref": "e7db878adfa764bc",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[seat:desktop_claude][seat:xai] <token> 只读核查（不交易）",
    "has_dispatch_wording": false,
    "thread_id": "e7db878adfa764bc",
@@ -2913,10 +3177,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "e7db878adfa764bc",
     "e7db878adfa764bc"
    ],
    "ruling_unread": false
@@ -2925,7 +3192,7 @@
    "channel": "gmail_fullbox",
    "ref": "2c7049b6373ffdd5",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "[seat:desktop_gpt] 资金裁决：WEP3 AAVE 赎回 + OKX BTC 买卖（未执行）",
    "has_dispatch_wording": true,
    "thread_id": "2c7049b6373ffdd5",
@@ -2933,10 +3200,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "2c7049b6373ffdd5",
     "2c7049b6373ffdd5"
    ],
    "ruling_unread": false
@@ -2945,7 +3215,7 @@
    "channel": "gmail_fullbox",
    "ref": "cfc2d203af3051d8",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.7,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][deep] <token> AGI Econ S",
    "has_dispatch_wording": false,
    "thread_id": "bc6e54bf5aaa9dca",
@@ -2967,109 +3237,15 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "53d7d1ab2010ea51",
+   "channel": "gmail_fullbox",
+   "ref": "70b6a09ba15047b4",
    "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[GPT总控资金裁决] GPT-OKX-USDC-EARN-REDEEM-TEST-20261212-01｜欧易USDC活期小额赎回测试与Dee",
+   "age_days": 2.7,
+   "subject_short": "[GPT总控资金裁决] <token>｜欧易USDC活期小额赎回测试与Deep只读预检",
    "has_dispatch_wording": true,
-   "thread_id": "53d7d1ab2010ea51",
+   "thread_id": "70b6a09ba15047b4",
    "task_ids": [
     "GPT-OKX-USDC-EARN-REDEEM-TEST-20261212-01"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 4,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "70b6a09ba15047b4",
-    "276a0761b157565d",
-    "0d6af761e204ea41",
-    "53d7d1ab2010ea51"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "47df8faac654a622",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "更正 理财在欧易赚币USDC非AAVE",
-   "has_dispatch_wording": false,
-   "thread_id": "47df8faac654a622",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "47df8faac654a622"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "3cad64a11078a1a5",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[GPT总控资金裁决] GPT-AAVE-USDC-WITHDRAW-TEST-20261212-01｜一次性小额赎回测试",
-   "has_dispatch_wording": true,
-   "thread_id": "3cad64a11078a1a5",
-   "task_ids": [
-    "GPT-AAVE-USDC-WITHDRAW-TEST-20261212-01"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 4,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "e52f999b2dd42ec4",
-    "836ee5193e360e03",
-    "257f33a7de6b0705",
-    "3cad64a11078a1a5"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "gmail_fullbox",
-   "ref": "e808437bfdbe9172",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[seat:desktop_gpt] DAILY-2026-12-13 qianwen review pending +",
-   "has_dispatch_wording": true,
-   "thread_id": "e808437bfdbe9172",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "e808437bfdbe9172"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "0ca8718f2d46e34f",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[GPT总控资金裁决] GPT-WEP3-REDEMPTION-20261212-01｜暂不赎回，金额上限0",
-   "has_dispatch_wording": true,
-   "thread_id": "0ca8718f2d46e34f",
-   "task_ids": [
-    "GPT-WEP3-REDEMPTION-20261212-01"
    ],
    "ruling_status": "none",
    "decision_id": null,
@@ -3080,34 +3256,78 @@
     "task_id"
    ],
    "history": [
-    "1050295b38eb4c85",
-    "0ca8718f2d46e34f"
+    "70b6a09ba15047b4",
+    "276a0761b157565d"
    ],
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "59eb3acd1b56b59b",
+   "channel": "gmail_fullbox",
+   "ref": "e52f999b2dd42ec4",
    "status": "unknown",
-   "age_days": 2,
-   "subject_short": "LTZZZ-WEP3-USDC-CHOICE-20261212 综合意见请GPT裁决Deep分流",
-   "has_dispatch_wording": false,
-   "thread_id": "59eb3acd1b56b59b",
+   "age_days": 2.7,
+   "subject_short": "[GPT总控资金裁决] <token>｜一次性小额赎回测试",
+   "has_dispatch_wording": true,
+   "thread_id": "e52f999b2dd42ec4",
    "task_ids": [
-    "LTZZZ-WEP3-USDC-CHOICE-20261212"
+    "GPT-AAVE-USDC-WITHDRAW-TEST-20261212-01"
    ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 3,
+   "merged_count": 2,
    "burst_count": null,
    "layers": [
     "task_id"
    ],
    "history": [
-    "8e69caa85acd7395",
-    "df361d7d82422240",
-    "59eb3acd1b56b59b"
+    "e52f999b2dd42ec4",
+    "836ee5193e360e03"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "e808437bfdbe9172",
+   "status": "unknown",
+   "age_days": 2.7,
+   "subject_short": "[seat:desktop_gpt] DAILY-2026-12-13 qianwen review pending +",
+   "has_dispatch_wording": true,
+   "thread_id": "e808437bfdbe9172",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "message_id"
+   ],
+   "history": [
+    "e808437bfdbe9172",
+    "e808437bfdbe9172"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "1050295b38eb4c85",
+   "status": "unknown",
+   "age_days": 2.8,
+   "subject_short": "[GPT总控资金裁决] <token>｜暂不赎回，金额上限0",
+   "has_dispatch_wording": true,
+   "thread_id": "1050295b38eb4c85",
+   "task_ids": [
+    "GPT-WEP3-REDEMPTION-20261212-01"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "1050295b38eb4c85"
    ],
    "ruling_unread": false
   },
@@ -3115,7 +3335,7 @@
    "channel": "gmail_fullbox",
    "ref": "b176a463e76cad7a",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.8,
    "subject_short": "New login to your Grok Account",
    "has_dispatch_wording": false,
    "thread_id": "b176a463e76cad7a",
@@ -3135,7 +3355,7 @@
    "channel": "gmail_fullbox",
    "ref": "680810d342d79c1b",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.8,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: AGI Econ Subnet Cycle (",
    "has_dispatch_wording": false,
    "thread_id": "680810d342d79c1b",
@@ -3155,7 +3375,7 @@
    "channel": "gmail_fullbox",
    "ref": "67975ccc56044dbc",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.8,
    "subject_short": "Grok empty daily + #955 lease",
    "has_dispatch_wording": false,
    "thread_id": "67975ccc56044dbc",
@@ -3175,7 +3395,7 @@
    "channel": "gmail_fullbox",
    "ref": "eb098e6a22230730",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.8,
    "subject_short": "[LTZZZ][每日] Deep 巡检与分流",
    "has_dispatch_wording": false,
    "thread_id": "eb098e6a22230730",
@@ -3195,7 +3415,7 @@
    "channel": "gmail_fullbox",
    "ref": "f2efc233548e14ea",
    "status": "unknown",
-   "age_days": 2,
+   "age_days": 2.8,
    "subject_short": "<token>",
    "has_dispatch_wording": false,
    "thread_id": "f2efc233548e14ea",
@@ -3217,7 +3437,7 @@
    "channel": "gmail_fullbox",
    "ref": "665aff180bcd963e",
    "status": "open",
-   "age_days": 2,
+   "age_days": 2.8,
    "subject_short": "[LTZZZ日报] 2026-12-13 完成=2 待GPT裁决=2 阻塞=0 邮件待办=200 超24h=2 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "665aff180bcd963e",
@@ -3225,38 +3445,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "665aff180bcd963e"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "5907a404b95bace9",
-   "status": "unknown",
-   "age_days": 2,
-   "subject_short": "[seat:deep][LTZZZ][阻塞] 每日巡检 2026-12-12 新阻塞 PATROL-SP-20261212-01 + 逾期唤醒",
-   "has_dispatch_wording": true,
-   "thread_id": "5907a404b95bace9",
-   "task_ids": [
-    "PATROL-SP-20261212",
-    "PATROL-SP-20261212-01"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 3,
+   "merged_count": 2,
    "burst_count": null,
    "layers": [
-    "task_id"
+    "message_id"
    ],
    "history": [
-    "20778abe70212a57",
-    "796cbe85e9aff269",
-    "5907a404b95bace9"
+    "665aff180bcd963e",
+    "665aff180bcd963e"
    ],
    "ruling_unread": false
   },
@@ -3264,7 +3460,7 @@
    "channel": "gmail_fullbox",
    "ref": "8f38ba9f78afc1ba",
    "status": "open",
-   "age_days": 2,
+   "age_days": 2.8,
    "subject_short": "[LTZZZ日报] 2026-12-13 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=3 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "8f38ba9f78afc1ba",
@@ -3272,10 +3468,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "8f38ba9f78afc1ba",
     "8f38ba9f78afc1ba"
    ],
    "ruling_unread": false
@@ -3284,7 +3483,7 @@
    "channel": "gmail_fullbox",
    "ref": "1516c941b545d8f4",
    "status": "open",
-   "age_days": 2.1,
+   "age_days": 2.8,
    "subject_short": "[LTZZZ日报] 2026-12-13 完成=2 待GPT裁决=0 阻塞=0 邮件待办=200 超24h=3 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "1516c941b545d8f4",
@@ -3292,10 +3491,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "1516c941b545d8f4",
     "1516c941b545d8f4"
    ],
    "ruling_unread": false
@@ -3304,7 +3506,7 @@
    "channel": "gmail_fullbox",
    "ref": "944b17a96c4f1525",
    "status": "unknown",
-   "age_days": 2.3,
+   "age_days": 3,
    "subject_short": "[LTZZZ每日总控审计] 2026-12-12｜main 9190147｜2项裁决/8个失败run",
    "has_dispatch_wording": true,
    "thread_id": "944b17a96c4f1525",
@@ -3321,30 +3523,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "5a25892c8c594126",
-   "status": "unknown",
-   "age_days": 2.3,
-   "subject_short": "[LTZZZ每日总控审计] 2026-12-12｜main 9190147｜2项裁决/8个失败run",
-   "has_dispatch_wording": false,
-   "thread_id": "5a25892c8c594126",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "5a25892c8c594126"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "3029e6a55c6e010a",
    "status": "unknown",
-   "age_days": 2.3,
+   "age_days": 3,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][deep] <token> 席位邮箱零成本收敛与",
    "has_dispatch_wording": true,
    "thread_id": "060def1f98b472e0",
@@ -3372,7 +3554,7 @@
    "channel": "gmail_fullbox",
    "ref": "87aea36afd467977",
    "status": "unknown",
-   "age_days": 2.3,
+   "age_days": 3,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] [TASK][deep] <token> Funded inv",
    "has_dispatch_wording": false,
    "thread_id": "aeb266eb86882003",
@@ -3397,7 +3579,7 @@
    "channel": "gmail_fullbox",
    "ref": "2f02a7929c37c74c",
    "status": "unknown",
-   "age_days": 2.3,
+   "age_days": 3,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Funded invest dispatch ",
    "has_dispatch_wording": false,
    "thread_id": "2f02a7929c37c74c",
@@ -3417,7 +3599,7 @@
    "channel": "gmail_fullbox",
    "ref": "0323d0af6ad44db7",
    "status": "open",
-   "age_days": 2.4,
+   "age_days": 3.2,
    "subject_short": "[LTZZZ日报] 2026-12-12 完成=3 待GPT裁决=0 阻塞=0 邮件待办=200 超24h=3 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "0323d0af6ad44db7",
@@ -3425,10 +3607,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "0323d0af6ad44db7",
     "0323d0af6ad44db7"
    ],
    "ruling_unread": false
@@ -3437,7 +3622,7 @@
    "channel": "gmail_fullbox",
    "ref": "3e189fca9b438607",
    "status": "open",
-   "age_days": 2.5,
+   "age_days": 3.2,
    "subject_short": "[LTZZZ日报] 2026-12-12 完成=3 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=3 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "3e189fca9b438607",
@@ -3445,10 +3630,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "3e189fca9b438607",
     "3e189fca9b438607"
    ],
    "ruling_unread": false
@@ -3457,7 +3645,7 @@
    "channel": "gmail_fullbox",
    "ref": "db1785222ea3d771",
    "status": "unknown",
-   "age_days": 2.6,
+   "age_days": 3.3,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deploy LTZZZ WEP3 - mai",
    "has_dispatch_wording": false,
    "thread_id": "db1785222ea3d771",
@@ -3474,30 +3662,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "2ee4a11788cfe706",
-   "status": "unknown",
-   "age_days": 2.6,
-   "subject_short": "[seat:deep] [LTZZZ] #1004 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "2ee4a11788cfe706",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "2ee4a11788cfe706"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "24114b7d6b252a02",
    "status": "unknown",
-   "age_days": 2.9,
+   "age_days": 3.7,
    "subject_short": "[WAKE][seat:qianwen] QIANWEN-WAKE-20261212-02 B段复核最后催办",
    "has_dispatch_wording": false,
    "thread_id": "24114b7d6b252a02",
@@ -3507,10 +3675,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "24114b7d6b252a02",
     "24114b7d6b252a02"
    ],
    "ruling_unread": false
@@ -3519,7 +3690,7 @@
    "channel": "gmail_fullbox",
    "ref": "345e6fd72ff0d10e",
    "status": "unknown",
-   "age_days": 2.9,
+   "age_days": 3.7,
    "subject_short": "[WAKE][seat:workbuddy] <token> 只要平台日志，不要自报",
    "has_dispatch_wording": false,
    "thread_id": "345e6fd72ff0d10e",
@@ -3529,10 +3700,13 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "345e6fd72ff0d10e",
     "345e6fd72ff0d10e"
    ],
    "ruling_unread": false
@@ -3541,7 +3715,7 @@
    "channel": "gmail_fullbox",
    "ref": "45d407f3b06be3b8",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: AGI Econ Subnet Cycle (",
    "has_dispatch_wording": false,
    "thread_id": "45d407f3b06be3b8",
@@ -3561,7 +3735,7 @@
    "channel": "gmail_fullbox",
    "ref": "556563d1a1361ed6",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[WAKE][seat:workbuddy] <token> 请给自然 schedule run 证据",
    "has_dispatch_wording": false,
    "thread_id": "556563d1a1361ed6",
@@ -3571,22 +3745,25 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "556563d1a1361ed6",
     "556563d1a1361ed6"
    ],
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "bd826588ae08ec8f",
+   "channel": "gmail_fullbox",
+   "ref": "4acb56b4a43379a5",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[GPT总控资金裁决] GPT-FUNDS-OPS-20261211-01｜LTZZZ 30天运营试行预算",
    "has_dispatch_wording": true,
-   "thread_id": "bd826588ae08ec8f",
+   "thread_id": "4acb56b4a43379a5",
    "task_ids": [
     "GPT-FUNDS-OPS-20261211-01"
    ],
@@ -3601,7 +3778,7 @@
    "history": [
     "4acb56b4a43379a5",
     "34f9594d496c8f03",
-    "bd826588ae08ec8f"
+    "34f9594d496c8f03"
    ],
    "ruling_unread": false
   },
@@ -3609,7 +3786,7 @@
    "channel": "gmail_fullbox",
    "ref": "44360d55abc435c4",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[LTZZZ][B-REVIEW] 请把 B 段回执补到 #naicha-test 并给 message_ts",
    "has_dispatch_wording": false,
    "thread_id": "44360d55abc435c4",
@@ -3627,9 +3804,37 @@
   },
   {
    "channel": "gmail_fullbox",
+   "ref": "ef9fa7de05214413",
+   "status": "unknown",
+   "age_days": 3.7,
+   "subject_short": "[seat:deep][CLAUDE] B段证据补发：请复核 <token>",
+   "has_dispatch_wording": false,
+   "thread_id": "ef9fa7de05214413",
+   "task_ids": [
+    "AI-HIRE-EXT-NAICHA-B-20261211"
+   ],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 5,
+   "burst_count": null,
+   "layers": [
+    "task_id"
+   ],
+   "history": [
+    "ef9fa7de05214413",
+    "eb35a01a8024971b",
+    "ba3c6aa60746f181",
+    "eb35a01a8024971b",
+    "ba3c6aa60746f181"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
    "ref": "7d7f536e1718c7aa",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[WAKE][seat:qianwen] QIANWEN-WAKE-20261212-01 请现在处理并 ACK",
    "has_dispatch_wording": false,
    "thread_id": "7d7f536e1718c7aa",
@@ -3639,73 +3844,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "7d7f536e1718c7aa",
     "7d7f536e1718c7aa"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "8872d4b960bf0d54",
-   "status": "unknown",
-   "age_days": 3,
-   "subject_short": "[LTZZZ-DAILY-PATROL-COORD] 每日巡检全自动化协调 — 请 Deep 分流各席阻塞",
-   "has_dispatch_wording": true,
-   "thread_id": "8872d4b960bf0d54",
-   "task_ids": [
-    "LTZZZ-DAILY-PATROL-COORD"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "8872d4b960bf0d54"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "bb934603fe354ac1",
-   "status": "unknown",
-   "age_days": 3,
-   "subject_short": "[LTZZZ] 逾期说明：B段合同+交付三项合并邮件",
-   "has_dispatch_wording": false,
-   "thread_id": "bb934603fe354ac1",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "bb934603fe354ac1"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "3ed491ff18ee0241",
-   "status": "unknown",
-   "age_days": 3,
-   "subject_short": "[LTZZZ审计增量] 2026-12-11 GPT审计后新增2个workflow失败 + 自动循环0/0",
-   "has_dispatch_wording": false,
-   "thread_id": "3ed491ff18ee0241",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "3ed491ff18ee0241"
    ],
    "ruling_unread": false
   },
@@ -3713,7 +3859,7 @@
    "channel": "gmail_fullbox",
    "ref": "e3b32194402bc7f2",
    "status": "open",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[seat:xai][分流] 巡检阻塞一揽子 + 奶茶B段 Qianwen/Claude复核 + grok补输出",
    "has_dispatch_wording": false,
    "thread_id": "e3b32194402bc7f2",
@@ -3721,31 +3867,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
-   "history": [
-    "e3b32194402bc7f2"
+   "layers": [
+    "message_id"
    ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "d664643acf150936",
-   "status": "unknown",
-   "age_days": 3,
-   "subject_short": "[seat:xai][分流] 巡检阻塞一揽子 + 奶茶B段 Qianwen/Claude复核 + grok补输出",
-   "has_dispatch_wording": true,
-   "thread_id": "d664643acf150936",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
    "history": [
-    "d664643acf150936"
+    "e3b32194402bc7f2",
+    "e3b32194402bc7f2"
    ],
    "ruling_unread": false
   },
@@ -3753,7 +3882,7 @@
    "channel": "gmail_fullbox",
    "ref": "ed757caf10ddec78",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[LTZZZ][每日] Deep 巡检与分流",
    "has_dispatch_wording": false,
    "thread_id": "ed757caf10ddec78",
@@ -3773,7 +3902,7 @@
    "channel": "gmail_fullbox",
    "ref": "2a99ab1371007d56",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "Re: [ltzyz2181-collab/ltzzz] feat(patrol): auto-dispatch fix",
    "has_dispatch_wording": false,
    "thread_id": "af8d1f361d2e7688",
@@ -3796,7 +3925,7 @@
    "channel": "gmail_fullbox",
    "ref": "3ff3af2f9ab8f92c",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
    "has_dispatch_wording": false,
    "thread_id": "3ff3af2f9ab8f92c",
@@ -3816,7 +3945,7 @@
    "channel": "gmail_fullbox",
    "ref": "bd21144d3d9db470",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
    "has_dispatch_wording": false,
    "thread_id": "bd21144d3d9db470",
@@ -3836,7 +3965,7 @@
    "channel": "gmail_fullbox",
    "ref": "655763b400fb4e2f",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
    "has_dispatch_wording": false,
    "thread_id": "655763b400fb4e2f",
@@ -3856,7 +3985,7 @@
    "channel": "gmail_fullbox",
    "ref": "8ac9d371ea65985d",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.7,
    "subject_short": "<token>",
    "has_dispatch_wording": false,
    "thread_id": "8ac9d371ea65985d",
@@ -3878,7 +4007,7 @@
    "channel": "gmail_fullbox",
    "ref": "dbf9e5243efbf3e2",
    "status": "unknown",
-   "age_days": 3,
+   "age_days": 3.8,
    "subject_short": "955 lease_expired + grok empty",
    "has_dispatch_wording": false,
    "thread_id": "dbf9e5243efbf3e2",
@@ -3895,30 +4024,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "ac716bc83a8d02fb",
-   "status": "unknown",
-   "age_days": 3,
-   "subject_short": "【产品变更】云监控 / ARMS / SLS 告警电话服务异常通知",
-   "has_dispatch_wording": false,
-   "thread_id": "ac716bc83a8d02fb",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "ac716bc83a8d02fb"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "d001186e73c34838",
    "status": "open",
-   "age_days": 3.1,
+   "age_days": 3.8,
    "subject_short": "[LTZZZ日报] 2026-12-12 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=7 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "d001186e73c34838",
@@ -3926,31 +4035,14 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
-   "history": [
-    "d001186e73c34838"
+   "layers": [
+    "message_id"
    ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "c1396fb3408ff3b0",
-   "status": "unknown",
-   "age_days": 3.2,
-   "subject_short": "Re: [LTZZZ日报] 2026-12-11 —desktop-claude 2026-12-12 云端巡检回执",
-   "has_dispatch_wording": false,
-   "thread_id": "c1396fb3408ff3b0",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
    "history": [
-    "c1396fb3408ff3b0"
+    "d001186e73c34838",
+    "d001186e73c34838"
    ],
    "ruling_unread": false
   },
@@ -3958,7 +4050,7 @@
    "channel": "gmail_fullbox",
    "ref": "1269b1b831138cd6",
    "status": "unknown",
-   "age_days": 3.2,
+   "age_days": 4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Funded invest dispatch ",
    "has_dispatch_wording": false,
    "thread_id": "1269b1b831138cd6",
@@ -3978,7 +4070,7 @@
    "channel": "gmail_fullbox",
    "ref": "d447ae52f7fed9d9",
    "status": "unknown",
-   "age_days": 3.2,
+   "age_days": 4,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: AGI Econ Subnet Cycle (",
    "has_dispatch_wording": false,
    "thread_id": "d447ae52f7fed9d9",
@@ -3998,7 +4090,7 @@
    "channel": "gmail_fullbox",
    "ref": "1c713e9ecc3e9c76",
    "status": "unknown",
-   "age_days": 3.3,
+   "age_days": 4,
    "subject_short": "[LTZZZ每日总控审计] 2026-12-11｜main dc7ccaf｜WEP3与Daily Agent Tasks",
    "has_dispatch_wording": false,
    "thread_id": "1c713e9ecc3e9c76",
@@ -4015,59 +4107,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "fbb8429a1a7bc86b",
-   "status": "unknown",
-   "age_days": 3.3,
-   "subject_short": "[LTZZZ每日总控审计] 2026-12-11｜main dc7ccaf｜WEP3与Daily Agent Tasks失败",
-   "has_dispatch_wording": false,
-   "thread_id": "fbb8429a1a7bc86b",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "fbb8429a1a7bc86b"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "7bde6c17ffc9037b",
-   "status": "unknown",
-   "age_days": 3.3,
-   "subject_short": "[LTZZZ] AI-HIRE-EXT-NAICHA-B-20261211 B段合同 + NAICHA-DELIVERABLES-2026121",
-   "has_dispatch_wording": false,
-   "thread_id": "7bde6c17ffc9037b",
-   "task_ids": [
-    "AI-HIRE-EXT-NAICHA-B-20261211",
-    "LTZZZ-SLACK-BRIDGE-SETUP"
-   ],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 5,
-   "burst_count": null,
-   "layers": [
-    "task_id"
-   ],
-   "history": [
-    "ef9fa7de05214413",
-    "eb35a01a8024971b",
-    "ba3c6aa60746f181",
-    "6b1541d179c1c502",
-    "7bde6c17ffc9037b"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "a00ef003bae7d147",
    "status": "open",
-   "age_days": 3.4,
+   "age_days": 4.2,
    "subject_short": "[LTZZZ日报] 2026-12-11 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=7 Gemi",
    "has_dispatch_wording": true,
    "thread_id": "a00ef003bae7d147",
@@ -4075,29 +4118,52 @@
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 1,
+   "merged_count": 2,
    "burst_count": null,
-   "layers": [],
+   "layers": [
+    "message_id"
+   ],
    "history": [
+    "a00ef003bae7d147",
     "a00ef003bae7d147"
    ],
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "2a817e87d94086a6",
+   "channel": "qq_shared",
+   "ref": "7e6b41f408fbc8b3",
    "status": "unknown",
-   "age_days": 3.6,
-   "subject_short": "[WAKE][seat:deep][LTZZZ][复核请求] task_id:LTZZZ-SOURCE-CHECK-AUDIT-20261211",
+   "age_days": 4.3,
+   "subject_short": "腾讯微信广告流量主结算",
    "has_dispatch_wording": false,
-   "thread_id": "2a817e87d94086a6",
+   "thread_id": "7e6b41f408fbc8b3",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "7e6b41f408fbc8b3"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "6c14e045c621463b",
+   "status": "unknown",
+   "age_days": 4.3,
+   "subject_short": "[WAKE][seat:gpt][LTZZZ][审批请求] task_id:<token>｜技能实测问题与修订口径（附三",
+   "has_dispatch_wording": false,
+   "thread_id": "6c14e045c621463b",
    "task_ids": [
     "LTZZZ-SOURCE-CHECK-AUDIT-20261211"
    ],
    "ruling_status": "none",
    "decision_id": null,
    "rulings": [],
-   "merged_count": 4,
+   "merged_count": 3,
    "burst_count": null,
    "layers": [
     "task_id"
@@ -4105,8 +4171,7 @@
    "history": [
     "6c14e045c621463b",
     "5d342e3ab156eef8",
-    "f3148074da030eda",
-    "2a817e87d94086a6"
+    "f3148074da030eda"
    ],
    "ruling_unread": false
   },
@@ -4114,7 +4179,7 @@
    "channel": "gmail_fullbox",
    "ref": "b687e730950fab46",
    "status": "unknown",
-   "age_days": 3.6,
+   "age_days": 4.3,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Deploy LTZZZ WEP3 - mai",
    "has_dispatch_wording": false,
    "thread_id": "b687e730950fab46",
@@ -4134,7 +4199,7 @@
    "channel": "gmail_fullbox",
    "ref": "3b33bf902f6ec3d5",
    "status": "unknown",
-   "age_days": 3.6,
+   "age_days": 4.3,
    "subject_short": "[ltzyz2181-collab/ltzzz] Run failed: Daily Agent Tasks - mai",
    "has_dispatch_wording": false,
    "thread_id": "3b33bf902f6ec3d5",
@@ -4154,7 +4219,7 @@
    "channel": "gmail_fullbox",
    "ref": "bf1c0f157e106504",
    "status": "unknown",
-   "age_days": 3.9,
+   "age_days": 4.6,
    "subject_short": "[LTZZZ][越达卡] 实况核实与裁决请求（给 GPT 裁决席）2026-12-11",
    "has_dispatch_wording": true,
    "thread_id": "bf1c0f157e106504",
@@ -4171,30 +4236,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "eda8690a34741c16",
-   "status": "unknown",
-   "age_days": 3.9,
-   "subject_short": "[LTZZZ][越达卡] 实况核实与下一步（给 Deep 席）2026-12-11",
-   "has_dispatch_wording": false,
-   "thread_id": "eda8690a34741c16",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "eda8690a34741c16"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "f7a2b4007b017eca",
    "status": "unknown",
-   "age_days": 3.9,
+   "age_days": 4.6,
    "subject_short": "[LTZZZ][PAYMENT] 请确认连连数字银行卡/公户转账能力（先不转钱）",
    "has_dispatch_wording": false,
    "thread_id": "f7a2b4007b017eca",
@@ -4211,10 +4256,30 @@
    "ruling_unread": false
   },
   {
+   "channel": "qq_shared",
+   "ref": "50847fec4e79225d",
+   "status": "unknown",
+   "age_days": 4.6,
+   "subject_short": "[seat:desktop_gpt] 请裁决：奶茶外部付款/连连数字银行卡/资金放款分级授权",
+   "has_dispatch_wording": true,
+   "thread_id": "50847fec4e79225d",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "50847fec4e79225d"
+   ],
+   "ruling_unread": false
+  },
+  {
    "channel": "gmail_fullbox",
    "ref": "5b98f8bb50a7e0d1",
    "status": "unknown",
-   "age_days": 3.9,
+   "age_days": 4.6,
    "subject_short": "[seat:deep][CLAUDE] B5 不用补发 + logo 实物 + Virtuals/Mech 资料包",
    "has_dispatch_wording": false,
    "thread_id": "5b98f8bb50a7e0d1",
@@ -4231,110 +4296,10 @@
    "ruling_unread": false
   },
   {
-   "channel": "net126_deep",
-   "ref": "9e494d03a109896d",
-   "status": "unknown",
-   "age_days": 3.9,
-   "subject_short": "Re: [LTZZZ日报] 2026-12-10 —desktop-claude 2026-12-11 巡检回执",
-   "has_dispatch_wording": false,
-   "thread_id": "9e494d03a109896d",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "9e494d03a109896d"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "a1b813198a8369ae",
-   "status": "unknown",
-   "age_days": 3.9,
-   "subject_short": "Re: [seat:desktop_claude][GPT执行派单] 继续合入现有Telegram Worker｜LTZ-42 / #971 —",
-   "has_dispatch_wording": true,
-   "thread_id": "a1b813198a8369ae",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "a1b813198a8369ae"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "a2e94415af6623a6",
-   "status": "unknown",
-   "age_days": 3.9,
-   "subject_short": "[seat:deep] [LTZZZ] #990 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "a2e94415af6623a6",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "a2e94415af6623a6"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "a40f3186972f7d67",
-   "status": "unknown",
-   "age_days": 3.9,
-   "subject_short": "[seat:deep] [LTZZZ] #998 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "a40f3186972f7d67",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "a40f3186972f7d67"
-   ],
-   "ruling_unread": false
-  },
-  {
-   "channel": "net126_deep",
-   "ref": "dbf1994b02e6ff2c",
-   "status": "unknown",
-   "age_days": 3.9,
-   "subject_short": "[seat:deep] [LTZZZ] #997 派单 24h 无人领取，已改派给 deep",
-   "has_dispatch_wording": true,
-   "thread_id": "dbf1994b02e6ff2c",
-   "task_ids": [],
-   "ruling_status": "none",
-   "decision_id": null,
-   "rulings": [],
-   "merged_count": 1,
-   "burst_count": null,
-   "layers": [],
-   "history": [
-    "dbf1994b02e6ff2c"
-   ],
-   "ruling_unread": false
-  },
-  {
    "channel": "gmail_fullbox",
    "ref": "62b1aaab8c595d1d",
    "status": "unknown",
-   "age_days": 3.9,
+   "age_days": 4.7,
    "subject_short": "[LTZZZ][Slack] 请发 workspace 加入方式 + Bot 接入步骤",
    "has_dispatch_wording": false,
    "thread_id": "62b1aaab8c595d1d",
@@ -4349,16 +4314,179 @@
     "62b1aaab8c595d1d"
    ],
    "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "6e1e195af479d046",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "Re: [ltzyz2181-collab/ltzzz] feat(wecom-gateway): 自启脚本指数退避与日",
+   "has_dispatch_wording": false,
+   "thread_id": "7c67650b4aa3874e",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 2,
+   "burst_count": null,
+   "layers": [
+    "thread_id"
+   ],
+   "history": [
+    "6e1e195af479d046",
+    "b57af33a45472f31"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "36db8ce871164f22",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
+   "has_dispatch_wording": false,
+   "thread_id": "36db8ce871164f22",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "36db8ce871164f22"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "502dce354cd31238",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
+   "has_dispatch_wording": false,
+   "thread_id": "502dce354cd31238",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "502dce354cd31238"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "1c5d522e46a25a72",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
+   "has_dispatch_wording": false,
+   "thread_id": "1c5d522e46a25a72",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "1c5d522e46a25a72"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "4b5547041763af78",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: Workpool det",
+   "has_dispatch_wording": false,
+   "thread_id": "4b5547041763af78",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "4b5547041763af78"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "7898e0cf8b7d92d7",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A2",
+   "has_dispatch_wording": false,
+   "thread_id": "7898e0cf8b7d92d7",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "7898e0cf8b7d92d7"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "b208d60632030157",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "[ltzyz2181-collab/ltzzz] Run failed at startup: PatchGate A1",
+   "has_dispatch_wording": false,
+   "thread_id": "b208d60632030157",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "b208d60632030157"
+   ],
+   "ruling_unread": false
+  },
+  {
+   "channel": "gmail_fullbox",
+   "ref": "f196c957568aa15d",
+   "status": "unknown",
+   "age_days": 4.7,
+   "subject_short": "Re: [seat:deep][CLAUDE] 更正 B5 ACK + 奶茶 logo 实物/回执（非 muse 席位）",
+   "has_dispatch_wording": false,
+   "thread_id": "f196c957568aa15d",
+   "task_ids": [],
+   "ruling_status": "none",
+   "decision_id": null,
+   "rulings": [],
+   "merged_count": 1,
+   "burst_count": null,
+   "layers": [],
+   "history": [
+    "f196c957568aa15d"
+   ],
+   "ruling_unread": false
   }
  ],
  "run": {
-  "run_id": "2c73132c6ce3",
-  "run_key": "2026-12-15:965158c329b51326",
-  "started_at": "2026-12-15T01:46:49.536Z",
-  "input_sha256": "965158c329b51326e7639ba84ec59c5bdb6582d00818d2fb5d117fb2cbe038b3",
-  "idempotency_key": "2026-12-15:965158c329b51326",
+  "run_id": "1f862b93039a",
+  "run_key": "2026-12-15:cb385215c4b6e73c",
+  "started_at": "2026-12-15T19:37:30.686Z",
+  "input_sha256": "cb385215c4b6e73c80a64ea694538c339a1f191fa6e2ded55446bd385dc6c0dc",
+  "idempotency_key": "2026-12-15:cb385215c4b6e73c",
   "replay": false,
-  "previous_run_key": "2026-12-14:1863e932aacc3b85"
+  "previous_run_key": "2026-12-15:965158c329b51326"
  },
  "sources": {
   "agent_mail": "knowledge/results/deep-superagent/mail-backlog/latest.json",
@@ -4368,7 +4496,7 @@
   "ruling_tracker": "knowledge/results/deep-superagent/ruling-tracker/latest.json"
  },
  "credentials": {
-  "loaded": true,
-  "keys": 2
+  "loaded": false,
+  "reason": "already_in_env"
  }
 }
