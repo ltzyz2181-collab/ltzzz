@@ -1,0 +1,87 @@
+{
+  "schema": "ltzzz.wep3.aave-child-readonly-check.v1",
+  "at_utc": "2026-12-15T02:45:00Z",
+  "scope": "read_only_no_sign_no_gas_no_transfer",
+  "chain": {
+    "name": "Base",
+    "chain_id": 8453
+  },
+  "contracts": {
+    "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "aBasUSDC": "0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB",
+    "variableDebtBaseUSDC": "0x59dca05b6c26dbd64b5381374aaac5cd05644c28",
+    "treasury": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d"
+  },
+  "wallet": "0xbc24b9a2d0c61705602257565d8c0064effe253e",
+  "readings": {
+    "aBasUSDC_raw": "4529221",
+    "aBasUSDC": 4.529221,
+    "usdc_raw": "0",
+    "usdc": 0.0,
+    "eth_wei": "0",
+    "eth": 0.0,
+    "variable_debt_raw": "0",
+    "variable_debt": 0.0,
+    "account_data": {
+      "total_collateral_base_raw": "0x1afddfac",
+      "total_debt_base_raw": "0x0",
+      "health_factor": "infinite(no debt)"
+    }
+  },
+  "double_rpc": [
+    "https://mainnet.base.org",
+    "https://base-rpc.publicnode.com"
+  ],
+  "principal": {
+    "amount": 4.496788,
+    "source": "GPT-FIN-OPS-20261213-01 上限 / EXCHANGE-LEDGER-20261017",
+    "deposit_tx": "0x9b274424ace3329c2dfda53a3f86e7b61a49b09a5e1f47865e4f197c5d9e0db2",
+    "deposit_block": 52755659,
+    "deposit_time_utc": "2026-10-18T05:17:45Z",
+    "deposit_from": "0x5df57a78e0a13df2ae983bdad69cfcbd3dd7a32d",
+    "receipt_status": "0x1"
+  },
+  "interest": {
+    "earned": 0.032433,
+    "pct": 0.7212,
+    "elapsed_days": 57.89,
+    "realized_apr_pct": 4.547,
+    "current_supply_apy_pct": 3.313
+  },
+  "gas": {
+    "wallet_eth": 0,
+    "current_gas_price_gwei": 0.006,
+    "base_fee_gwei": 0.005,
+    "withdraw_gas_estimate": 200000,
+    "est_cost_eth": 1.2e-06,
+    "est_cost_usd_approx": 0.0036,
+    "buffer_suggest_eth": 5e-05,
+    "conclusion": "无法自付 gas，需 owner 从外部给该子钱包充极少量 ETH 后才能签名赎回"
+  },
+  "mismatch_root_cause": [
+    "口径混用：本金 4.496788（GPT 上限）/ 链上首观测 4.496787 / 手机充入显示 4.496786 / 含息 4.528435（12-13 block 69717951）/ 手机 4.529208 / 现在 4.529221；本金与含息混报造成 0.03 级差",
+    "错误/过期快照当核实值：12-13 邮件钱包盘点出现 child aBasUSDC=0 的读数，与链上不符；同轮 Vault 15.503212 与 Vault 0 亦冲突",
+    "账本缺口：agent-wallet/transactions.json 只记链上 tx，OKX 成交 tx_hash=null 未入账，看起来没有这笔",
+    "状态误读：execution_status=ready_for_bounded_auto 被当成可执行，实际 tx_hash=null、signed=false、signer missing（aave-40781617477 HTTP 422 treasury_signer_missing）"
+  ],
+  "pause_points": [
+    "2026-12-14 owner STOP：AAVE 头寸对不上，0.45 试验暂停（不签名/不充 gas/不赎回/不广播）；恢复需 owner 新指令 + 新 GPT decision",
+    "子钱包 Base ETH=0，无法支付 withdraw gas（本次复核仍为 0）",
+    "仓位归子钱包控制，vault 不能代提（treasury_can_withdraw=false）",
+    "GPT-AAVE-BASE-USDC-REAL-WITHDRAW-20261213-01 已批 0.45 单笔上限且要求 owner 执行签名，但被 STOP 覆盖，需重新确认"
+  ],
+  "references": [
+    "agent-wallet/EXCHANGE-LEDGER-20261017.md",
+    "knowledge/results/external/2026-10-18-codex-child-aave-closeout.md",
+    "ops/dispatch/inbox/gpt/WEP3-EXEC-READINESS-20261031-gpt.md",
+    "https://github.com/ltzyz2181-collab/ltzzz/issues/1042",
+    "https://github.com/ltzyz2181-collab/ltzzz/issues/1044"
+  ],
+  "actions_taken": {
+    "signing": false,
+    "gas_funding": false,
+    "transfer": false,
+    "broadcast": false
+  }
+}

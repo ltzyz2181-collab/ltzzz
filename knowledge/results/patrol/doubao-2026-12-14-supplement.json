@@ -1,0 +1,53 @@
+{
+ "schema": "ltzzz.patrol.doubao.supplement.v1",
+ "date": "2026-12-14",
+ "generated_at_utc": "2026-12-14T02:43:00Z",
+ "why": "定时任务要求「阻塞主动分流 + 唤醒 Deep + 回读终态」；主巡检落盘时不带分流卡，本补充文件登记补做项，不覆盖主文件。",
+ "card": {
+  "task_id": "DEEP-SUPERAGENT-20261214-DOUBAO-BLOCKS-1",
+  "path": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261214-DOUBAO-BLOCKS-1.json",
+  "commit": "65f896b20",
+  "sha256": "afc210764937ed3640ab223ec57ab43a71f1cea88c346d896ebf356d15166ea6",
+  "fields": "task_id/package_id/prompt/data_classification/platform/importance/seats/autonomy",
+  "seats": ["deep(primary_executor)", "claude-relay(independent_review)", "gpt-relay(independent_review)"],
+  "validators": {
+   "dispatch-seat-policy check": {"result": "pass", "checked": 108, "problems": 0},
+   "check-card-contract": {"result": "no unknown fields for this card", "cards": 211}
+  }
+ },
+ "queue": {
+  "run_id": 49199787545,
+  "status": "queue_results_verified",
+  "item_status": "job_terminal_observed",
+  "execution_id": "25d6cbba-a2a6-4787-97c1-fb031c645b94",
+  "first_post_outcome": "accepted_response_pending_get_readback",
+  "model_calls_original_task_total": 3,
+  "paid": false,
+  "receipt_path": "knowledge/results/deep-superagent/queue-49199787545-attempt-1.json",
+  "readback_commit": "c528ee7e7"
+ },
+ "wake": {
+  "to": "qwe2181@126.com",
+  "subject": "[WAKE][seat:deep] 2026-12-14 豆包巡检阻塞（6 条已分流）",
+  "message_id": "msg_SVG5f76_-OCneQ8C_qWhN8hLnqSFWR6k_qmK0wuiY4ei9w",
+  "sent_at_utc": "2026-12-14T02:42:10Z",
+  "verified_in_sent": true,
+  "deadline": "2026-12-14T12:00:00Z",
+  "resend_rule": "2h 无回执重发 / 6h 升级 blocked-wake"
+ },
+ "email_today": {
+  "sent_to_gpt": 0,
+  "sent_to_deep": 1,
+  "note": "GPT 裁决沿用既有线程 TASK-20261212-MAILBOX-SEAT-ADJ（39.5h），本轮不重复发同名 ask，避免噪声"
+ },
+ "corrections": [
+  {
+   "ref": "knowledge/results/patrol/doubao-2026-12-14.json",
+   "field": "escalation",
+   "from": "mail_status=not_sent",
+   "to": "卡 DEEP-SUPERAGENT-20261214-DOUBAO-BLOCKS-1 已推送并入队；Deep 邮件已发并回读 message_id",
+   "supersedes": "escalation 段落"
+  }
+ ],
+ "not_done": ["未替作者合并或关闭 PR #1058", "未改业务状态、未部署、未动资金与凭据"]
+}

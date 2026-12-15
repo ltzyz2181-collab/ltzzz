@@ -1,72 +1,212 @@
 {
  "schema": "ltzzz.deep-superagent.daily-merge.v1",
- "date": "2026-12-14",
- "generated_at_utc": "2026-12-14T01:16:20.088Z",
+ "date": "2026-12-15",
+ "generated_at_utc": "2026-12-15T02:07:16.024Z",
  "done": [
   {
    "task_id": "DEEP-DAILY-SUPERVISION",
-   "run_id": "49175395490",
+   "run_id": "49429773304",
    "status": "daily_result_readback_complete",
    "model_calls": 3,
    "note": "日监督只读回执；不等于完成业务验收",
-   "source": "knowledge/results/deep-superagent/daily-49175395490-attempt-1.json"
+   "source": "knowledge/results/deep-superagent/daily-49429773304-attempt-1.json"
   },
   {
    "task_id": "DEEP-DAILY-SUPERVISION",
-   "run_id": "49185526002",
+   "run_id": "49443683589",
    "status": "daily_result_readback_complete",
    "model_calls": 3,
    "note": "日监督只读回执；不等于完成业务验收",
-   "source": "knowledge/results/deep-superagent/daily-49185526002-attempt-1.json"
+   "source": "knowledge/results/deep-superagent/daily-49443683589-attempt-1.json"
   }
  ],
  "needs_gpt_decision": [
   {
-   "task_id": "DEEP-SUPERAGENT-20261214-DAILY-1",
-   "package_id": "LTZZZ-DEEP-DAILY-20261214-1",
-   "run_id": "49174929075",
-   "reason": "coordinator_plan_unparseable",
-   "review_reason": "A4涉及USDC真实提现，属资金处分，需GPT确认裁决语义与范围。",
+   "task_id": "DEEP-SUPERAGENT-20261215-OPS-1",
+   "package_id": "LTZZZ-DEEP-OPS-20261215-1",
+   "run_id": "49429822792",
+   "reason": null,
+   "review_reason": null,
    "asks": [
     {
-     "ref": "DEEP-SUPERAGENT-20261214-DAILY-1",
+     "ref": "DEEP-SUPERAGENT-20261215-OPS-1",
      "target": "gpt",
      "ask": "任务以 needs_gpt_decision 结束但执行输出没有 ASK | gpt 行；请给出 decision_id 并裁决：接受该输出并关闭、退回重跑、或补证据后再复核。"
     }
    ],
    "related_asks": [],
-   "source": "knowledge/results/deep-superagent/queue-49174929075-attempt-1.json"
+   "source": "knowledge/results/deep-superagent/queue-49429822792-attempt-1.json"
+  },
+  {
+   "task_id": "DEEP-SUPERAGENT-20261215-PATROL-1",
+   "package_id": "LTZZZ-DEEP-PATROL-20261215-1",
+   "run_id": "49442586257",
+   "reason": "coordinator_plan_unparseable",
+   "review_reason": "P1/P6/P10 缺一手证据却判关闭，P2 可能涉资金语义，需 GPT 裁决。",
+   "asks": [
+    {
+     "ref": "DEEP-SUPERAGENT-20261215-PATROL-1",
+     "target": "gpt",
+     "ask": "任务以 needs_gpt_decision 结束但执行输出没有 ASK | gpt 行；请给出 decision_id 并裁决：接受该输出并关闭、退回重跑、或补证据后再复核。"
+    }
+   ],
+   "related_asks": [],
+   "source": "knowledge/results/deep-superagent/queue-49442586257-attempt-1.json"
   }
  ],
  "ordinary_in_progress": [
   {
-   "task_id": "DEEP-SUPERAGENT-20261214-PATROL-1",
-   "package_id": "LTZZZ-DEEP-PATROL-20261214-1",
-   "run_id": "49175218219",
-   "status": "needs_gpt_decision",
-   "reason": "coordinator_plan_unparseable",
+   "task_id": "DEEP-SUPERAGENT-20261215-DAILY-1",
+   "package_id": "LTZZZ-DEEP-DAILY-20261215-1",
+   "run_id": "49429822792",
+   "status": "completed_pending_external_acceptance",
+   "reason": null,
    "review_reason": null,
-   "asks": [],
+   "asks": [
+    {
+     "ref": "A1",
+     "target": "evidence",
+     "ask": "需要具体的逐项回执信息"
+    },
+    {
+     "ref": "A2",
+     "target": "evidence",
+     "ask": "需要具体的逐项回执信息"
+    },
+    {
+     "ref": "B1",
+     "target": "evidence",
+     "ask": "需要一致的回执信息"
+    },
+    {
+     "ref": "B2",
+     "target": "evidence",
+     "ask": "需要一致的回执信息"
+    },
+    {
+     "ref": "C1",
+     "target": "gpt",
+     "ask": "需要GPT给出decision_id并裁决"
+    },
+    {
+     "ref": "C3",
+     "target": "gpt",
+     "ask": "需要GPT给出decision_id并裁决"
+    }
+   ],
    "note": "非五类保留事项，按 2026-11-20 owner 授权由执行席继续处理；不再等 GPT decision_id。",
-   "source": "knowledge/results/deep-superagent/queue-49175218219-attempt-1.json"
+   "source": "knowledge/results/deep-superagent/queue-49429822792-attempt-1.json"
+  },
+  {
+   "task_id": "DEEP-SUPERAGENT-20261215-DAILY-2",
+   "package_id": "LTZZZ-DEEP-DAILY-20261215-2",
+   "run_id": "49442023072",
+   "status": "needs_gpt_decision",
+   "reason": null,
+   "review_reason": "Route errors in B2/C1/C4 and unsupported metadata declarations require GPT authority.",
+   "asks": [
+    {
+     "ref": "A1",
+     "target": "evidence",
+     "ask": "需要邮件处理的公开回执"
+    },
+    {
+     "ref": "A2",
+     "target": "evidence",
+     "ask": "需要裁决跟踪的公开回执"
+    },
+    {
+     "ref": "A3",
+     "target": "evidence",
+     "ask": "需要邮件待回复的公开回执"
+    },
+    {
+     "ref": "B1",
+     "target": "evidence",
+     "ask": "需要监督案例的公开回执"
+    },
+    {
+     "ref": "B2",
+     "target": "gpt",
+     "ask": "CI失败原因分析与处理建议"
+    },
+    {
+     "ref": "B3",
+     "target": "evidence",
+     "ask": "需要PR合并状态的公开回执"
+    },
+    {
+     "ref": "C1",
+     "target": "owner",
+     "ask": "对PR #1058的修订意见"
+    },
+    {
+     "ref": "C2",
+     "target": "evidence",
+     "ask": "需要wep3 CI运行的job日志"
+    },
+    {
+     "ref": "C3",
+     "target": "evidence",
+     "ask": "需要agi_econ CI运行的job日志"
+    },
+    {
+     "ref": "C4",
+     "target": "evidence",
+     "ask": "需要pages部署的job日志"
+    },
+    {
+     "ref": "C5",
+     "target": "evidence",
+     "ask": "需要任务中心快照的详细信息"
+    },
+    {
+     "ref": "C6",
+     "target": "owner",
+     "ask": "Notion和Wecom配置凭据"
+    }
+   ],
+   "note": "非五类保留事项，按 2026-11-20 owner 授权由执行席继续处理；不再等 GPT decision_id。",
+   "source": "knowledge/results/deep-superagent/queue-49442023072-attempt-1.json"
   }
  ],
- "needs_owner_decision": [],
+ "needs_owner_decision": [
+  {
+   "task_id": "DEEP-SUPERAGENT-20261215-DAILY-2",
+   "package_id": "LTZZZ-DEEP-DAILY-20261215-2",
+   "run_id": "49442023072",
+   "reason": null,
+   "asks": [
+    {
+     "ref": "C1",
+     "target": "owner",
+     "ask": "对PR #1058的修订意见"
+    },
+    {
+     "ref": "C6",
+     "target": "owner",
+     "ask": "Notion和Wecom配置凭据"
+    }
+   ],
+   "source": "knowledge/results/deep-superagent/queue-49442023072-attempt-1.json"
+  }
+ ],
  "blocked": [],
  "dispatch": {
   "cards_today": [
-   "DEEP-SUPERAGENT-20261214-DAILY-1.json",
-   "DEEP-SUPERAGENT-20261214-OPS-1.json",
-   "DEEP-SUPERAGENT-20261214-PATROL-1.json"
+   "DEEP-SUPERAGENT-20261215-DAILY-1.json",
+   "DEEP-SUPERAGENT-20261215-DAILY-2.json",
+   "DEEP-SUPERAGENT-20261215-OPS-1.json",
+   "DEEP-SUPERAGENT-20261215-PATROL-1.json"
   ],
-  "card_count": 3,
+  "card_count": 4,
   "importance": "medium",
   "note": "政策卡由 dispatch-seat-policy 生成，Deep 主办；中转席不持裁决权"
  },
  "mail": {
   "status": "ok",
-  "at": "2026-12-13T22:46:46.812Z",
-  "age_hours": 2.5,
+  "at": "2026-12-15T01:46:49.536Z",
+  "age_hours": 0.3,
   "stale": false,
   "gmail_status": "ok",
   "qq_status": "not_configured",
@@ -75,10 +215,10 @@
   "gmail_rulings": {
    "status": "ok",
    "source": "gmail_metadata_only",
-   "today_count": 0,
-   "window_count": 59,
-   "latest_at": "Sat, 12 Dec 2026 20:58:04 -0600",
-   "latest_subject_short": "[LTZZZ GPT RULING + DEEP PRECHECK] <token>",
+   "today_count": 3,
+   "window_count": 64,
+   "latest_at": "Mon, 14 Dec 2026 11:26:35 -0800",
+   "latest_subject_short": "Re: [LTZZZ每日总控审计]<amount>-<amount>-<amount>— main<amount>a<amount>ea<amount>e / PR<amount>",
    "decision_ids": [
     "GPT-FUNDS-OPS-20261211-01"
    ],
@@ -87,8 +227,8 @@
  },
  "patrol_sources": {
   "schema": "ltzzz.patrol.sources.v1",
-  "date": "2026-12-14",
-  "at_utc": "2026-12-14T01:16:19.578Z",
+  "date": "2026-12-15",
+  "at_utc": "2026-12-15T02:07:15.349Z",
   "status": "partial",
   "wake_order": [
    "mail",
@@ -98,32 +238,32 @@
   "sources": {
    "github_commits": {
     "status": "ok",
-    "count": 18,
+    "count": 20,
     "latest": [
      {
-      "sha": "e274b259142c",
-      "at": "2026-12-14T01:01:39Z",
-      "subject": "task-hub: 任务中心快照 2026-12-14 09:01"
+      "sha": "bd0e1035ed5c",
+      "at": "2026-12-15T02:06:54Z",
+      "subject": "daily mail receipt 2026-12-15"
      },
      {
-      "sha": "e24b7775f120",
-      "at": "2026-12-14T01:01:32Z",
-      "subject": "sentinel: 派单哨兵 2026-12-14 09:00"
+      "sha": "caa7309ebeab",
+      "at": "2026-12-15T02:06:52Z",
+      "subject": "daily mail receipt 2026-12-15"
      },
      {
-      "sha": "f26f39a6764c",
-      "at": "2026-12-14T00:46:35Z",
-      "subject": "task-hub: 任务中心快照 2026-12-14 08:46"
+      "sha": "9ea0a0bb765e",
+      "at": "2026-12-15T02:06:06Z",
+      "subject": "Deep Superagent daily receipt 49443683589"
      },
      {
-      "sha": "624bf37394f8",
-      "at": "2026-12-14T00:34:26Z",
-      "subject": "chore(deep): daily merge 2026-12-14 [skip ci]"
+      "sha": "65cbd63d1ab5",
+      "at": "2026-12-15T02:05:59Z",
+      "subject": "Deep backlog brief 2026-12-15"
      },
      {
-      "sha": "904a20d6bcf2",
-      "at": "2026-12-14T00:34:04Z",
-      "subject": "daily mail receipt 2026-12-14"
+      "sha": "b46b95203fa8",
+      "at": "2026-12-15T10:04:04+08:00",
+      "subject": "deep: record 2026-12-15 daily email message id"
      }
     ]
    },
@@ -131,55 +271,55 @@
     "status": "ok",
     "count": 10,
     "failed": 0,
-    "in_progress": 2,
+    "in_progress": 1,
     "latest": [
      {
-      "id": 49190548592,
+      "id": 49444032383,
       "name": "Daily ops merge and report mail",
       "status": "in_progress",
       "conclusion": null,
-      "head_sha": "e274b259142c",
-      "created_at": "2026-12-14T01:16:02Z"
+      "head_sha": "bd0e1035ed5c",
+      "created_at": "2026-12-15T02:07:03Z"
      },
      {
-      "id": 49190546150,
-      "name": "Task Hub (任务中心 · 每 15 分钟)",
-      "status": "in_progress",
-      "conclusion": null,
-      "head_sha": "e274b259142c",
-      "created_at": "2026-12-14T01:16:00Z"
-     },
-     {
-      "id": 49190054542,
-      "name": "Agent wake conclude (结论落地)",
+      "id": 49443683589,
+      "name": "Deep Superagent daily evidence supervision",
       "status": "completed",
-      "conclusion": "skipped",
-      "head_sha": "e274b259142c",
-      "created_at": "2026-12-14T01:11:47Z"
+      "conclusion": "success",
+      "head_sha": "b46b95203fa8",
+      "created_at": "2026-12-15T02:04:37Z"
      },
      {
-      "id": 49190054504,
-      "name": "Controller fixed workflow command",
+      "id": 49443624150,
+      "name": "Deploy static site to GitHub Pages",
       "status": "completed",
-      "conclusion": "skipped",
-      "head_sha": "e274b259142c",
-      "created_at": "2026-12-14T01:11:46Z"
+      "conclusion": "success",
+      "head_sha": "b46b95203fa8",
+      "created_at": "2026-12-15T02:04:12Z"
      },
      {
-      "id": 49190054254,
-      "name": "Deep Superagent isolated deployment and explicit bootstrap",
+      "id": 49443500329,
+      "name": "Deploy static site to GitHub Pages",
       "status": "completed",
-      "conclusion": "skipped",
-      "head_sha": "e274b259142c",
-      "created_at": "2026-12-14T01:11:46Z"
+      "conclusion": "success",
+      "head_sha": "9a457b6ede27",
+      "created_at": "2026-12-15T02:03:20Z"
+     },
+     {
+      "id": 49443377150,
+      "name": "Deploy static site to GitHub Pages",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "6129c9b36945",
+      "created_at": "2026-12-15T02:02:27Z"
      }
     ]
    },
    "daily_board": {
     "status": "ok",
-    "path": "knowledge/results/daily-board/2026-12-14.json",
-    "board_date": "2026-12-14",
-    "run_key": "49161762055:1",
+    "path": "knowledge/results/daily-board/2026-12-15.json",
+    "board_date": "2026-12-15",
+    "run_key": "49427382785:1",
     "seat_count": 4,
     "review_count": null,
     "reason": null
@@ -187,8 +327,8 @@
    "linear_mirror": {
     "status": "ok",
     "path": "ops/dispatch/inbox/gpt/linear-board-latest.json",
-    "read_finished_at_utc": "2026-12-13T14:02:40.108Z",
-    "age_hours": 11.2,
+    "read_finished_at_utc": "2026-12-14T15:08:41.366Z",
+    "age_hours": 11,
     "snapshot_status": "verified_snapshot",
     "issue_count": 47,
     "reason": null,
@@ -196,7 +336,7 @@
    },
    "gpt_rulings": {
     "status": "ok",
-    "today_count": 0,
+    "today_count": 3,
     "decision_ids": [
      "GPT-FUNDS-OPS-20261211-01"
     ],
@@ -204,12 +344,13 @@
    },
    "deep_cards": {
     "status": "ok",
-    "total": 210,
-    "today_count": 3,
+    "total": 215,
+    "today_count": 4,
     "today": [
-     "DEEP-SUPERAGENT-20261214-DAILY-1.json",
-     "DEEP-SUPERAGENT-20261214-OPS-1.json",
-     "DEEP-SUPERAGENT-20261214-PATROL-1.json"
+     "DEEP-SUPERAGENT-20261215-DAILY-1.json",
+     "DEEP-SUPERAGENT-20261215-DAILY-2.json",
+     "DEEP-SUPERAGENT-20261215-OPS-1.json",
+     "DEEP-SUPERAGENT-20261215-PATROL-1.json"
     ],
     "patrol_today": 1,
     "reason": null
@@ -274,7 +415,7 @@
    },
    "mail": {
     "status": "ok",
-    "at": "2026-12-13T22:46:46.812Z",
+    "at": "2026-12-15T01:46:49.536Z",
     "agent_mail": "ok",
     "gmail_fullbox": "ok",
     "open_or_dispatch": 200,
@@ -299,7 +440,7 @@
   "reason": "latest_gemini_call_not_ok",
   "model": "gemini-2.5-flash",
   "at": "2026-12-04T06:09:58.986Z",
-  "age_hours": 235.1,
+  "age_hours": 260,
   "stale": true,
   "http": 503,
   "failure_code": "model_temporarily_unavailable",
@@ -309,11 +450,11 @@
  "todo": {
   "available": true,
   "counts": {
-   "threads": 22,
-   "answered": 19,
+   "threads": 19,
+   "answered": 16,
    "pending_no_reply": 2,
    "answered_in_other_mailbox": 1,
-   "other_mailbox_ruling_heads": 45,
+   "other_mailbox_ruling_heads": 48,
    "answered_but_unread": 0,
    "pending_over_24h": 2
   },
@@ -322,11 +463,11 @@
   "top": [
    {
     "thread": "subject:实况核实与裁决请求（给 gpt 裁决席）<amount>-<amount>-<amount>",
-    "waiting_hours": 65.8
+    "waiting_hours": 92.8
    },
    {
     "thread": "task:<token>",
-    "waiting_hours": 39.5
+    "waiting_hours": 66.5
    }
   ],
   "consume": [],
@@ -339,57 +480,9 @@
     {
      "channel": "net126_deep",
      "channel_label": "net126_deep",
-     "ref": "02a1068e8df1de91",
-     "task_id": "PATROL-BLOCKERS-20261210",
-     "age_days": 3.9,
-     "status": "open",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "[seat:deep][LTZZZ][阻塞] PATROL-BLOCKERS-20261210 六项待分流（#995）",
-     "flags": "含派单词/open"
-    },
-    {
-     "channel": "net126_deep",
-     "channel_label": "net126_deep",
-     "ref": "bc2c1bbe83f0e396",
-     "task_id": "MANUS-IG-WEEKLY-20261208",
-     "age_days": 3.8,
-     "status": "unknown",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "Re: [seat:manus][LTZZZ][派单] 任务卡正文在此，请直接回信确认 [MANUS-IG-WEEKLY-20261208]",
-     "flags": "含派单词"
-    },
-    {
-     "channel": "gmail_fullbox",
-     "channel_label": "gmail",
-     "ref": "ff750a6c8cbfdced",
-     "task_id": "NAICHA-READONLY-ASSIST-20261211",
-     "age_days": 2.9,
-     "status": "unknown",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "[LTZZZ][<token>] 三项只读核对派单：#1007 IG 判重 / 5 个 CI 失败 / 部署回执断档",
-     "flags": "含派单词"
-    },
-    {
-     "channel": "net126_deep",
-     "channel_label": "net126_deep",
-     "ref": "8872d4b960bf0d54",
-     "task_id": "LTZZZ-DAILY-PATROL-COORD",
-     "age_days": 1.9,
-     "status": "unknown",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "[LTZZZ-DAILY-PATROL-COORD] 每日巡检全自动化协调 — 请 Deep 分流各席阻塞",
-     "flags": "含派单词"
-    },
-    {
-     "channel": "net126_deep",
-     "channel_label": "net126_deep",
      "ref": "bd826588ae08ec8f",
      "task_id": "GPT-FUNDS-OPS-20261211-01",
-     "age_days": 1.8,
+     "age_days": 3,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -397,11 +490,23 @@
      "flags": "含派单词"
     },
     {
+     "channel": "net126_deep",
+     "channel_label": "net126_deep",
+     "ref": "8872d4b960bf0d54",
+     "task_id": "LTZZZ-DAILY-PATROL-COORD",
+     "age_days": 3,
+     "status": "unknown",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[LTZZZ-DAILY-PATROL-COORD] 每日巡检全自动化协调 — 请 Deep 分流各席阻塞",
+     "flags": "含派单词"
+    },
+    {
      "channel": "gmail_fullbox",
      "channel_label": "gmail",
      "ref": "3029e6a55c6e010a",
      "task_id": "TASK-20261212-MAILBOX-SEAT-ADJ",
-     "age_days": 1.1,
+     "age_days": 2.3,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -413,7 +518,7 @@
      "channel_label": "net126_deep",
      "ref": "de66e1f166abaf8c",
      "task_id": "FIN-OPS-20261213-01",
-     "age_days": 0.9,
+     "age_days": 2,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -425,7 +530,7 @@
      "channel_label": "net126_deep",
      "ref": "98a5ef8bee4b2bc6",
      "task_id": "GPT-VIRTUALS-ACP-REG-TEST-20261213-01",
-     "age_days": 0.9,
+     "age_days": 2,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -437,7 +542,7 @@
      "channel_label": "net126_deep",
      "ref": "d8d123a990138183",
      "task_id": "GPT-AAVE-BASE-USDC-WITHDRAW-TEST-20261213-01",
-     "age_days": 0.9,
+     "age_days": 2,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -449,7 +554,7 @@
      "channel_label": "net126_deep",
      "ref": "53d7d1ab2010ea51",
      "task_id": "GPT-OKX-USDC-EARN-REDEEM-TEST-20261212-01",
-     "age_days": 0.9,
+     "age_days": 2,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -461,7 +566,7 @@
      "channel_label": "net126_deep",
      "ref": "3cad64a11078a1a5",
      "task_id": "GPT-AAVE-USDC-WITHDRAW-TEST-20261212-01",
-     "age_days": 0.9,
+     "age_days": 2,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -473,7 +578,7 @@
      "channel_label": "net126_deep",
      "ref": "0ca8718f2d46e34f",
      "task_id": "GPT-WEP3-REDEMPTION-20261212-01",
-     "age_days": 0.9,
+     "age_days": 2,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -484,8 +589,8 @@
      "channel": "net126_deep",
      "channel_label": "net126_deep",
      "ref": "5907a404b95bace9",
-     "task_id": "PATROL-SP-20261212-01",
-     "age_days": 0.9,
+     "task_id": "PATROL-SP-20261212",
+     "age_days": 2,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
@@ -493,87 +598,123 @@
      "flags": "含派单词"
     },
     {
-     "channel": "gmail_fullbox",
-     "channel_label": "gmail",
-     "ref": "87ad5a9c53aab782",
-     "task_id": null,
-     "age_days": 4.5,
-     "status": "open",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "[LTZZZ日报] 2026-12-09 完成=2 待GPT裁决=1 阻塞=1 邮件待办=200 超24h=8 Gemi",
-     "flags": "含派单词/open"
-    },
-    {
      "channel": "net126_deep",
      "channel_label": "net126_deep",
-     "ref": "6060a73eea25ea66",
-     "task_id": null,
-     "age_days": 4.2,
+     "ref": "d6bdee8107be1ca5",
+     "task_id": "GPT-OKX-XAI-SUBACCOUNT-TRADE-20261214-01",
+     "age_days": 1,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
-     "subject": "[seat:deep] [LTZZZ] #953 派单 24h 无人领取，已改派给 deep",
-     "flags": "含派单词"
-    },
-    {
-     "channel": "net126_deep",
-     "channel_label": "net126_deep",
-     "ref": "ccaca3a29ec9c0ce",
-     "task_id": null,
-     "age_days": 4.2,
-     "status": "unknown",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "[seat:deep] [LTZZZ] #957 派单 24h 无人领取，已改派给 deep",
-     "flags": "含派单词"
-    },
-    {
-     "channel": "net126_deep",
-     "channel_label": "net126_deep",
-     "ref": "88fc3ee244ab04b0",
-     "task_id": null,
-     "age_days": 4.2,
-     "status": "unknown",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "Re: [seat:desktop_claude][GPT执行派单] 继续合入现有Telegram Worker｜LTZ-42 / #971",
-     "flags": "含派单词"
-    },
-    {
-     "channel": "net126_deep",
-     "channel_label": "net126_deep",
-     "ref": "fc9a857535ca276e",
-     "task_id": null,
-     "age_days": 4.2,
-     "status": "unknown",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "[seat:deep] LTZZZ 12-09 Manus巡检阻塞分流｜#960",
+     "subject": "[GPT正式裁决] <token>｜xAI一次性<amount>T子账户交易授",
      "flags": "含派单词"
     },
     {
      "channel": "gmail_fullbox",
      "channel_label": "gmail",
-     "ref": "94a71b0474c4cf52",
-     "task_id": null,
-     "age_days": 4,
-     "status": "open",
-     "ruling_status": "none",
-     "ruling_unread": false,
-     "subject": "[LTZZZ日报] 2026-12-09 完成=1 待GPT裁决=1 阻塞=1 邮件待办=200 超24h=7 Gemi",
-     "flags": "含派单词/open"
-    },
-    {
-     "channel": "net126_deep",
-     "channel_label": "net126_deep",
-     "ref": "7fafee06b4347b8f",
+     "ref": "bf1c0f157e106504",
      "task_id": null,
      "age_days": 3.9,
      "status": "unknown",
      "ruling_status": "none",
      "ruling_unread": false,
-     "subject": "Re: [LTZZZ][派单] 企业微信席位唤醒：认领并回执",
+     "subject": "[LTZZZ][越达卡] 实况核实与裁决请求（给 GPT 裁决席）2026-12-11",
+     "flags": "含派单词"
+    },
+    {
+     "channel": "net126_deep",
+     "channel_label": "net126_deep",
+     "ref": "a1b813198a8369ae",
+     "task_id": null,
+     "age_days": 3.9,
+     "status": "unknown",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "Re: [seat:desktop_claude][GPT执行派单] 继续合入现有Telegram Worker｜LTZ-42 / #971 —",
+     "flags": "含派单词"
+    },
+    {
+     "channel": "net126_deep",
+     "channel_label": "net126_deep",
+     "ref": "a2e94415af6623a6",
+     "task_id": null,
+     "age_days": 3.9,
+     "status": "unknown",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[seat:deep] [LTZZZ] #990 派单 24h 无人领取，已改派给 deep",
+     "flags": "含派单词"
+    },
+    {
+     "channel": "net126_deep",
+     "channel_label": "net126_deep",
+     "ref": "a40f3186972f7d67",
+     "task_id": null,
+     "age_days": 3.9,
+     "status": "unknown",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[seat:deep] [LTZZZ] #998 派单 24h 无人领取，已改派给 deep",
+     "flags": "含派单词"
+    },
+    {
+     "channel": "net126_deep",
+     "channel_label": "net126_deep",
+     "ref": "dbf1994b02e6ff2c",
+     "task_id": null,
+     "age_days": 3.9,
+     "status": "unknown",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[seat:deep] [LTZZZ] #997 派单 24h 无人领取，已改派给 deep",
+     "flags": "含派单词"
+    },
+    {
+     "channel": "gmail_fullbox",
+     "channel_label": "gmail",
+     "ref": "a00ef003bae7d147",
+     "task_id": null,
+     "age_days": 3.4,
+     "status": "open",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[LTZZZ日报] 2026-12-11 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=7 Gemi",
+     "flags": "含派单词/open"
+    },
+    {
+     "channel": "gmail_fullbox",
+     "channel_label": "gmail",
+     "ref": "d001186e73c34838",
+     "task_id": null,
+     "age_days": 3.1,
+     "status": "open",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[LTZZZ日报] 2026-12-12 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=7 Gemi",
+     "flags": "含派单词/open"
+    },
+    {
+     "channel": "net126_deep",
+     "channel_label": "net126_deep",
+     "ref": "d664643acf150936",
+     "task_id": null,
+     "age_days": 3,
+     "status": "unknown",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[seat:xai][分流] 巡检阻塞一揽子 + 奶茶B段 Qianwen/Claude复核 + grok补输出",
+     "flags": "含派单词"
+    },
+    {
+     "channel": "net126_deep",
+     "channel_label": "net126_deep",
+     "ref": "2ee4a11788cfe706",
+     "task_id": null,
+     "age_days": 2.6,
+     "status": "unknown",
+     "ruling_status": "none",
+     "ruling_unread": false,
+     "subject": "[seat:deep] [LTZZZ] #1004 派单 24h 无人领取，已改派给 deep",
      "flags": "含派单词"
     }
    ],
@@ -582,21 +723,22 @@
  },
  "counts": {
   "done": 2,
-  "needs_gpt_decision": 1,
-  "ordinary_in_progress": 1,
-  "needs_owner_decision": 0,
+  "needs_gpt_decision": 2,
+  "ordinary_in_progress": 2,
+  "needs_owner_decision": 1,
   "blocked": 0,
   "todo_over_24h": 2,
   "todo_consume_gate": 0,
   "todo_open_items": 200,
   "todo_open_unread": 0,
-  "todo_intake_age_hours": 2.5,
+  "todo_intake_age_hours": 0.3,
   "todo_intake_stale": false,
   "gemini_channel_status": "degraded"
  },
  "next_steps": [
-  "已生成 1 条 GPT 裁决请求：等 GPT 回信中的 decision_id 与原 Task ID 绑定后再执行，模型不得自行裁决。",
-  "有 1 条上游标成 needs_gpt_decision、但不属于五类保留事项：已降级为普通工程跟进，由执行席按测试与回滚继续处理，不占用 GPT 裁决队列。",
+  "已生成 2 条 GPT 裁决请求：等 GPT 回信中的 decision_id 与原 Task ID 绑定后再执行，模型不得自行裁决。",
+  "有 2 条上游标成 needs_gpt_decision、但不属于五类保留事项：已降级为普通工程跟进，由执行席按测试与回滚继续处理，不占用 GPT 裁决队列。",
+  "有 1 条需要 owner 给值或拍板；未拍板前保持原状态。",
   "巡检有 2 个源读不到（notion, wecom）：按 邮箱→Issue@seat→relay 顺序唤醒，缺工具按既有授权自行安装后重跑；读不到不得写成正常。",
   "卡住分流升级 10 条五类保留事项给 GPT；其余普通阻塞按 BLOCKED_EVIDENCE 继续独立工作，不占 GPT 队列。",
   "有 2 条裁决请求超过 24h 无回信：按席位点名催办或改派，不要重复发同类请求。",
@@ -606,21 +748,21 @@
  "stuck": {
   "available": true,
   "reason": null,
-  "date": "2026-12-14",
-  "generated_at": "2026-12-14T01:01:36.764Z",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T02:01:36.490Z",
   "totals": {
-   "open": 74,
-   "tasks_in_snapshot": 74,
-   "stuck_or_decision": 20,
+   "open": 79,
+   "tasks_in_snapshot": 79,
+   "stuck_or_decision": 21,
    "reserved_family_escalations": 10,
-   "blocked_evidence": 8,
+   "blocked_evidence": 9,
    "blocked_external": 0,
    "execution_seat_decisions": 0
   },
   "by_category": {
-   "blocked_evidence": 8,
+   "blocked_evidence": 9,
    "delivered_verify_evidence": 14,
-   "new_awaiting_claim": 40,
+   "new_awaiting_claim": 44,
    "reserved_family": 10,
    "stale_lease": 2
   },
@@ -628,13 +770,13 @@
  },
  "evidence": {
   "queue_reports": [
-   "knowledge/results/deep-superagent/queue-49056768748-attempt-1.json",
-   "knowledge/results/deep-superagent/queue-49174929075-attempt-1.json",
-   "knowledge/results/deep-superagent/queue-49175218219-attempt-1.json"
+   "knowledge/results/deep-superagent/queue-49429822792-attempt-1.json",
+   "knowledge/results/deep-superagent/queue-49442023072-attempt-1.json",
+   "knowledge/results/deep-superagent/queue-49442586257-attempt-1.json"
   ],
   "daily_reports": [
-   "knowledge/results/deep-superagent/daily-49175395490-attempt-1.json",
-   "knowledge/results/deep-superagent/daily-49185526002-attempt-1.json"
+   "knowledge/results/deep-superagent/daily-49429773304-attempt-1.json",
+   "knowledge/results/deep-superagent/daily-49443683589-attempt-1.json"
   ],
   "mail_intake": "knowledge/results/deep-superagent/mail-intake/latest.json",
   "ruling_tracker": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
@@ -649,7 +791,7 @@
  "secrets_included": false,
  "policy": "仅五类保留给 GPT 决策席：资金及资金处分、退款终态、签名操作、私钥/助记词/根密钥、钱包操作（含五签）；凭据配置/轮换属普通工程，但秘密值不得打印、提交或外泄。",
  "email": {
-  "subject": "[LTZZZ日报] 2026-12-14 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=2 Gemini=degraded",
-  "body": "【做了什么】\n1. 今日 Deep 终态回执 2 条；派单卡 3 张。\n2. 邮件摄入：Gmail=ok，QQ=not_configured，Agent Mail=ok。\n3. 本封日报由 Deep 专用信箱 qwe2181@126.com 自动发出（126 SMTP，已抄送共享信箱）。\n4. Gemini 通道：degraded（最近 2026-12-04T06:09:58.986Z，gemini-2.5-flash HTTP 503 model_temporarily_unavailable，距今 235.1 小时）\n【等你裁决】\n- GPT：1 条（DEEP-SUPERAGENT-20261214-DAILY-1）\n- Owner：0 条\n- 资金/退款终态/签名/私钥/钱包（含五签 Safe）/凭据仍只走 GPT 决策席，本邮件不代办。\n【下一步】\n- 先消费已回未读裁决 0 条，再处理超 24h 待回 2 条。\n- 其余明细见下方四段；未完成的事项不会写成已完成。\n\nLTZZZ 每日合并 2026-12-14（UTC）\n\n一、今天完成了什么\n- DEEP-DAILY-SUPERVISION：daily_result_readback_complete（run=49175395490）\n- DEEP-DAILY-SUPERVISION：daily_result_readback_complete（run=49185526002）\n\n二、今日必须回（待办）\n- 线程 22：已回 19，待回 2，超 24h 2，已回未消费 0\n- 超 24h 未回（按等待时长排序，最多列 2 条）：\n  · 等待 66h｜subject:实况核实与裁决请求（给 gpt 裁决席）<amount>-<amount>-<amount>\n  · 等待 40h｜task:<token>\n- 邮件/仓库待办 Top 20（open 共 200 条；只列元数据，不含正文）：\n  · [net126_deep] 02a1068e8df1de91 task=PATROL-BLOCKERS-20261210｜未处理 3.9天｜含派单词/open｜[seat:deep][LTZZZ][阻塞] PATROL-BLOCKERS-20261210 六项待分流（#995）\n  · [net126_deep] bc2c1bbe83f0e396 task=MANUS-IG-WEEKLY-20261208｜未处理 3.8天｜含派单词｜Re: [seat:manus][LTZZZ][派单] 任务卡正文在此，请直接回信确认 [MANUS-IG-WEEKLY-20261208]\n  · [gmail] ff750a6c8cbfdced task=NAICHA-READONLY-ASSIST-20261211｜未处理 2.9天｜含派单词｜[LTZZZ][<token>] 三项只读核对派单：#1007 IG 判重 / 5 个 CI 失败 / 部署回执断档\n  · [net126_deep] 8872d4b960bf0d54 task=LTZZZ-DAILY-PATROL-COORD｜未处理 1.9天｜含派单词｜[LTZZZ-DAILY-PATROL-COORD] 每日巡检全自动化协调 — 请 Deep 分流各席阻塞\n  · [net126_deep] bd826588ae08ec8f task=GPT-FUNDS-OPS-20261211-01｜未处理 1.8天｜含派单词｜[GPT总控资金裁决] GPT-FUNDS-OPS-20261211-01｜LTZZZ 30天运营试行预算\n  · [gmail] 3029e6a55c6e010a task=TASK-20261212-MAILBOX-SEAT-ADJ｜未处理 1.1天｜含派单词｜Re: [ltzyz2181-collab/ltzzz] [TASK][deep] <token> 席位邮箱零成本收敛与\n  · [net126_deep] de66e1f166abaf8c task=FIN-OPS-20261213-01｜未处理 0.9天｜含派单词｜[GPT裁决] FIN-OPS-20261213-01 | BTC卖出 / xAI选资产 / Aave未签名包\n  · [net126_deep] 98a5ef8bee4b2bc6 task=GPT-VIRTUALS-ACP-REG-TEST-20261213-01｜未处理 0.9天｜含派单词｜[GPT总控资金裁决] <token>｜Virtuals ACP注册测试及Offer\n  · [net126_deep] d8d123a990138183 task=GPT-AAVE-BASE-USDC-WITHDRAW-TEST-20261213-01｜未处理 0.9天｜含派单词｜[GPT总控资金裁决] <token>｜照片证据更正与Base小额赎回\n  · [net126_deep] 53d7d1ab2010ea51 task=GPT-OKX-USDC-EARN-REDEEM-TEST-20261212-01｜未处理 0.9天｜含派单词｜[GPT总控资金裁决] <token>｜欧易USDC活期小额赎回测试与Dee\n  · [net126_deep] 3cad64a11078a1a5 task=GPT-AAVE-USDC-WITHDRAW-TEST-20261212-01｜未处理 0.9天｜含派单词｜[GPT总控资金裁决] <token>｜一次性小额赎回测试\n  · [net126_deep] 0ca8718f2d46e34f task=GPT-WEP3-REDEMPTION-20261212-01｜未处理 0.9天｜含派单词｜[GPT总控资金裁决] <token>｜暂不赎回，金额上限0\n  · [net126_deep] 5907a404b95bace9 task=PATROL-SP-20261212-01｜未处理 0.9天｜含派单词｜[seat:deep][LTZZZ][阻塞] 每日巡检 2026-12-12 新阻塞 PATROL-SP-20261212-01 + 逾期唤醒\n  · [gmail] 87ad5a9c53aab782｜未处理 4.5天｜含派单词/open｜[LTZZZ日报] 2026-12-09 完成=2 待GPT裁决=1 阻塞=1 邮件待办=200 超24h=8 Gemi\n  · [net126_deep] 6060a73eea25ea66｜未处理 4.2天｜含派单词｜[seat:deep] [LTZZZ] #953 派单 24h 无人领取，已改派给 deep\n  · [net126_deep] ccaca3a29ec9c0ce｜未处理 4.2天｜含派单词｜[seat:deep] [LTZZZ] #957 派单 24h 无人领取，已改派给 deep\n  · [net126_deep] 88fc3ee244ab04b0｜未处理 4.2天｜含派单词｜Re: [seat:desktop_claude][GPT执行派单] 继续合入现有Telegram Worker｜LTZ-42 / #971\n  · [net126_deep] fc9a857535ca276e｜未处理 4.2天｜含派单词｜[seat:deep] LTZZZ 12-09 Manus巡检阻塞分流｜#960\n  · [gmail] 94a71b0474c4cf52｜未处理 4天｜含派单词/open｜[LTZZZ日报] 2026-12-09 完成=1 待GPT裁决=1 阻塞=1 邮件待办=200 超24h=7 Gemi\n  · [net126_deep] 7fafee06b4347b8f｜未处理 3.9天｜含派单词｜Re: [LTZZZ][派单] 企业微信席位唤醒：认领并回执\n  · 只列优先级最高的 20 条，另有 180 条未列\n\n三、需要 GPT 裁决\n- 另有 1 条非五类事项已降级为普通工程跟进（不再等 GPT decision_id）：\n  · DEEP-SUPERAGENT-20261214-PATROL-1（run=49175218219）：coordinator_plan_unparseable\n- DEEP-SUPERAGENT-20261214-DAILY-1（run=49174929075）：coordinator_plan_unparseable\n  复核意见：A4涉及USDC真实提现，属资金处分，需GPT确认裁决语义与范围。\n  ASK DEEP-SUPERAGENT-20261214-DAILY-1：任务以 needs_gpt_decision 结束但执行输出没有 ASK | gpt 行；请给出 decision_id 并裁决：接受该输出并关闭、退回重跑、或补证据后再复核。\n\n四、下一步\n- 已生成 1 条 GPT 裁决请求：等 GPT 回信中的 decision_id 与原 Task ID 绑定后再执行，模型不得自行裁决。\n- 有 1 条上游标成 needs_gpt_decision、但不属于五类保留事项：已降级为普通工程跟进，由执行席按测试与回滚继续处理，不占用 GPT 裁决队列。\n- 巡检有 2 个源读不到（notion, wecom）：按 邮箱→Issue@seat→relay 顺序唤醒，缺工具按既有授权自行安装后重跑；读不到不得写成正常。\n- 卡住分流升级 10 条五类保留事项给 GPT；其余普通阻塞按 BLOCKED_EVIDENCE 继续独立工作，不占 GPT 队列。\n- 有 2 条裁决请求超过 24h 无回信：按席位点名催办或改派，不要重复发同类请求。\n- Gemini 通道最近一次调用失败（gemini-2.5-flash HTTP 503 model_temporarily_unavailable）：保持等待，不重试同一调用。\n- 本日报只汇总公开回执；不合并 PR、不生产部署、不发起资金动作。\n\n五、卡住任务（只读分流）\n- 快照 generated_at=2026-12-14T01:01:36.764Z，任务=74，卡住或待分流=20，五类升级 GPT=10，BLOCKED_EVIDENCE=8，BLOCKED_EXTERNAL=0\n- by_category：blocked_evidence=8，delivered_verify_evidence=14，new_awaiting_claim=40，reserved_family=10，stale_lease=2\n- 来源：knowledge/results/task-hub/stuck/latest.json；只读引用，不关闭任务、不写 Issue、不执行五类动作。\n\n六、证据与边界\n- 邮件摄入：status=ok，gmail=ok，qq=not_configured，agent_mail=ok\n- 邮件摄入快照：2026-12-13T22:46:46.812Z（距今 2.5 小时）\n- 今日 Gmail 裁决类回信（仅元数据）：0\n- 待办来源：knowledge/results/deep-superagent/ruling-tracker/latest.json（超24h=2，已回未消费=0）\n- 邮件待办来源：knowledge/results/deep-superagent/mail-intake/latest.json 的 open_items（open=200，裁决未读=0）\n- Deep 队列卡：3 张；合并回执：knowledge/results/deep-superagent/daily-merge/2026-12-14.json\n- Gemini 通道（只读 knowledge/results/relay-seat/calls/）：status=degraded，最近=2026-12-04T06:09:58.986Z，模型=gemini-2.5-flash，HTTP=503，失败码=model_temporarily_unavailable，来源=knowledge/results/relay-seat/calls/20261204T060958Z-gpt-gemini-2.5-flash-92fadfd4.json；本日报未新增付费调用。\n\n七、巡检覆盖\n- github_commits：ok\n- ci_runs：ok\n- daily_board：ok\n- linear_mirror：ok\n- gpt_rulings：ok\n- deep_cards：ok\n- deploy_receipts：ok\n- notion：unknown（notion_credentials_missing）\n- wecom：unknown（wecom_probe_not_configured）\n- mail：ok\n- 覆盖：8/10；缺失：notion, wecom\n- 唤醒顺序：邮箱→Issue@seat→relay；任一通道可用即推进，不因 owner 未跟进而搁置。\n- 阻塞分流：今日无 blocked 项，不建卡。\n- 本邮件不含邮件正文、金额、凭据或客户数据；不声称任何业务验收或生产部署。\n"
+  "subject": "[LTZZZ日报] 2026-12-15 完成=2 待GPT裁决=2 阻塞=0 邮件待办=200 超24h=2 Gemini=degraded",
+  "body": "【做了什么】\n1. 今日 Deep 终态回执 2 条；派单卡 4 张。\n2. 邮件摄入：Gmail=ok，QQ=not_configured，Agent Mail=ok。\n3. 本封日报由 Deep 专用信箱 qwe2181@126.com 自动发出（126 SMTP，已抄送共享信箱）。\n4. Gemini 通道：degraded（最近 2026-12-04T06:09:58.986Z，gemini-2.5-flash HTTP 503 model_temporarily_unavailable，距今 260 小时）\n【等你裁决】\n- GPT：2 条（DEEP-SUPERAGENT-20261215-OPS-1、DEEP-SUPERAGENT-20261215-PATROL-1）\n- Owner：1 条（DEEP-SUPERAGENT-20261215-DAILY-2）\n- 资金/退款终态/签名/私钥/钱包（含五签 Safe）/凭据仍只走 GPT 决策席，本邮件不代办。\n【下一步】\n- 先消费已回未读裁决 0 条，再处理超 24h 待回 2 条。\n- 其余明细见下方四段；未完成的事项不会写成已完成。\n\nLTZZZ 每日合并 2026-12-15（UTC）\n\n一、今天完成了什么\n- DEEP-DAILY-SUPERVISION：daily_result_readback_complete（run=49429773304）\n- DEEP-DAILY-SUPERVISION：daily_result_readback_complete（run=49443683589）\n\n二、今日必须回（待办）\n- 线程 19：已回 16，待回 2，超 24h 2，已回未消费 0\n- 超 24h 未回（按等待时长排序，最多列 2 条）：\n  · 等待 93h｜subject:实况核实与裁决请求（给 gpt 裁决席）<amount>-<amount>-<amount>\n  · 等待 67h｜task:<token>\n- 邮件/仓库待办 Top 20（open 共 200 条；只列元数据，不含正文）：\n  · [net126_deep] bd826588ae08ec8f task=GPT-FUNDS-OPS-20261211-01｜未处理 3天｜含派单词｜[GPT总控资金裁决] GPT-FUNDS-OPS-20261211-01｜LTZZZ 30天运营试行预算\n  · [net126_deep] 8872d4b960bf0d54 task=LTZZZ-DAILY-PATROL-COORD｜未处理 3天｜含派单词｜[LTZZZ-DAILY-PATROL-COORD] 每日巡检全自动化协调 — 请 Deep 分流各席阻塞\n  · [gmail] 3029e6a55c6e010a task=TASK-20261212-MAILBOX-SEAT-ADJ｜未处理 2.3天｜含派单词｜Re: [ltzyz2181-collab/ltzzz] [TASK][deep] <token> 席位邮箱零成本收敛与\n  · [net126_deep] de66e1f166abaf8c task=FIN-OPS-20261213-01｜未处理 2天｜含派单词｜[GPT裁决] FIN-OPS-20261213-01 | BTC卖出 / xAI选资产 / Aave未签名包\n  · [net126_deep] 98a5ef8bee4b2bc6 task=GPT-VIRTUALS-ACP-REG-TEST-20261213-01｜未处理 2天｜含派单词｜[GPT总控资金裁决] <token>｜Virtuals ACP注册测试及Offer\n  · [net126_deep] d8d123a990138183 task=GPT-AAVE-BASE-USDC-WITHDRAW-TEST-20261213-01｜未处理 2天｜含派单词｜[GPT总控资金裁决] <token>｜照片证据更正与Base小额赎回\n  · [net126_deep] 53d7d1ab2010ea51 task=GPT-OKX-USDC-EARN-REDEEM-TEST-20261212-01｜未处理 2天｜含派单词｜[GPT总控资金裁决] <token>｜欧易USDC活期小额赎回测试与Dee\n  · [net126_deep] 3cad64a11078a1a5 task=GPT-AAVE-USDC-WITHDRAW-TEST-20261212-01｜未处理 2天｜含派单词｜[GPT总控资金裁决] <token>｜一次性小额赎回测试\n  · [net126_deep] 0ca8718f2d46e34f task=GPT-WEP3-REDEMPTION-20261212-01｜未处理 2天｜含派单词｜[GPT总控资金裁决] <token>｜暂不赎回，金额上限0\n  · [net126_deep] 5907a404b95bace9 task=PATROL-SP-20261212｜未处理 2天｜含派单词｜[seat:deep][LTZZZ][阻塞] 每日巡检 2026-12-12 新阻塞 PATROL-SP-20261212-01 + 逾期唤醒\n  · [net126_deep] d6bdee8107be1ca5 task=GPT-OKX-XAI-SUBACCOUNT-TRADE-20261214-01｜未处理 1天｜含派单词｜[GPT正式裁决] <token>｜xAI一次性<amount>T子账户交易授\n  · [gmail] bf1c0f157e106504｜未处理 3.9天｜含派单词｜[LTZZZ][越达卡] 实况核实与裁决请求（给 GPT 裁决席）2026-12-11\n  · [net126_deep] a1b813198a8369ae｜未处理 3.9天｜含派单词｜Re: [seat:desktop_claude][GPT执行派单] 继续合入现有Telegram Worker｜LTZ-42 / #971 —\n  · [net126_deep] a2e94415af6623a6｜未处理 3.9天｜含派单词｜[seat:deep] [LTZZZ] #990 派单 24h 无人领取，已改派给 deep\n  · [net126_deep] a40f3186972f7d67｜未处理 3.9天｜含派单词｜[seat:deep] [LTZZZ] #998 派单 24h 无人领取，已改派给 deep\n  · [net126_deep] dbf1994b02e6ff2c｜未处理 3.9天｜含派单词｜[seat:deep] [LTZZZ] #997 派单 24h 无人领取，已改派给 deep\n  · [gmail] a00ef003bae7d147｜未处理 3.4天｜含派单词/open｜[LTZZZ日报] 2026-12-11 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=7 Gemi\n  · [gmail] d001186e73c34838｜未处理 3.1天｜含派单词/open｜[LTZZZ日报] 2026-12-12 完成=2 待GPT裁决=1 阻塞=0 邮件待办=200 超24h=7 Gemi\n  · [net126_deep] d664643acf150936｜未处理 3天｜含派单词｜[seat:xai][分流] 巡检阻塞一揽子 + 奶茶B段 Qianwen/Claude复核 + grok补输出\n  · [net126_deep] 2ee4a11788cfe706｜未处理 2.6天｜含派单词｜[seat:deep] [LTZZZ] #1004 派单 24h 无人领取，已改派给 deep\n  · 只列优先级最高的 20 条，另有 180 条未列\n\n三、需要 GPT 裁决\n- 另有 2 条非五类事项已降级为普通工程跟进（不再等 GPT decision_id）：\n  · DEEP-SUPERAGENT-20261215-DAILY-1（run=49429822792）：见执行回执\n  · DEEP-SUPERAGENT-20261215-DAILY-2（run=49442023072）：见执行回执\n    复核意见：Route errors in B2/C1/C4 and unsupported metadata declarations require GPT authority.\n- DEEP-SUPERAGENT-20261215-OPS-1（run=49429822792）：见 ASK\n  ASK DEEP-SUPERAGENT-20261215-OPS-1：任务以 needs_gpt_decision 结束但执行输出没有 ASK | gpt 行；请给出 decision_id 并裁决：接受该输出并关闭、退回重跑、或补证据后再复核。\n- DEEP-SUPERAGENT-20261215-PATROL-1（run=49442586257）：coordinator_plan_unparseable\n  复核意见：P1/P6/P10 缺一手证据却判关闭，P2 可能涉资金语义，需 GPT 裁决。\n  ASK DEEP-SUPERAGENT-20261215-PATROL-1：任务以 needs_gpt_decision 结束但执行输出没有 ASK | gpt 行；请给出 decision_id 并裁决：接受该输出并关闭、退回重跑、或补证据后再复核。\n\n四、下一步\n- 已生成 2 条 GPT 裁决请求：等 GPT 回信中的 decision_id 与原 Task ID 绑定后再执行，模型不得自行裁决。\n- 有 2 条上游标成 needs_gpt_decision、但不属于五类保留事项：已降级为普通工程跟进，由执行席按测试与回滚继续处理，不占用 GPT 裁决队列。\n- 有 1 条需要 owner 给值或拍板；未拍板前保持原状态。\n- 巡检有 2 个源读不到（notion, wecom）：按 邮箱→Issue@seat→relay 顺序唤醒，缺工具按既有授权自行安装后重跑；读不到不得写成正常。\n- 卡住分流升级 10 条五类保留事项给 GPT；其余普通阻塞按 BLOCKED_EVIDENCE 继续独立工作，不占 GPT 队列。\n- 有 2 条裁决请求超过 24h 无回信：按席位点名催办或改派，不要重复发同类请求。\n- Gemini 通道最近一次调用失败（gemini-2.5-flash HTTP 503 model_temporarily_unavailable）：保持等待，不重试同一调用。\n- 本日报只汇总公开回执；不合并 PR、不生产部署、不发起资金动作。\n\n五、卡住任务（只读分流）\n- 快照 generated_at=2026-12-15T02:01:36.490Z，任务=79，卡住或待分流=21，五类升级 GPT=10，BLOCKED_EVIDENCE=9，BLOCKED_EXTERNAL=0\n- by_category：blocked_evidence=9，delivered_verify_evidence=14，new_awaiting_claim=44，reserved_family=10，stale_lease=2\n- 来源：knowledge/results/task-hub/stuck/latest.json；只读引用，不关闭任务、不写 Issue、不执行五类动作。\n\n六、证据与边界\n- 邮件摄入：status=ok，gmail=ok，qq=not_configured，agent_mail=ok\n- 邮件摄入快照：2026-12-15T01:46:49.536Z（距今 0.3 小时）\n- 今日 Gmail 裁决类回信（仅元数据）：3\n- 待办来源：knowledge/results/deep-superagent/ruling-tracker/latest.json（超24h=2，已回未消费=0）\n- 邮件待办来源：knowledge/results/deep-superagent/mail-intake/latest.json 的 open_items（open=200，裁决未读=0）\n- Deep 队列卡：4 张；合并回执：knowledge/results/deep-superagent/daily-merge/2026-12-15.json\n- Gemini 通道（只读 knowledge/results/relay-seat/calls/）：status=degraded，最近=2026-12-04T06:09:58.986Z，模型=gemini-2.5-flash，HTTP=503，失败码=model_temporarily_unavailable，来源=knowledge/results/relay-seat/calls/20261204T060958Z-gpt-gemini-2.5-flash-92fadfd4.json；本日报未新增付费调用。\n\n七、巡检覆盖\n- github_commits：ok\n- ci_runs：ok\n- daily_board：ok\n- linear_mirror：ok\n- gpt_rulings：ok\n- deep_cards：ok\n- deploy_receipts：ok\n- notion：unknown（notion_credentials_missing）\n- wecom：unknown（wecom_probe_not_configured）\n- mail：ok\n- 覆盖：8/10；缺失：notion, wecom\n- 唤醒顺序：邮箱→Issue@seat→relay；任一通道可用即推进，不因 owner 未跟进而搁置。\n- 阻塞分流：今日无 blocked 项，不建卡。\n- 本邮件不含邮件正文、金额、凭据或客户数据；不声称任何业务验收或生产部署。\n"
  }
 }
