@@ -1,0 +1,147 @@
+{
+  "schema": "ltzzz.patrol.seat-report.v1",
+  "seat": "desktop_claude",
+  "date": "2026-12-15",
+  "generated_at_utc": "2026-12-15T08:09:43.372Z",
+  "repo": "ltzyz2181-collab/ltzzz",
+  "branch": "main",
+  "main_sha": "5ae77429cf85fa3f2910cb8bdea78673a80385fb",
+  "main_sha_observed_at_utc": "2026-12-15T08:03:58Z",
+  "mode": "read_only_patrol_with_deep_dispatch",
+  "template": "[seat:desktop_claude] 每日巡检 2026-12-15",
+  "summary_lines": {
+    "main": "5ae77429cf85",
+    "board": "49427382785:1",
+    "linear": "47/verified_snapshot/2026-12-14T15:08:41.366Z (age≈17h <24h)",
+    "gpt_rulings": "3 消费/3 新（1 裁决 + 2 审计；待 GPT 2 线程超 24h）",
+    "ci_failures": 6,
+    "notion": "3 rows, 最新 last_edited_time=2026-12-10T06:09:00Z（滞后 5 天；本机只读可读，云巡检缺凭据记 unknown）",
+    "wecom": "local /health ok=true connected=true authenticated=true seatTokenCount=12 lastError=\"\""
+  },
+  "ten_sources": {
+    "github_commits": {
+      "status": "ok",
+      "evidence": "git log origin/main --since=2026-12-15T00:00:00Z（98 条）；HEAD 5ae77429cf85（2026-12-15T08:01:34Z sentinel）",
+      "findings": "当日含 7dc92cf7a Merge PR #1058（2026-12-15T07:44:52Z），与 #1057 GPT NEEDS_REVISION 及 #1058 GPT FINAL BLOCKED（07:34:36Z）矛盾，详见阻塞 B1。"
+    },
+    "daily_board": {
+      "status": "partial",
+      "evidence": "knowledge/results/daily-board/2026-12-15.json",
+      "findings": "run_key 49427382785:1；source_commit 17e38cd4d934；deepseek/doubao completed_draft_review accepted=true paid=false deployed=false；grok failed_no_repurchase accepted=false；qianwen submitted_pending_review accepted=false；无 independent_reviews 字段。"
+    },
+    "linear_mirror": {
+      "status": "ok",
+      "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json",
+      "findings": "status=verified_snapshot；read_finished_at_utc=2026-12-14T15:08:41.366Z；stale_after_seconds=86400；读取时约 17h <24h，未过期；issue_count=47。注：当日值班记录 patrol/2026-12-15.json 把 11.9h 误标 stale（阻塞 B4）。"
+    },
+    "gpt_rulings": {
+      "status": "partial",
+      "evidence": "knowledge/results/deep-superagent/mail-intake/latest.json；gpt-ruling-mail/latest.json；rulings-consumed-2026-12-15.json；ruling-tracker/latest.json",
+      "findings": "gmail_rulings today_count=3（126 箱 332 扫描；decision_ids=[GPT-FUNDS-OPS-20261211-01]）；consumed 3 项：1 条裁决 NEEDS_REVISION（GPT-PR1058-MERGE-20261214-01）+2 条审计；pending_over_24h=2（TASK-20261212-MAILBOX-SEAT-ADJ 66.5h、实况核实与裁决请求 92.8h）；other_mailbox_ruling_heads=48、bodies_read=3（45 未读）。PR #1058 合并后未见新裁决回读，归 B1。"
+    },
+    "ci_runs": {
+      "status": "failed",
+      "evidence": "GitHub Actions API /repos/ltzyz2181-collab/ltzzz/actions/runs?branch=main&created=2026-12-14T08:00:00Z..2026-12-15T09:00:00Z 分页全量（共 418 runs：success 236 / skipped 172 / failure 6 / cancelled 4）",
+      "findings": "6 failure：49261754126 Deploy LTZZZ WEP3（12-14T10:08Z，wep3-worker 导出契约，#1077+GPT 审计已诊断）；49379459002 Pages deploy（12-14T20:00Z，No artifacts named \"github-pages\"，豆包卡 B5）；49380569856 Funded invest（12-14T20:05Z，wep3 两测试，豆包卡 B1/#1022）；49446898524 与 49447523038 Deep queue（12-15T02:27/02:32Z，invalid_autonomy / public_distributable_input_required，已由 DOUBAO-BLOCKS-3 run 49447781401 替代处理）；49483776098 AGI Econ（12-15T06:58Z，no_job_reached_audit，新阻塞 B2）。"
+    },
+    "deep_cards": {
+      "status": "ok",
+      "evidence": "ops/deep-superagent/tasks/ 当日 5 张：DEEP-SUPERAGENT-20261215-DAILY-1/DAILY-2/OPS-1/PATROL-1/DOUBAO-BLOCKS-3",
+      "findings": "DOUBAO-BLOCKS-3 队列 run 49447781401: job_terminal_observed, completed_pending_external_acceptance, plan_source=coordinator, model_calls=5；PATROL-1 队列 run 49442586257: needs_gpt_decision, plan_source=deterministic_fallback, plan_issues=[invalid_deepseek_plan], review approved=false，已生成 RREQ-2026-12-15-DEEP-SUPERAGENT-20261215-PATROL-1-49442586257.json。"
+    },
+    "deploy_receipts": {
+      "status": "partial",
+      "evidence": "ops/deploy-receipts/ 最近 5 份；knowledge/results/deploy/ dockets",
+      "findings": "最近 2 份 partial：DR-20261211-wecom-gateway-autostart（3 blockers，blocker 仍称 main 无脚本，与 37aa5bce2 #1010 已合入矛盾；豆包卡 B2）；DR-20261209-wecom-seat-gateway（4 blockers）。最近完整回执日期 2026-12-07。"
+    },
+    "notion": {
+      "status": "ok_local_readback_stale_data",
+      "evidence": "Notion API databases/<NOTION_DISPATCH_DB_ID>/query（本机 ~/.config/ltzzz/notion.env 只读，凭据不入库不入日志），2026-12-15T08:05:08Z HTTP 200",
+      "findings": "rows=3，has_more=false；最新 last_edited_time=2026-12-10T06:09:00Z（PATROL-20261209-GPT-8，状态=阻塞）；其余 2 行编辑于 2026-12-09；12-11..12-15 无新行 → 滞后 5 天。云 Actions 未配 NOTION_TOKEN/NOTION_DATABASE_ID → daily-merge 记 unknown。"
+    },
+    "wecom": {
+      "status": "ok_local_health",
+      "evidence": "GET http://127.0.0.1:8787/health，2026-12-15T08:05:06Z",
+      "findings": "ok=true；connected=true；authenticated=true；seatTokenCount=12；uptimeSec=22840；tasks done=31 failed=5 blocked=0；lastError=\"\"；仅网关自测，非真人验收。云 Actions 未配 WECOM_PATROL_URL → daily-merge 记 unknown。"
+    },
+    "mail": {
+      "status": "ok",
+      "evidence": "knowledge/results/deep-superagent/mail-intake/latest.json（at 2026-12-15T01:46:49Z）",
+      "findings": "status=ok；unified 2418/open_or_dispatch 200；gmail 2038/1966；agent_mail 48/22；gmail_rulings today=3；latest_at Mon, 14 Dec 2026 11:26:35 -0800；本机 Gmail IMAP 不可达（已记），未将邮件正文写入仓库。"
+    }
+  },
+  "omissions_and_blockers": [
+    {
+      "ref": "B1",
+      "title": "PR #1058 在 GPT BLOCKED 后合入 main，缺新 head 复审/终裁记录",
+      "card": "DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1",
+      "wait_on": "GPT 决策席",
+      "deadline": "24h"
+    },
+    {
+      "ref": "B2",
+      "title": "AGI Econ run 49483776098 no_job_reached_audit 同因复发且无 Issue 登记",
+      "card": "DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1",
+      "wait_on": "Deep",
+      "deadline": "48h"
+    },
+    {
+      "ref": "B3",
+      "title": "Notion 分流通达 5 天无新行；云巡检缺 NOTION_TOKEN/WECOM_PATROL_URL",
+      "card": "DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1",
+      "wait_on": "Deep/owner",
+      "deadline": "48h"
+    },
+    {
+      "ref": "B4",
+      "title": "patrol/2026-12-15.json linear stale 判定与 CI 24h 计数口径矛盾",
+      "card": "DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1",
+      "wait_on": "Deep",
+      "deadline": "48h"
+    },
+    {
+      "ref": "B5",
+      "title": "既有阻塞已在今日其他卡：DR-20261211 回执不一致、Pages 无 artifact、wep3 占位符、GPT 2 线程超 24h",
+      "card": "DEEP-SUPERAGENT-20261215-DOUBAO-BLOCKS-3 / PATROL-1",
+      "wait_on": "Deep/GPT",
+      "deadline": "已卡"
+    }
+  ],
+  "dispatch": {
+    "card_path": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1.json",
+    "card_commit": "3b9266d4a0d0bb6263c4717bd190a7a70d23e157",
+    "agi_issue": 1086,
+    "mail_issue": 1087,
+    "comment_1076": "https://github.com/ltzyz2181-collab/ltzzz/issues/1076#issuecomment-7728134518",
+    "comment_1057": "https://github.com/ltzyz2181-collab/ltzzz/issues/1057#issuecomment-7728134899",
+    "queue_run": {
+      "id": 49494554960,
+      "status_at_readback": "in_progress",
+      "conclusion_at_readback": null,
+      "url": "https://github.com/ltzyz2181-collab/ltzzz/actions/runs/49494554960"
+    },
+    "mail_wake": {
+      "status": "queued_issue_not_yet_readback_sent",
+      "transport": "seat-mail relay",
+      "issue": 1087
+    }
+  },
+  "not_done": [
+    "Gmail 本机 993/465/443 不可达：未读取 Gmail 全箱正文；仅用 main 上的 mail-intake/gpt-ruling 回执（最近生成 2026-12-15T01:48Z）。",
+    "Actions 云端巡检的 notion/wecom 两项因 Actions 缺 NOTION_TOKEN/NOTION_DATABASE_ID/WECOM_PATROL_URL 记 unknown；本机已用 ~/.config/ltzzz/notion.env 与 localhost:8787 只读补齐。",
+    "126 箱 45 条裁决类邮件正文未读（沿用既有回执口径，仅头部元数据）。",
+    "未读 Slack/Linear live：Linear 仅读 main 镜像；Slack 未验证。",
+    "Deep 队列 run 49494554960 读取时为 in_progress，未回读 queue receipt 终态；唤醒邮件经 mail:send Issue #1087 排队，尚未回读 relay [mail-sent]，不宣称已送达。"
+  ],
+  "boundaries": "只读巡检 + 建卡分流；未合并 PR、未部署、未改 Secret、未动资金/退款终态/签名/私钥/钱包（含五签）；未把邮件正文或凭据写入仓库。",
+  "evidence_paths": [
+    "knowledge/results/patrol/desktop-claude-2026-12-15.json",
+    "knowledge/results/patrol/desktop-claude-2026-12-15.md",
+    "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261215-CLAUDE-BLOCKS-1.json",
+    "knowledge/results/daily-board/2026-12-15.json",
+    "ops/dispatch/inbox/gpt/linear-board-latest.json",
+    "knowledge/results/deep-superagent/rulings-consumed-2026-12-15.json",
+    "results/agi-econ/cycle-2026-12-15.json",
+    "results/agi-econ/patrol-49483776098.json"
+  ]
+}
