@@ -13,7 +13,7 @@ on:
         default: dryrun
         options: [dryrun, execute]
       expected_account_hash:
-        description: '16 hex: sha256(uid) prefix of sub-account ltzzzwep3ops, taken from the precheck receipt and confirmed by the owner'
+        description: 'Must equal the pinned target hash dc5657b650a7580e (the code refuses anything else)'
         required: true
       order_round:
         description: 'Unique id for this sale, e.g. SELL-20261216-01. A reused id is refused.'
@@ -46,7 +46,9 @@ jobs:
   trade:
     needs: validate
     # Credentials are only ever exposed to reviewed code on main.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    # Only the repository owner login may reach the secrets; the environment lets owner/GPT add required reviewers.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    environment: okx-oneshot-sell
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:

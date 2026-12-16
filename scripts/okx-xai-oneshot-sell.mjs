@@ -16,7 +16,7 @@ if(!credentials.key||!credentials.secret||!credentials.pass){
  receipt={schema:'okx-xai-oneshot-sell-v1',status:'missing_secret_triplet',orders_submitted:0,mode};
 }else{
  try{
-  receipt=await runOneShotSell({makeClient:bid=>okxOneShotClient(credentials,{bid}),expectedHash:args['expected-hash'],round:args.round,execute:mode==='execute'});
+  receipt=await runOneShotSell({makeClient:(bid,cap)=>okxOneShotClient(credentials,{bid,cap}),expectedHash:args['expected-hash'],round:args.round,execute:mode==='execute'});
  }catch(error){receipt={schema:'okx-xai-oneshot-sell-v1',status:'failed_closed',error_code:safeCode(error),mode,orders_submitted:null};}
 }
 Object.assign(receipt,{at:new Date().toISOString(),credential_source:credentials.source,run:{id:process.env.GITHUB_RUN_ID||null,sha:process.env.GITHUB_SHA||null},paid:false,tx_hash:null});
