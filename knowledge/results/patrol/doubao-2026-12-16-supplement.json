@@ -1,0 +1,54 @@
+{
+  "schema": "ltzzz.patrol.supplement.v1",
+  "agent": "doubao",
+  "date": "2026-12-16",
+  "type": "queue_readback_correction",
+  "reason": "首版 Deep 分流卡 v1 推送后，回读 queue 文件发现 B1/B3 两处证据需更正；v2 已推 main，同 task_id 幂等未重跑。",
+  "supersedes": {
+    "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261216-DOUBAO-BLOCKS-1.json",
+    "v1_commit": "dff87679302485e1707c19313d2f28df64b27ded",
+    "v2_commit": "6a927dc3e1f138f5e808a63b048e7f5daf2b086d"
+  },
+  "corrections": [
+    {
+      "id": "C1",
+      "ref": "B1",
+      "old": "Task Hub 24h 自动改派失败，68 stale",
+      "new": "run 49625064698 的 step7 在 12-15T19:16Z 失败一次；12-16 00:01/00:16/00:31/00:46 Task Hub runs 均 success；00:46Z 快照 open=82，68 个 open 卡仍 >24h（new44/blocked8/delivered13/lease_expired3）。重点应查 reassign 的排除逻辑，不是只修 step7 报错。",
+      "evidence": [
+        "run 49625064698",
+        "Task Hub runs 49679341847/49681729684/49684104503/49686485162",
+        "knowledge/results/task-hub/latest.json"
+      ]
+    },
+    {
+      "id": "C2",
+      "ref": "B3",
+      "old": "2 张 12/15 Claude 卡未入队",
+      "new": "两张均已入队：CLAUDE-BLOCKS-1 在 queue-49494554960，job needs_gpt_decision/terminal/model_calls=1/receipts=1/outputs=0；CLAUDE-BLOCKS-2 在 queue-49494906386，needs_gpt_decision/terminal/5 calls/outputs=1。12/16 DAILY-1 仍 pending_reconcile_get_only；OPS-1 未成项（第二条 task_id=null）。",
+      "evidence": [
+        "knowledge/results/deep-superagent/queue-49494554960-attempt-1.json",
+        "knowledge/results/deep-superagent/queue-49494906386-attempt-1.json",
+        "knowledge/results/deep-superagent/queue-49684163487-attempt-1.json"
+      ]
+    },
+    {
+      "id": "C3",
+      "ref": "Deep escalation",
+      "old": "card v1 job pending",
+      "new": "card v1 queue-49687504485 success，job needs_gpt_decision/terminal/5 calls/3 outputs；card v2 queue-49688118246 success=no_new_queue_cards（同 task_id 幂等，未重跑）。",
+      "evidence": [
+        "knowledge/results/deep-superagent/queue-49687504485-attempt-1.json",
+        "knowledge/results/deep-superagent/queue-49688118246-attempt-1.json"
+      ]
+    }
+  ],
+  "impact": "巡检 JSON/MD 已按更正后的证据写；Deep 卡 v2 在 main 上为正确版本；v1 的 job 终态仍为 needs_gpt_decision，不能当已验收。",
+  "boundaries": {
+    "read_only_business": true,
+    "merges": 0,
+    "deploys": 0,
+    "funds": false,
+    "secrets": false
+  }
+}
