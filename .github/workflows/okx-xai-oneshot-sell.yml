@@ -1,0 +1,77 @@
+name: OKX xAI sub-account ONE-TIME BTC sell (owner-authorized 2026-12-16)
+# One-time owner-authorized spot sale of BTC for USDT on sub-account ltzzzwep3ops.
+# NOT a general order interface. Hard limits live in scripts/lib/okx-xai-oneshot-sell.mjs:
+# BTC-USDT only, sell only, IOC, size <= 0.00024416559 BTC, limit price >= 99.5% of best bid.
+# Manual dispatch on main only. Secrets are injected into the single trade step; nothing is committed.
+# mode=dryrun does every check and sizing step but never sends the order. Run it first.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dryrun = checks and plan only; execute = send the single IOC sell'
+        type: choice
+        default: dryrun
+        options: [dryrun, execute]
+      expected_account_hash:
+        description: '16 hex: sha256(uid) prefix of sub-account ltzzzwep3ops, taken from the precheck receipt and confirmed by the owner'
+        required: true
+      order_round:
+        description: 'Unique id for this sale, e.g. SELL-20261216-01. A reused id is refused.'
+        required: true
+      confirm:
+        description: 'execute only: type SELL-BTC-ltzzzwep3ops'
+        default: ''
+  pull_request:
+    paths:
+      - '.github/workflows/okx-xai-oneshot-sell.yml'
+      - 'scripts/lib/okx-xai-oneshot-sell.mjs'
+      - 'scripts/okx-xai-oneshot-sell.mjs'
+      - 'scripts/tests/okx-xai-oneshot-sell.test.mjs'
+permissions: {contents: read}
+concurrency:
+  group: okx-xai-oneshot-sell
+  cancel-in-progress: false
+jobs:
+  validate:
+    # No secrets: this job also runs for pull requests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts
+      - run: node --check scripts/lib/okx-xai-oneshot-sell.mjs && node --check scripts/okx-xai-oneshot-sell.mjs
+      - run: node --test scripts/tests/okx-xai-oneshot-sell.test.mjs
+  trade:
+    needs: validate
+    # Credentials are only ever exposed to reviewed code on main.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts
+      - name: One-time sell (dryrun or execute)
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+          OKX_XAI_API_KEY: ${{ secrets.OKX_XAI_API_KEY }}
+          OKX_XAI_API_SECRET: ${{ secrets.OKX_XAI_API_SECRET }}
+          OKX_XAI_API_PASSPHRASE: ${{ secrets.OKX_XAI_API_PASSPHRASE }}
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_API_SECRET: ${{ secrets.OKX_API_SECRET || secrets.OKX_SECRET_KEY }}
+          OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE || secrets.OKX_PASSPHRASE }}
+          CONFIRM: ${{ inputs.confirm }}
+          MODE: ${{ inputs.mode }}
+          EXPECTED_HASH: ${{ inputs.expected_account_hash }}
+          ROUND: ${{ inputs.order_round }}
+        run: node scripts/okx-xai-oneshot-sell.mjs --mode "$MODE" --expected-hash "$EXPECTED_HASH" --round "$ROUND"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: okx-xai-oneshot-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: knowledge/results/okx-xai/
+          if-no-files-found: warn

@@ -595,6 +595,34 @@
         }
       ],
       "scope": "OKX xAI subaccount GET-only precheck and limit-order planner; no order submission path; read-only exchange guard PR268; secrets only from Actions env."
+    },
+    {
+      "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
+      "sha256": "6d8c09fff24733fe1d44edacb266ca9429d4859c7bd80780d69cad5092618217",
+      "disposition": "owner_authorized_oneshot_exchange_write",
+      "guards": [
+        {
+          "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_endpoint_not_allowed"
+        },
+        {
+          "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_size_above_limit"
+        },
+        {
+          "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_price_below_floor"
+        },
+        {
+          "path": "scripts/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_confirmation_missing"
+        },
+        {
+          "path": ".github/workflows/okx-xai-oneshot-sell.yml",
+          "required": "github.ref == 'refs/heads/main'"
+        }
+      ],
+      "scope": "ONE-TIME owner-authorized (2026-12-16) BTC-USDT IOC sell <=0.00024416559 BTC at >=99.5% of best bid on sub-account ltzzzwep3ops. Single allowlisted POST /api/v5/trade/order, no transfer/withdrawal, manual dispatch on main only, secrets only from Actions env. Does not modify or bypass lib/financial-exit-guard.js (PR268); needs GPT ruling before merge."
     }
   ],
   "financial_execution": false,
