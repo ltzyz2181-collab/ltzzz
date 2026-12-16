@@ -4,7 +4,7 @@
   "date": "2026-12-16",
   "timezone": "Asia/Shanghai",
   "started_at": "2026-12-16T08:40:12+08:00",
-  "finished_at": "2026-12-16T08:58:00+08:00",
+  "finished_at": "2026-12-16T09:02:00+08:00",
   "repo": {
     "path": "/home/user/ltzzz",
     "branch": "main",
@@ -86,8 +86,8 @@
       "id": "e1",
       "name": "Email",
       "status": "partial",
-      "evidence": "agently-cli +me：主别名 qingqizhu6502@agent.qq.com，scopes alias:read/mail:delete/mail:read/mail:send，日发送配额 50。巡检开始 inbox today=0、sent today=0、unread=18（inbox 首页 50、has_more=true）；本轮发出 Deep 唤醒 1 封，sent today=1，message_id=msg_oX6rvsO_oKTynh257PmFT2uIj0jlSbHnUe-SUjqtAMK1uQ，收件 qwe2181@126.com。daily-merge send-2026-12-16.json status=delivered_readback_ok、smtp_status=sent、smtp_code=250、readback_status=found、message_id=<179738118665.2833.5064748274889843211@126.com>、at_utc=2026-12-16T00:34:18.849Z。mail-intake/latest.json status=ok_deferred_channels、open_items=200、open_unread=0、agent_mail deferred。",
-      "notes": "严格 MAIL-AND-WAKE-PROTOCOL 判据是 send-<date>.json status=sent；这里是 delivered_readback_ok，属口径偏差。Agent Mail 18 未读与 intake open_unread=0 不一致，因 Agent Mail deferred 到 VM。"
+      "evidence": "agently-cli +me：主别名 qingqizhu6502@agent.qq.com，scopes alias:read/mail:delete/mail:read/mail:send，日发送配额 50。巡检开始 inbox today=0、sent today=0、unread=18（inbox 首页 50、has_more=true）；本轮发出 Deep 唤醒 2 封，sent today=2：首发 message_id=msg_oX6rvsO_oKTynh257PmFT2uIj0jlSbHnUe-SUjqtAMK1uQ（主题 ...豆包巡检阻塞）；更正 message_id=msg_jEp8PYTct5wr8rpDNC8lNZ5ERAS1VCaEtL_ig_4mkq1hwQ（主题 ...-更正 B1/B3）；收件 qwe2181@126.com。daily-merge send-2026-12-16.json status=delivered_readback_ok、smtp_status=sent、smtp_code=250、readback_status=found、message_id=<179738118665.2833.5064748274889843211@126.com>、at_utc=2026-12-16T00:34:18.849Z。mail-intake/latest.json status=ok_deferred_channels、open_items=200、open_unread=0、agent_mail deferred。",
+      "notes": "严格 MAIL-AND-WAKE-PROTOCOL 判据是 send-<date>.json status=sent；这里是 delivered_readback_ok，属口径偏差。Agent Mail 18 未读与 intake open_unread=0 不一致，因 Agent Mail deferred 到 VM。本轮两封 Deep 唤醒均已回读发件箱。"
     },
     {
       "id": "t1",
@@ -151,7 +151,7 @@
       "id": 8,
       "name": "Email",
       "status": "partial",
-      "evidence": "inbox today=0；sent today=1（Deep 唤醒 msg_oX6...）；unread=18；daily 126 send status=delivered_readback_ok/message_id=179738...@126.com。",
+      "evidence": "inbox today=0；sent today=2（Deep 首唤 msg_oX6... + 更正 msg_jEp8...）；unread=18；daily 126 send status=delivered_readback_ok/message_id=179738...@126.com。",
       "notes": "严格契约应 status=sent；Agent Mail 18 未读 vs intake 0。"
     },
     {
@@ -387,9 +387,18 @@
       "to": "qwe2181@126.com",
       "subject": "[WAKE][seat:deep] 2026-12-16 豆包巡检阻塞",
       "message_id": "msg_oX6rvsO_oKTynh257PmFT2uIj0jlSbHnUe-SUjqtAMK1uQ",
-      "readback": "sent list found"
+      "readback": "sent list found",
+      "sent_today_count": 2
     },
     "owner_email_sent": false,
-    "owner_email_reason": "无 owner 裁决项；WeCom 扫码属 owner 动作，按只登记不催办。"
+    "owner_email_reason": "无 owner 裁决项；WeCom 扫码属 owner 动作，按只登记不催办。",
+    "deep_wake_email_correction": {
+      "sent": true,
+      "to": "qwe2181@126.com",
+      "subject": "[WAKE][seat:deep] 2026-12-16 豆包巡检阻塞-更正 B1/B3",
+      "message_id": "msg_jEp8PYTct5wr8rpDNC8lNZ5ERAS1VCaEtL_ig_4mkq1hwQ",
+      "readback": "sent list found",
+      "reason": "首封发出后回读 queue 发现 B1/B3 证据需更正；v2 卡已推 main"
+    }
   }
 }

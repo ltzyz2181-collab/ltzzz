@@ -8,6 +8,10 @@
 2. **B3**：不是“两张 12/15 Claude 卡未入队”。两张均已入队：CLAUDE-BLOCKS-1（`queue-49494554960`）job `needs_gpt_decision`/terminal/**1 call/0 output**；CLAUDE-BLOCKS-2（`queue-49494906386`）`needs_gpt_decision`/terminal/5 calls/1 output。12/16 DAILY-1 仍 `pending_reconcile_get_only`；OPS-1 未成项（第二条 `task_id=null`）。
 3. **Deep 卡终态**：v1 `queue-49687504485` 成功，job `needs_gpt_decision`/terminal/5 calls/3 outputs；v2 `queue-49688118246` 成功但 `no_new_queue_cards`（幂等，无新 job）。
 
+## 更正邮件
+
+首封发出后补发 `[WAKE][seat:deep] 2026-12-16 豆包巡检阻塞-更正 B1/B3`，`message_id=msg_jEp8PYTct5wr8rpDNC8lNZ5ERAS1VCaEtL_ig_4mkq1hwQ`；发件箱回读存在。
+
 ## 判定
 
 - 卡片已送达并有终态，但 `accepted=false`，B1-B6 未全部解决，B4 等 GPT 给 `decision_id`。
