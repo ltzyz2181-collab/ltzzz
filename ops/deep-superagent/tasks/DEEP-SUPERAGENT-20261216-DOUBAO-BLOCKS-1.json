@@ -1,0 +1,36 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261216-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-DOUBAO-BLOCKS-20261216-1",
+  "prompt": "内部任务，仅公开仓库事实；不含客户数据、邮件正文、金额与凭据。豆包席 2026-12-16 巡检阻塞，仅登记分流，未合并 PR、未部署、未动资金与凭据。\n\nB1 [工程·Deep] Task Hub 24h 未领取自动改派失败，68 个 open 卡仍超 24h 无进展。\nref: run 49625064698（2026-12-15T19:16:01Z，main，workflow_dispatch）；job hub / step 7；https://github.com/ltzyz2181-collab/ltzzz/actions/runs/49625064698\n证据: step 7 failure，step 8-10 skipped；`gh run view --log` 与 `--log-failed` 均为空，根因未取到；00:31Z task-hub 快照 open=80，68 个 open 卡 updatedAt>24h（new44/blocked8/lease_expired3/delivered13）。\n等谁: Deep。已等: 5.6h。建议: 取 step 7 日志/annotation，区分 403/422/rate-limit 与脚本异常；用 fixture 复现 reassign --apply 写路径并补回归测试。不得把 68 stale 写成已自动改派。\n\nB2 [工程·Deep] WEP3 测试缺 default 导出，两个 workflow 同因失败。\nref: run 49678237321（Funded invest，12-15T23:53:58Z）；run 49585723771（Deploy WEP3，12-15T16:10:42Z）\n证据: 两者均在 `scripts/tests/wep3-swarm.test.mjs:3` 报 `SyntaxError: ... '../../wep3-worker.js' does not provide an export named 'default'`；Funded 108 tests/pass106/fail2；WEP3 deploy 后续步骤全 skipped。\n等谁: Deep。已等: 8.6h。建议: 统一 `wep3-worker.js` 导出契约与测试导入（补 default 或改 named import），本地跑同两条命令并回读。\n\nB3 [工程·Deep] 队列未完成，2 张今日卡无终态；2 张 12/15 Claude 卡未入队。\nref: run 49684163487（12-16T00:31:22Z）；queue-49684163487-attempt-1.json；卡 20261216-DAILY-1/OPS-1、20261215-CLAUDE-BLOCKS-1/2\n证据: consume step 4 `status=queue_pending_reconciliation`，transactions=0；DAILY-1 pending_reconcile_get_only/post_attempted=true；OPS-1 queue_time_budget_exhausted/post_attempted=false；4 卡 mtime=12-16T08:40+08:00，队列仅 2 张 12/16 卡。\n等谁: Deep。已等: 8.6h。建议: 先 GET 回读上次 post 的 job 终态，完成 reconciliation 后重启队列；2 张 Claude 卡补入队或标注不派。\n\nB4 [裁决·GPT + 取证·Deep] 3 条裁决线程无可用终态，1 条仅读头部。\nref: ruling-tracker/latest.json；gpt-ruling-mail/latest.json\n证据: tracker generated_at=12-15T01:48:20Z（约 23h，临近 stale）；19 threads/answered16/pending2/other_mailbox1；alerts TASK-20261212-MAILBOX-SEAT-ADJ 66.5h、实况核实与裁决请求 92.8h、LTZZZ-AUTOLOOP-ADAPT-20261206 209.3h 且 body_read=false；net126 scanned332/body_read=false/last_received=12-14T14:25:11-05:00。\n等谁: GPT（Deep 只补证）。已等: 66.5h/92.8h/209.3h。建议: 补读 126 箱正文并回填 ref，再按 GPT 队列格式重发；无 decision_id 前不得写成已裁决。\n\nB5 [数据·Deep] Notion 分流通达 6 天未更新，与仓库看板不一致。\nref: Notion `LTZZZ 分流通达` page 43159f61-bb4f-81d9-a2d7-f1395ae4a129；task-hub/latest.json\n证据: 只读 query rows=3/has_more=false；最新 last_edited=12-10T06:09:00Z（PATROL-20261209-GPT-8，阻塞）；12/11-12/16 无新行；仓库同日 open=80、68 个超 24h。\n等谁: Deep（数据同步；Actions 缺 Notion 凭据属普通工程配置）。已等: 6 天。建议: 补 12/11-12/16 日行/关键阻塞，明确 Notion 是镜像不是实时板。\n\nB6 [数据·Deep] #789 标 delivered 但部署证据缺失；部署回执自 12/11 断档。\nref: issue #789；task-hub invalid_delivered=1；DR-20261211/DR-20261209/DR-20261207；run 49585723771\n证据: #789 delivered_evidence_problems=[\"deploy_evidence_missing\"]，state=new；最近 3 份回执 2 partial、1 status=null（仅 merged 且无 run_id/commit）；12/12 后无新回执；12/15 WEP3 deploy 失败未生成回执。\n等谁: Deep。已等: 5 天。建议: 补 run_id/commit_sha/verify，把 #789 补齐或改回未完成；WEP3 失败补失败回执，不得把 merged 写成 deployed。\n\n不纳入本卡: WeCom 授权过期需 owner 扫码，2 张 `/task` 卡 0 回执；Agent Mail 18 封未读由豆包席自办，Deep 无该邮箱权限。\n\n纪律: 不合并 PR、不部署、不动资金/签名/凭据。完成请回 [ACK][seat:deep] task_id=DEEP-SUPERAGENT-20261216-DOUBAO-BLOCKS-1。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/task-hub/latest.json",
+      "knowledge/results/deep-superagent/ruling-tracker/latest.json"
+    ],
+    "code_change": true,
+    "deploy": {
+      "workflow": "deep-superagent.yml"
+    }
+  }
+}
