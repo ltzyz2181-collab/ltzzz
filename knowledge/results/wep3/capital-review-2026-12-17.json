@@ -1,0 +1,82 @@
+{
+  "at": "2026-12-17T02:45:20.851Z",
+  "run_id": "49961581178",
+  "model": "deepseek-v4-pro",
+  "model_status": "success",
+  "finish_reason": "stop",
+  "tokens_used": 18526,
+  "snapshot_sha256": "93d1b5fc0ef3f45cb290940440d7e8735c2571348e0f962c1ad755fec4a3c189",
+  "treasury_status": {
+    "ok": true,
+    "chain_id": 8453,
+    "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+    "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "ausdc": "0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB",
+    "address": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
+    "beneficiary_principal_raw": "4496788",
+    "beneficiary_positions": {
+      "0xbc24b9a2d0c61705602257565d8c0064effe253e": {
+        "principal_raw": "4496788",
+        "allocations": {
+          "INV-fe28aa6c968aaa540cba74b1b4f158e4f436d9e3": {
+            "round": "OWNER-FUNDED-20261017-01",
+            "amount_raw": "4496788",
+            "tx_hash": "0x9b274424ace3329c2dfda53a3f86e7b61a49b09a5e1f47865e4f197c5d9e0db2",
+            "funding_treasury": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
+            "position_owner": "0xbc24b9a2d0c61705602257565d8c0064effe253e",
+            "gas_payer": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d"
+          }
+        },
+        "treasury_can_withdraw": false
+      }
+    },
+    "block_number": 71425240,
+    "rpc_url": "https://base.drpc.org",
+    "rpc_attempts": [
+      {
+        "url": "https://mainnet.base.org",
+        "ok": false,
+        "code": "SERVER_ERROR",
+        "detail": "exceeded maximum retry limit"
+      },
+      {
+        "url": "https://base.drpc.org",
+        "ok": true
+      }
+    ],
+    "usdc_raw": "210869201",
+    "ausdc_raw": "115382196",
+    "eth_raw": "1985282821867975",
+    "allowance_raw": "9115782",
+    "principal_raw": "114526347",
+    "interest_raw": "855849",
+    "principal_basis": "tracked_supply_receipts",
+    "first_supply_confirmed": true,
+    "exit_test_confirmed": true,
+    "paused": false,
+    "active_intent": "AAVE-AUTO-bounded_supply-2026-10-20",
+    "storage_status": {
+      "ok": true,
+      "status": "active_intent_pending",
+      "active_intent": "AAVE-AUTO-bounded_supply-2026-10-20",
+      "intent_status": "pending_confirmations",
+      "already_signed_steps": true,
+      "signed": false
+    },
+    "limit_policy": "reputation_and_actual_equity",
+    "capital_agent": "DeepSeek",
+    "capital_reputation": 105,
+    "allocation_share_bps": 4000,
+    "single_cap_usdc": 32.125139,
+    "exposure_cap_usdc": 128.500558,
+    "cash_floor_raw": "5000000",
+    "withdraw_receiver": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
+    "owner_return_enabled": false,
+    "aave_runtime_revision": "aave-guard-v9"
+  },
+  "execution_status": "ready_for_bounded_auto",
+  "transactions_sent": 0,
+  "tx_hash": null,
+  "output": "当前状态不可视为已成交：活跃意图 `AAVE-AUTO-bounded_supply-2026-10-20` 为 `pending_confirmations`，已有已签名步骤，需先对链上收据做确认。\n\n**账本区分（勿混）**\n- 新金库 treasury `0x5df57a78...`：`usdc_raw=210.869201`，`ausdc_raw=115.382196`，`principal_raw=114.526347`，`interest_raw=0.855849`，`eth_raw≈0.001985`。\n- `beneficiary_principal_raw=4.496788` 属于 `0xbc24b9...`，`treasury_can_withdraw=false`，不能计入新金库本金。\n- 新金库已过 pilot：`first_supply_confirmed=true`，`exit_test_confirmed=true`。\n\n**自动可执行**\n1. 对活跃意图调用 `reconcileAaveTransactions`，读取 `transactions[].tx_hash / chain_status / confirmations / block_number / latest_nonce / pending_nonce`，只读，无需签名和资金。\n2. 若 `chain_status=confirmed_success` 且确认数 ≥2，用相同 `intent_id/action/amount_usdc` 调 `executeAave`，复用已存签名完成确认，不需要新私钥或新 gas。\n3. 确认后刷新 `aaveStatus`，检查 `principal_raw` 是否按供给金额增加。\n\n**缺签名/资金**\n- 新建下一笔 supply 才需要 `TREASURY_EXECUTOR_KEY` 存在且签名地址等于 treasury；缺失会返回 `treasury_signer_missing` 或 `treasury_signer_mismatch`。不要求公布私钥。\n- 新交易需要 ETH gas；不足会返回 `treasury_eth_gas_missing` 或 `insufficient_eth_gas`。当前 `eth_raw` 较小，新交易前需估算确认。\n- 当前 exposure 余量：`128.500558 - (115.382196 + 4.496788) = 8.621574 USDC`。下一笔 bounded supply 上限是 **8.621574**，不是 `single_cap_usdc=32.125139`。现 allowance `9.115782` 足够，无需新 approve。\n\n**至少4个失败条件及验收**\n| 失败条件 | 预期机器状态 | 可读接口/字段 | 迁移路径 | 验收 txHash 字段 |\n|---|---|---|---|---|\n| active_intent 孤儿/损坏/存储交易不匹配 | `storage_status.status=blocked_reconciliation`，`ok=false`，`signed=false` | `aaveStorageStatus(book)`、`book.aave.active_intent`、`state.intents[id].steps[].tx_hash` | 不得重建 plan；手动 reconciliation；若孤儿可走 `autoAave` 清 stale active_intent | `step.tx_hash` 与存储一致后恢复 `ok=true` |\n| 链上 receipt.status != 1 | `step.status=failed`，`intent.status=failed`，`active_intent=null`，`failures++`；`failures>=3` 时 `paused=true` | `reconcileAaveTransactions.transactions[].chain_status`、`receipt.status`、`state.failures`、`paused` | 按失败处理，不重发；确认期间扣减已回滚，等待下轮 | 失败 tx 仍记录 `step.tx_hash` |\n| pending_confirmations 确认数 <2 | `intent_status=pending_confirmations`，`already_signed_steps=true`，`active_intent` 存在 | `reconcileAaveTransactions.transactions[].confirmations`、`head`、`receipt.blockNumber` | 等待，或同参重试 `executeAave`；确认数够后自动确认 | `step.tx_hash` 确认后仍为原值 |\n| supply_paused / gas / signer / 限额错误 | `ok=false`，可能 `status=blocked_configuration` 或 `supply_paused`，`signed=false` | `aaveStatus.paused`、`eth_raw`、`executeAave` 返回错误 | 暂停时只允许 reconciliation；gas 补 ETH；签名补环境变量 | 不产生新 txHash；旧 txHash 保留 |\n\n下一步先跑只读 reconcile，再决定确认或迁移；任何新金库必须完成 1 USDC supply 和 withdraw 后才启用声誉分配，不能虚构收益。\n\n【交付结束】",
+  "error": null
+}
