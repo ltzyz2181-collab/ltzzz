@@ -21,6 +21,59 @@ export const BALANCE_FLOOR_USD = BALANCE_FLOOR_ENABLED ? (policy.balance_guard?.
 export const RESERVATION_TTL_MS = 10 * 60 * 1000;
 export const BUDGET_SCHEMA = 'ltzzz.relay-budget.v1';
 
+// Two body-shape hazards have broken real seat runs upstream: a lone UTF-16
+// surrogate (from a string sliced between a surrogate pair) re-encodes as an
+// invalid JSON escape, and an oversized history can be cut mid-escape by the
+// station. Both surface as "unexpected end of hex escape" far from the cause,
+// so this gateway normalises surrogates and fits the body to a byte budget
+// before anything is paid for.
+export const MAX_REQUEST_BYTES = 1100000;
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+const utf8Encoder = new TextEncoder();
+
+export function utf8Bytes(text) {
+  return utf8Encoder.encode(String(text ?? '')).length;
+}
+
+export function sanitizeRequestValue(value) {
+  if (typeof value === 'string') return value.replace(LONE_SURROGATE, '\uFFFD');
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) value[index] = sanitizeRequestValue(value[index]);
+    return value;
+  }
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) value[key] = sanitizeRequestValue(value[key]);
+    return value;
+  }
+  return value;
+}
+
+// Drops the oldest turns while keeping the leading system messages and every
+// message from the last user turn onwards, so a long chat degrades instead of
+// being truncated by the station in the middle of a JSON escape.
+export function fitRequestToBudget(body, maxBytes = MAX_REQUEST_BYTES) {
+  const bytes = utf8Bytes(JSON.stringify(body));
+  if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, bytes };
+  const messages = body?.messages;
+  if (!Array.isArray(messages) || !messages.length) return { ok: false, bytes };
+  const sizes = messages.map((message) => utf8Bytes(JSON.stringify(message)) + 1);
+  let head = 0;
+  while (head < messages.length && messages[head]?.role === 'system') head += 1;
+  const headBytes = sizes.slice(0, head).reduce((sum, value) => sum + value, 0);
+  const suffixSums = new Array(messages.length + 1).fill(0);
+  for (let index = messages.length - 1; index >= 0; index -= 1) suffixSums[index] = suffixSums[index + 1] + sizes[index];
+  const overhead = 64; // model, max_tokens and JSON envelope
+  for (let cut = messages.length - 1; cut >= head; cut -= 1) {
+    if (messages[cut]?.role !== 'user') continue;
+    if (headBytes + suffixSums[cut] + overhead > maxBytes) continue;
+    const candidate = { ...body, messages: [...messages.slice(0, head), ...messages.slice(cut)] };
+    const candidateBytes = utf8Bytes(JSON.stringify(candidate));
+    if (candidateBytes > maxBytes) continue;
+    return { ok: true, body: candidate, trimmed: cut - head, bytes: candidateBytes };
+  }
+  return { ok: false, bytes };
+}
+
 export const MODEL_PRICES = Object.fromEntries(
   (policy.routing?.allowlist || []).map(entry => [entry.model, {
     input: entry.price_input_usd_per_1m,
@@ -536,6 +589,10 @@ export default {
     } catch {
       return json(400, 'proxy_body_invalid');
     }
+    body = sanitizeRequestValue(body);
+    const fitted = fitRequestToBudget(body);
+    if (!fitted.ok) return json(413, 'proxy_request_bytes_exceeded', { request_bytes: fitted.bytes });
+    body = fitted.body;
     const verdict = validateRequest(body, { batch });
     if (!verdict.ok) {
       return json(verdict.status, verdict.code, {
@@ -623,6 +680,7 @@ export default {
       if (value !== '') headers.set(name, value);
     }
     if (actual !== null) headers.set('x-ltzzz-cost-usd', String(actual));
+    if (fitted.trimmed) headers.set('x-ltzzz-relay-trimmed-messages', String(fitted.trimmed));
     return new Response(upstreamText, { status: upstream.status, headers });
   },
 };
