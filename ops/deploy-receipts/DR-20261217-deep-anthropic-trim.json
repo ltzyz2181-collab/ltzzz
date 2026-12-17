@@ -1,0 +1,19 @@
+{
+  "receipt_id": "DR-20261217-deep-anthropic-trim",
+  "task_id": "DEEP-TRIM-20261217",
+  "trigger": "Deep (desktop Claude Code, ANTHROPIC_BASE_URL=api.deepseek.com/anthropic) failed with 'messages[525] unexpected end of hex escape at column 1276413'; the earlier relay body-integrity fix did not apply because that call bypassed the relay.",
+  "change": {
+    "pr": 1127,
+    "merge_commit": "d6edb34a09a8a46dc16832071148f40f99ddfbcd",
+    "summary": "relay-proxy now serves /v1/messages and /v1/messages/count_tokens as an Anthropic passthrough to DeepSeek: lone-surrogate normalization, 1.1MB byte budget trimmed only at plain user turns (tool_use/tool_result pairs preserved), 413 fail-closed beyond that. Caller keeps its own credential; no DeepSeek key stored in the worker.",
+    "client_change": "desktop %USERPROFILE%/.claude/settings.json ANTHROPIC_BASE_URL api.deepseek.com/anthropic -> https://relay.ltzzz.com (backup settings.json.bak-20261217-deepproxy)"
+  },
+  "verified": {
+    "unit_tests": "scripts/tests/relay-anthropic-passthrough.test.mjs 6/6 + existing relay suites 53/53",
+    "deploy_run": "50025695635 success (2026-12-17T09:56Z)",
+    "live_small": "POST /v1/messages with the real desktop credential -> HTTP 200, stop_reason=end_turn, x-ltzzz-trimmed-messages=0",
+    "live_oversize": "1441448-byte body -> HTTP 200 after trimming 6 messages to 1081103 bytes (x-ltzzz-trimmed-messages=6)"
+  },
+  "blockers": ["Claude Code must be restarted to read the new ANTHROPIC_BASE_URL."],
+  "next_action": "Owner restarts Claude Code and reruns the failed Deep task."
+}
