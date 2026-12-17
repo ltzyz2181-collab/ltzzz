@@ -42,9 +42,29 @@ test('tool_result turns are never used as a cut point', () => {
   assert.equal(fitted.body.messages.at(-1).content[0].text, 'short tail');
 });
 
-test('a single turn above the budget fails closed', () => {
-  const fitted = fitAnthropicRequest({ model: 'deepseek-chat', messages: [msg('user', 'z'.repeat(MAX_REQUEST_BYTES + 1000))] });
-  assert.equal(fitted.ok, false);
+test('a single oversized turn is compacted instead of failing the run', () => {
+  const body = { model: 'deepseek-chat', max_tokens: 512, messages: [msg('user', 'z'.repeat(MAX_REQUEST_BYTES + 900000))] };
+  const fitted = fitAnthropicRequest(body);
+  assert.equal(fitted.ok, true);
+  assert.ok(fitted.compacted > 0);
+  assert.ok(fitted.bytes <= MAX_REQUEST_BYTES);
+  assert.ok(fitted.body.messages[0].content[0].text.startsWith('zzzz'));
+});
+
+test('tool_result-only history compacts in place and keeps the pairing', () => {
+  const pad = 'q'.repeat(700000);
+  const messages = [
+    msg('user', pad),
+    { role: 'assistant', content: [{ type: 'tool_use', id: 't9', name: 'Read', input: { file_path: 'big.log' } }] },
+    { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't9', content: pad }] },
+  ];
+  const fitted = fitAnthropicRequest({ model: 'deepseek-chat', max_tokens: 256, messages });
+  assert.equal(fitted.ok, true);
+  assert.ok(fitted.compacted > 0);
+  assert.ok(fitted.bytes <= MAX_REQUEST_BYTES);
+  const toolUse = fitted.body.messages.find((m) => m.content?.some?.((b) => b.type === 'tool_use' && b.id === 't9'));
+  const toolResult = fitted.body.messages.find((m) => m.content?.some?.((b) => b.type === 'tool_result' && b.tool_use_id === 't9'));
+  assert.ok(toolUse && toolResult);
 });
 
 test('handler forwards the caller credential and trimmed body to DeepSeek', async () => {
