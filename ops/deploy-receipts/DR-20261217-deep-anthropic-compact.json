@@ -1,0 +1,41 @@
+{
+  "receipt_id": "DR-20261217-deep-anthropic-compact",
+  "task_id": "DEEP-PARSE-FAIL-20261217",
+  "date_utc": "2026-12-17T10:20:00Z",
+  "problem": {
+    "error": "Failed to parse the request body as JSON: messages[525].content[0].content[0].text: unexpected end of hex escape at line 1 column 1276413",
+    "request_ids": ["d57e9bd9-f794-47ee-a8dc-8542e0f9a933", "f5713437-23a4-4e39-9188-15994da2ae04"],
+    "observed_ceiling_bytes": 1276413,
+    "cause": "gateway could only drop whole old turns; when every later turn carried tool_result there was no legal cut, so an oversized single turn still reached api.deepseek.com/anthropic and the station cut it mid-escape"
+  },
+  "change": {
+    "pr": 1129,
+    "merge_commit": "b1651eb0938159ee15adfeab016b75af90f91135",
+    "file": "workers/relay-proxy/worker.mjs",
+    "budget_bytes": 1000000,
+    "strategy": "keep prefix-cut for plain user turns; otherwise halve the largest string fields (text / tool_result.content / tool_use.input) oldest-first, live prompt last, preserving tool_use<->tool_result pairing and JSON validity",
+    "new_header": "x-ltzzz-compacted-blocks",
+    "tests": ["scripts/tests/relay-anthropic-passthrough.test.mjs 7/7", "relay-proxy-worker.test.mjs + relay-transport.test.mjs 47/47"]
+  },
+  "deploy": {
+    "run_id": 50028796246,
+    "workflow": "Deploy LTZZZ relay proxy",
+    "conclusion": "success",
+    "deployed_at_utc": "2026-12-17T10:14:00Z"
+  },
+  "live_verification": {
+    "request_in_bytes": 1400331,
+    "response_headers": {
+      "x-ltzzz-request-bytes": "875332",
+      "x-ltzzz-compacted-blocks": "2",
+      "x-ltzzz-deep-trim": "1",
+      "x-ltzzz-trimmed-messages": "0"
+    },
+    "upstream_status": "401 authentication_error (invalid test key by design; body reached DeepSeek intact)",
+    "method": "curl POST https://relay.ltzzz.com/v1/messages with 700KB text + 700KB tool_result, fake Bearer"
+  },
+  "limits": [
+    "compaction shrinks context, so a very long session keeps only the head of the largest old payloads",
+    "no real DeepSeek key on the cloud host; real end-to-end rerun needs the desktop client"
+  ]
+}
