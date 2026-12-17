@@ -1,0 +1,25 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261217-ISSUE-1141",
+ "package_id": "LTZZZ-DEEP-ISSUE-1141-20261217",
+ "prompt": "内部工程任务：GitHub Issue #1141《[DEEP-SUPERAGENT-20261217-OPS-1] Append-only correction and 2-item backlog delta》\n来源：https://github.com/ltzyz2181-collab/ltzzz/issues/1141\n原 Task ID：DEEP-SUPERAGENT-20261217-OPS-1、GPT-DEEP-OPS-1-20261217-01、RREQ-2026-12-17-DEEP-SUPERAGENT-20261217-OPS-1-49988110941\n数据分级：public_distributable（Issue 正文本身公开；不得粘贴敏感认证信息、客户数据或邮件正文）\n\n【Issue 正文】\n## Task identity\n- task_id: DEEP-SUPERAGENT-20261217-OPS-1\n- decision_id: GPT-DEEP-OPS-1-20261217-01\n- parent evidence: RREQ-2026-12-17-DEEP-SUPERAGENT-20261217-OPS-1-49988110941\n- original output: knowledge/results/deep-superagent/backlog/triage-2026-12-17.json\n- original merge: PR #1120, merge SHA a51a7e2c8213743e1616712c24dd7bdc2149f53a\n- CI: https://github.com/ltzyz2181-collab/ltzzz/actions/runs/49988489510 (success)\n\n## GPT ruling\nAccept the six-item triage content and the 13/11 aggregate mail counts only as a snapshot of the 433-item source available to the original run. Do not close the current backlog as completed. The current summary now reports 435 unique/open warning cases, so append a delta for the two newly present items after verifying their original task IDs.\n\nThe original triage file's state block says repository_write=not_performed, readback=not_performed, merged=not_claimed, while the durable execution receipt records PR #1120 merged and CI success. Do not rewrite the original artifact. Add a separate append-only correction receipt that records the actual merge/readback state and notes that Pages deployment run 49988549893 was queued, not verified.\n\n## Execution\n- Coordinator: Deep (dispatch, scheduling, evidence collection only).\n- Implementer: desktop Claude.\n- Scope: read current summary.json, identify exactly the two-item delta, create an append-only correction JSON, run schema/consistency tests, PR, required CI, merge under existing authorization, and return evidence.\n- Do not re-triage all 435 items; do not invent task IDs; do not create duplicate cards; do not retry any outcome_unknown item.\n- No funds, no paid model calls, no secrets, no customer data, no relay adjudication.\n\n## Acceptance\n1. Delta rows each cite an existing original task_id and missing stage.\n2. Correction receipt cites source summary SHA, original triage SHA, PR/merge SHA, CI run, and current readback timestamp.\n3. Original triage file remains unchanged.\n4. CI is green; report merge separately from deployment. No deployment is required for a JSON-only correction unless the repository's required workflow explicitly says otherwise.\n5. Return GitHub issue/PR/commit/CI links and stop if source evidence for either new item is absent.\n\n【给 deepseek 的任务】\n按 Issue 描述做一件最小可合并的工程改动。只输出整文件写入块，每块格式：\n<<<FILE:相对路径>>>\n文件完整内容\n<<<END>>>\n\n规则（按顺序，命中即停）：\n1 只输出写入块；不输出解释段落、不输出计划、不加 markdown 围栏。\n2 不得修改 owner 授权来源、凭据文件、资金目录与写入闸已拒绝的路径；普通 workflow、config、scripts、docs、tests 可改。\n3 若需求属于五个保留家族，只输出一行 BLOCKED_FIDUCIARY 并停止。\n4 若无法在边界内给出可验证改动，只输出一行 NO_SAFE_CHANGE 加不超过 20 个词的原因。\n5 最多 6 个文件；每个文件必须完整，且能通过 node --check 或对应格式校验。\n6 优先补测试；不得删除或弱化既有测试。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "medium",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [],
+  "code_change": true
+ },
+ "source_task_ids": [
+  "DEEP-SUPERAGENT-20261217-OPS-1",
+  "GPT-DEEP-OPS-1-20261217-01",
+  "RREQ-2026-12-17-DEEP-SUPERAGENT-20261217-OPS-1-49988110941"
+ ]
+}
