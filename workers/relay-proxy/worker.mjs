@@ -27,7 +27,7 @@ export const BUDGET_SCHEMA = 'ltzzz.relay-budget.v1';
 // station. Both surface as "unexpected end of hex escape" far from the cause,
 // so this gateway normalises surrogates and fits the body to a byte budget
 // before anything is paid for.
-export const MAX_REQUEST_BYTES = 1100000;
+export const MAX_REQUEST_BYTES = 1000000;
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 const utf8Encoder = new TextEncoder();
 
@@ -83,20 +83,91 @@ function anthropicToolResultTurn(message) {
   return message.content.some((block) => block && typeof block === 'object' && block.type === 'tool_result');
 }
 
+// Halving a long string keeps the JSON valid and the tool_use/tool_result
+// pairing intact, so an oversized single turn degrades instead of being cut
+// mid-escape upstream. Text is kept from the head because that is where the
+// command output and the user prompt start.
+function halveString(value) {
+  if (typeof value !== 'string' || value.length < 128) return null;
+  return value.slice(0, Math.max(64, Math.floor(value.length / 2))) + '\n…[trimmed by relay]';
+}
+
+function shrinkMessage(message) {
+  const before = utf8Bytes(JSON.stringify(message));
+  const content = message?.content;
+  if (typeof content === 'string') {
+    const next = halveString(content);
+    if (next) message.content = next;
+  } else if (Array.isArray(content)) {
+    for (const block of content) {
+      if (!block || typeof block !== 'object') continue;
+      if (typeof block.text === 'string') block.text = halveString(block.text) ?? block.text;
+      if (block.type === 'tool_result') {
+        if (typeof block.content === 'string') block.content = halveString(block.content) ?? block.content;
+        else if (Array.isArray(block.content)) {
+          for (const inner of block.content) {
+            if (inner && typeof inner.text === 'string') inner.text = halveString(inner.text) ?? inner.text;
+          }
+        }
+      }
+      if (block.type === 'tool_use' && block.input && typeof block.input === 'object') {
+        for (const key of Object.keys(block.input)) {
+          if (typeof block.input[key] === 'string') block.input[key] = halveString(block.input[key]) ?? block.input[key];
+        }
+      }
+      if (typeof block.thinking === 'string') block.thinking = halveString(block.thinking) ?? block.thinking;
+    }
+  }
+  return before - utf8Bytes(JSON.stringify(message));
+}
+
+// Last resort when no legal cut exists: compress the largest messages in
+// place (oldest first, the live prompt last) until the body fits.
+function shrinkToBudget(body, maxBytes) {
+  const messages = body?.messages;
+  let compacted = 0;
+  let bytes = utf8Bytes(JSON.stringify(body));
+  if (!Array.isArray(messages)) return { ok: bytes <= maxBytes, body, trimmed: 0, compacted, bytes };
+  for (const limit of [messages.length - 1, messages.length]) {
+    if (bytes <= maxBytes) break;
+    let progressed = true;
+    while (bytes > maxBytes && progressed) {
+      progressed = false;
+      let target = -1;
+      let targetBytes = 0;
+      for (let index = 0; index < limit; index += 1) {
+        const size = utf8Bytes(JSON.stringify(messages[index]));
+        if (size > targetBytes) {
+          targetBytes = size;
+          target = index;
+        }
+      }
+      if (target < 0) break;
+      if (shrinkMessage(messages[target]) <= 0) break;
+      compacted += 1;
+      progressed = true;
+      bytes = utf8Bytes(JSON.stringify(body));
+    }
+  }
+  bytes = utf8Bytes(JSON.stringify(body));
+  return { ok: bytes <= maxBytes, body, trimmed: 0, compacted, bytes };
+}
+
 export function fitAnthropicRequest(body, maxBytes = MAX_REQUEST_BYTES) {
   const bytes = utf8Bytes(JSON.stringify(body));
   const messages = body?.messages;
   if (!Array.isArray(messages) || messages.length < 2) {
-    return bytes <= maxBytes ? { ok: true, body, trimmed: 0, bytes } : { ok: false, bytes };
+    if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, compacted: 0, bytes };
+    return shrinkToBudget(body, maxBytes);
   }
-  if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, bytes };
+  if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, compacted: 0, bytes };
   for (let cut = 1; cut < messages.length; cut += 1) {
     if (messages[cut]?.role !== 'user' || anthropicToolResultTurn(messages[cut])) continue;
     const candidate = { ...body, messages: messages.slice(cut) };
     const candidateBytes = utf8Bytes(JSON.stringify(candidate));
-    if (candidateBytes <= maxBytes) return { ok: true, body: candidate, trimmed: cut, bytes: candidateBytes };
+    if (candidateBytes <= maxBytes) return { ok: true, body: candidate, trimmed: cut, compacted: 0, bytes: candidateBytes };
   }
-  return { ok: false, bytes };
+  return shrinkToBudget(body, maxBytes);
 }
 
 const ANTHROPIC_ROUTES = ['/v1/messages', '/v1/messages/count_tokens'];
@@ -157,6 +228,7 @@ async function handleAnthropic(request, env, route) {
   }
   if (!outHeaders.has('content-type')) outHeaders.set('content-type', 'application/json');
   outHeaders.set('x-ltzzz-deep-trim', '1');
+  outHeaders.set('x-ltzzz-compacted-blocks', String(fitted.compacted ?? 0));
   outHeaders.set('x-ltzzz-trimmed-messages', String(fitted.trimmed));
   outHeaders.set('x-ltzzz-request-bytes', String(fitted.bytes));
   return new Response(upstream.body, { status: upstream.status, headers: outHeaders });
