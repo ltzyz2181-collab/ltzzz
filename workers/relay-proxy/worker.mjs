@@ -74,6 +74,94 @@ export function fitRequestToBudget(body, maxBytes = MAX_REQUEST_BYTES) {
   return { ok: false, bytes };
 }
 
+// Anthropic-shaped bodies (desktop Claude Code pointed at DeepSeek's
+// /anthropic endpoint) carry tool_use/tool_result pairs across turns, so a cut
+// is only legal before a plain user turn. Dropping a tool_result while keeping
+// the tool_use that produced it makes the upstream reject the whole request.
+function anthropicToolResultTurn(message) {
+  if (!message || message.role !== 'user' || !Array.isArray(message.content)) return false;
+  return message.content.some((block) => block && typeof block === 'object' && block.type === 'tool_result');
+}
+
+export function fitAnthropicRequest(body, maxBytes = MAX_REQUEST_BYTES) {
+  const bytes = utf8Bytes(JSON.stringify(body));
+  const messages = body?.messages;
+  if (!Array.isArray(messages) || messages.length < 2) {
+    return bytes <= maxBytes ? { ok: true, body, trimmed: 0, bytes } : { ok: false, bytes };
+  }
+  if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, bytes };
+  for (let cut = 1; cut < messages.length; cut += 1) {
+    if (messages[cut]?.role !== 'user' || anthropicToolResultTurn(messages[cut])) continue;
+    const candidate = { ...body, messages: messages.slice(cut) };
+    const candidateBytes = utf8Bytes(JSON.stringify(candidate));
+    if (candidateBytes <= maxBytes) return { ok: true, body: candidate, trimmed: cut, bytes: candidateBytes };
+  }
+  return { ok: false, bytes };
+}
+
+const ANTHROPIC_ROUTES = ['/v1/messages', '/v1/messages/count_tokens'];
+const ANTHROPIC_FORWARD_HEADERS = [
+  'authorization',
+  'x-api-key',
+  'anthropic-version',
+  'anthropic-beta',
+  'anthropic-dangerous-direct-browser-access',
+  'accept',
+];
+const ANTHROPIC_RETURN_HEADERS = ['content-type', 'anthropic-version', 'request-id', 'x-request-id', 'retry-after'];
+
+// Deep (desktop Claude Code -> DeepSeek /anthropic) keeps the caller's own
+// credential: this gateway stores no DeepSeek key, it only guarantees the body
+// that reaches DeepSeek is complete JSON within the byte budget.
+async function handleAnthropic(request, env, route) {
+  if (!request.headers.get('authorization') && !request.headers.get('x-api-key')) {
+    return json(401, 'deep_credential_missing');
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json(400, 'proxy_body_invalid');
+  }
+  body = sanitizeRequestValue(body);
+  let fitted = { ok: true, body, trimmed: 0, bytes: utf8Bytes(JSON.stringify(body)) };
+  if (route === '/v1/messages') {
+    fitted = fitAnthropicRequest(body);
+    if (!fitted.ok) {
+      return json(413, 'proxy_request_bytes_exceeded', { request_bytes: fitted.bytes });
+    }
+  }
+  const base = String(env.DEEPSEEK_ANTHROPIC_BASE || 'https://api.deepseek.com/anthropic').replace(/\/$/, '');
+  const headers = new Headers();
+  for (const name of ANTHROPIC_FORWARD_HEADERS) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  headers.set('content-type', 'application/json');
+  if (!headers.has('anthropic-version')) headers.set('anthropic-version', '2023-06-01');
+  let upstream;
+  try {
+    upstream = await fetch(base + route, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(fitted.body),
+      signal: AbortSignal.timeout(300000),
+    });
+  } catch (error) {
+    return json(504, 'deep_upstream_unreachable', { detail: String(error?.name || 'Error') });
+  }
+  const outHeaders = new Headers();
+  for (const name of ANTHROPIC_RETURN_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) outHeaders.set(name, value);
+  }
+  if (!outHeaders.has('content-type')) outHeaders.set('content-type', 'application/json');
+  outHeaders.set('x-ltzzz-deep-trim', '1');
+  outHeaders.set('x-ltzzz-trimmed-messages', String(fitted.trimmed));
+  outHeaders.set('x-ltzzz-request-bytes', String(fitted.bytes));
+  return new Response(upstream.body, { status: upstream.status, headers: outHeaders });
+}
+
 export const MODEL_PRICES = Object.fromEntries(
   (policy.routing?.allowlist || []).map(entry => [entry.model, {
     input: entry.price_input_usd_per_1m,
@@ -552,6 +640,10 @@ export default {
     const url = new URL(request.url);
     const route = url.pathname.replace(/\/+$/, '');
     const budgetRoute = route.replace(/^\/v1(?=\/budget\/)/, '');
+    if (ANTHROPIC_ROUTES.includes(route)) {
+      if (request.method !== 'POST') return json(405, 'proxy_method_not_allowed');
+      return handleAnthropic(request, env, route);
+    }
     const known = ['/v1/chat/completions', '/chat/completions', '/budget/confirm', '/budget/state', '/budget/close'];
     if (!known.includes(route) && !known.includes(budgetRoute)) return json(404, 'proxy_route_not_found');
     const method = budgetRoute === '/budget/state' ? 'GET' : 'POST';
