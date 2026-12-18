@@ -32,11 +32,11 @@ export function planSell({availBtc,bid,instrument,capBtc=MAX_SELL_BTC,maxNotiona
  const {lot,tick,min}=inst(instrument);if(lot<=0n||tick<=0n)throw Error('okx_roundtrip_instrument_invalid');
  const bidRaw=raw(bid,D);if(bidRaw<=0n)throw Error('okx_roundtrip_bid_invalid');
  const floor=(bidRaw*BigInt(SELL_PX_BPS)+9999n)/10000n,px=(floor+tick-1n)/tick*tick;     // ceil(bid*0.995) to the tick
- const byAvail=raw(availBtc,D),byCap=raw(capBtc,D),byNotional=raw(maxNotional,D)*E12/px;   // qty with px*qty <= 5 USDT
+ const byAvail=raw(availBtc,D),byCap=raw(capBtc,D),byNotional=raw(maxNotional,D)*E12/(bidRaw>px?bidRaw:px);   // qty sized at the best bid: an IOC sell can fill at the bid, above the limit, so bid*qty <= 5 USDT
  const want=[byAvail,byCap,byNotional].reduce((a,b)=>a<b?a:b);
  const qty=want/lot*lot;
  if(qty<min||qty<=0n)return {ok:false,reason:'btc_below_min_order_size',min_sz:instrument.minSz};
- return {ok:true,px:decimal(px,D),sz:decimal(qty,D),bid:decimal(bidRaw,D),notional_usdt:decimal(px*qty/E12,D)};
+ return {ok:true,px:decimal(px,D),sz:decimal(qty,D),bid:decimal(bidRaw,D),notional_usdt:decimal(px*qty/E12,D),max_fill_notional_usdt:decimal(bidRaw*qty/E12,D)};
 }
 export function planBuy({soldBtc,netUsdt,availUsdt,ask,instrument,maxNotional=MAX_NOTIONAL_USDT}){
  const {lot,tick,min}=inst(instrument);if(lot<=0n||tick<=0n)throw Error('okx_roundtrip_instrument_invalid');
@@ -62,7 +62,7 @@ export function assertOrder(o,ctx){
  const notional=px*sz/E12,cap=raw(MAX_NOTIONAL_USDT,D);
  if(o.side==='sell'){
   if(!SELL_ID.test(o.clOrdId)||!ctx?.sell)throw Error('okx_roundtrip_order_shape_forbidden');
-  if(sz>raw(ctx.sell.capBtc,D)||sz>raw(MAX_SELL_BTC,D)||notional>cap)throw Error('okx_roundtrip_size_above_limit');
+  if(sz>raw(ctx.sell.capBtc,D)||sz>raw(MAX_SELL_BTC,D)||notional>cap||raw(ctx.sell.bid,D)*sz/E12>cap)throw Error('okx_roundtrip_size_above_limit');   // also bounded at the best bid, the highest price an IOC sell can fill at
   if(px*10000n<raw(ctx.sell.bid,D)*BigInt(SELL_PX_BPS))throw Error('okx_roundtrip_price_below_floor');
  }else{
   if(!BUY_ID.test(o.clOrdId)||!ctx?.buy)throw Error('okx_roundtrip_order_shape_forbidden');

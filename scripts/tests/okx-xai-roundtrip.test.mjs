@@ -37,7 +37,7 @@ const run=(o={},opts={})=>{const ex=exchange(o);
 
 test('sell sizing: 5 USDT notional is the binding cap, plus BTC cap, lot floor, min size, 99.5% price floor',()=>{
  let p=planSell({availBtc:'0.0005',bid:'100000.0',instrument:INSTR});
- assert.equal(p.px,'99500');assert.ok(Number(p.notional_usdt)<=5);assert.equal(p.sz,'0.00005025');
+ assert.equal(p.px,'99500');assert.ok(Number(p.notional_usdt)<=5);assert.equal(p.sz,'0.00005');assert.ok(Number(p.max_fill_notional_usdt)<=5);   // sized at the bid, so a fill at the bid still stays within 5 USDT
  p=planSell({availBtc:'0.00002',bid:'100000.0',instrument:INSTR});assert.equal(p.sz,'0.00002');            // only what is available
  p=planSell({availBtc:'1',bid:'1000.0',instrument:INSTR});assert.equal(p.sz,MAX_SELL_BTC.slice(0,10));     // BTC cap binds on a cheap price
  assert.ok(Number(p.sz)<=Number(MAX_SELL_BTC));
@@ -46,8 +46,8 @@ test('sell sizing: 5 USDT notional is the binding cap, plus BTC cap, lot floor, 
 });
 
 test('buy sizing: min(5 USDT, net proceeds, available USDT), never more BTC than sold, price <= 100.5% of ask',()=>{
- const base={soldBtc:'0.00005025',netUsdt:'4.99',availUsdt:'50',ask:'100000.1',instrument:INSTR};
- let p=planBuy(base);assert.equal(p.ok,true);assert.ok(Number(p.sz)<=0.00005025);assert.ok(Number(p.notional_usdt)<=4.99);assert.ok(Number(p.px)<=100000.1*1.005);
+ const base={soldBtc:'0.00005',netUsdt:'4.99',availUsdt:'50',ask:'100000.1',instrument:INSTR};
+ let p=planBuy(base);assert.equal(p.ok,true);assert.ok(Number(p.sz)<=0.00005);assert.ok(Number(p.notional_usdt)<=4.99);assert.ok(Number(p.px)<=100000.1*1.005);
  p=planBuy({...base,netUsdt:'2',soldBtc:'1'});assert.ok(Number(p.notional_usdt)<=2&&Number(p.notional_usdt)>1.9);                    // net proceeds bind
  p=planBuy({...base,availUsdt:'1.5'});assert.ok(Number(p.notional_usdt)<=1.5&&Number(p.notional_usdt)>1.4);                          // available USDT binds
  p=planBuy({...base,netUsdt:'900',availUsdt:'900',soldBtc:'1'});assert.ok(Number(p.notional_usdt)<=5);  // hard 5 USDT cap
@@ -60,7 +60,7 @@ test('order guard: exact sell/buy IOC shapes only; caps, floor and ceiling enfor
  const sp=planSell({availBtc:'1',bid:'100000.0',instrument:INSTR}),sell=buildOrder('sell',sp,'R-1'),sctx={sell:{bid:'100000.0',capBtc:MAX_SELL_BTC}};
  assertOrder(sell,sctx);
  for(const [name,mut] of [['other pair',o=>o.instId='ETH-USDT'],['market',o=>o.ordType='market'],['limit',o=>o.ordType='limit'],['margin',o=>o.tdMode='cross'],
-  ['above 5 USDT',o=>o.sz='0.0001'],['below floor',o=>o.px='99499.9'],['extra field',o=>o.reduceOnly='true'],['bad id',o=>o.clOrdId='abc'],['sell id on buy side',o=>o.side='buy'],['bad side',o=>o.side='short']]){
+  ['above 5 USDT',o=>o.sz='0.0001'],['fill at bid above 5 USDT',o=>o.sz='0.00005025'],['below floor',o=>o.px='99499.9'],['extra field',o=>o.reduceOnly='true'],['bad id',o=>o.clOrdId='abc'],['sell id on buy side',o=>o.side='buy'],['bad side',o=>o.side='short']]){
   const o={...sell};mut(o);assert.throws(()=>assertOrder(o,sctx),/okx_roundtrip_/,name);
  }
  const bp=planBuy({soldBtc:sp.sz,netUsdt:'4.9',availUsdt:'9',ask:'100000.1',instrument:INSTR}),buy=buildOrder('buy',bp,'R-1');
@@ -95,7 +95,7 @@ test('execute: one sell then one buy-back; net BTC change <= 0; secrets never in
  assert.deepEqual(ex.posts.map(b=>b.side),['sell','buy']);
  assert.ok(Number(r.buy.bought_btc)<=Number(r.sell.sold_btc));assert.ok(Number(r.net_btc_change)<=0);
  assert.ok(Number(r.buy_plan.notional_usdt)<=Number(r.sell.net_usdt));assert.ok(Number(r.buy_plan.notional_usdt)<=5);
- assert.equal(r.sell.net_usdt,'5.02');
+ assert.equal(r.sell.net_usdt,'4.995');
  for(const b of ex.posts){assert.equal(b.ordType,'ioc');assert.equal(b.instId,INST);assert.equal(b.tdMode,'cash');}
  const text=JSON.stringify(r);for(const s of [UID,MAIN,...Object.values(CREDS)])assert.equal(text.includes(s),false);
  assert.doesNotThrow(()=>assertNoSecrets(r,Object.values(CREDS)));
