@@ -29,7 +29,7 @@
 - **draft**: 本裁定回执完成；口径 B 结论已确定。
 - **tested**: 只读核对当前 main registry（xai 仍 shared/route_only）与任务事实；选择 B 不需要 registry/脚本 diff，因此无代码改动、无新测试声称通过；现行 relay 路由保持已部署状态。
 - **deployed**: 本次无新部署；现有 registry `route_only` 维持；云主机 xai.env TEMP-ROUTE 仅用于入站/验证，不新增 own_mailbox 配置。
-- **submitted**: 本回执经独立分支 PR 提交；裁定结果另以 `[seat:xai]` 主题发到 xAI 当前可用收件箱 `ltzyz2181@gmail.com`（TEMP-ROUTE），并抄送豆包/奶茶/GPT 工作邮箱。
+- **submitted**: PR #1160（head 分支 deep/xai-channel-dispatch-20261218）；裁定结果另以 `[seat:xai]` 主题发到 xAI 当前可用收件箱 `ltzyz2181@gmail.com`（TEMP-ROUTE），并抄送豆包/奶茶/GPT 工作邮箱。
 
 ## 五、边界
 
