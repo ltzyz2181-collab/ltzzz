@@ -1,0 +1,79 @@
+name: OKX xAI sub-account ONE capped BTC sell + buy-back (GPT ruling GPT-OKX-ROUNDTRIP-20261218-01, task 1150)
+# One capped round trip on sub-account ltzzzwep3ops: one IOC sell (<= 5 USDT, <= 0.00024416559 BTC, >= 99.5% of best bid),
+# then, only if it filled, one IOC buy-back (<= min(5 USDT, net proceeds), <= BTC sold, <= 100.5% of best ask). No retry, no second round.
+# Hard limits live in scripts/lib/okx-xai-roundtrip.mjs. Manual dispatch on main only; the trade job keeps the owner-actor gate and the
+# protected Environment unchanged (a service-seat actor must be named and verified separately before that gate is touched).
+# mode=dryrun does every check and both sizing steps for the sell but never sends an order. Run it first.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dryrun = checks and sell plan only; execute = one IOC sell then at most one IOC buy-back'
+        type: choice
+        default: dryrun
+        options: [dryrun, execute]
+      expected_account_hash:
+        description: 'Must equal the pinned target hash dc5657b650a7580e (the code refuses anything else)'
+        required: true
+      order_round:
+        description: 'Unique id for this round, e.g. RT-20261218-01. Any earlier round makes the code refuse.'
+        required: true
+      confirm:
+        description: 'execute only: type ROUNDTRIP-BTC-ltzzzwep3ops'
+        default: ''
+  pull_request:
+    paths:
+      - '.github/workflows/okx-xai-roundtrip.yml'
+      - 'scripts/lib/okx-xai-roundtrip.mjs'
+      - 'scripts/okx-xai-roundtrip.mjs'
+      - 'scripts/tests/okx-xai-roundtrip.test.mjs'
+permissions: {contents: read}
+concurrency:
+  group: okx-xai-roundtrip
+  cancel-in-progress: false
+jobs:
+  validate:
+    # No secrets: this job also runs for pull requests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts
+      - run: node --check scripts/lib/okx-xai-roundtrip.mjs && node --check scripts/okx-xai-roundtrip.mjs
+      - run: node --test scripts/tests/okx-xai-roundtrip.test.mjs
+  trade:
+    needs: validate
+    # Credentials are only ever exposed to reviewed code on main.
+    # Only the repository owner login may reach the secrets; the environment lets owner/GPT add required reviewers.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    environment: okx-oneshot-sell
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts
+      - name: Round trip (dryrun or execute)
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+          OKX_XAI_API_KEY: ${{ secrets.OKX_XAI_API_KEY }}
+          OKX_XAI_API_SECRET: ${{ secrets.OKX_XAI_API_SECRET }}
+          OKX_XAI_API_PASSPHRASE: ${{ secrets.OKX_XAI_API_PASSPHRASE }}
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_API_SECRET: ${{ secrets.OKX_API_SECRET || secrets.OKX_SECRET_KEY }}
+          OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE || secrets.OKX_PASSPHRASE }}
+          CONFIRM: ${{ inputs.confirm }}
+          MODE: ${{ inputs.mode }}
+          EXPECTED_HASH: ${{ inputs.expected_account_hash }}
+          ROUND: ${{ inputs.order_round }}
+        run: node scripts/okx-xai-roundtrip.mjs --mode "$MODE" --expected-hash "$EXPECTED_HASH" --round "$ROUND"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: okx-xai-roundtrip-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: knowledge/results/okx-xai/
+          if-no-files-found: warn

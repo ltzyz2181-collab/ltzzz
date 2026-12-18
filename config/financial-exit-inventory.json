@@ -631,6 +631,46 @@
         }
       ],
       "scope": "ONE-TIME owner-authorized (2026-12-16) BTC-USDT IOC sell <=0.00024416559 BTC at >=99.5% of best bid on sub-account ltzzzwep3ops. Single allowlisted POST /api/v5/trade/order, no transfer/withdrawal, manual dispatch on main only, secrets only from Actions env. Does not modify or bypass lib/financial-exit-guard.js (PR268); needs GPT ruling before merge."
+    },
+    {
+      "path": "scripts/lib/okx-xai-roundtrip.mjs",
+      "sha256": "beb0d7d16f8b40a0baf1e4f501c60cf5df32f8af2453767b13477f7031695dd2",
+      "disposition": "owner_authorized_oneshot_exchange_write",
+      "guards": [
+        {
+          "path": "scripts/lib/okx-xai-roundtrip.mjs",
+          "required": "okx_roundtrip_endpoint_not_allowed"
+        },
+        {
+          "path": "scripts/lib/okx-xai-roundtrip.mjs",
+          "required": "okx_roundtrip_second_order_forbidden"
+        },
+        {
+          "path": "scripts/lib/okx-xai-roundtrip.mjs",
+          "required": "okx_roundtrip_size_above_limit"
+        },
+        {
+          "path": "scripts/lib/okx-xai-roundtrip.mjs",
+          "required": "okx_roundtrip_buyback_above_limit"
+        },
+        {
+          "path": "scripts/lib/okx-xai-roundtrip.mjs",
+          "required": "okx_roundtrip_expected_hash_not_pinned_target"
+        },
+        {
+          "path": "scripts/lib/okx-xai-roundtrip.mjs",
+          "required": "history_lookup_indeterminate"
+        },
+        {
+          "path": "scripts/okx-xai-roundtrip.mjs",
+          "required": "okx_roundtrip_confirmation_missing"
+        },
+        {
+          "path": ".github/workflows/okx-xai-roundtrip.yml",
+          "required": "github.actor == github.repository_owner"
+        }
+      ],
+      "scope": "ONE capped round trip (GPT ruling GPT-OKX-ROUNDTRIP-20261218-01, task 1150) on sub-account ltzzzwep3ops: one BTC-USDT IOC sell <=5 USDT and <=0.00024416559 BTC at >=99.5% of best bid, then only if filled one IOC buy-back <=min(5 USDT, net proceeds) and <=BTC sold at <=100.5% of best ask. Single allowlisted POST /api/v5/trade/order, at most once per side, no transfer/withdrawal/cancel/retry, manual dispatch on main only, secrets only from Actions env. Does not modify or bypass lib/financial-exit-guard.js (PR268); needs GPT ruling and independent review before merge."
     }
   ],
   "financial_execution": false,
