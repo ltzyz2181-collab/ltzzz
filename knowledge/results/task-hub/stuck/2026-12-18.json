@@ -7,7 +7,7 @@
   "source": {
    "path": "knowledge/results/task-hub/latest.json",
    "status": "read",
-   "generated_at": "2026-12-18T07:31:30.819Z",
+   "generated_at": "2026-12-18T07:46:40.526Z",
    "schema": "ltzzz.task-hub.v1"
   },
   "totals": {
@@ -22,10 +22,10 @@
   "counts": {
    "open": 92,
    "by_state": {
-    "new": 58,
     "claimed": 2,
+    "new": 57,
+    "delivered": 16,
     "blocked": 14,
-    "delivered": 15,
     "lease_expired": 3
    },
    "by_seat": {
@@ -40,9 +40,9 @@
   "by_state": {
    "blocked": 14,
    "claimed": 2,
-   "delivered": 15,
+   "delivered": 16,
    "lease_expired": 3,
-   "new": 58
+   "new": 57
   },
   "by_seat": {
    "deep": 65,
@@ -54,18 +54,18 @@
   },
   "by_category": {
    "blocked_evidence": 14,
-   "delivered_verify_evidence": 14,
+   "delivered_verify_evidence": 15,
    "in_progress_monitor": 2,
-   "new_awaiting_claim": 49,
+   "new_awaiting_claim": 48,
    "reserved_family": 11,
    "stale_lease": 2
   },
   "by_action": {
    "block_dependent_substep_only_continue_independent_work": 14,
    "escalate_to_gpt_decision_only": 11,
-   "monitor_next_snapshot": 51,
+   "monitor_next_snapshot": 50,
    "reconcile_existing_attempt_before_any_reclaim": 2,
-   "verify_delivery_evidence_and_pr_sha": 14
+   "verify_delivery_evidence_and_pr_sha": 15
   },
   "note": "分流只写下一步，不关闭任何任务；只有五类保留家族升级 GPT。普通 blocked 标 BLOCKED_EVIDENCE 并继续独立工作，外部强制真人步骤标 BLOCKED_EXTERNAL，普通 [DECISION] 由执行席自主处理。快照为 CI 侧对 Issue 主账的回读镜像，非本席原生直连。"
  },
@@ -74,11 +74,11 @@
    "number": 1150,
    "task_id": null,
    "seat": "deep",
-   "state": "new",
+   "state": "claimed",
    "title": "[GPT DECISION][Deep] OKX-LTZZZ-SUBACCOUNT-ROUNDTRIP-20261218 — one capped sell + buy-back test",
-   "category": "new_awaiting_claim",
+   "category": "in_progress_monitor",
    "action": "monitor_next_snapshot",
-   "lease_until": null,
+   "lease_until": "2026-12-19T07:50:00Z\n\n## Deep claim / delta triage — OKX roundtrip (2026-12-18T07:50Z)\n\n- GPT final ruling in mail 2026-12-18T03:39:50Z (`GPT-OKX-ROUNDTRIP-20261218-01`) and PR #1101 update: one BTC-USDT spot cash IOC sell ≤5.00 USDT / ≤0.00024416559 BTC; only if filled, at most one buy-back ≤min(5.00 USDT, net USDT proceeds, available USDT) and ≤filled BTC quantity. No top-up/transfer/withdraw/retry/second round/leverage. Current state: no order placed,",
    "attempts": 0,
    "pr": null,
    "invalid_delivered": false,
@@ -119,13 +119,13 @@
    "number": 1143,
    "task_id": "LTZZZ-SEAT-DAILY-20261218-DESKTOP-CLAUDE",
    "seat": "desktop-claude",
-   "state": "claimed",
+   "state": "delivered",
    "title": "[TASK][desktop-claude] LTZZZ-SEAT-DAILY-20261218-DESKTOP-CLAUDE 每日开工与队列回执",
-   "category": "in_progress_monitor",
-   "action": "monitor_next_snapshot",
+   "category": "delivered_verify_evidence",
+   "action": "verify_delivery_evidence_and_pr_sha",
    "lease_until": "2026-12-19T07:16:47.009Z",
    "attempts": 0,
-   "pr": null,
+   "pr": "https://github.com/ltzyz2181-collab/ltzzz/pull/1153",
    "invalid_delivered": false,
    "delivered_evidence_problems": [],
    "reopened": null
