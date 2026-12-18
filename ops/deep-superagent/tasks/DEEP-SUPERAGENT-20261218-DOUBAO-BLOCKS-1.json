@@ -1,0 +1,32 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261218-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-DOUBAO-BLOCKS-20261218-1",
+  "prompt": "【目标】2026-12-18 豆包席巡检阻塞分流。只做登记、核验、可回读修复与回执；不合并 PR、不部署、不动资金/签名/凭据、不重跑付费模型请求。逐条给 status、ref、证据、责任席、下一步与截止时刻。\n\n【Deep 自办】\nD1 Task Hub 覆盖缺口：knowledge/results/task-hub/latest.json generated_at=2026-12-18T02:16:33Z，open=90；GitHub open=123，33 个 open issue 不在 Hub tasks。样本 #1137 已带 hub:blocked 仍缺席；#1141/#1085/#1084 也缺席；74 个 Hub open 超 24h 无更新（new47/blocked10/delivered14/lease3）。请查 selector/标签回填，保留 #789 invalid_delivered=true，不得把 delivered 改写成已验收。\nD2 Deep queue 失败：run 50193070986（00:31Z）、50193410929（00:33Z）failure；consume job 的 checkout、Preserve receipt、Report issue 三步均失败；queue-50193070986-attempt-1.json 与 queue-50193410929-attempt-1.json 缺失。查 ref/checkout 权限，先补回执，不重发模型请求。\nD3 GPT 裁决落库：ruling-tracker/latest.json 与 gpt-ruling-mail/latest.json 均停 2026-12-15T01:48Z（72.6h）；今日 00:51Z 新 [GPT FINAL RULING] 已读但未入 tracker；已消费件 decision_id=GPT-ACP-1U-51EF-20261217-01。请把新裁决编号/授权边界写入 tracker，解释 rulings-consumed 的 8/4/4 与 latest 的 19/16/2 口径差异。\nD4 WEP3 回执断档：run 50203040294（2026-12-18T01:39:58Z，schedule，success）；knowledge/results/wep3/deployment-latest.json 记 deployment_verified=true、HTTP 200、source_commit_match=true，但 ops/deploy-receipts 无对应正式回执。补 DR，不得用 deployment-latest 充当部署回执。\nD5 PR #1104：head claude/restore-wep3-worker-1076-1077，validate/offline/test SUCCESS，dispatch/deploy SKIPPED；mergeable 曾在 GraphQL 为 CONFLICTING/UNKNOWN、REST 为空。请协调 Claude 解冲突并复核，再由 GPT/owner 决定合并，不直接 merge。\n\n【GPT 裁决】\nG1 DEEP-SUPERAGENT-20261218-DAILY-1：queue run 50176771234 已终态 needs_gpt_decision，accepted=false，model_calls=5，doubao 段 truncated_at_output_budget，daily-merge 已生成 ASK。请裁决接受/退回重跑/补证，并给 decision_id。\nG2 ACP-1U 新最终裁决：00:51Z 邮件已读，正文未写明确 decision_id；此前已消费件为 GPT-ACP-1U-51EF-20261217-01。请确认新件编号与授权边界；未确认前不得写成已执行。\n\n【Owner 仅登记，不催办】\nO1 企业微信：云主机 auth show --status=unauthorized；历史授权有效期至 2026-12-14T00:19，最近二维码 2026-12-08T19:29；ops/dispatch/inbox/qianwen 两张来源=企业微信 /task 卡 0 回执。等 owner 扫码，不要云主机抢长连接。\nO2 ACP escrow：GPT 已授权一次测试，但 Job ID/escrow tx hash 缺失，资金签名仅 owner；具体金额与地址只留邮箱/Notion，不在公开卡复述。只登记，不代签。\n\n【输出】逐条 status=ok/failed/blocked/partial、ref、证据、责任席、下一步、截止；修复类必须给 commit/run/issue 回读。\n【边界】public_distributable；不含金额、地址、邮件正文、凭据、客户信息；不合并、不部署、不签名、不转账。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "code_change": true,
+    "deploy": {
+      "workflow": "deep-superagent.yml"
+    }
+  }
+}
