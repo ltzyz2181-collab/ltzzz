@@ -20,6 +20,7 @@ export const MAX_SELL_BTC='0.00024416559';
 export const MAX_NOTIONAL_USDT='5.00';
 export const SELL_PX_BPS=9950;      // sell limit >= 99.5% of best bid
 export const BUY_PX_BPS=10050;      // buy limit  <= 100.5% of best ask
+export const QUOTE_FEE_RESERVE_BPS=100; // a USDT-denominated buy fee is charged on top of the order amount: keep 1% of the budget for it
 const D=12,ROUND=/^[A-Za-z0-9_-]{3,40}$/,HASH=/^[0-9a-f]{16}$/;
 const SELL_ID=/^lzrts[0-9a-f]{24}$/,BUY_ID=/^lzrtb[0-9a-f]{24}$/;
 const KEYS=['instId','tdMode','side','ordType','px','sz','clOrdId'];
@@ -43,7 +44,7 @@ export function planBuy({soldBtc,netUsdt,availUsdt,ask,instrument,maxNotional=MA
  const askRaw=raw(ask,D);if(askRaw<=0n)throw Error('okx_roundtrip_ask_invalid');
  const ceil=(askRaw*BigInt(BUY_PX_BPS))/10000n,px=ceil/tick*tick;                          // floor to tick: never above 100.5% of ask
  if(px<=0n)return {ok:false,reason:'buy_price_invalid'};
- const budget=[raw(maxNotional,D),raw(netUsdt,D),raw(availUsdt,D)].reduce((a,b)=>a<b?a:b);
+ const cap=[raw(maxNotional,D),raw(netUsdt,D),raw(availUsdt,D)].reduce((a,b)=>a<b?a:b),budget=cap*10000n/BigInt(10000+QUOTE_FEE_RESERVE_BPS);   // order notional + possible quote fee stays within the cap
  if(budget<=0n)return {ok:false,reason:'no_net_proceeds_to_spend'};
  const sold=raw(soldBtc,D),byBudget=budget*E12/px;
  const qty=(sold<byBudget?sold:byBudget)/lot*lot;                                           // never more BTC than was sold
@@ -146,6 +147,18 @@ const fillInfo=d=>{
  return {qty:q,avg,gross,fee,feeCcy:d?.feeCcy||null,state:d?.state||'unconfirmed'};
 };
 
+// A POST that threw after leaving this process (timeout, reset, non-JSON) is ambiguous. Never retry it: look the order up by its
+// deterministic client order id and either continue from what the exchange shows or stop with an actionable reconciliation handle.
+async function submit(client,order){
+ try{return {res:await client('POST','/api/v5/trade/order',order)};}
+ catch(e){
+  if(!/^okx_roundtrip_(transport_failed|non_json_http_)/.test(String(e.message)))throw e;      // guard errors throw before any IO
+  const look=await client('GET','/api/v5/trade/order?instId=BTC-USDT&clOrdId='+order.clOrdId).catch(()=>null);
+  const row=look&&look.ok?look.data[0]:null;
+  return row?{res:{ok:true,data:[{ordId:String(row.ordId||''),sCode:'0'}],code:'0',msg:''},reconciled:true}
+   :{ambiguous:look&&look.code==='51603'?'not_found':'unreconciled'};
+ }
+}
 export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=sleep,pinnedHash=REQUIRED_ACCOUNT_HASH}){
  if(!HASH.test(expectedHash||''))throw Error('okx_roundtrip_expected_hash_invalid');
  if(expectedHash!==pinnedHash)throw Error('okx_roundtrip_expected_hash_not_pinned_target');
@@ -192,10 +205,18 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
   if(dup.ok&&dup.data.length)return stopAt('order_round_already_used');
  }
  if(!execute){R.status='dry_run_ready_not_submitted';R.result='dry_run';R.sell_plan=sp;return R;}
+ // the bid captured at the start is stale after the history and duplicate lookups: re-read it and re-run the guards just before submitting
+ const tkNow=await client('GET','/api/v5/market/ticker?instId=BTC-USDT');
+ if(!tkNow.ok||!tkNow.data[0])return stopAt('pre_submit_market_read_failed');
+ const freshBid=decimal(raw(tkNow.data[0].bidPx,D),D);
+ try{client.arm('sell',{bid:freshBid,capBtc:MAX_SELL_BTC});assertOrder(sellOrder,{sell:{bid:freshBid,capBtc:MAX_SELL_BTC}});}
+ catch(e){return stopAt('pre_submit_guard_'+String(e.message).replace(/^okx_roundtrip_/,''),{sell_plan:{...sp,bid_at_submit:freshBid}});}
+ R.sell_plan={...sp,bid_at_submit:freshBid};
 
  // SELL_SUBMITTED -> SELL_SETTLED (one IOC sell, never retried)
- const placed=await client('POST','/api/v5/trade/order',sellOrder);
- const sFirst=placed.data[0]||{};
+ const subS=await submit(client,sellOrder);
+ if(subS.ambiguous)return stopAt('sell_post_ambiguous_'+subS.ambiguous,{ambiguous_order:{side:'sell',clOrdId:sellOrder.clOrdId,order_round:round},result:'reconcile_by_clOrdId_'+sellOrder.clOrdId+'_no_buy'});
+ const placed=subS.res,sFirst=placed.data[0]||{};
  if(!placed.ok||String(sFirst.sCode||'')!=='0')return stopAt('sell_rejected',{error_code:String(sFirst.sCode||placed.code),sell:{clOrdId:sellOrder.clOrdId,reject_msg:String(sFirst.sMsg||placed.msg).slice(0,160)}});
  R.orders_submitted=1;go('SELL_SUBMITTED');
  const sOrdId=String(sFirst.ordId||''),sd=await settle(client,sOrdId,wait),sf=fillInfo(sd);
@@ -219,8 +240,9 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  client.arm('buy',bctx);assertOrder(buyOrder,{buy:bctx});
 
  // BUY_SUBMITTED -> BUY_SETTLED (one IOC buy, never retried; an unfilled buy is reported, not replaced)
- const bplaced=await client('POST','/api/v5/trade/order',buyOrder);
- const bFirst=bplaced.data[0]||{};
+ const subB=await submit(client,buyOrder);
+ if(subB.ambiguous)return stopAt('buy_post_ambiguous_'+subB.ambiguous,{ambiguous_order:{side:'buy',clOrdId:buyOrder.clOrdId,order_round:round},orders_submitted:1,result:'sell_filled_buyback_unreconciled_check_'+buyOrder.clOrdId});
+ const bplaced=subB.res,bFirst=bplaced.data[0]||{};
  if(!bplaced.ok||String(bFirst.sCode||'')!=='0')return stopAt('buy_rejected',{error_code:String(bFirst.sCode||bplaced.code),result:'sell_filled_buyback_rejected',buy:{clOrdId:buyOrder.clOrdId,reject_msg:String(bFirst.sMsg||bplaced.msg).slice(0,160)}});
  R.orders_submitted=2;go('BUY_SUBMITTED');
  const bOrdId=String(bFirst.ordId||''),bd=await settle(client,bOrdId,wait),bf=fillInfo(bd);
@@ -229,7 +251,8 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  go('BUY_SETTLED');
  const b2=await client('GET','/api/v5/account/balance?ccy=BTC,USDT');
  if(b2.ok)R.post_balance={btc:bal(b2,'BTC'),usdt:bal(b2,'USDT')};
- {const d=bf.qty-sf.qty;R.net_btc_change=(d<0n?'-':'')+decimal(d<0n?-d:d,D);}
+ {const d=bf.qty-(bf.feeCcy==='BTC'?bf.fee:0n)-sf.qty;      // a BTC-denominated buy fee reduces the BTC actually received
+ R.net_btc_change=(d<0n?'-':'')+decimal(d<0n?-d:d,D);}
  R.result=!bd||!FINAL.includes(bf.state)?'buy_state_unconfirmed_check_exchange':bf.qty<=0n?'sell_filled_buyback_not_filled':bf.qty<raw(buyOrder.sz,D)?'sell_filled_buyback_partial':'roundtrip_complete';
  go('DONE');R.status='done:'+R.result;return R;
 }

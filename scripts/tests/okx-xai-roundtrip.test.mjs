@@ -9,20 +9,22 @@ const CREDS={key:'KEY-VALUE-123456',secret:'SECRET-VALUE-123456',pass:'PASS-VALU
 
 // stateful fake exchange behind the real client (allowlist, signing and per-side limits are exercised)
 function exchange(o={}){
- const calls=[],posts=[];
+ const calls=[],posts=[];let tick=0;
  const fetcher=async(url,init)=>{
   const p=url.replace('https://www.okx.com','');calls.push(init.method+' '+p);
   const J=x=>({ok:true,status:200,json:async()=>x});
   if(p==='/api/v5/account/config')return J(o.config??{code:'0',data:[{uid:UID,mainUid:MAIN,label:'xai-sub',perm:'read_only,trade',type:'1'}]});
   if(p.startsWith('/api/v5/account/balance'))return J({code:'0',data:[{details:[{ccy:'BTC',availBal:o.btc??'0.0005',eq:o.btc??'0.0005'},{ccy:'USDT',availBal:posts.length?(o.usdtAfter??'5.5'):(o.usdt??'0.002'),eq:'1'}]}]});
   if(p.startsWith('/api/v5/public/instruments'))return J({code:'0',data:[INSTR]});
-  if(p.startsWith('/api/v5/market/ticker'))return J({code:'0',data:[{bidPx:o.bid??'100000.0',askPx:o.ask??'100000.1'}]});
+  if(p.startsWith('/api/v5/market/ticker'))return J({code:'0',data:[{bidPx:o.bidSeq?o.bidSeq[Math.min(tick++,o.bidSeq.length-1)]:(o.bid??'100000.0'),askPx:o.ask??'100000.1'}]});
   if(p.startsWith('/api/v5/trade/orders-pending'))return J(o.pending??{code:'0',data:[]});
   if(p.startsWith('/api/v5/trade/orders-history-archive'))return J(o.archive??{code:'0',data:[]});
   if(p.startsWith('/api/v5/trade/orders-history'))return J(o.history??{code:'0',data:[]});
+  if(p.includes('clOrdId=')){const cid=p.split('clOrdId=')[1],hit=posts.find(x=>x.clOrdId===cid);if(hit&&!o.lookupError)return o.notLanded?J({code:'51603',msg:'Order does not exist',data:[]}):J({code:'0',data:[{ordId:hit.side==='sell'?'111':'222',clOrdId:cid,state:'filled'}]});if(hit&&o.lookupError)return J({code:'50011',msg:'rate limit',data:[]});}
   if(p.includes('clOrdId='))return J(o.dupErr?{code:'50011',msg:'rate limit',data:[]}:o.dup?{code:'0',data:[{ordId:'777',state:'filled'}]}:{code:'51603',msg:'Order does not exist',data:[]});
   if(init.method==='POST'){
    const b=JSON.parse(init.body);posts.push(b);
+   if((b.side==='sell'&&o.sellPostThrows)||(b.side==='buy'&&o.buyPostThrows))throw new TypeError('fetch failed');
    const rej=b.side==='sell'?o.sellReject:o.buyReject;
    return J(rej?{code:'1',msg:'x',data:[{sCode:'51008',sMsg:'insufficient'}]}:{code:'0',data:[{ordId:b.side==='sell'?'111':'222',clOrdId:b.clOrdId,sCode:'0',sMsg:''}]});
   }
@@ -155,4 +157,35 @@ test('target account is pinned in code, not chosen by the caller',async()=>{
  await assert.rejects(runRoundtrip({makeClient:()=>null,expectedHash:'zz',round:'R-1',execute:true}),/expected_hash_invalid/);
  const {r,ex}=await run({},{pinnedHash:'dc5657b650a7580e',expectedHash:'dc5657b650a7580e'});
  assert.equal(r.status,'stopped:account_or_permission');assert.deepEqual(ex.calls,['GET /api/v5/account/config']);
+});
+
+test('stale bid: the bid is re-read just before submit and the 5 USDT cap is re-checked against it',async()=>{
+ let {r,ex}=await run({bidSeq:['100000.0','100200.0']});                       // bid rises between the first read and the submit
+ assert.match(r.status,/^stopped:pre_submit_guard_size_above_limit$/);assert.equal(ex.posts.length,0);assert.equal(r.orders_submitted,0);assert.equal(r.sell_plan.bid_at_submit,'100200');
+ ({r,ex}=await run({bidSeq:['100000.0','100800.0']}));assert.match(r.status,/^stopped:pre_submit_guard_/);assert.equal(ex.posts.length,0);
+ ({r,ex}=await run({bidSeq:['100000.0','100000.0']}));assert.equal(r.status,'done:roundtrip_complete');
+ ({r,ex}=await run({},{execute:false}));assert.equal(r.status,'dry_run_ready_not_submitted');
+});
+
+test('ambiguous POST: reconcile by clOrdId, never retry; unresolved leaves an actionable handle and no buy',async()=>{
+ let {r,ex}=await run({sellPostThrows:true});                                    // landed: the lookup finds it, flow continues
+ assert.equal(r.status,'done:roundtrip_complete');assert.deepEqual(ex.posts.map(b=>b.side),['sell','buy']);
+ ({r,ex}=await run({sellPostThrows:true,notLanded:true}));
+ assert.equal(r.status,'stopped:sell_post_ambiguous_not_found');assert.match(r.ambiguous_order.clOrdId,/^lzrts[0-9a-f]{24}$/);assert.equal(r.ambiguous_order.side,'sell');assert.equal(ex.posts.length,1);
+ ({r,ex}=await run({sellPostThrows:true,lookupError:true}));
+ assert.equal(r.status,'stopped:sell_post_ambiguous_unreconciled');assert.ok(r.ambiguous_order.clOrdId);assert.equal(ex.posts.length,1);        // one POST only, no retry, no buy
+ ({r,ex}=await run({buyPostThrows:true}));assert.equal(r.status,'done:roundtrip_complete');assert.equal(ex.posts.length,2);
+ ({r,ex}=await run({buyPostThrows:true,notLanded:true}));
+ assert.equal(r.status,'stopped:buy_post_ambiguous_not_found');assert.equal(r.orders_submitted,1);assert.match(r.ambiguous_order.clOrdId,/^lzrtb[0-9a-f]{24}$/);assert.equal(ex.posts.length,2);
+});
+
+test('buy budget reserves a USDT-denominated fee; a BTC-denominated fee is included in the reported BTC change',async()=>{
+ const p=planBuy({soldBtc:'1',netUsdt:'900',availUsdt:'900',ask:'100000.1',instrument:INSTR});
+ assert.ok(Number(p.notional_usdt)*1.01<=5+1e-9,'notional plus a 1% quote fee stays within the 5 USDT cap');
+ const q=planBuy({soldBtc:'1',netUsdt:'3',availUsdt:'3',ask:'100000.1',instrument:INSTR});assert.ok(Number(q.notional_usdt)*1.01<=3+1e-9);
+ const {r}=await run({buyDetail:null,btc:'0.0005',sellDetail:undefined});
+ const sold=Number(r.sell.sold_btc),bought=Number(r.buy.bought_btc);assert.ok(bought>0);
+ const {r:r2}=await run({buyDetail:{state:'filled',accFillSz:r.buy.bought_btc,avgPx:'100000.1',fee:'-0.0000001',feeCcy:'BTC'}});
+ assert.ok(Math.abs(Number(r2.net_btc_change)-(bought-0.0000001-sold))<1e-11,'BTC fee reduces the BTC received');
+ assert.ok(Number(r2.net_btc_change)<Number(r.net_btc_change));
 });
