@@ -1,0 +1,156 @@
+{
+  "schema": "ltzzz.acp.dispatch-receipt.v1",
+  "task_id": "ACP-1U-2026-12-17",
+  "issue_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/1137",
+  "recorded_at_utc": "2026-12-18T01:10:00Z",
+  "status": "dispatched_to_doubao_awaiting_ack_and_execution_receipt",
+  "logical_seat": "deepseek",
+  "client": "DeepSeek Harness Web",
+  "actual_provider": "DeepSeek",
+  "model": "deepseek-flash",
+  "metadata_source": "runtime_instruction_self_description",
+  "provider_attestation": "not_independently_verified",
+  "owner_instruction": {
+    "received_at_utc": "2026-12-18T00:54:19Z",
+    "received_at_local": "2026-12-17T16:54:19-08:00",
+    "quote": "我支付1U了先分流豆包部署吧",
+    "interpretation": "Owner reports having paid 1U and directs that the next step be routed to Doubao for deployment/config execution first."
+  },
+  "authority_context": {
+    "owner_direct_instruction_is_authoritative": true,
+    "gpt_latest_ruling": {
+      "observed_in": "net126 INBOX email and GitHub issue #1137 comments",
+      "email_subject": "[GPT FINAL RULING] ACP-1U 改口径：Buyer Agent 绑定 51Ef，7fdc 仅作资金来源",
+      "email_date_utc": "2026-12-18T00:51:31Z",
+      "issue_comment_updated_at_utc": "2026-12-17T19:25:12Z",
+      "ruling_summary": "Buyer Client Agent LTZZZ Buyer Agent ID 01a2835d-f87f-7cd1-bec8-c1eacf186349 binds 0xA8A79dEFB8612AD40C743e4ce83eC324301351Ef on Base/8453; 7fdc is only the funding wallet. Owner is the only signer. Doubao is the execution seat; Deep performs read-only verification and acceptance."
+    }
+  },
+  "onchain_readonly_verification": {
+    "network": "Base",
+    "chain_id": 8453,
+    "rpc_endpoints_used": [
+      "https://mainnet.base.org",
+      "https://base-rpc.publicnode.com"
+    ],
+    "observed_at_utc": [
+      "2026-12-18T01:04:29Z",
+      "2026-12-18T01:09:40Z"
+    ],
+    "methods": [
+      "eth_blockNumber",
+      "eth_getBalance",
+      "eth_getTransactionCount",
+      "eth_call balanceOf",
+      "eth_getLogs USDC Transfer",
+      "eth_getTransactionByHash",
+      "eth_getTransactionReceipt",
+      "eth_getBlockByNumber",
+      "eth_getCode"
+    ],
+    "transfer_to_buyer_wallet": {
+      "tx_hash": "0x4059db8f14b7856973cee4a787e151ab0d2c482d8727edb889b340d8c315eb26",
+      "receipt_status": 1,
+      "block_number": 71823781,
+      "block_time_utc": "2026-12-18T00:52:11Z",
+      "from": "0x21f502f29294c50d9c37a30dc038d8d95eb97fdc",
+      "tx_to_contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "token": "USDC (Base)",
+      "method": "transfer(address,uint256)",
+      "selector": "0xa9059cbb",
+      "recipient": "0xa8a79defb8612ad40c743e4ce83ec324301351ef",
+      "amount_raw": "1000000",
+      "amount_usdc": "1.000000",
+      "nonce": 31,
+      "gas_used": 62159,
+      "effective_gas_price_wei": "11012913",
+      "fee_eth": "0.000000684552",
+      "tx_value_wei": "0",
+      "receipt_log_count": 1,
+      "receipt_log_summary": "One USDC Transfer from 7fdc to 51Ef of 1000000 raw units; no Approval log, no other logs or contract calls.",
+      "matches_prepared_unsigned_transfer": true
+    },
+    "balances_snapshot_utc": "2026-12-18T01:09:40Z",
+    "latest_block_at_refresh": 71829036,
+    "accounts": {
+      "7fdc": {
+        "address": "0x21F502f29294c50d9C37A30dc038D8D95eB97fdc",
+        "usdc_raw": "28293814",
+        "usdc": "28.293814",
+        "eth_wei": "8277593201522204",
+        "eth": "0.008277593201522204",
+        "nonce": 32,
+        "code": "0x (EOA, no contract code)"
+      },
+      "51Ef": {
+        "address": "0xA8A79dEFB8612AD40C743e4ce83eC324301351Ef",
+        "usdc_raw": "1000000",
+        "usdc": "1.000000",
+        "eth_wei": "0",
+        "eth": "0",
+        "nonce": 0,
+        "code": "0x (EOA, no contract code)"
+      }
+    },
+    "safety_note": {
+      "issue": "address-poisoning lookalike in third-party zero-value logs",
+      "benign_tx_legit": "0x4059db8f14b7856973cee4a787e151ab0d2c482d8727edb889b340d8c315eb26",
+      "unrelated_tx": "0xbef1a947141007f8e43a3deebcb9adcb42cfd7b64b5ba0a7dc69d2864d48d739",
+      "unrelated_tx_sender": "0x3959e49639d3b1bd9d1746a7971155e94fecf1f6",
+      "lookalike_address_in_zero_value_log": "0xa8a75cd577fcde5ecb0934a9a26a9f746c9251ef",
+      "explanation": "The unrelated third-party transaction emitted a batch of zero-value token Transfer logs, including from 7fdc to a lookalike of 51Ef. It was not sent by 7fdc and is not the legitimate payment. Only the full bound address 0xA8A79dEFB8612AD40C743e4ce83eC324301351Ef is relevant."
+    }
+  },
+  "dispatch": {
+    "directed_to_seat": "doubao",
+    "channel": "email via configured net126 account qwe2181@126.com",
+    "sent_at_utc": "2026-12-18T01:08:31Z",
+    "sent_at_source": "SMTP queue response numeric suffix 1797556111 converted to UTC; acceptance occurred before receipt commit",
+    "from": "qwe2181@126.com",
+    "to": [
+      "qingqizhu6502@agent.qq.com"
+    ],
+    "cc": [
+      "ltzyz2181@gmail.com"
+    ],
+    "subject": "[ACP-1U][DISPATCH→DOUBAO] Owner 指示先分流豆包部署：1U 已链上核验到达 51Ef（tx 0x4059…eb26）",
+    "message_id": "<4bfd7505-5629-5123-5cfc-e9e0350fd829@126.com>",
+    "smtp_response": "250 Mail OK queued as gzsmtp4,PykvCgCHrzyPhyRrODMyFg--.53989S2 1797556111",
+    "submission_status": "smtp_server_accepted_queued",
+    "recipient_acknowledgement": "not_yet_received",
+    "body_summary": "Relayed Owner's directive to Doubao first; provided on-chain tx/gas/balance evidence; asked Doubao to ACK, submit Buyer Agent binding proof, verify controlled signing capability for 51Ef, and prepare the fixed 1.00 USDC / 24hr Source Check ACP order summary for Deep read-only review and Owner signature; restated no extra fees/deposits, no proxy signature, no provider substitution, no split orders."
+  },
+  "task_state": {
+    "owner_reported_payment": true,
+    "buyer_wallet_transfer_confirmed_onchain": true,
+    "doubao_dispatched": true,
+    "doubao_acknowledged_this_dispatch": false,
+    "buyer_agent_binding_independently_verified_by_deep": false,
+    "client_controlled_signing_capability_verified": false,
+    "acp_job_id": null,
+    "acp_order_prepared": false,
+    "acp_escrow_tx_hash": null,
+    "acp_escrow_paid": false,
+    "acp_test_completed": false,
+    "deep_performed_signature_or_fund_movement": false
+  },
+  "pending_evidence": [
+    "Doubao ACK and execution receipt for this dispatch",
+    "Official Virtuals ACP page/record showing LTZZZ Buyer Agent ID 01a2835d-f87f-7cd1-bec8-c1eacf186349 bound to 0xA8A79dEFB8612AD40C743e4ce83eC324301351Ef on Base/8453 with permissions/policy summary",
+    "Proof that 51Ef has usable controlled signing/custody workflow; RPC currently shows an EOA with 0 ETH, nonce 0 and no transaction initiated by it",
+    "Read-only order summary with exact escrow contract/recipient, refund/expiry rules, gas estimate, Job parameters",
+    "ACP Job ID and escrow tx hash with on-chain confirmation after Owner personally signs"
+  ],
+  "harness": {
+    "before_hook_run": "node scripts/harness.mjs before receipt,model_output,input_hash,external_platform",
+    "lesson_ids_considered": [
+      "L-20261030-002",
+      "L-20261030-004",
+      "L-20261030-007",
+      "L-20261030-001",
+      "L-20261030-003",
+      "L-20261101-001"
+    ],
+    "concrete_application": "Unverified fields left null/false; executor metadata separated from logical seat; every observed input pinned by path/ID/hash or tx hash and timestamp; receipt status derives from observed evidence not a success-sounding constant."
+  }
+}
