@@ -2,7 +2,7 @@
   "date": "2026-12-18",
   "timezone": "Asia/Shanghai",
   "started_at": "2026-12-18T10:21:20+08:00",
-  "finished_at": "2026-12-18T10:38:00+08:00",
+  "finished_at": "2026-12-18T10:39:00+08:00",
   "head_start": "c1941f003a405b63617f962afb239719b04b49dd",
   "head_after_queue": "40d7c670b",
   "checks": [
@@ -59,8 +59,8 @@
       "id": "email",
       "name": "Email",
       "status": "partial",
-      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com，scopes alias:read/mail:delete/mail:read/mail:send，日发送配额50。巡检时 inbox 最近50条 has_more=true，今日6封（3未读/3已读）；未读总数28（has_more=false）；sent 最近50条 has_more=true，今日1封（22:59:36Z [LTZZZ][每日] Deep 巡检与分流 2026-12-18，msg_sFbvbZBT6vvbjjAsyMU76VlZ9hHpG7ttkKo5xxARnn0hCw，to GPT 决策信箱）。今日6封：msg_CN6FyY...（01:55:44Z 奶茶，已读）、msg_hdPBo...（01:12:59Z Deep，未读）、msg_o0-BYF...（01:09:59Z 奶茶，未读）、msg_zVjhju...（01:08:33Z Deep，未读）、msg_-xlQp...（00:51:35Z GPT，已读）、msg_IrgHK...（19:27:06Z GPT，已读）。inbox 前两次 TLS/503，第三次成功。",
-      "notes": "主通道已有 Deep 日报 1 封；豆包巡检唤醒邮件待发。Agent Mail 28 未读，不能把 mail-intake open_unread=0 当已清空。"
+      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com，scopes alias:read/mail:delete/mail:read/mail:send，日发送配额50。巡检时 inbox 最近50条 has_more=true，今日6封（3未读/3已读）；未读总数28（has_more=false）；sent 最近50条 has_more=true，今日1封（22:59:36Z [LTZZZ][每日] Deep 巡检与分流 2026-12-18，msg_sFbvbZBT6vvbjjAsyMU76VlZ9hHpG7ttkKo5xxARnn0hCw，to GPT 决策信箱）。今日6封：msg_CN6FyY...（01:55:44Z 奶茶，已读）、msg_hdPBo...（01:12:59Z Deep，未读）、msg_o0-BYF...（01:09:59Z 奶茶，未读）、msg_zVjhju...（01:08:33Z Deep，未读）、msg_-xlQp...（00:51:35Z GPT，已读）、msg_IrgHK...（19:27:06Z GPT，已读）。inbox 前两次 TLS/503，第三次成功。 巡检后已发 2 封：Deep msg_34-8vth2u-Ihl-Yww5pdp-ZiZTJ5aCJ_yA896ImajYWjYg（[WAKE][seat:deep] 2026-12-18 豆包巡检阻塞）、GPT msg_1JETlfDkrDVDDHan-EUHpvYtrVg4E8_P9YUvEIZBxU3WLw（[LTZZZ][巡检] 豆包 2026-12-18 GPT 待裁清单）；今日 sent 合计 3（1 Deep 日报 msg_sFbvbZBT6vvbjjAsyMU76VlZ9hHpG7ttkKo5xxARnn0hCw + 2 巡检），ACK 未回。",
+      "notes": "主通道已有 1 封 Deep 日报；豆包另发 Deep/GPT 各 1 封。Agent Mail 28 未读，不能把 mail-intake open_unread=0 当已清空；ACP 3 封仍未见 Job ID。"
     },
     {
       "id": "notion",
@@ -87,8 +87,8 @@
       "id": "deep_escalation",
       "name": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "DEEP-SUPERAGENT-20261218-DOUBAO-BLOCKS-1 已写、已 commit ab863a696、已 push main；queue 50209755935 success（02:31:44Z），item=job_terminal_observed，job status=needs_gpt_decision，accepted=false，model_calls=5，receipts=5，financial_execution=false，paid=false。card 8 字段、prompt2126，seat policy problems=[]。Deep 唤醒邮件待发。",
-      "notes": "队列已处理但未 accepted；按纪律不能写 delivered/已完成。原因是 doubao 输出截断，需 GPT 接受/重跑/补证。"
+      "evidence": "DEEP-SUPERAGENT-20261218-DOUBAO-BLOCKS-1 已写、已 commit ab863a696、已 push main；queue 50209755935 success（02:31:44Z），item=job_terminal_observed，job status=needs_gpt_decision，accepted=false，model_calls=5，receipts=5，financial_execution=false，paid=false。card 8 字段、prompt2126，seat policy problems=[]。Deep 唤醒邮件待发。 Deep 唤醒已发 msg_34-8vth2u-Ihl-Yww5pdp-ZiZTJ5aCJ_yA896ImajYWjYg；GPT 待裁已发 msg_1JETlfDkrDVDDHan-EUHpvYtrVg4E8_P9YUvEIZBxU3WLw；ACK 未回。",
+      "notes": "队列已处理但未 accepted；邮件已发、等 ACK，按纪律不能写 delivered/已完成。原因是 doubao 输出截断，需 GPT 接受/重跑/补证。"
     },
     {
       "id": "tooling",
@@ -103,91 +103,91 @@
       "id": "github_commits",
       "name": "GitHub commits",
       "status": "ok",
-      "evidence": "git log --oneline --since='24 hours ago' origin/main：268 个提交；席位计数 task-hub 110、bot 80、sentinel 29、ltzyz2181 8、collab 7、report-bot 6、seat-mail 5、probe 5、actions 3、xai-bot 2、watchdog 2、promote 2、deep-mail 2、autoloop 2，其余各 ",
+      "evidence": "268 commits；task-hub110/bot80/sentinel29；7 个声称完成样本均在 main 找到文件",
       "notes": "提交清单完整；声称-提交对照为抽样，未覆盖全部 268 个。"
     },
     {
       "id": "task_board",
       "name": "Task Board",
       "status": "failed",
-      "evidence": "knowledge/results/task-hub/latest.json generated_at=2026-12-18T02:16:33.546Z，open=90（new58/blocked14/delivered15/lease_expired3；deep63/desktop-claude21/desktop-codex3/doubao1/xai1/workbuddy1）",
+      "evidence": "open90 vs GitHub123；33 extra（6 已带 hub:*）；74 >24h；#789 invalid_delivered/deploy_evidence_missing",
       "notes": "Hub 不是 GitHub open 的完整镜像；#789 缺部署验收证据，不能关闭。"
     },
     {
       "id": "linear",
       "name": "Linear",
       "status": "partial",
-      "evidence": "ops/dispatch/inbox/gpt/linear-board-latest.json：workspace.name=LTZZZ、source=native_linear_api_read、reader=ltzzz-deploy-seat、credential_binding=LINEAR_API_KEY_actions_secret、status=verified_snapshot、issue_count=48、viewer=",
+      "evidence": "19.7h 快照，source=native_linear_api_read；LTZ-5/7/8 In Progress，LTZ-6 Done；临近 stale",
       "notes": "这是 19.7h 快照，不是实时板；live MCP 只做 1 条可用性抽测，未全量对账。"
     },
     {
       "id": "gpt_decisions",
       "name": "GPT decisions",
       "status": "partial",
-      "evidence": "ruling-tracker/latest.json generated_at_utc=2026-12-15T01:48:20.728Z（巡检时 72.6h，超 24h stale），decider=GPT 决策席，threads19/answered16/pending_no_reply2/answered_in_other_mailbox1/other_heads48/answered_but_unread0",
+      "evidence": "tracker72.6h stale；今日2封，旧件 decision_id=GPT-ACP-1U-51EF-20261217-01，新00:51Z件无 id；pending2/over24h2",
       "notes": "今日确实收到并消费 GPT 裁决；tracker 旧快照不能判“今日未收到”。新最终裁决未落 decision_id，计数口径 8/4/4 与 19/16/2 冲突。"
     },
     {
       "id": "ci_runs",
       "name": "CI runs",
       "status": "failed",
-      "evidence": "gh run list limit 300，createdAt>=2026-12-17T02:22Z，异常 20：Task Hub cancelled 8；Deep issue dispatch cancelled 2；Relay issue cancelled 1；Agent wake cancelled 1；Workpool startup_failure 50201259714（fix/products-en-catalog-20",
+      "evidence": "20异常：cancelled12/startup6/failure2；startup 均 PR target/0PR/0job；2 queue failure inputs=null",
       "notes": "12 条 cancelled 多为并发取代；6 条 startup 属触发面/启动失败；2 条 workflow_dispatch 缺 card_commit 输入是 checkout 失败的直接线索，不是代码回归。"
     },
     {
       "id": "deep_cards",
       "name": "Deep dispatch cards",
       "status": "partial",
-      "evidence": "ops/deep-superagent/tasks/ 当日新卡 3 张：DEEP-SUPERAGENT-20261218-DAILY-1（06:49 CST，prompt2668，code_change=false）；DEEP-SUPERAGENT-20261218-OPS-1（10:21 CST，prompt3001，code_change=true，有重复“给 deep 的任务”标题）；DEEP-SUPERAGENT-2026121",
+      "evidence": "3张卡；DAILY-1 needs_gpt_decision；OPS-1 10m；BLOCKS-1 needs_gpt_decision；各5 receipts",
       "notes": "同日 DAILY 与 OPS 未重复；OPS-1 尚在正常处理窗口；结算态均 accepted=false。BLOCKS-1 自身也进入 needs_gpt_decision。"
     },
     {
       "id": "deployment",
       "name": "deployment receipts",
       "status": "partial",
-      "evidence": "ops/deploy-receipts 最新 3 份为 12/17：DR-20261217-relay-proxy-body-integrity（code_commit c5b06df4e、deployed_at 2026-12-17T09:39Z、unit42/42、CI 50021426764/50021426939 success、deploy 50021426835 success、401 smoke 通过、blockers[]",
+      "evidence": "12/17三份回执自洽；WEP3 run50203040294 success 但无正式回执；3种 schema 无统一 status",
       "notes": "12/17 三份证据自洽；回执 schema 不统一（target/code_commit、verified、deploy/live_verification 三种），机器统一校验难。WEP3 不能只用 deployment-latest 当正式回执。"
     },
     {
       "id": "email",
       "name": "Email",
       "status": "partial",
-      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com，scopes alias:read/mail:delete/mail:read/mail:send，日发送配额50",
-      "notes": "主通道已有 Deep 日报 1 封；豆包巡检唤醒邮件待发。Agent Mail 28 未读，不能把 mail-intake open_unread=0 当已清空。"
+      "evidence": "inbox今日6（3未读/3已读）；未读28；sent3（1 Deep日报+2巡检）；Deep/GPT消息ID已回读",
+      "notes": "主通道1封Deep日报+2封巡检；28未读，勿称已清空"
     },
     {
       "id": "notion",
       "name": "Notion",
       "status": "ok",
-      "evidence": "notion_search('LTZZZ') 返回父页 LTZZZ 分流通达（Deep 管理）43159f61bb4f80c88553ea2abc2e1171 与数据库 43159f61bb4f81d9a2d7f1395ae4a129；data source collection://43159f61-bb4f-817a-9984-000b37779387",
+      "evidence": "12行=完成3/阻塞7/进行中2；最新12/17T10:02Z；12/18无新行；非TaskHub镜像",
       "notes": "MCP 可读，不是 unknown；该库是分流通达，不是 Task Hub 90 条的镜像，差异属结构差异。"
     },
     {
       "id": "wecom",
       "name": "WeCom",
       "status": "not_connected",
-      "evidence": "云主机 wecom-cli 1.1.0，auth show --status=unauthorized；/home/user/.config/wecom 空目录 mtime 2026-09-15 09:33",
+      "evidence": "云主机unauthorized；授权过期4d2h；QR9d7h；2张/task卡0回执",
       "notes": "等 owner 扫码；云主机不启动 gateway 抢同一 Bot 长连接。桌面 /health 未从云主机读取，不能合并两处状态。"
     },
     {
       "id": "cross_source",
       "name": "cross-source omissions/blockers",
       "status": "failed",
-      "evidence": "汇总 5 条遗漏与 5 条阻塞：Task Hub 33 条未覆盖/74 条超24h/#789；Deep queue 两次失败缺 receipt；WEP3 无正式回执；GPT tracker 72.6h 且新裁决未落 decision_id；WeCom 0 回执/授权过期；ACP-1U owner 签名；DAILY-1 与 BLOCKS-1 双 needs_gpt_decision；PR1104 冲突；部署回执 schema 不统一",
+      "evidence": "5遗漏+5阻塞：TaskHub33/74、Deep queue2、WEP3回执、GPT tracker、WeCom、ACP、双needs_gpt、PR1104",
       "notes": "已排除 docs/2026-11-16 已闭环的 12/17 relay 三项，不重复计遗漏。"
     },
     {
       "id": "deep_escalation",
       "name": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "DEEP-SUPERAGENT-20261218-DOUBAO-BLOCKS-1 已写、已 commit ab863a696、已 push main；queue 50209755935 success（02:31:44Z），item=job_terminal_observed，job status=needs_gpt_decision，accepted=false，model_calls=5，receipts=5，financial_e",
-      "notes": "队列已处理但未 accepted；按纪律不能写 delivered/已完成。原因是 doubao 输出截断，需 GPT 接受/重跑/补证。"
+      "evidence": "卡ab863已push；run502097 success；job needs_gpt_decision/accepted=false；Deep/GPT邮件已发，ACK未回",
+      "notes": "队列成功但未accepted；邮件已发，ACK未回"
     },
     {
       "id": "tooling",
       "name": "tooling status",
       "status": "ok",
-      "evidence": "git 2.34.1；gh 2.4.0+dfsg1，登录 ltzyz2181-collab；python3 3.12.11；node v22.23.4；jq 1.6；wecom-cli 1.1.0（2026-08-17T03:10:31Z 889c555）；agently-cli 1.0.18（latest 1.0.19，未升级）；Notion MCP 可读；Linear MCP 实测可读（limit1）",
+      "evidence": "git2.34.1/gh2.4.0/py3.12.11/node22.23.4/jq1.6/wecom1.1.0/agently1.0.18；Notion+Linear可读",
       "notes": "无缺失工具；agently-cli 仅提示可升级，不影响本轮收发。gh 2.4.0 无 gh run view --json jobs，job 明细用 REST。"
     }
   ],
@@ -346,7 +346,9 @@
     "job_status": "needs_gpt_decision",
     "accepted": false,
     "model_calls": 5,
-    "receipts": 5
+    "receipts": 5,
+    "deep_wake_message_id": "msg_34-8vth2u-Ihl-Yww5pdp-ZiZTJ5aCJ_yA896ImajYWjYg",
+    "gpt_ask_message_id": "msg_1JETlfDkrDVDDHan-EUHpvYtrVg4E8_P9YUvEIZBxU3WLw"
   },
   "email_stats": {
     "at_check": {
@@ -356,6 +358,17 @@
       "unread_total": 28,
       "sent_today": 1
     },
-    "after_escalation": {}
+    "after_escalation": {
+      "inbox_today": 6,
+      "inbox_today_unread": 3,
+      "inbox_today_read": 3,
+      "unread_total": 28,
+      "sent_today": 3,
+      "sent_daily": 1,
+      "sent_patrol": 2,
+      "deep_message_id": "msg_34-8vth2u-Ihl-Yww5pdp-ZiZTJ5aCJ_yA896ImajYWjYg",
+      "gpt_message_id": "msg_1JETlfDkrDVDDHan-EUHpvYtrVg4E8_P9YUvEIZBxU3WLw",
+      "ack_status": "pending"
+    }
   }
 }
