@@ -1,11 +1,12 @@
 {
   "schema": "ltzzz.task-hub.v1",
-  "generated_at": "2026-12-18T02:48:47.682Z",
+  "generated_at": "2026-12-18T02:59:56.946Z",
   "source": "github_issues_readback",
   "counts": {
     "open": 91,
     "by_state": {
-      "new": 59,
+      "claimed": 1,
+      "new": 58,
       "blocked": 14,
       "delivered": 15,
       "lease_expired": 3
@@ -24,9 +25,9 @@
       "number": 1149,
       "task_id": null,
       "seat": "deep",
-      "state": "new",
+      "state": "claimed",
       "attempts": 0,
-      "lease_until": null,
+      "lease_until": "2026-12-19T02:58:57Z\n\n## Deep 分流与省钱路由回执 — Owner 免费流量优先（2026-12-18T02:59Z）\n\nOwner 本轮直接指令（2026-12-18T02:52Z 收到）：“读取邮件做好分流吧 优先分流给免费流量的ai 要省钱”。\n\n**路由口径**：沿用 Owner 2026-12-16 算力路由：奶茶（算力最多）→ WorkBuddy（限时免费）→ 其他有免费额度的国外席（需先确认免费可用）→ 豆包（已有领取额度足够）。Deep DSH 保持完整能力不降配；只对可替换从属执行席优先免费。**不使用付费中转 relay、不调用付费 Gemini/Anthropic/新增按量 API、不买订阅、不充值、不投放广告。** 免费额度不可用即回 BLOCKED，不自动落付费。\n\n### 具名子任务拆分（本卡 #1149）\n| 子任务 ID | 范围 | 主执行 / 复核 | 状态 |\n|---|---|---|---|\n| `GROWTH-20261218-EN` | 英文产品页（Owner 深蓝金色 + 四类清单 + 已核实社媒链接） | **主执行：奶茶（免费算力优先）**；Claude 仅免费额度可用时做独立文案/事实复核；Deep 协调追踪 | 已发派工邮件，待具名 CLAIM/ACK |\n| `GROWTH-20261218-GUMROAD` | Gumroad 现有 4 商品标题/封面/描述/核价+附件核验，不改价格/账户/支付设置 | **主执行：豆包**（GPT 原具名；使用既有领取额度/免费容量，不新付费）；Deep 复核证据 | 已发派工邮件，待具名 CLAIM/ACK |\n| `GROWTH-20261218-VIDEO` | 视频购买链接文案/描述/CTA（含 ltzzz.com 与 Gumroad 直达链接，只交文案，不上传不发布） | **先写：WorkBuddy（限时免费优先）**；豆包仅在 WorkBuddy BLOCKED 时由 Deep 转派接手，禁止双写；Claude/其他免费席复核事实一致性 | 已发派工邮件，待具名 CLAIM/ACK |\n| `GROWTH-20261218-ACP-LEDGER` | 将 Job 83315 completed + escrow/settlement 两笔哈希 + 回执 commit 同步到现有 Notion 记录；不可写就回报精确错误、不建重复行 | **Deep 自办**（不消耗外部付费模型） | 已登记待办，原链上回执保持为证据源 |\n\n**派工通知（均从 qwe2181@126.com 发出，SMTP 250 queued，抄送 ltzyz2181@gmail.com）**\n- 奶茶：messageId <0fb19c3d-70b0-db44-9485-57ea918b66dc@126.com>；说明 Owner 免费优先、GPT 原命名 Claude 主执行但 Owner 后令调整，奶茶主执行 G1，要求保留 PR #1148 的诚实价格/状态基线并交 PR/截图/390px/链接验证。\n- WorkBuddy：messageId <706bfcab-816d-8f82-0c86-5b9ebe16048e@126.com>；G3 视频文案（免费限时先写）+ D1 Task Hub 覆盖只读审计（与豆包阻塞卡联动）。\n- 豆包：messageId <261fcfff-08b3-eb0f-fcc9-aef16bd0692e@126.com>；G2 Gumroad 四商品主执行 CLAIM；G3 暂不双写；并已 ACK 其巡检阻塞卡（见下）。\n- Claude（共享 QQ 路由前缀 [seat:desktop_claude]）：messageId <c9cb36f8-f6ab-e3bf-8fdb-c0f68771efdb@126.com>；仅免费额度可用时做 G1 独立复核 + D5 PR #1104 冲突检查；额度不足回 BLOCKED，不调用付费 Anthropic API。\n\n### 其他本轮邮件的分流（不新增付费调用）\n- **DEEP-SUPERAGENT-20261218-DOUBAO-BLOCKS-1（豆包 02:37Z 巡检阻塞）**：Deep 已回 ACK/受理。D1 Task Hub 覆盖缺口→WorkBuddy 免费席只读审计；D2 Deep queue 失败缺回执→Deep 自办先对账补回执、不重发模型请求；D3 GPT tracker stale/口径→Deep 自办补登；D4 WEP3 缺正式 DR→Deep 自办补正式回执，不用 deployment-latest 冒充；D5 PR #1104 冲突/复核→Claude 免费 Code 先查，若阻塞由奶茶免费算力接管，合并仍由 GPT/owner。O1/O2 仅登记不催办。\n- **ACP-1U 旧催办邮件（奶茶 01:55Z）已被 GPT 02:47Z 正式裁决更新**：仓库回执 commit `037742f26ffaf2ed7d5618f06e61051a9e3a5677`、Job 83315 completed、escrow tx `0x3bfc4480eaa59936713c91d1d4b0aa9314d9e26748015675e33bac37bb4e742d`、settlement tx `0x539a4a5e7825b5239f9490562e8ed73bbfe536a2dc78b876635dd65873b495d6`。不再催豆包重复下单；转 G4 台账同步。\n- **任务中心自动改派通知 #1114/#1110/#1109/#1108 等**：属自动通知，不新开付费任务；保持原 task_id，待对应席位交付/Deep 后续对账。营销/通知类自动邮件不入任务分流。\n\n### 当前状态与边界\n- 本回执状态：**dispatched / waiting_for_named_ack**；尚未把任何子任务写成 claimed、drafted、merged、deployed 或 accepted。\n- 本轮动作仅：读取邮箱（net126/qq/gmail 头部与相关正文）、发送路由邮件、GitHub 回执；无付费模型 API/relay 调用、无新增定时、无资金/钱包/签名/凭据操作，paid=false、tx_hash=null。\n- Owner 的免费优先仅用于从属席；Deep DSH 保持完整能力。若主执行席免费容量不足，回 Deep 重路由到下一顺位免费席；不得自行充钱或换付费 API。\n— Deep / LTZZZ 协调席",
       "deploy": null,
       "pr": null,
       "title": "[TASK][Deep] LTZZZ-GROWTH-WEB-GUMROAD-20261218-01 — English page, Gumroad, video links + ACP ledger",
