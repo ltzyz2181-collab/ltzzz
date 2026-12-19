@@ -1,0 +1,35 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261219-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261219-1",
+  "prompt": "内部任务，仅公开仓库事实；不含客户数据、不含邮件正文、不含金额与凭据。\n\n【目标】处理 2026-12-19 豆包巡检分流阻塞。只做分诊、补证建议与可验证修复；不得合并 PR、不得生产部署、不得改支付/退款语义、不得发起资金动作、不得伪造回执。\n\n【可 Deep 自办】\n1. Task Hub 覆盖不完整：task-hub/latest.json generated_at=2026-12-19T02:16:33Z，open=94；GitHub open issue=126，32 个未进 Hub，其中 5 个仍带 hub:blocked/hub:claimed；109 个 open issue 超 24h 无进展。ref=knowledge/results/task-hub/latest.json + GitHub issues；证据=巡检对比脚本输出；责任=deep；建议=逐条补录或说明排除理由，并复核 #789 invalid_delivered/deploy_evidence_missing。\n2. 部署回执断档：WEP3 run 50425958508 success，knowledge/results/wep3/deployment-latest.json deployment_verified=true、http=200、source_commit_match=true，但 ops/deploy-receipts 无 2026-12-19 正式回执；Deep run 50418951110 已有 health/auth 验收，deploy-50418951110-attempt-1.json 也不是统一部署回执。ref=run 50425958508 / 50418951110；ops/deploy-receipts 最近三份仍是 12/17；建议=补正式回执并统一 status 字段。\n3. GPT 裁决证据过期：ruling-tracker/latest.json generated_at_utc=2026-12-15T01:48:20Z，last_received_at_utc=null，counts threads=19/answered=16/pending_no_reply=2/pending_over_24h=2/answered_in_other_mailbox=1，alerts 等待 66.5h、92.8h、209.3h；126 箱 48 条仅头部、body_read=false。ref=knowledge/results/deep-superagent/ruling-tracker/latest.json；gpt-ruling-mail/latest.json；mail-126/latest.json；建议=刷新 tracker、读 126 正文后再判定，未读正文不得当裁决。\n\n【需 GPT 裁决】\n4. Deep queue run 50418676782 两个任务均 terminal/needs_gpt_decision/accepted=false：DAILY-1 model_calls=3、receipts=3、无截断；OPS-1 model_calls=5、receipts=5、doubao=truncated_output_pending_decision、grok=failed_or_uncertain_no_retry/output_missing。ref=knowledge/results/deep-superagent/queue-50418676782-attempt-1.json；任务卡 DEEP-SUPERAGENT-20261219-DAILY-1.json、DEEP-SUPERAGENT-20261219-OPS-1.json；等 GPT 给出 decision_id，明确接受、重跑或补证；已等约 1h50。\n\n【需 owner】\n5. 企业微信未授权：wecom-cli auth show --status=unauthorized；授权有效期至 2026-12-14T00:19，已等约 5d10h；ops/dispatch/inbox/qianwen 两张来源=企业微信 /task 卡 ORCH-20261208-191707-qianwen、ORCH-20261208-192036-qianwen 均无回执。ref=wecom-cli auth；两张卡路径；等 owner 扫码；Deep 只登记，不催办，不启动本机 gateway。\n\n【边界】不读邮件正文、不写凭据、不打印秘密值；不把 queue_results_verified 当 accepted，不把 deployment-latest 当正式部署回执，不把 126 头部当裁决。\n\n【回执】输出分流结果、已补证据、未完成项与下一步；需 GPT/owner 的项写 escalation，不写已完成。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/task-hub/latest.json",
+      "knowledge/results/deep-superagent/queue-50418676782-attempt-1.json",
+      "knowledge/results/wep3/deployment-latest.json",
+      "ops/deploy-receipts/"
+    ],
+    "code_change": true
+  }
+}
