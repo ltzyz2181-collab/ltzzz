@@ -53,7 +53,7 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-        with: {ref: main}
+        with: {ref: '${{ github.sha }}'}   # the exact revision that `validate` checked, not the moving branch
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci --ignore-scripts

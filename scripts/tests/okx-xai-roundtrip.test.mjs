@@ -28,6 +28,8 @@ function exchange(o={}){
    const rej=b.side==='sell'?o.sellReject:o.buyReject;
    return J(rej?{code:'1',msg:'x',data:[{sCode:'51008',sMsg:'insufficient'}]}:{code:'0',data:[{ordId:b.side==='sell'?'111':'222',clOrdId:b.clOrdId,sCode:'0',sMsg:''}]});
   }
+  if(o.detailThrows==='sell'&&p.endsWith('ordId=111'))throw new TypeError('fetch failed');
+  if(o.detailThrows==='buy'&&p.endsWith('ordId=222'))throw new TypeError('fetch failed');
   if(p.endsWith('ordId=111')){const b=posts.find(x=>x.side==='sell');return J({code:'0',data:[o.sellDetail??{state:'filled',accFillSz:b.sz,avgPx:'100000',fee:'-0.005',feeCcy:'USDT'}]});}
   if(p.endsWith('ordId=222')){const b=posts.find(x=>x.side==='buy');return J({code:'0',data:[o.buyDetail??{state:'filled',accFillSz:b.sz,avgPx:'100000.1',fee:'-0.0000000001',feeCcy:'BTC'}]});}
   throw Error('unexpected '+p);
@@ -188,4 +190,9 @@ test('buy budget reserves a USDT-denominated fee; a BTC-denominated fee is inclu
  const {r:r2}=await run({buyDetail:{state:'filled',accFillSz:r.buy.bought_btc,avgPx:'100000.1',fee:'-0.0000001',feeCcy:'BTC'}});
  assert.ok(Math.abs(Number(r2.net_btc_change)-(bought-0.0000001-sold))<1e-11,'BTC fee reduces the BTC received');
  assert.ok(Number(r2.net_btc_change)<Number(r.net_btc_change));
+});
+
+test('settlement read failures keep the order ids and never leak an exception; a failed sell read means no buy',async()=>{
+ let {r,ex}=await run({detailThrows:'sell'});
+ assert.equal(r.status,'stopped:sell_state_unconfirmed_no_buy');assert.equal(r.sell.ordId,'111');assert.match(r.sell.clOrdId,/^lzrts/);assert.equal(r.orders_submitted,1);assert.equal(ex.posts.length,1);
 });

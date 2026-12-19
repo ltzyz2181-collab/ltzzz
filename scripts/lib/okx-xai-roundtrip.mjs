@@ -135,8 +135,9 @@ export function consumed(rows){
 async function settle(client,ordId,wait){
  let detail=null;
  for(let i=0;i<6&&/^\d{1,32}$/.test(ordId);i++){
-  const r=await client('GET','/api/v5/trade/order?instId=BTC-USDT&ordId='+ordId);
-  if(r.ok&&r.data[0]){detail=r.data[0];if(FINAL.includes(detail.state))break;}
+  let r=null;
+  try{r=await client('GET','/api/v5/trade/order?instId=BTC-USDT&ordId='+ordId);}catch{r=null;}   // a failed read never drops the order ids already held
+  if(r&&r.ok&&r.data[0]){detail=r.data[0];if(FINAL.includes(detail.state))break;}
   await wait(1000);
  }
  return detail;
@@ -230,8 +231,9 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  R.sell.net_usdt=decimal(net>0n?net:0n,D);
 
  // BUY_PLANNED: fresh book and balance, bounded by sold BTC, net proceeds, available USDT and 5 USDT
- const [b1,tk2]=await Promise.all([client('GET','/api/v5/account/balance?ccy=BTC,USDT'),client('GET','/api/v5/market/ticker?instId=BTC-USDT')]);
- if(!b1.ok||!tk2.ok||!tk2.data[0])return stopAt('buyback_market_read_failed',{result:'sell_filled_buyback_not_attempted'});
+ let b1=null,tk2=null;
+ try{[b1,tk2]=await Promise.all([client('GET','/api/v5/account/balance?ccy=BTC,USDT'),client('GET','/api/v5/market/ticker?instId=BTC-USDT')]);}catch{b1=null;}
+ if(!b1||!tk2||!b1.ok||!tk2.ok||!tk2.data[0])return stopAt('buyback_market_read_failed',{result:'sell_filled_buyback_not_attempted'});
  const bp=planBuy({soldBtc:decimal(sf.qty,D),netUsdt:decimal(net>0n?net:0n,D),availUsdt:trim(bal(b1,'USDT').available),ask:tk2.data[0].askPx,instrument:ins.data[0]});
  R.buy_plan=bp;if(!bp.ok)return stopAt(bp.reason,{result:'sell_filled_buyback_not_attempted'});
  go('BUY_PLANNED');
@@ -249,8 +251,8 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  R.buy={ordId:bOrdId,clOrdId:buyOrder.clOrdId,state:bf.state,px:buyOrder.px,sz_requested:buyOrder.sz,bought_btc:decimal(bf.qty,D),avg_fill_px:bd?.avgPx||null,
   gross_usdt:decimal(bf.gross,D),fee:bd?.fee||null,fee_ccy:bd?.feeCcy||null};
  go('BUY_SETTLED');
- const b2=await client('GET','/api/v5/account/balance?ccy=BTC,USDT');
- if(b2.ok)R.post_balance={btc:bal(b2,'BTC'),usdt:bal(b2,'USDT')};
+ let b2=null;try{b2=await client('GET','/api/v5/account/balance?ccy=BTC,USDT');}catch{b2=null;}
+ if(b2&&b2.ok)R.post_balance={btc:bal(b2,'BTC'),usdt:bal(b2,'USDT')};
  {const d=bf.qty-(bf.feeCcy==='BTC'?bf.fee:0n)-sf.qty;      // a BTC-denominated buy fee reduces the BTC actually received
  R.net_btc_change=(d<0n?'-':'')+decimal(d<0n?-d:d,D);}
  R.result=!bd||!FINAL.includes(bf.state)?'buy_state_unconfirmed_check_exchange':bf.qty<=0n?'sell_filled_buyback_not_filled':bf.qty<raw(buyOrder.sz,D)?'sell_filled_buyback_partial':'roundtrip_complete';
