@@ -2,23 +2,23 @@
   "date": "2026-12-19",
   "timezone": "Asia/Shanghai",
   "started_at": "2026-12-19T10:21:16+08:00",
-  "finished_at": "2026-12-19T10:29:23+08:00",
+  "finished_at": "2026-12-19T10:32:54+08:00",
   "head_start": "39b10b5d2",
-  "head_after_queue": "87b0b1dbf",
+  "head_after_queue": "ee619e2ae",
   "mode": "read_only_patrol",
   "checks": [
     {
       "id": "github_commits",
       "name": "GitHub 近24小时提交",
       "status": "ok",
-      "evidence": "origin/main 近24h 239 个提交；作者前三位 task-hub 107、ltzzz-bot 63、sentinel 29；豆包 2 个：39b10b5d2（XAI-CHANNEL-DISPATCH-20261218 派 Deep 裁定分流口径）、037742f26（ACP 1U 正式测试单回执入库）。抽查 4 个部署/完成声明提交 a94df47f2、05144eef4、437898167、037742f26，均在 main 可查；抽查范围内未发现声称完成但 main 无提交。",
-      "notes": "仅抽查 4/239，未逐人逐单全量核对；HEAD 87b0b1dbf 为 10:16 CST task-hub 快照。"
+      "evidence": "origin/main 近24h 239 个提交；作者前三位 task-hub 107、ltzzz-bot 63、sentinel 29；豆包 2 个：39b10b5d2（XAI-CHANNEL-DISPATCH-20261218 派 Deep 裁定分流口径）、037742f26（ACP 1U 正式测试单回执入库）。抽查 4 个部署/完成声明提交 a94df47f2、05144eef4、437898167、037742f26，均在 main 可查；抽查范围内未发现声称完成但 main 无提交。 巡检提交 0879d9d3e 推送后，Deep queue 又产生 9e43eacff；最新 origin/main ee619e2ae。",
+      "notes": "仅抽查 4/239，未逐人逐单全量核对；HEAD 87b0b1dbf 为 10:16 CST task-hub 快照。 239 为巡检开始窗口；队列后续新增 2 个自动化提交，未并入 239。"
     },
     {
       "id": "task_board",
       "name": "每日看板 latest.json",
       "status": "failed",
-      "evidence": "knowledge/results/task-hub/latest.json generated_at=2026-12-19T02:16:33.728Z，open=94；by_state new 59、claimed 2、delivered 16、blocked 14、lease_expired 3；by_seat deep 66、desktop-claude 22、desktop-codex 3、doubao 1、xai 1、workbuddy 1。GitHub open issue=126；32 个不在 Hub，其中 5 个仍带 hub:blocked=2/hub:claimed=3（#1141、#1007、#971、#873、#870）；109 个 open issue 超 24h 无更新（new 51、blocked 13、unknown 29、lease_expired 3、delivered 13），最老 #10 约1710h、#16 约1703h、#60 约1561h。",
+      "evidence": "knowledge/results/task-hub/latest.json generated_at=2026-12-19T02:16:33.728Z（10:31 自动刷新后 counts 不变），open=94；by_state new 59、claimed 2、delivered 16、blocked 14、lease_expired 3；by_seat deep 66、desktop-claude 22、desktop-codex 3、doubao 1、xai 1、workbuddy 1。GitHub open issue=126；32 个不在 Hub，其中 5 个仍带 hub:blocked=2/hub:claimed=3（#1141、#1007、#971、#873、#870）；109 个 open issue 超 24h 无更新（new 51、blocked 13、unknown 29、lease_expired 3、delivered 13），最老 #10 约1710h、#16 约1703h、#60 约1561h。",
       "notes": "Hub 不是 GitHub open 的完整镜像；#789 state=new 且 invalid_delivered=true、delivered_evidence_problems=[deploy_evidence_missing]；不得把 delivered 当已验收。"
     },
     {
@@ -46,8 +46,8 @@
       "id": "deep_dispatch_cards",
       "name": "Deep 派单卡与队列回执",
       "status": "failed",
-      "evidence": "当日新卡 2 张：DEEP-SUPERAGENT-20261219-DAILY-1.json（package LTZZZ-DEEP-DAILY-20261219-1）、DEEP-SUPERAGENT-20261219-OPS-1.json（package LTZZZ-DEEP-OPS-20261219-1）。queue-50418676782-attempt-1.json status=queue_results_verified，2 item 均 job_terminal_observed/terminal=true/accepted=false/job.status=needs_gpt_decision；DAILY model_calls=3、receipts=3、无截断；OPS model_calls=5、receipts=5，work_doubao=truncated_output_pending_decision（truncated=true），work_grok=failed_or_uncertain_no_retry（output_present=false）。daily-50418620227-attempt-1.json status=daily_result_readback_complete、model_calls=3、job_status=completed_pending_external_acceptance、items=[]。",
-      "notes": "卡字段通过 check-card-contract（单卡 strict：cards=1/mixed=0/unknown=0）与 dispatch-seat-policy（problems=[]）；无同日重复 DAILY/OPS。queue_results_verified 只证明回执读取完成，不等于 accepted/已完成。"
+      "evidence": "当日新卡 2 张：DEEP-SUPERAGENT-20261219-DAILY-1.json（package LTZZZ-DEEP-DAILY-20261219-1）、DEEP-SUPERAGENT-20261219-OPS-1.json（package LTZZZ-DEEP-OPS-20261219-1）。queue-50418676782-attempt-1.json status=queue_results_verified，2 item 均 job_terminal_observed/terminal=true/accepted=false/job.status=needs_gpt_decision；DAILY model_calls=3、receipts=3、无截断；OPS model_calls=5、receipts=5，work_doubao=truncated_output_pending_decision（truncated=true），work_grok=failed_or_uncertain_no_retry（output_present=false）。daily-50418620227-attempt-1.json status=daily_result_readback_complete、model_calls=3、job_status=completed_pending_external_acceptance、items=[]。 另新增分流卡 DEEP-SUPERAGENT-20261219-DOUBAO-BLOCKS-1；push 自动触发 queue run 50431982161，run success，job status=needs_gpt_decision、terminal=true、accepted=false、model_calls=1、receipts=1（plan）、outputs=[]。",
+      "notes": "卡字段通过 check-card-contract（单卡 strict：cards=1/mixed=0/unknown=0）与 dispatch-seat-policy（problems=[]）；无同日重复 DAILY/OPS。queue_results_verified 只证明回执读取完成，不等于 accepted/已完成。 分流卡本身也未 accepted，仍在 GPT 决策。"
     },
     {
       "id": "deployment_receipts",
@@ -59,9 +59,9 @@
     {
       "id": "email",
       "name": "Agent Mail 通道",
-      "status": "partial",
-      "evidence": "agently-cli +me 返回主地址 qingqizhu6502@agent.qq.com，scopes 含 mail:read/send/delete。以 --after 2026-12-18T16:00:00Z 查当日：inbox 0 封、sent 1 封；sent 为 [STATUS] BilldDesk 账号注册完成 2026-12-18，message_id=msg_ipgFrgShs0CL8-j933-KmgcfvQDOGsBddttuH-qR3FYsHQ，2026-12-19T02:02:53Z。收件箱未读总数 34；最新可见 GPT 类未读为 [GPT FINAL RULING] Aave 253e 赎回改走Aave官网直连 — 拒绝OKX无限授权，2026-12-18T04:04:09Z，message_id=msg_b_VweNGPFcMP2a3SMd9iTOf5dAtP2F6F1aiK4WtCsnBEeg。",
-      "notes": "巡检开始时当日尚无巡检主通道邮件；需在阻塞分流后补发。"
+      "status": "ok",
+      "evidence": "agently-cli +me 返回主地址 qingqizhu6502@agent.qq.com，scopes 含 mail:read/send/delete。当日 inbox 0 封；巡检期间发出 3 封：BilldDesk 状态（msg_ipgFrgShs0CL8-j933-KmgcfvQDOGsBddttuH-qR3FYsHQ）、Deep 唤醒（msg_JBulltVgL12yeS7rvs7rQbpWNb_D15K34bAmYbbYytObpA，2026-12-19T02:30:48Z）、GPT 阻塞报告（msg_Q5SkCAx8a4ITKIjfe2hCQBmTG1z4a2DcAcHUDzQg5AYldA，2026-12-19T02:31:01Z）。收件箱未读总数 34；今日 inbox 无新裁决；最新可见 GPT 类未读 message_id=msg_b_VweNGPFcMP2a3SMd9iTOf5dAtP2F6F1aiK4WtCsnBEeg，2026-12-18T04:04:09Z。",
+      "notes": "巡检主通道已发；Deep 唤醒已发；发件箱回读 message_id 完整。收件箱 34 封未读未读正文。"
     },
     {
       "id": "notion",
@@ -135,10 +135,10 @@
       "id": "B2",
       "item": "Deep DAILY/OPS 均停在 needs_gpt_decision，未 accepted。",
       "ref": "queue-50418676782-attempt-1.json",
-      "evidence": "两个 item terminal=true、accepted=false、job.status=needs_gpt_decision；OPS doubao truncated、grok no output。",
+      "evidence": "两个 item terminal=true、accepted=false、job.status=needs_gpt_decision；OPS doubao truncated、grok no output。 另新增分流卡 queue 50431982161 也 needs_gpt_decision（model_calls=1、plan receipt=1、outputs=[]）。",
       "waiting_on": "gpt",
       "age": "约1h50",
-      "partial_work": "已核对回执、卡字段与席位策略；无法代 GPT 接受。",
+      "partial_work": "已核对回执、卡字段与席位策略；无法代 GPT 接受。 已触发并回读新分流卡队列终态。",
       "status": "blocked"
     },
     {
@@ -192,14 +192,14 @@
       "id": "github_commits",
       "name": "GitHub commits",
       "status": "ok",
-      "evidence": "239 commits/24h；抽查4个声明均在 main；HEAD 87b0b1dbf",
-      "notes": "抽查4/239"
+      "evidence": "239 commits/24h（巡检起点）+ 队列后续 2；抽查4个声明均在 main；HEAD 87b0b1dbf，origin ee619e2ae",
+      "notes": "抽查4/239；239为巡检起点窗口"
     },
     {
       "id": "task_board",
       "name": "Task Board",
       "status": "failed",
-      "evidence": "Hub open=94；GitHub open=126；32未进Hub；109超24h",
+      "evidence": "Hub open=94（10:16，10:31刷新同）；GitHub open=126；32未进Hub；109超24h",
       "notes": "#789 deploy evidence missing；Hub非完整镜像"
     },
     {
@@ -227,8 +227,8 @@
       "id": "deep_dispatch_cards",
       "name": "Deep dispatch cards",
       "status": "failed",
-      "evidence": "2卡；queue 50418676782 两job needs_gpt_decision/accepted=false；OPS doubao截断/grok无输出",
-      "notes": "卡字段与席位策略通过；未 accepted"
+      "evidence": "3卡（DAILY/OPS/DOUBAO-BLOCKS）；旧 queue 50418676782 两job needs_gpt_decision；新 queue 50431982161 也 needs_gpt_decision（plan only）",
+      "notes": "卡字段/席位策略通过；三job均未 accepted"
     },
     {
       "id": "deployment_receipts",
@@ -240,9 +240,9 @@
     {
       "id": "email",
       "name": "Email",
-      "status": "partial",
-      "evidence": "当日 inbox0/sent1；未读34；巡检主通道邮件尚未发",
-      "notes": "阻塞分流后补发"
+      "status": "ok",
+      "evidence": "当日 inbox0；sent3（BilldDesk、Deep唤醒、GPT阻塞报告）；未读34；message_id 已回读",
+      "notes": "主通道已发；Deep唤醒已发；未读正文未读"
     },
     {
       "id": "notion",
@@ -269,8 +269,8 @@
       "id": "deep_escalation_redispatch",
       "name": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "分流卡 DEEP-SUPERAGENT-20261219-DOUBAO-BLOCKS-1；待commit/wake",
-      "notes": "未产生queue run前不写delivered"
+      "evidence": "卡 0879d9d3e；queue run 50431982161 success；job terminal needs_gpt_decision；model_calls=1；receipts=1（plan）；outputs=[]；accepted=false",
+      "notes": "已推送/唤醒/回读；未 accepted，不写 delivered"
     },
     {
       "id": "tooling_status",
@@ -283,23 +283,25 @@
   "email_stats": {
     "mailbox_alias": "qingqizhu6502@agent.qq.com",
     "inbox_today": 0,
-    "sent_today": 1,
+    "sent_today": 3,
     "unread_total": 34,
     "today_rulings": 0,
     "sent_message_ids": [
-      "msg_ipgFrgShs0CL8-j933-KmgcfvQDOGsBddttuH-qR3FYsHQ"
+      "msg_ipgFrgShs0CL8-j933-KmgcfvQDOGsBddttuH-qR3FYsHQ",
+      "msg_JBulltVgL12yeS7rvs7rQbpWNb_D15K34bAmYbbYytObpA",
+      "msg_Q5SkCAx8a4ITKIjfe2hCQBmTG1z4a2DcAcHUDzQg5AYldA"
     ],
     "latest_gpt_unread_message_id": "msg_b_VweNGPFcMP2a3SMd9iTOf5dAtP2F6F1aiK4WtCsnBEeg",
-    "patrol_main_channel_sent": false,
-    "deep_wake_sent": false
+    "patrol_main_channel_sent": true,
+    "deep_wake_sent": true
   },
   "deep_blocks_card": {
     "path": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261219-DOUBAO-BLOCKS-1.json",
-    "status": "written",
-    "commit": null,
-    "queue_run": null,
-    "deep_wake_message_id": null,
-    "gpt_channel_message_id": null
+    "status": "queue_terminal_needs_gpt_decision",
+    "commit": "0879d9d3e035c4e91630cfe780fdebd9e0298ab0",
+    "queue_run": "50431982161",
+    "deep_wake_message_id": "msg_JBulltVgL12yeS7rvs7rQbpWNb_D15K34bAmYbbYytObpA",
+    "gpt_channel_message_id": "msg_Q5SkCAx8a4ITKIjfe2hCQBmTG1z4a2DcAcHUDzQg5AYldA"
   },
-  "notes": "只读巡检；未改业务状态、未合并 PR、未部署、未动资金/凭据、未启动 gateway。"
+  "notes": "只读巡检；未改业务状态、未合并 PR、未部署、未动资金/凭据、未启动 gateway。巡检提交 0879d9d3e 已推 main；分流卡触发的 queue 50431982161 已回读，终态 needs_gpt_decision，不写 delivered。"
 }
