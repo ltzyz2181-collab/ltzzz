@@ -1,0 +1,59 @@
+{
+ "schema": "ltzzz.dispatch.v1",
+ "date": "2026-12-20",
+ "dispatched_at_utc": "2026-12-19T23:48:00Z",
+ "source": "knowledge/results/deep-superagent/mail-intake/latest.json + knowledge/results/deep-superagent/triage-2026-12-20.json",
+ "producer": "deep-daily-coordinator",
+ "items": [
+  {
+   "task_id": "LTZZZ-DAILY-AUDIT-20261219-SLACK-SYNC-XAI-20261220",
+   "seat": "xai",
+   "deliverable": "确认 2026-12-19 Slack 看板摘要同步是否已执行并给三行内结论与证据；未执行则给 blocked 与一条前置条件。",
+   "acceptance": "回复含「已执行/未执行/未收到」三态之一 + 证据（渠道结果或 none）；不得编造工具返回值，不得自称访问未授权工具。",
+   "deadline": "2026-12-20T18:00:00Z",
+   "channel": "dispatch_queue",
+   "to": "ops/dispatch/queue/XAI-AUDIT-SLACK-RECEIPT-20261220-01.json",
+   "ref": "f58eecd94c518983"
+  },
+  {
+   "task_id": "LTZZZ-MINIPROGRAM-CF-MIGRATION-STATUS-XAI-20261220",
+   "seat": "xai",
+   "deliverable": "回读小程序迁 Cloudflare 的迁移派单实际状态（已开始/已完成/未开始）与已有证据路径或 run id，并写明不自行迁移。",
+   "acceptance": "三行内状态 + 证据（回执路径/run id/页面地址，缺则 none）；无回执不得写已部署；不得执行迁移或改配置。",
+   "deadline": "2026-12-20T18:00:00Z",
+   "channel": "dispatch_queue",
+   "to": "ops/dispatch/queue/XAI-MINIAPP-CF-STATUS-20261220-01.json",
+   "ref": "MAIL-MINIAPP-CF-MIGRATION"
+  }
+ ],
+ "seat_replies": [],
+ "not_dispatched": [
+  {
+   "ref": "PR-1175",
+   "reason": "涉及经营范围与主体路径，只能由 GPT 决策席裁决；本席只整理材料，不派给执行席。"
+  },
+  {
+   "ref": "PR-1101",
+   "reason": "真实资金处分（BTC→USDT），五类保留动作，禁止任何席位执行或转派。"
+  },
+  {
+   "ref": "PR-1157",
+   "reason": "自动签名边界，签名属保留动作，等 GPT 口径后再派实现。"
+  },
+  {
+   "ref": "PR-1156",
+   "reason": "交易策略与资金边界，须 owner 本人决定，不转派执行席位。"
+  },
+  {
+   "ref": "RULING-PENDING-4",
+   "reason": "四条超 24h 未回线程已汇总为一条裁决请求，走 GPT 席邮件通道，不派外部模型席位代判。"
+  }
+ ],
+ "dispatch_scope_note": "本日只派两单，均为只读确认类，不含部署、资金、签名、凭据或对外发布动作；裁决类一律不转派外部模型。",
+ "counts": {
+  "actionable_items": 2,
+  "dispatch_items": 2,
+  "seat_replies": 0,
+  "not_dispatched": 5
+ }
+}

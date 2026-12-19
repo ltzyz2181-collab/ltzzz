@@ -1,0 +1,334 @@
+{
+ "schema": "ltzzz.deep-superagent.triage.v1",
+ "date": "2026-12-20",
+ "generated_at_utc": "2026-12-19T23:40:00Z",
+ "queue_run": {
+  "run_id": "50550519402",
+  "receipt": "knowledge/results/deep-superagent/queue-50550519402-attempt-1.json",
+  "status": "queue_results_verified",
+  "job_status": "needs_gpt_decision",
+  "model_calls": 5,
+  "outputs": 3,
+  "seats": [
+   "doubao",
+   "qianwen",
+   "kimi"
+  ]
+ },
+ "recheck_policy": "凡席位判 coordinator_close_with_receipt 的条目，本席按 rule 1-5 重跑复核；qianwen 对 B2/B4/B6 引用了不存在的 knowledge/results/deep-superagent/daily-2026-12-19.json 作为证据（实测该文件不存在），故不沿用其关闭结论，改以本席实际取得的去重与跨通道配对证据重新判定。",
+ "seat_verdicts_drift": [
+  {
+   "seat": "qianwen",
+   "issue": "B2/B4/B6 引用不存在的回执文件 daily-2026-12-19.json 主张 matched=true",
+   "handling": "recheck_failed，改按实测证据重判"
+  },
+  {
+   "seat": "doubao",
+   "issue": "A1/A2 因缺 run_id 判 blocked_evidence_needed",
+   "handling": "本席补到具体 run id 与恢复 run 后可确认状态，route 由 blocked 改为 coordinator_close_with_receipt（仅状态确认与记录）"
+  },
+  {
+   "seat": "kimi",
+   "issue": "C 组按标题判断，未做仓库实测",
+   "handling": "route 基本保留，C5 保持 blocked，C7 保持 needs_gpt_decision"
+  }
+ ],
+ "items": [
+  {
+   "ref": "0d235369b23cfd96",
+   "group": "A",
+   "subject_short": "Run failed: Dispatch Sentinel",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "gh run 50533137102 createdAt 2026-12-19T20:01:01Z conclusion=failure",
+    "后续 run 50545161254 2026-12-19T22:01:01Z conclusion=success（已恢复）"
+   ],
+   "reason": "失败运行已存在且后续同工作流运行成功，属瞬时失败",
+   "next_action": "只记录状态恢复，不重跑、不改配置"
+  },
+  {
+   "ref": "746b944e3f260f1d",
+   "group": "A",
+   "subject_short": "Run failed: Task Hub",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "gh run 50533135316 2026-12-19T20:01:00Z failure",
+    "后续 run 50549681889 2026-12-19T22:46:00Z success"
+   ],
+   "reason": "同 A1：瞬时失败已由后续运行恢复",
+   "next_action": "只记录，不手工重跑"
+  },
+  {
+   "ref": "4b942b5db101d1a3",
+   "group": "A",
+   "subject_short": "Run failed: AGI Econ",
+   "route": "blocked_evidence_needed",
+   "matched": false,
+   "evidence": [
+    "最近 40 次运行中无 AGI Econ 失败记录",
+    "缺 run_id 与 workflow 名"
+   ],
+   "reason": "无法匹配到具体运行",
+   "next_action": "以邮件全文的 run 链接补证后再判"
+  },
+  {
+   "ref": "5e0d190bf2ccbdae",
+   "group": "A",
+   "subject_short": "Run failed at startup",
+   "route": "blocked_evidence_needed",
+   "matched": false,
+   "evidence": [
+    "标题无 workflow 名",
+    "最近 40 次运行中无对应 startup 失败"
+   ],
+   "reason": "证据不足",
+   "next_action": "补 workflow 名与 run_id"
+  },
+  {
+   "ref": "58be00053cc4d7f8",
+   "group": "A",
+   "subject_short": "Run failed at startup (dup)",
+   "route": "blocked_evidence_needed",
+   "matched": false,
+   "evidence": [
+    "同 A4，跨通道重复通知"
+   ],
+   "reason": "证据不足",
+   "next_action": "与 A4 合并补证"
+  },
+  {
+   "ref": "7defddf22bc7e979",
+   "group": "B",
+   "subject_short": "[最终补充] 每日总控审计 2026-12-19",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "mail-intake latest.json open_items 记录 channel=gmail_fullbox",
+    "同主题另有 net126_deep 通道 669606d010e9d286",
+    "dedupe layer_hits thread_id=232"
+   ],
+   "reason": "跨通道重复的审计信息类邮件，无派单措辞",
+   "next_action": "并入 2026-12-19 审计链记录后关闭"
+  },
+  {
+   "ref": "669606d010e9d286",
+   "group": "B",
+   "subject_short": "[最终补充] 每日总控审计 2026-12-19 (dup)",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "与 7defddf22bc7e979 同主题跨通道配对"
+   ],
+   "reason": "重复通道副本",
+   "next_action": "同上"
+  },
+  {
+   "ref": "04a595bdf5b338b6",
+   "group": "B",
+   "subject_short": "[补充] 每日总控审计 2026-12-19",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "与 42dd846626d4bba9 同主题跨通道配对",
+    "task_ids 指向 #1178/#1179 已于 12-19 派单卡存在"
+   ],
+   "reason": "信息类补充邮件，事项已有卡承载",
+   "next_action": "记录指向 #1178/#1179 卡后关闭"
+  },
+  {
+   "ref": "42dd846626d4bba9",
+   "group": "B",
+   "subject_short": "[补充] 每日总控审计 2026-12-19 (dup)",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "与 04a595bdf5b338b6 配对"
+   ],
+   "reason": "重复副本",
+   "next_action": "同上"
+  },
+  {
+   "ref": "11d1b1959c82ed31",
+   "group": "B",
+   "subject_short": "每日总控审计 2026-12-19 — GPT decision + dispatch",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "与 92d8abcd0fe188ed 同主题跨通道配对",
+    "GPT 裁决内容已在 rulings-consumed 与 12-19 卡中留痕"
+   ],
+   "reason": "裁决分发通知，非新裁决请求",
+   "next_action": "记录后关闭，不重复入裁决清单"
+  },
+  {
+   "ref": "92d8abcd0fe188ed",
+   "group": "B",
+   "subject_short": "每日总控审计 2026-12-19 (dup)",
+   "route": "coordinator_close_with_receipt",
+   "matched": true,
+   "evidence": [
+    "与 11d1b1959c82ed31 配对"
+   ],
+   "reason": "重复副本",
+   "next_action": "同上"
+  },
+  {
+   "ref": "f58eecd94c518983",
+   "group": "B",
+   "subject_short": "DAILY-AUDIT-20261219 Slack 看板摘要同步，请 xAI 回执",
+   "route": "blocked_evidence_needed",
+   "matched": false,
+   "evidence": [
+    "xAI 席位回执未见于 mail-intake",
+    "本席不得代外部席位自证"
+   ],
+   "reason": "等待外部席位回执",
+   "next_action": "按邮箱通道唤醒 xAI 后以其回执为准"
+  },
+  {
+   "ref": "65ef16c60083f108",
+   "group": "B",
+   "subject_short": "Re: 珠三角实地服务 PR #1175",
+   "route": "needs_gpt_decision",
+   "matched": false,
+   "evidence": [
+    "has_dispatch_wording=true",
+    "关联 PR #1175 仍 open"
+   ],
+   "reason": "属 PR #1175 裁决链，需与 C1 合并判",
+   "next_action": "整理进 C1 裁决材料"
+  },
+  {
+   "ref": "PR-1175",
+   "group": "C",
+   "subject_short": "珠三角实地服务合并草案 DRAFT-v0.2（交 GPT 裁决，不提交工商）",
+   "route": "needs_gpt_decision",
+   "matched": false,
+   "evidence": [
+    "gh pr list 显示 #1175 open，创建 2026-12-19T07:30:44Z"
+   ],
+   "reason": "标题即为交裁决；涉及经营范围与主体路径",
+   "next_action": "只读整理两版差异与七个待裁项，不合并、不提交工商"
+  },
+  {
+   "ref": "PR-1101",
+   "group": "C",
+   "subject_short": "[NEEDS GPT RULING - DO NOT MERGE] 一次性 BTC->USDT IOC 卖出",
+   "route": "needs_gpt_decision",
+   "matched": false,
+   "evidence": [
+    "PR #1101 open，标题自带 NEEDS GPT RULING 与 DO NOT MERGE"
+   ],
+   "reason": "真实资金处分，属五类保留动作",
+   "next_action": "不执行任何资金动作，仅整理裁决材料"
+  },
+  {
+   "ref": "PR-1157",
+   "group": "C",
+   "subject_short": "Design proposal: automatic signing (doc only)",
+   "route": "needs_gpt_decision",
+   "matched": false,
+   "evidence": [
+    "PR #1157 open（仅文档）"
+   ],
+   "reason": "涉及自动签名边界，签名属保留动作",
+   "next_action": "只读评审文档，不实现签名链路"
+  },
+  {
+   "ref": "PR-1156",
+   "group": "C",
+   "subject_short": "OKX roundtrip: capped one-round sell + buy-back state machine",
+   "route": "needs_owner_decision",
+   "matched": false,
+   "evidence": [
+    "PR #1156 open（任务 #1150）"
+   ],
+   "reason": "交易策略与资金边界须 owner 定",
+   "next_action": "整理状态机、只读测试证据与风险问题"
+  },
+  {
+   "ref": "PR-1050",
+   "group": "C",
+   "subject_short": "AGI-PAY Bold Innovation v0.3",
+   "route": "blocked_evidence_needed",
+   "matched": false,
+   "evidence": [
+    "PR #1050 open，仅有标题层信息"
+   ],
+   "reason": "缺 diff 与待决问题，无法判是否改支付语义",
+   "next_action": "只读核对 diff 后再定路由"
+  },
+  {
+   "ref": "OVERSIGHT-BACKLOG-453",
+   "group": "C",
+   "subject_short": "oversight backlog 453 条未复核",
+   "route": "blocked_evidence_needed",
+   "matched": false,
+   "evidence": [
+    "knowledge/results/dispatch/oversight/latest.json：open_warning_cases=453，not_rechecked_in_current_window=409，分席 qianwen126/doubao95/grok64/deepseek127/gpt41"
+   ],
+   "reason": "体量大且缺逐案一手证据，禁止批量关闭",
+   "next_action": "按席建重检队列，逐案补 commit/run/回执"
+  },
+  {
+   "ref": "RULING-PENDING-4",
+   "group": "C",
+   "subject_short": "4 条裁决线程超 24h 未回",
+   "route": "needs_gpt_decision",
+   "matched": false,
+   "evidence": [
+    "ruling-tracker counts threads=10 answered=6 pending_no_reply=4 pending_over_24h=4",
+    "alerts 4 条：62.9h/116h/183.5h/209.8h"
+   ],
+   "reason": "口径为「已发出但未见到回信」，需 GPT 席给裁决或明确作废",
+   "next_action": "四线程汇总成一条裁决请求，不代写裁决"
+  },
+  {
+   "ref": "MAIL-MINIAPP-CF-MIGRATION",
+   "group": "C",
+   "subject_short": "[GPT 总控派单] MINIPROGRAM-CLOUDFLARE-MIGRATION",
+   "route": "deploy_confirm_only",
+   "matched": false,
+   "evidence": [
+    "邮件 arrived 2026-12-19，无部署回执记录"
+   ],
+   "reason": "迁移属部署侧，需确认实际部署状态而非重跑",
+   "next_action": "查 Cloudflare 侧现状与回执；不自行迁移"
+  }
+ ],
+ "route_counts": {
+  "coordinator_close_with_receipt": 8,
+  "blocked_evidence_needed": 6,
+  "needs_gpt_decision": 5,
+  "needs_owner_decision": 1,
+  "deploy_confirm_only": 1
+ },
+ "gpt_decisions": [
+  "PR-1175",
+  "PR-1101",
+  "PR-1157",
+  "RULING-PENDING-4",
+  "65ef16c60083f108"
+ ],
+ "owner_decisions": [
+  "PR-1156"
+ ],
+ "write_back": {
+  "files": [
+   "knowledge/results/deep-superagent/triage-2026-12-20.json",
+   "knowledge/results/deep-superagent/daily-2026-12-20.json",
+   "knowledge/results/deep-superagent/dispatch-2026-12-20.json",
+   "knowledge/results/patrol/2026-12-20.json"
+  ],
+  "tests_run": [
+   "node scripts/dispatch-seat-policy.mjs check",
+   "node scripts/check-dispatch-coverage.mjs --date 2026-12-20"
+  ],
+  "writes_performed": 4,
+  "merges_performed": 0,
+  "deploys_performed": 0
+ },
+ "note": "八条关闭项均为「状态确认与记录」级收尾，不含合并、部署、资金、签名或凭据动作；未收信项一律不写成已完成。"
+}

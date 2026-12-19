@@ -1,0 +1,33 @@
+{
+  "schema": "ltzzz.patrol.v1",
+  "date": "2026-12-20",
+  "generated_at_utc": "2026-12-19T23:52:00Z",
+  "items": [
+    {
+      "id": "daily_lesson_rerun",
+      "name": "日课补跑（保留项 6）",
+      "status": "unknown",
+      "reason": "natural_schedule_pending_and_duplicate_card_risk",
+      "evidence": ["gh run list --workflow deep-superagent-daily.yml：最近一次 event=schedule 为 run 50449407112 @ 2026-12-19T05:32:42Z，当日（2026-12-20 Asia/Shanghai）尚无 schedule run", "该 workflow cron 为 '30 0 * * *'（00:30Z / 08:30 CST），距本轮回执约 40 分钟自然触发", "Issue #653：08:17 与 08:30 两条路径都会写 DAILY/OPS 卡，边界未裁决；手工补跑会在同日再写卡并与本席 DAILY-3 重叠"],
+      "decision": "本轮不手工 workflow_dispatch，避免同日重复写卡与重复计费；已在日回执 awaiting_decision 列入 Issue #653 待裁",
+      "duration_ms": 0
+    },
+    {
+      "id": "three_numbers",
+      "name": "三数次日补记（前一日 YouTube/RUM/进账）",
+      "status": "skipped",
+      "reason": "owner_paused_20261123",
+      "evidence": ["ops/deep-superagent/MERGED-PATROL-INSTRUCTIONS.md 第 18 行：保持 skipped，恢复须 owner 另行指示"],
+      "duration_ms": 0
+    }
+  ],
+  "skipped_items": [
+    "记忆库六份（停用 2026-11-28）",
+    "视频流水线（停用 2026-11-28）",
+    "ltzzz.com 可访问性（停用 2026-11-28）",
+    "WorkBuddy skill 只读（停用 2026-11-28）",
+    "微信公众平台只读（停用 2026-11-28）"
+  ],
+  "summary": {"ok": 0, "failed": 0, "unknown": 1, "skipped": 1},
+  "note": "保留项只有「日课补跑」一项，三数按 owner 2026-11-23 指令保持 skipped；停用项不产出条目不列入待裁决。"
+}
