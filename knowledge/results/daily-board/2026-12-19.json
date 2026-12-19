@@ -1,0 +1,178 @@
+{
+  "schema_version": 2,
+  "date": "2026-12-19",
+  "run_key": "50422482093:1",
+  "source_commit": "65eb87ee2df4d261b0a268984723e84871f7ca43",
+  "seats": {
+    "deepseek": {
+      "agent": "deepseek",
+      "status": "reserved",
+      "reason": "remote_claim_verified",
+      "claim_verified": true,
+      "submission_verified": false,
+      "review_verified": false,
+      "accepted": false,
+      "paid": false,
+      "tx_hash": null,
+      "deployed": false,
+      "assignment": {
+        "id": "DAILY-2026-12-19-deepseek",
+        "instruction": "复用原 ANS-2026-12-18-deepseek：读取 ans-cycle/2026-12-18.json（draft_rejected）与对应监督修复文件，定位拒绝字段。只做一次 ANS/Pulse 闭环修复：线上任务板可认领则认领后 submit_task 并回读 task_id/状态/hash 一致；不可认领则写 blocked，不得伪造 claim_verified。产出 knowledge/results/ans-cycle/2026-12-19-deepseek.json，含 source_commit、实际 provider/model、finish_reason、usage（未知写 null）、SHA256 绑定原路径；运行相关回归测试并记录通过/总数。不新增付费模型调用。",
+        "source": "actual_model_review",
+        "source_date": "2026-12-18",
+        "execution_date": "2026-12-19",
+        "source_task_id": "CONTROL-2026-12-19-deepseek"
+      },
+      "claim_intent": {
+        "id": "daily-claim-2026-12-19-deepseek-63501e36fb34a319",
+        "task_id": "DAILY-2026-12-19-deepseek",
+        "run_key": "50422482093:1"
+      },
+      "claim_receipt": {
+        "task_id": "DAILY-2026-12-19-deepseek",
+        "task_date": "2026-12-19",
+        "request_id": "daily-claim-2026-12-19-deepseek-63501e36fb34a319",
+        "run_key": "50422482093:1",
+        "claimed_by": "deepseek",
+        "actor": "qianwen",
+        "claimed_at": "2026-12-19T01:03:20.518Z",
+        "observed_at": "2026-12-19T01:02:52.516Z"
+      },
+      "review_assignment": {
+        "status": "assigned_waiting_subject",
+        "reviewer": "doubao",
+        "native_fallback": null,
+        "mode": "embedded_daily_call",
+        "reviewer_task_id": "DAILY-2026-12-19-doubao",
+        "reviewer_execution_verified": false
+      }
+    },
+    "doubao": {
+      "agent": "doubao",
+      "status": "reserved",
+      "reason": "remote_claim_verified",
+      "claim_verified": true,
+      "submission_verified": false,
+      "review_verified": false,
+      "accepted": false,
+      "paid": false,
+      "tx_hash": null,
+      "deployed": false,
+      "assignment": {
+        "id": "DAILY-2026-12-19-doubao",
+        "instruction": "复用 AUTO-2026-12-18-health 与 DAILY-2026-12-18-doubao 原ID：只独立复核 DeepSeek 的 ans-cycle/2026-12-19-deepseek 交付及当日 pulse/heartbeat 回执，不生成、不代改。核对 task_id、逻辑席位、实际 provider/model、source_commit、finish_reason、claim_verified 真伪、paid=false/tx_hash=null；任一缺失即写 revision_required 并附原始回执路径。产出 ops/dispatch/oversight/ANS-2026-12-19-doubao-review.md（无密钥，记录审查时间与结论）。",
+        "source": "actual_model_review",
+        "source_date": "2026-12-18",
+        "execution_date": "2026-12-19",
+        "source_task_id": "CONTROL-2026-12-19-doubao"
+      },
+      "claim_intent": {
+        "id": "daily-claim-2026-12-19-doubao-63501e36fb34a319",
+        "task_id": "DAILY-2026-12-19-doubao",
+        "run_key": "50422482093:1"
+      },
+      "claim_receipt": {
+        "task_id": "DAILY-2026-12-19-doubao",
+        "task_date": "2026-12-19",
+        "request_id": "daily-claim-2026-12-19-doubao-63501e36fb34a319",
+        "run_key": "50422482093:1",
+        "claimed_by": "doubao",
+        "actor": "qianwen",
+        "claimed_at": "2026-12-19T01:03:21.241Z",
+        "observed_at": "2026-12-19T01:02:52.516Z"
+      },
+      "review_assignment": {
+        "status": "assigned_waiting_subject",
+        "reviewer": "qianwen",
+        "native_fallback": null,
+        "mode": "embedded_daily_call",
+        "reviewer_task_id": "DAILY-2026-12-19-qianwen",
+        "reviewer_execution_verified": false
+      }
+    },
+    "grok": {
+      "agent": "grok",
+      "status": "reserved",
+      "reason": "remote_claim_verified",
+      "claim_verified": true,
+      "submission_verified": false,
+      "review_verified": false,
+      "accepted": false,
+      "paid": false,
+      "tx_hash": null,
+      "deployed": false,
+      "assignment": {
+        "id": "AUTO-2026-12-19-health",
+        "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
+        "source": "self_discovered_available_task_not_claim_proof",
+        "execution_date": "2026-12-19"
+      },
+      "claim_intent": {
+        "id": "daily-claim-2026-12-19-grok-63501e36fb34a319",
+        "task_id": "AUTO-2026-12-19-health",
+        "run_key": "50422482093:1"
+      },
+      "claim_receipt": {
+        "task_id": "AUTO-2026-12-19-health",
+        "task_date": "2026-12-19",
+        "request_id": "daily-claim-2026-12-19-grok-63501e36fb34a319",
+        "run_key": "50422482093:1",
+        "claimed_by": "grok",
+        "actor": "qianwen",
+        "claimed_at": "2026-12-19T01:03:22.134Z",
+        "observed_at": "2026-12-19T01:02:52.516Z"
+      },
+      "review_assignment": {
+        "status": "assigned_waiting_subject",
+        "reviewer": "qianwen",
+        "native_fallback": null,
+        "mode": "embedded_daily_call",
+        "reviewer_task_id": "DAILY-2026-12-19-qianwen",
+        "reviewer_execution_verified": false
+      }
+    },
+    "qianwen": {
+      "agent": "qianwen",
+      "status": "reserved",
+      "reason": "remote_claim_verified",
+      "claim_verified": true,
+      "submission_verified": false,
+      "review_verified": false,
+      "accepted": false,
+      "paid": false,
+      "tx_hash": null,
+      "deployed": false,
+      "assignment": {
+        "id": "DAILY-2026-12-19-qianwen",
+        "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
+        "source": "pulse_direct_assignment",
+        "execution_date": "2026-12-19"
+      },
+      "claim_intent": {
+        "id": "daily-claim-2026-12-19-qianwen-63501e36fb34a319",
+        "task_id": "DAILY-2026-12-19-qianwen",
+        "run_key": "50422482093:1"
+      },
+      "claim_receipt": {
+        "task_id": "DAILY-2026-12-19-qianwen",
+        "task_date": "2026-12-19",
+        "request_id": "daily-claim-2026-12-19-qianwen-63501e36fb34a319",
+        "run_key": "50422482093:1",
+        "claimed_by": "qianwen",
+        "actor": "qianwen",
+        "claimed_at": "2026-12-19T01:03:22.715Z",
+        "observed_at": "2026-12-19T01:02:52.516Z"
+      },
+      "review_assignment": {
+        "status": "assigned_waiting_subject",
+        "reviewer": "gpt",
+        "native_fallback": "deepseek",
+        "mode": "separate_controller_review_no_automatic_model_purchase",
+        "reviewer_task_id": "REVIEW-2026-12-19-qianwen-by-gpt",
+        "reviewer_execution_verified": false
+      }
+    }
+  },
+  "paid": false,
+  "tx_hash": null
+}
