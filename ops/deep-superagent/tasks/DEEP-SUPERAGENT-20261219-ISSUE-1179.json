@@ -1,0 +1,35 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261219-ISSUE-1179",
+ "package_id": "LTZZZ-DEEP-ISSUE-1179-20261219",
+ "prompt": "内部工程任务：GitHub Issue #1179《[TASK][desktop-claude] MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01A — reproduce offline test baseline》\n来源：https://github.com/ltzyz2181-collab/ltzzz/issues/1179\n原 Task ID：MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01A、MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01A-TEST-BASELINE、MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01\n数据分级：public_distributable（Issue 正文本身公开；不得粘贴敏感认证信息、客户数据或邮件正文）\n\n【Issue 正文】\n## Task ID\nMINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01A-TEST-BASELINE\n\n## Parent\nhttps://github.com/ltzyz2181-collab/ltzzz/issues/1178\nParent Task ID: MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01\n\n## decision_id\nnone — ordinary engineering under standing Owner continuous-execution authority. This is a narrow child task, not a new GPT approval request.\n\n## Coordinator / executor\n- Deep: sole coordinator; claim/lease, route, collect evidence and update the parent.\n- Desktop Claude: implementation and test executor. Do not assign Deep as code author.\n- Doubao: source of the existing Worker/D1/KV skeleton and its reported 8/8 test result.\n\n## Single goal\nIndependently inspect the existing local mini-program Cloudflare skeleton and reproduce the reported offline test result. This child is intentionally limited to one test-baseline slice after the parent queue attempt returned too_many_files.\n\n## Allowed scope\n1. Identify the exact existing Worker/D1/KV files and their current commit SHA.\n2. Run the existing offline test command without production credentials or live service calls.\n3. Record raw command, test count, pass/fail/skip, duration, and source commit.\n4. If a concrete regression is found, make at most one narrowly scoped test or implementation fix (maximum 3 changed files) in an isolated branch, then open a PR with reproducible CI.\n5. Send the result and evidence back to Deep and the parent Issue #1178.\n\n## Forbidden\nNo production deployment, live database creation, real order processing, external customer data, credential values, irreversible data changes, or account changes. No unrelated repository cleanup in this child. No claims beyond the test evidence.\n\n## Acceptance\n- Exact source SHA and changed-file list (if any).\n- Reproducible test command and raw results.\n- PR/commit and required CI if a fix is needed.\n- Parent Issue #1178 updated with the result; no duplicate Task Hub card.\n\n## Stop condition\nIf the skeleton or test command cannot be found, report the exact missing path/error as BLOCKED_EVIDENCE. Do not expand scope or ask Owner for routine engineering approval.\n\n【给 deepseek 的任务】\n按 Issue 描述做一件最小可合并的工程改动。只输出整文件写入块，每块格式：\n<<<FILE:相对路径>>>\n文件完整内容\n<<<END>>>\n\n规则（按顺序，命中即停）：\n1 只输出写入块；不输出解释段落、不输出计划、不加 markdown 围栏。\n2 不得修改 owner 授权来源、凭据文件、资金目录与写入闸已拒绝的路径；普通 workflow、config、scripts、docs、tests 可改。\n3 若需求属于五个保留家族，只输出一行 BLOCKED_FIDUCIARY 并停止。\n4 若无法在边界内给出可验证改动，只输出一行 NO_SAFE_CHANGE 加不超过 20 个词的原因。\n5 最多 6 个文件；每个文件必须完整，且能通过 node --check 或对应格式校验。\n6 优先补测试；不得删除或弱化既有测试。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [],
+  "code_change": true
+ },
+ "source_task_ids": [
+  "MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01A",
+  "MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01A-TEST-BASELINE",
+  "MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01"
+ ]
+}
