@@ -1,0 +1,289 @@
+{
+  "date": "2026-12-20",
+  "started_at": "2026-12-20T10:21:38+08:00",
+  "finished_at": "2026-12-20T10:30:29+08:00",
+  "checks": [
+    {
+      "id": 1,
+      "name": "GitHub 提交",
+      "status": "partial",
+      "evidence": "git log --since='24 hours ago' origin/main：270 commits；作者 task-hub 117、ltzzz-bot 82、sentinel 28、ltzyz2181 8、report-bot 6、probe 6；豆包席巡检提交 33a8ecdd6、0879d9d3e。抽查 c3afbb9c4、5b272fcb0、a02a01cb1、7d4cc4dc2 均在 origin/main。",
+      "notes": "全量 270 条未逐条核对声明；抽查范围内未发现声称完成但 main 无提交。"
+    },
+    {
+      "id": 2,
+      "name": "每日看板",
+      "status": "failed",
+      "evidence": "Task Hub latest.json generated_at=2026-12-20T02:16:45Z，open=102；by_state new61/blocked18/delivered18/claimed2/lease_expired3；by_seat deep68/desktop-claude24/xai3/desktop-codex3/workbuddy2/doubao1/unassigned1。GitHub open issue=137、open PR=12；Hub 外 35；带 hub 标签但缺席 5：1141/1007/971/873/870；超 24h 未更新 118（new56/unknown30/delivered15/blocked14/lease3）；#789 invalid_delivered=true、deploy_evidence_missing。",
+      "notes": "Hub 不是 GitHub open 的完整镜像，不能把 delivered 当已验收。"
+    },
+    {
+      "id": 3,
+      "name": "Linear 镜像",
+      "status": "partial",
+      "evidence": "linear-board-latest.json schema=ltzzz.linear-board-export.v1，workspace=LTZZZ，source=native_linear_api_read，status=verified_snapshot，issue_count=49，read_finished_at_utc=2026-12-19T05:52:35Z，stale_after_seconds=86400。LTZ-5 In Progress（2026-11-28）、LTZ-6 Done（2026-11-08）、LTZ-7 In Progress（2026-12-14）、LTZ-8 In Progress（2026-12-18）。距读取约 20.5h，临近 stale。",
+      "notes": "只读文件快照，未做 Linear MCP live 抽测，不称实时板。"
+    },
+    {
+      "id": 4,
+      "name": "GPT 裁决",
+      "status": "partial",
+      "evidence": "ruling-tracker latest generated_at_utc=2026-12-19T22:47:34Z；decider=ltzyz2181@gmail.com；threads10/answered6/pending_no_reply4/other_mailbox_ruling_heads55/answered_but_unread2/pending_over_24h4；last_received_at_utc=null；alerts 62.9h、116h、183.5h、209.8h；consume_gate 2 条为回复已到但正文未读。gpt-ruling-mail latest generated_at_utc=2026-12-19T22:47:39Z，last_received_at_utc=2026-12-18T13:57:26-06:00，status=ok。",
+      "notes": "今日暂无可消费新裁决；2 条历史裁决类回信仅头部、正文未读，列入待补证，不当作已有裁决。"
+    },
+    {
+      "id": 5,
+      "name": "CI 运行",
+      "status": "failed",
+      "evidence": "近 24h 取 701 条 run：success320/skipped320/cancelled39/startup_failure12/failure10。failure：Small payment policy 3 次（50452378395、50559988212、50568728594，均 0 jobs/pr0）；Deep queue bridge 3 次（50550099624、50550248190、50559751394；分别受 seat policy、invalid_autonomy_field、manual_dispatch_requires_single_new_card 影响）；Dispatch seat policy 50550099675；Dispatch Sentinel 50533137102；Task Hub 50533135316；AGI Econ 50502871380。startup_failure：Workpool 6、PatchGate A1 3、PatchGate A2 3，全部 jobs=0，部分 pr=0。Task Hub cancelled 23 次，Deep issue dispatch cancelled 10 次。",
+      "notes": "startup_failure 0 jobs 属触发/工作流启动面，不先判代码回归；失败作业日志未取得，根因未证。"
+    },
+    {
+      "id": 6,
+      "name": "Deep 派单卡",
+      "status": "failed",
+      "evidence": "今日 tasks/ 新卡 6 张：DAILY-1/2/3、OPS-1、ISSUE-1185、PATROL-1。三张 DAILY prompt 完全相同（sha256 40bc973e…，4886 bytes），DAILY-1/2 无队列回执；DAILY-3 run50550519402 5 calls/3 outputs/needs_gpt_decision；PATROL run50551237572 3 calls/1 output/needs_gpt_decision 且 plan_issues=invalid_deepseek_plan；OPS run50559771723 5 calls/5 receipts/outputs 0/needs_gpt_decision，doubao 截断、grok 403；ISSUE run50568603500 5 calls/5 receipts/outputs 0/needs_gpt_decision，doubao 截断。队列 50559751394 failure=manual_dispatch_requires_single_new_card。",
+      "notes": "同日 DAILY 重复；多 job accepted=false、outputs=0，不得写 delivered。daily-2026-12-20 的 sections 四段齐全。"
+    },
+    {
+      "id": 7,
+      "name": "巡检与部署回执",
+      "status": "failed",
+      "evidence": "ops/deploy-receipts 最近三份仍为 12/17：relay-proxy-body-integrity、deep-anthropic-trim、deep-anthropic-compact；均无统一 status，deployment_verified/source_commit_match 为空。WEP3 run50564294298 的 deployment-latest 报 deployment_verified=true/http=200/source_commit_match=true/source_commit=46cde70a，但无 ops/deploy-receipts 正式回执；Deep 50560060740 报 deployment_health_and_auth_verified，health.ok=true/auth401-401-200，同样非正式部署回执。",
+      "notes": "有部署 run 与验收文件、无正式回执；不得把 deployment-latest 当已交付回执。"
+    },
+    {
+      "id": 8,
+      "name": "Notion",
+      "status": "ok",
+      "evidence": "notion_search/notion_fetch 可读。主页面 LTZZZ 分流通达（Deep 管理）page_id=43159f61-bb4f-80c8-8553-ea2abc2e1171，last_edited=2026-12-09T07:11:18Z；数据库 43159f61-bb4f-81d9-a2d7-f1395ae4a129，data source collection://43159f61-bb4f-817a-9984-000b37779387，12 行：完成4/进行中2/阻塞6，最新 createdTime=2026-12-17T05:43:11Z。最新可见页 ACP-TEST-ORDER-20261215 page_id=43959f61-bb4f-81d4-a98ac238d51dd852，last_edited=2026-12-18T04:16:33Z。项目库 3f359f61-bb4f-80ab-9a4d-d2832fbd2643 共 3 行：进行中1/规划中1/未填阶段1，createdTime 均 2026-10-08T01:27Z。",
+      "notes": "Notion 12 行 vs Hub 102/GitHub 137，最新页落后仓库约 22h；只报已读页面与行状态，不外推全库同步。"
+    },
+    {
+      "id": 9,
+      "name": "企业微信",
+      "status": "failed",
+      "evidence": "云主机 wecom-cli 1.1.0；auth show --status=unauthorized，auth show 仅 Status: unauthorized。历史授权记录有效期至 2026-12-14T00:19（已过期约 6d10h），最近二维码 2026-12-08 19:29（已等约 11d15h）。来源=企业微信 /task 的卡 2 张（ORCH-20261208-191707-qianwen、ORCH-20261208-192036-qianwen），均无 RECEIPT；本机 127.0.0.1:8787/health 连接拒绝，桌面网关状态 not_connected。",
+      "notes": "需 owner 扫码；只登记未催办；未启动本机 gateway。"
+    },
+    {
+      "id": 10,
+      "name": "Email",
+      "status": "ok",
+      "evidence": "agently-cli +me 主地址 qingqizhu6502@agent.qq.com，scopes mail:read/send/delete。巡检时今日 inbox 1（Deep 提醒，未读）、sent 1（Deep 每日巡检与分流 2026-12-20），未读总数36。巡检后补发 Deep 唤醒与 GPT 阻塞报告各 1 封，sent_today=3；发件箱 message_id 见 email.net.sent_today。",
+      "notes": "今日主通道邮件已发；未把邮件正文、金额、凭据写入仓库。"
+    },
+    {
+      "id": 11,
+      "name": "工具状态",
+      "status": "ok",
+      "evidence": "git 2.34.1；gh 2.4.0+dfsg1，已登录 ltzyz2181-collab；python 3.12.11；node v22.23.4；jq 1.6；wecom-cli 1.1.0；agently-cli 1.0.18（有 1.0.19 可升级，未升级）；Notion MCP 可读；Linear MCP 本轮未 live 调用。",
+      "notes": "未安装/升级工具，未改仓库配置或写凭据。"
+    }
+  ],
+  "gaps": [
+    {
+      "ref": "knowledge/results/task-hub/latest.json",
+      "evidence": "Hub open 102 vs GitHub open 137；35 个未进 Hub；#1141/#1007/#971/#873/#870 带 hub 标签仍缺席；118 个超 24h 无更新；#789 invalid_delivered/deploy_evidence_missing",
+      "owner": "deep",
+      "note": "看板覆盖缺口，影响按看板判断遗漏。"
+    },
+    {
+      "ref": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261220-DAILY-1/2/3.json",
+      "evidence": "三张 DAILY prompt 完全相同；DAILY-1/2 无队列回执；队列 50559751394 因手动 dispatch 多卡失败 manual_dispatch_requires_single_new_card",
+      "owner": "deep",
+      "note": "同日重复卡与派单门禁未闭环。"
+    },
+    {
+      "ref": "knowledge/results/deep-superagent/queue-50551237572/50559771723/50568603500",
+      "evidence": "PATROL 3 calls/1 output；OPS 5 calls/5 receipts/outputs0；ISSUE 5 calls/5 receipts/outputs0；三者 accepted=false、needs_gpt_decision；OPS doubao 截断、grok 403",
+      "owner": "deep",
+      "note": "有回执但无最终输出，不能当完成。"
+    },
+    {
+      "ref": "ops/deploy-receipts/DR-20261217-*.json",
+      "evidence": "最近三份仍 12/17，统一 status/deployment_verified/source_commit_match 缺失；WEP3 run50564294298 与 Deep 50560060740 有验收文件无正式回执",
+      "owner": "deep",
+      "note": "部署回执 schema 与回执断档。"
+    },
+    {
+      "ref": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+      "evidence": "pending_no_reply=4/pending_over_24h=4；answered_but_unread=2；alerts 62.9/116/183.5/209.8h；last_received_at_utc=null",
+      "owner": "gpt",
+      "note": "裁决等待与未读正文，不得当已有裁决。"
+    }
+  ],
+  "blocks": [
+    {
+      "ref": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+      "what": "4 条裁决线程超 24h；2 条回复仅头部，3 个 Deep queue job needs_gpt_decision",
+      "waiting_on": "GPT 裁决席",
+      "waiting": "62.9h / 116h / 183.5h / 209.8h；队列 job 1–2h",
+      "can_partial": "Deep 可只整理裁决材料与差异，不执行下游动作"
+    },
+    {
+      "ref": "knowledge/results/task-hub/latest.json",
+      "what": "Task Hub 102 vs GitHub 137；35 个未进 Hub、5 个带标签缺席",
+      "waiting_on": "deep",
+      "waiting": "至少 24h（部分自 10 月）",
+      "can_partial": "可先补录 5 个带标签项并标出 30 个排除项"
+    },
+    {
+      "ref": "ops/deploy-receipts/",
+      "what": "WEP3/Deep 部署有 run/验收无正式回执",
+      "waiting_on": "deep",
+      "waiting": "约 18h（WEP3 run 50564294298）",
+      "can_partial": "可先补标准回执，不重跑部署"
+    },
+    {
+      "ref": "CI 50569549229、50568782606 等 12 条 startup_failure；50550099624/50550248190/50559751394",
+      "what": "12 条 startup_failure 全部 jobs=0；Deep queue 3 次 failure，分别卡 seat policy、autonomy 字段、单新卡门禁",
+      "waiting_on": "deep",
+      "waiting": "约 0.1–18h",
+      "can_partial": "Deep 可复跑门禁、去重卡、补 run 证据；不改业务代码"
+    },
+    {
+      "ref": "ops/dispatch/inbox/qianwen/ORCH-20261208-*.md",
+      "what": "企业微信 unauthorized，2 张 /task 卡 0 回执；本机 8787 拒绝",
+      "waiting_on": "owner 扫码",
+      "waiting": "授权过期约 6d10h；最近二维码约 11d15h",
+      "can_partial": "只登记；不启动 gateway"
+    }
+  ],
+  "risks": [
+    {
+      "ref": "Task Hub / GitHub / Notion",
+      "what": "三套 open 口径不一致（102/137/12），不能任选其一当全量；Notion 最新 12/18，落后仓库约 22h",
+      "level": "high"
+    },
+    {
+      "ref": "Deep queue receipts",
+      "what": "queue_results_verified/success 不等于 accepted；多个 job needs_gpt_decision、outputs=0，不能写 delivered/completed",
+      "level": "high"
+    },
+    {
+      "ref": "CI startup_failure",
+      "what": "12 条 startup_failure 全部 0 jobs，属触发/工作流启动面；若按代码回归盲修会误改",
+      "level": "medium"
+    },
+    {
+      "ref": "DAILY cards",
+      "what": "3 张 DAILY prompt 完全相同，重复消费会重复计费/重复派单",
+      "level": "medium"
+    },
+    {
+      "ref": "Deployment-latest",
+      "what": "WEP3 deployment-latest 通过但无 ops/deploy-receipts 正式回执；不能把验收文件当部署回执",
+      "level": "medium"
+    }
+  ],
+  "coverage_gaps": [
+    "GitHub 270 个提交仅抽查 4 个完成/部署/回执声明，未逐条核对。",
+    "137 个 open issue 只取标题/时间/标签，未逐条读正文；35 个 Hub 外 issue 未逐项分类。",
+    "12 条 startup_failure 与 10 条 failure 只读 run 详情/job 步骤，失败日志未取得（gh log 不可用或超时）。",
+    "24h 内 701 条 run 覆盖到 2026-12-19T02:21Z 后；更早历史未纳入。",
+    "Notion 只读页面结构、数据库行与时间戳，未读全部页面正文与评论。",
+    "GPT 裁决只读 tracker/mail 元数据，2 条 body_read=false 未读正文。",
+    "企业微信 CLI unauthorized，未读群消息/task；桌面 gateway /health 从云主机不可达。",
+    "Deep 队列只读 receipt/job 状态，未逐条读取模型输出正文（accepted=false 已足证未完成）。"
+  ],
+  "coverage_matrix": [
+    {
+      "item": "GitHub commits",
+      "status": "partial",
+      "evidence": "270 commits；抽查 4 个声明均在 origin/main；未逐条",
+      "notes": "未发现抽样内假完成"
+    },
+    {
+      "item": "Task Board",
+      "status": "failed",
+      "evidence": "Hub 102 vs GitHub 137；35 缺；5 带标签缺席；118 超24h",
+      "notes": "覆盖不完整"
+    },
+    {
+      "item": "Linear",
+      "status": "partial",
+      "evidence": "快照 12/19T05:52Z，约20.5h；LTZ-5/7/8 In Progress，LTZ-6 Done",
+      "notes": "临近 stale，非实时"
+    },
+    {
+      "item": "GPT decisions",
+      "status": "partial",
+      "evidence": "tracker 12/19T22:47Z；pending4/over24h4/unread2；last_received=null",
+      "notes": "2 条仅头部，正文未读"
+    },
+    {
+      "item": "CI runs",
+      "status": "failed",
+      "evidence": "701 runs：10 failure/12 startup/39 cancelled；startup 全 0 jobs",
+      "notes": "日志未取得，根因未证"
+    },
+    {
+      "item": "Deep dispatch cards",
+      "status": "failed",
+      "evidence": "6 卡；3 DAILY 相同；4 个队列 job needs_gpt_decision + 1 个手工 dispatch queue_blocked；outputs 0",
+      "notes": "重复卡+未接受"
+    },
+    {
+      "item": "deployment receipts",
+      "status": "failed",
+      "evidence": "最近3份仍12/17且缺status；WEP3/Deep 无正式回执",
+      "notes": "run/验收≠回执"
+    },
+    {
+      "item": "Email",
+      "status": "ok",
+      "evidence": "inbox1/sent1→补发2；未读36；发件箱已回读",
+      "notes": "主通道已发"
+    },
+    {
+      "item": "Notion",
+      "status": "ok",
+      "evidence": "页面/数据库可读；12行；最新页12/18T04:16Z；项目库3行10/08",
+      "notes": "与仓库不同步"
+    },
+    {
+      "item": "WeCom",
+      "status": "failed",
+      "evidence": "unauthorized；过期约6d10h；2卡0回执；8787拒绝",
+      "notes": "等 owner 扫码"
+    },
+    {
+      "item": "cross-source omissions/blockers",
+      "status": "partial",
+      "evidence": "5 gaps/5 blocks；Hub/GitHub/Notion 口径冲突",
+      "notes": "未逐条读正文"
+    },
+    {
+      "item": "Deep escalation-redispatch",
+      "status": "partial",
+      "evidence": "BLOCKS 卡已建；wake 邮件已发；queue 待回读",
+      "notes": "job 未 accepted，不写 delivered"
+    },
+    {
+      "item": "tooling status",
+      "status": "ok",
+      "evidence": "git2.34.1/gh2.4.0(认证)/py3.12.11/node22.23.4/jq1.6/wecom1.1.0/agently1.0.18/Notion可读",
+      "notes": "Linear MCP 未 live"
+    }
+  ],
+  "email": {
+    "me": "qingqizhu6502@agent.qq.com",
+    "inbox_today": 1,
+    "sent_today_before_patrol": 1,
+    "unread_total": 36,
+    "sent_after_patrol": 0,
+    "note": "巡检后补发 Deep 唤醒与 GPT 阻塞报告；发送后回读"
+  },
+  "deep_blocks_card": {
+    "task_id": "DEEP-SUPERAGENT-20261220-DOUBAO-BLOCKS-1",
+    "package_id": "LTZZZ-DEEP-BLOCKS-20261220-1",
+    "status": "pending_push",
+    "queue_run": null,
+    "job_status": null,
+    "accepted": false,
+    "delivered": false
+  },
+  "source_commit_start": "9cb7a168d",
+  "notes": "2026-12-20 豆包席只读巡检；未改业务状态、未合并、未部署、未动资金/凭据。"
+}

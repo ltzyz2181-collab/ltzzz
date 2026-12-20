@@ -1,0 +1,36 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261220-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261220-1",
+  "prompt": "内部任务，仅公开仓库事实；不含客户数据、不含邮件正文、不含金额与凭据。\n\n【目标】处理 2026-12-20 豆包巡检分流阻塞。只做分诊、补证建议与可验证修复；不得合并 PR、不得生产部署、不得改支付/退款语义、不得发起资金动作、不得伪造回执。\n\n【可 Deep 自办】\n1. CI startup_failure 集群：近 24h 共 12 条 startup_failure，Workpool 6、PatchGate A1 3、PatchGate A2 3；抽查及全量 run 详情均为 jobs=0，部分 pull_requests=[]，最新 8 条集中在 2026-12-20T02:07–02:17Z。ref=run 50569549229、50568784193、50568783395、50568782606、50568708867、50568608982、50568608101、50568607265、50461390334、50460149744、50460148694、50460147713；证据=run 详情 jobs total_count=0、部分 PR=0；建议=先确认 workflow 启动面/事件面共同因，复跑或修触发，不按代码回归盲修。\n2. Deep queue 门禁连续失败：Deep Superagent queue and GPT decision bridge 24h 内 3 次 failure：50550099624 受 Dispatch seat policy gate 50550099675 阻挡；50550248190 receipt=queue_blocked/invalid_autonomy_field；50559751394 手工 dispatch receipt=queue_blocked/manual_dispatch_requires_single_new_card。ref=run 50550099624、50550248190、50559751394、50550099675；knowledge/results/deep-superagent/queue-50550248190-attempt-1.json、queue-50559751394-attempt-1.json；建议=去重后只保留一张新卡，先跑 seat-policy/card-contract，再自动 dispatch；不重复手工触发。\n3. 同日 DAILY 重复与卡回执缺口：tasks/ 当日 6 张卡；DAILY-1/2/3 prompt 完全相同（sha256 前 12 位 40bc973ec04c，4886 bytes），DAILY-1/2 无队列回执；DAILY-3 run50550519402 5 calls/3 outputs/needs_gpt_decision；PATROL run50551237572 3 calls/1 output/needs_gpt_decision 且 plan_issues=invalid_deepseek_plan；OPS run50559771723 5 calls/5 receipts/outputs0/needs_gpt_decision，doubao 截断、grok 403；ISSUE-1185 run50568603500 5 calls/5 receipts/outputs0/needs_gpt_decision，doubao 截断。ref=ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261220-DAILY-1/2/3.json、OPS-1、PATROL-1、ISSUE-1185；queue-50550519402/50551237572/50559771723/50568603500；建议=保留一张 DAILY、其余标重复；补齐每卡回执，accepted=false 不得写 delivered。\n4. Task Hub 覆盖缺口：latest.json generated_at=2026-12-20T02:16:45Z，open=102；GitHub open issue=137、open PR=12；35 个未进 Hub；带 hub 标签仍缺席 5：1141（hub:blocked，12/18）、1007（hub:blocked，12/12）、971（hub:claimed，12/09）、873（hub:claimed，12/07）、870（hub:claimed，12/12）；118 个 open issue 超 24h 无更新；#789 仍 invalid_delivered=true、deploy_evidence_missing。ref=knowledge/results/task-hub/latest.json + GitHub issues；建议=逐条补录或写排除理由，优先补 5 个带标签项，复核 #789。\n5. 部署回执断档：ops/deploy-receipts 最近三份仍是 12/17（relay-proxy-body-integrity、deep-anthropic-trim、deep-anthropic-compact），均无统一 status，deployment_verified/source_commit_match 为 null；WEP3 run50564294298 的 deployment-latest 报 verified=true/http200/source_commit_match=true/source_commit=46cde70a，但无正式 ops/deploy-receipts；Deep 50560060740 报 deployment_health_and_auth_verified、health.ok=true/auth401-401-200，也非统一回执。ref=run50564294298、knowledge/results/wep3/deployment-latest.json、knowledge/results/deep-superagent/deploy-50560060740-attempt-1.json、ops/deploy-receipts/；建议=补正式回执并统一 status/source_commit_match，不重跑部署。\n\n【需 GPT 裁决】\n6. GPT 裁决积压：ruling-tracker latest generated_at_utc=2026-12-19T22:47:34Z；pending_no_reply=4、pending_over_24h=4、answered_but_unread=2、other_mailbox_ruling_heads=55；last_received_at_utc=null；alerts 62.9h/116h/183.5h/209.8h；2 条 consume_gate 仅头部、正文未读。另有 4 个有效 queue job（DAILY-3、PATROL-1、OPS-1、ISSUE-1185）均 terminal/needs_gpt_decision/accepted=false；手工 dispatch 50559751394 queue_blocked。ref=knowledge/results/deep-superagent/ruling-tracker/latest.json、gpt-ruling-mail/latest.json、queue 回执；等 GPT 给 decision_id/接受/重跑/补证；已等约 2–12h（线程 62.9–209.8h）。建议=汇总成一张裁决请求，不把仅头部当已有裁决，不关闭线程。\n\n【需 owner（只登记，不催办）】\n7. 企业微信未授权：wecom-cli auth show --status=unauthorized；历史授权有效期至 2026-12-14T00:19，已过期约 6d10h；最近二维码 2026-12-08 19:29，已等约 11d15h；2 张来源=企业微信 /task 卡 ORCH-20261208-191707-qianwen、ORCH-20261208-192036-qianwen 均无 RECEIPT；本机 127.0.0.1:8787/health 连接拒绝。ref=wecom-cli auth、两张卡路径；等 owner 扫码；Deep 只登记，不催办，不启动本机 gateway。\n\n【边界】不读邮件正文、不写凭据、不打印秘密值；不把 queue_results_verified 当 accepted，不把 deployment-latest 当正式部署回执，不把仅头部回复当裁决。\n\n【回执】输出分流结果、已补证据、未完成项与下一步；需 GPT/owner 的项写 escalation，不写已完成。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/task-hub/latest.json",
+      "knowledge/results/deep-superagent/",
+      "knowledge/results/wep3/deployment-latest.json",
+      "ops/deploy-receipts/",
+      "ops/deep-superagent/tasks/"
+    ],
+    "code_change": true
+  }
+}
