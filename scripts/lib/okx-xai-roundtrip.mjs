@@ -216,7 +216,7 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
 
  // SELL_SUBMITTED -> SELL_SETTLED (one IOC sell, never retried)
  const subS=await submit(client,sellOrder);
- if(subS.ambiguous)return stopAt('sell_post_ambiguous_'+subS.ambiguous,{ambiguous_order:{side:'sell',clOrdId:sellOrder.clOrdId,order_round:round},result:'reconcile_by_clOrdId_'+sellOrder.clOrdId+'_no_buy'});
+ if(subS.ambiguous)return stopAt('sell_post_ambiguous_'+subS.ambiguous,{orders_submitted:'unknown_0_or_1',ambiguous_order:{side:'sell',clOrdId:sellOrder.clOrdId,order_round:round},result:'reconcile_by_clOrdId_'+sellOrder.clOrdId+'_no_buy'});
  const placed=subS.res,sFirst=placed.data[0]||{};
  if(!placed.ok||String(sFirst.sCode||'')!=='0')return stopAt('sell_rejected',{error_code:String(sFirst.sCode||placed.code),sell:{clOrdId:sellOrder.clOrdId,reject_msg:String(sFirst.sMsg||placed.msg).slice(0,160)}});
  R.orders_submitted=1;go('SELL_SUBMITTED');
@@ -243,7 +243,7 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
 
  // BUY_SUBMITTED -> BUY_SETTLED (one IOC buy, never retried; an unfilled buy is reported, not replaced)
  const subB=await submit(client,buyOrder);
- if(subB.ambiguous)return stopAt('buy_post_ambiguous_'+subB.ambiguous,{ambiguous_order:{side:'buy',clOrdId:buyOrder.clOrdId,order_round:round},orders_submitted:1,result:'sell_filled_buyback_unreconciled_check_'+buyOrder.clOrdId});
+ if(subB.ambiguous)return stopAt('buy_post_ambiguous_'+subB.ambiguous,{ambiguous_order:{side:'buy',clOrdId:buyOrder.clOrdId,order_round:round},orders_submitted:'unknown_1_or_2',result:'sell_filled_buyback_unreconciled_check_'+buyOrder.clOrdId});
  const bplaced=subB.res,bFirst=bplaced.data[0]||{};
  if(!bplaced.ok||String(bFirst.sCode||'')!=='0')return stopAt('buy_rejected',{error_code:String(bFirst.sCode||bplaced.code),result:'sell_filled_buyback_rejected',buy:{clOrdId:buyOrder.clOrdId,reject_msg:String(bFirst.sMsg||bplaced.msg).slice(0,160)}});
  R.orders_submitted=2;go('BUY_SUBMITTED');

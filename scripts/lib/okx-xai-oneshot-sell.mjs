@@ -91,12 +91,15 @@ const trim=s=>String(s??'0').replace(/^(\d+\.\d{12})\d+$/,'$1');
 const stop=(receipt,status,extra={})=>Object.assign(receipt,{status,...extra});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-// Cumulative cap across runs, read from the exchange itself (durable, not from this repo): every earlier lzsell order counts.
+// Cumulative cap across runs, read from the exchange itself (durable, not from this repo): every earlier lzsell order counts,
+// and so does a sell from the round-trip workflow (lzrts); an open round-trip buy (lzrtb) also blocks, so the two writers share one cap.
 export function consumedBtc(rows){
  let total=0n;
  for(const o of rows){
-  if(!String(o?.clOrdId||'').startsWith('lzsell'))continue;
+  const id=String(o?.clOrdId||'');
+  if(!/^lz(sell|rts|rtb)/.test(id))continue;
   if(['live','partially_filled'].includes(o.state))throw Error('okx_oneshot_open_order_exists');
+  if(id.startsWith('lzrtb'))continue;                     // a buy-back adds no sold BTC
   total+=raw(trim(o.accFillSz||'0'),D);
  }
  return total;

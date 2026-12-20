@@ -173,12 +173,12 @@ test('ambiguous POST: reconcile by clOrdId, never retry; unresolved leaves an ac
  let {r,ex}=await run({sellPostThrows:true});                                    // landed: the lookup finds it, flow continues
  assert.equal(r.status,'done:roundtrip_complete');assert.deepEqual(ex.posts.map(b=>b.side),['sell','buy']);
  ({r,ex}=await run({sellPostThrows:true,notLanded:true}));
- assert.equal(r.status,'stopped:sell_post_ambiguous_not_found');assert.match(r.ambiguous_order.clOrdId,/^lzrts[0-9a-f]{24}$/);assert.equal(r.ambiguous_order.side,'sell');assert.equal(ex.posts.length,1);
+ assert.equal(r.status,'stopped:sell_post_ambiguous_not_found');assert.match(r.ambiguous_order.clOrdId,/^lzrts[0-9a-f]{24}$/);assert.equal(r.ambiguous_order.side,'sell');assert.equal(ex.posts.length,1);assert.equal(r.orders_submitted,'unknown_0_or_1');
  ({r,ex}=await run({sellPostThrows:true,lookupError:true}));
  assert.equal(r.status,'stopped:sell_post_ambiguous_unreconciled');assert.ok(r.ambiguous_order.clOrdId);assert.equal(ex.posts.length,1);        // one POST only, no retry, no buy
  ({r,ex}=await run({buyPostThrows:true}));assert.equal(r.status,'done:roundtrip_complete');assert.equal(ex.posts.length,2);
  ({r,ex}=await run({buyPostThrows:true,notLanded:true}));
- assert.equal(r.status,'stopped:buy_post_ambiguous_not_found');assert.equal(r.orders_submitted,1);assert.match(r.ambiguous_order.clOrdId,/^lzrtb[0-9a-f]{24}$/);assert.equal(ex.posts.length,2);
+ assert.equal(r.status,'stopped:buy_post_ambiguous_not_found');assert.equal(r.orders_submitted,'unknown_1_or_2');assert.match(r.ambiguous_order.clOrdId,/^lzrtb[0-9a-f]{24}$/);assert.equal(ex.posts.length,2);
 });
 
 test('buy budget reserves a USDT-denominated fee; a BTC-denominated fee is included in the reported BTC change',async()=>{
