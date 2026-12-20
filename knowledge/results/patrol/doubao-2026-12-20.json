@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "started_at": "2026-12-20T10:21:38+08:00",
-  "finished_at": "2026-12-20T10:30:29+08:00",
+  "finished_at": "2026-12-20T10:36:20+08:00",
   "checks": [
     {
       "id": 1,
@@ -42,8 +42,8 @@
       "id": 6,
       "name": "Deep 派单卡",
       "status": "failed",
-      "evidence": "今日 tasks/ 新卡 6 张：DAILY-1/2/3、OPS-1、ISSUE-1185、PATROL-1。三张 DAILY prompt 完全相同（sha256 40bc973e…，4886 bytes），DAILY-1/2 无队列回执；DAILY-3 run50550519402 5 calls/3 outputs/needs_gpt_decision；PATROL run50551237572 3 calls/1 output/needs_gpt_decision 且 plan_issues=invalid_deepseek_plan；OPS run50559771723 5 calls/5 receipts/outputs 0/needs_gpt_decision，doubao 截断、grok 403；ISSUE run50568603500 5 calls/5 receipts/outputs 0/needs_gpt_decision，doubao 截断。队列 50559751394 failure=manual_dispatch_requires_single_new_card。",
-      "notes": "同日 DAILY 重复；多 job accepted=false、outputs=0，不得写 delivered。daily-2026-12-20 的 sections 四段齐全。"
+      "evidence": "今日 tasks/ 新卡 7 张（既有 6 + 本轮 BLOCKS 1）：DAILY-1/2/3、OPS-1、ISSUE-1185、PATROL-1。三张 DAILY prompt 完全相同（sha256 40bc973e…，4886 bytes），DAILY-1/2 无队列回执；DAILY-3 run50550519402 5 calls/3 outputs/needs_gpt_decision；PATROL run50551237572 3 calls/1 output/needs_gpt_decision 且 plan_issues=invalid_deepseek_plan；OPS run50559771723 5 calls/5 receipts/outputs 0/needs_gpt_decision，doubao 截断、grok 403；ISSUE run50568603500 5 calls/5 receipts/outputs 0/needs_gpt_decision，doubao 截断。队列 50559751394 failure=manual_dispatch_requires_single_new_card；本轮 BLOCKS 卡队列 50570872384 success，job needs_gpt_decision、accepted=false、outputs=0。",
+      "notes": "同日 DAILY 重复；4 个既有队列 job + BLOCKS 共 5 个 needs_gpt_decision、accepted=false，不得写 delivered。daily-2026-12-20 sections 四段齐全。"
     },
     {
       "id": 7,
@@ -70,7 +70,7 @@
       "id": 10,
       "name": "Email",
       "status": "ok",
-      "evidence": "agently-cli +me 主地址 qingqizhu6502@agent.qq.com，scopes mail:read/send/delete。巡检时今日 inbox 1（Deep 提醒，未读）、sent 1（Deep 每日巡检与分流 2026-12-20），未读总数36。巡检后补发 Deep 唤醒与 GPT 阻塞报告各 1 封，sent_today=3；发件箱 message_id 见 email.net.sent_today。",
+      "evidence": "agently-cli +me 主地址 qingqizhu6502@agent.qq.com；today inbox 1（Deep 提醒，未读）、sent 3（巡检前 Deep 每日 1 + 本轮 Deep 唤醒/GPT 阻塞各 1）；未读总数36。Deep 唤醒 msg_HXo7OJ...、GPT 阻塞 msg_alNLUe...，发件箱已回读。",
       "notes": "今日主通道邮件已发；未把邮件正文、金额、凭据写入仓库。"
     },
     {
@@ -116,7 +116,7 @@
   "blocks": [
     {
       "ref": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
-      "what": "4 条裁决线程超 24h；2 条回复仅头部，3 个 Deep queue job needs_gpt_decision",
+      "what": "5 个 Deep queue job needs_gpt_decision（4 个既有 + 本轮 BLOCKS）；4 条 GPT 线程超 24h；2 条回复仅头部",
       "waiting_on": "GPT 裁决席",
       "waiting": "62.9h / 116h / 183.5h / 209.8h；队列 job 1–2h",
       "can_partial": "Deep 可只整理裁决材料与差异，不执行下游动作"
@@ -221,7 +221,7 @@
     {
       "item": "Deep dispatch cards",
       "status": "failed",
-      "evidence": "6 卡；3 DAILY 相同；4 个队列 job needs_gpt_decision + 1 个手工 dispatch queue_blocked；outputs 0",
+      "evidence": "7 卡（既有6+BLOCKS1）；3 张 DAILY prompt 相同；5 个队列 job needs_gpt + 1 个手工 dispatch queue_blocked；outputs 0",
       "notes": "重复卡+未接受"
     },
     {
@@ -233,7 +233,7 @@
     {
       "item": "Email",
       "status": "ok",
-      "evidence": "inbox1/sent1→补发2；未读36；发件箱已回读",
+      "evidence": "inbox1/unread1；sent3（巡检前1+本轮2）；未读36；发件箱回读",
       "notes": "主通道已发"
     },
     {
@@ -257,7 +257,7 @@
     {
       "item": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "BLOCKS 卡已建；wake 邮件已发；queue 待回读",
+      "evidence": "BLOCKS 卡队列 50570872384 success；job needs_gpt_decision/accepted=false/outputs0；wake 与 GPT 邮件已发",
       "notes": "job 未 accepted，不写 delivered"
     },
     {
@@ -270,20 +270,50 @@
   "email": {
     "me": "qingqizhu6502@agent.qq.com",
     "inbox_today": 1,
-    "sent_today_before_patrol": 1,
+    "inbox_unread_today": 1,
+    "sent_today_total": 3,
+    "sent_before_patrol": 1,
+    "sent_by_patrol": 2,
     "unread_total": 36,
-    "sent_after_patrol": 0,
-    "note": "巡检后补发 Deep 唤醒与 GPT 阻塞报告；发送后回读"
+    "main_channel_sent_today": true,
+    "deep_wake": {
+      "to": "qwe2181@126.com",
+      "subject": "[WAKE][seat:deep] 2026-12-20 豆包巡检阻塞",
+      "message_id": "msg_HXo7OJrujSvmwRT4zuw4OdO8e-4-LCMuawSqZoMUVm8uoQ",
+      "created_at": "2026-12-20T02:32:55Z"
+    },
+    "gpt_block": {
+      "to": "ltzyz2181@gmail.com",
+      "subject": "[LTZZZ][巡检] 豆包 2026-12-20 阻塞与遗漏",
+      "message_id": "msg_alNLUecgkJnjkSV1lFtbil-02CzSTPnXkNkPkQ1DtBwLtA",
+      "created_at": "2026-12-20T02:33:02Z"
+    },
+    "note": "巡检前已有 Deep 席 1 封日巡发件；本轮补发 Deep 唤醒与 GPT 阻塞报告各 1 封，发件箱已回读。"
   },
   "deep_blocks_card": {
     "task_id": "DEEP-SUPERAGENT-20261220-DOUBAO-BLOCKS-1",
     "package_id": "LTZZZ-DEEP-BLOCKS-20261220-1",
-    "status": "pending_push",
-    "queue_run": null,
-    "job_status": null,
+    "status": "job_terminal_needs_gpt_decision",
+    "queue_status": "queue_results_verified",
+    "queue_run": 50570872384,
+    "source_commit": "5040b906200deab63d5fe03cf03bfcaa30f6184c",
+    "job_status": "needs_gpt_decision",
+    "terminal": true,
     "accepted": false,
-    "delivered": false
+    "decision_id": null,
+    "model_calls": 1,
+    "receipts": 1,
+    "outputs": 0,
+    "delivered": false,
+    "note": "队列 run success 且 job terminal，但 accepted=false、outputs=0；只记已送达队列，不写 delivered。"
   },
   "source_commit_start": "9cb7a168d",
-  "notes": "2026-12-20 豆包席只读巡检；未改业务状态、未合并、未部署、未动资金/凭据。"
+  "notes": "2026-12-20 豆包席只读巡检；未改业务状态、未合并、未部署、未动资金/凭据。",
+  "closed_items_check": {
+    "file": "docs/2026-11-16-已闭环事项登记与勿重复清单.md",
+    "checked_at": "2026-12-20T10:36:20+08:00",
+    "method": "读取前 180 行并关键词检索 Gumroad/Deep Superagent/部署回执/企业微信/Task Hub/GPT 裁决/Linear/startup_failure/DAILY",
+    "result": "未把微信退款、小程序码、消息推送、0.1.12 发版、WorkBuddy 发布、11/16 部署回执等已闭环项重复列为本轮遗漏；本轮 gaps 均指向 12/20 新增或仍在发生的证据。",
+    "note": "Deep 队列容错与 Task Hub P0 已有历史闭环记录；本轮只对 12/20 的重复 DAILY、needs_gpt_decision、Hub 35 缺口列新证据。"
+  }
 }
