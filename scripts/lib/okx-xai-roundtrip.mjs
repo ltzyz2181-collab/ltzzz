@@ -20,6 +20,8 @@ export const MAX_SELL_BTC='0.00024416559';
 export const MAX_NOTIONAL_USDT='5.00';
 export const SELL_PX_BPS=9950;      // sell limit >= 99.5% of best bid
 export const BUY_PX_BPS=10050;      // buy limit  <= 100.5% of best ask
+export const PRICE_UP_HEADROOM_BPS=300;  // a limit sell sets a floor, not a ceiling: size so that even a 3% rise of the best bid keeps the gross fill within 5 USDT
+export const MAX_AUTH_WINDOW_MS=2*60*60*1000;   // OKX keeps canceled unfilled orders only ~2h: an authorization window never outlives that history
 export const QUOTE_FEE_RESERVE_BPS=100; // a USDT-denominated buy fee is charged on top of the order amount: keep 1% of the budget for it
 const D=12,ROUND=/^[A-Za-z0-9_-]{3,40}$/,HASH=/^[0-9a-f]{16}$/;
 const SELL_ID=/^lzrts[0-9a-f]{24}$/,BUY_ID=/^lzrtb[0-9a-f]{24}$/;
@@ -33,11 +35,11 @@ export function planSell({availBtc,bid,instrument,capBtc=MAX_SELL_BTC,maxNotiona
  const {lot,tick,min}=inst(instrument);if(lot<=0n||tick<=0n)throw Error('okx_roundtrip_instrument_invalid');
  const bidRaw=raw(bid,D);if(bidRaw<=0n)throw Error('okx_roundtrip_bid_invalid');
  const floor=(bidRaw*BigInt(SELL_PX_BPS)+9999n)/10000n,px=(floor+tick-1n)/tick*tick;     // ceil(bid*0.995) to the tick
- const byAvail=raw(availBtc,D),byCap=raw(capBtc,D),byNotional=raw(maxNotional,D)*E12/(bidRaw>px?bidRaw:px);   // qty sized at the best bid: an IOC sell can fill at the bid, above the limit, so bid*qty <= 5 USDT
+ const byAvail=raw(availBtc,D),byCap=raw(capBtc,D),byNotional=raw(maxNotional,D)*E12*10000n/((bidRaw>px?bidRaw:px)*BigInt(10000+PRICE_UP_HEADROOM_BPS));   // qty sized at the best bid plus headroom: an IOC sell can fill at the bid, above the limit, so bid*(1+headroom)*qty <= 5 USDT
  const want=[byAvail,byCap,byNotional].reduce((a,b)=>a<b?a:b);
  const qty=want/lot*lot;
  if(qty<min||qty<=0n)return {ok:false,reason:'btc_below_min_order_size',min_sz:instrument.minSz};
- return {ok:true,px:decimal(px,D),sz:decimal(qty,D),bid:decimal(bidRaw,D),notional_usdt:decimal(px*qty/E12,D),max_fill_notional_usdt:decimal(bidRaw*qty/E12,D)};
+ return {ok:true,px:decimal(px,D),sz:decimal(qty,D),bid:decimal(bidRaw,D),notional_usdt:decimal(px*qty/E12,D),max_fill_notional_usdt:decimal(bidRaw*BigInt(10000+PRICE_UP_HEADROOM_BPS)*qty/10000n/E12,D)};
 }
 export function planBuy({soldBtc,netUsdt,availUsdt,ask,instrument,maxNotional=MAX_NOTIONAL_USDT}){
  const {lot,tick,min}=inst(instrument);if(lot<=0n||tick<=0n)throw Error('okx_roundtrip_instrument_invalid');
@@ -63,7 +65,7 @@ export function assertOrder(o,ctx){
  const notional=px*sz/E12,cap=raw(MAX_NOTIONAL_USDT,D);
  if(o.side==='sell'){
   if(!SELL_ID.test(o.clOrdId)||!ctx?.sell)throw Error('okx_roundtrip_order_shape_forbidden');
-  if(sz>raw(ctx.sell.capBtc,D)||sz>raw(MAX_SELL_BTC,D)||notional>cap||raw(ctx.sell.bid,D)*sz/E12>cap)throw Error('okx_roundtrip_size_above_limit');   // also bounded at the best bid, the highest price an IOC sell can fill at
+  if(sz>raw(ctx.sell.capBtc,D)||sz>raw(MAX_SELL_BTC,D)||notional>cap||raw(ctx.sell.bid,D)*BigInt(10000+PRICE_UP_HEADROOM_BPS)*sz/10000n/E12>cap)throw Error('okx_roundtrip_size_above_limit');   // also bounded at the best bid plus headroom, the highest price an IOC sell is expected to fill at
   if(px*10000n<raw(ctx.sell.bid,D)*BigInt(SELL_PX_BPS))throw Error('okx_roundtrip_price_below_floor');
  }else{
   if(!BUY_ID.test(o.clOrdId)||!ctx?.buy)throw Error('okx_roundtrip_order_shape_forbidden');
@@ -160,7 +162,18 @@ async function submit(client,order){
    :{ambiguous:look&&look.code==='51603'?'not_found':'unreconciled'};
  }
 }
-export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=sleep,pinnedHash=REQUIRED_ACCOUNT_HASH}){
+// Execute needs a dated, round-specific authorization committed to the repo (config/okx-roundtrip-authorization.json).
+// The window is at most 2 hours, so the exchange's own order history (>=2h for canceled orders, 3 months for filled) covers all of it;
+// after expiry the authorization is dead whatever the history shows. Fail closed on anything missing or malformed.
+export function assertAuthorization(auth,round,now){
+ if(!auth||auth.schema!=='okx-roundtrip-authorization-v1')throw Error('okx_roundtrip_authorization_missing');
+ if(auth.authorized_round!==round)throw Error('okx_roundtrip_round_not_authorized');
+ const from=Date.parse(auth.authorized_at),to=Date.parse(auth.expires_at);
+ if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from||to-from>MAX_AUTH_WINDOW_MS)throw Error('okx_roundtrip_authorization_window_invalid');
+ const t=now.getTime();if(!(t>=from&&t<=to))throw Error('okx_roundtrip_authorization_not_in_window');
+ return {round,authorized_at:auth.authorized_at,expires_at:auth.expires_at};
+}
+export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=sleep,pinnedHash=REQUIRED_ACCOUNT_HASH,authorization=null,clock=()=>new Date()}){
  if(!HASH.test(expectedHash||''))throw Error('okx_roundtrip_expected_hash_invalid');
  if(expectedHash!==pinnedHash)throw Error('okx_roundtrip_expected_hash_not_pinned_target');
  if(!ROUND.test(round||''))throw Error('okx_roundtrip_round_invalid');
@@ -169,6 +182,7 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  const go=s=>{R.state=s;R.trace.push(s);};
  const stopAt=(reason,extra={})=>{go('STOPPED:'+reason);return Object.assign(R,{status:'stopped:'+reason,...extra});};
  const add=(id,pass)=>R.checks.push({id,pass:Boolean(pass)});
+ if(execute){try{R.authorization=assertAuthorization(authorization,round,clock());}catch(e){return stopAt('authorization_'+String(e.message).replace(/^okx_roundtrip_(authorization_)?/,''));}}   // before any exchange I/O
  const client=makeClient();
 
  // PRECHECK: identity, permissions, no open spot orders, no earlier round
@@ -214,6 +228,9 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  catch(e){return stopAt('pre_submit_guard_'+String(e.message).replace(/^okx_roundtrip_/,''),{sell_plan:{...sp,bid_at_submit:freshBid}});}
  R.sell_plan={...sp,bid_at_submit:freshBid};
 
+ // the window must still be open at the moment of submission (the prechecks above take time)
+ try{assertAuthorization(authorization,round,clock());}catch(e){return stopAt('authorization_expired_before_submit');}
+
  // SELL_SUBMITTED -> SELL_SETTLED (one IOC sell, never retried)
  const subS=await submit(client,sellOrder);
  if(subS.ambiguous)return stopAt('sell_post_ambiguous_'+subS.ambiguous,{orders_submitted:'unknown_0_or_1',ambiguous_order:{side:'sell',clOrdId:sellOrder.clOrdId,order_round:round},result:'reconcile_by_clOrdId_'+sellOrder.clOrdId+'_no_buy'});
@@ -226,6 +243,7 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  go('SELL_SETTLED');
  if(!sd||!FINAL.includes(sf.state))return stopAt('sell_state_unconfirmed_no_buy',{result:'sell_unconfirmed_check_exchange'});   // reconcile by hand, never guess
  if(sf.qty<=0n)return stopAt('sell_not_filled_no_buy',{result:'sell_not_filled_no_buy'});
+ if(sf.gross>raw(MAX_NOTIONAL_USDT,D))return stopAt('sell_gross_above_cap_no_buy',{result:'sell_filled_above_cap_buyback_not_attempted_check_exchange'});   // fail closed on an over-cap fill
  if(sf.feeCcy!=='USDT'&&sf.fee>0n)return stopAt('sell_fee_not_in_usdt_no_buy',{result:'sell_filled_buyback_not_attempted'});
  const net=sf.gross-sf.fee;                                                         // net USDT proceeds after fees
  R.sell.net_usdt=decimal(net>0n?net:0n,D);

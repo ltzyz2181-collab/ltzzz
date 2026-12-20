@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planSell,planBuy,buildOrder,assertOrder,clientOrderId,okxRoundtripClient,runRoundtrip,assertNoSecrets,consumed,MAX_SELL_BTC,INST} from '../lib/okx-xai-roundtrip.mjs';
+import {assertAuthorization,PRICE_UP_HEADROOM_BPS,planSell,planBuy,buildOrder,assertOrder,clientOrderId,okxRoundtripClient,runRoundtrip,assertNoSecrets,consumed,MAX_SELL_BTC,INST} from '../lib/okx-xai-roundtrip.mjs';
 import {accountHash} from '../lib/okx-xai-subaccount.mjs';
 
 const UID='900000000000000500',MAIN='900000000000000000',HASH=accountHash(UID);
@@ -36,12 +36,13 @@ function exchange(o={}){
  };
  return {fetcher,calls,posts};
 }
+const AUTH={schema:'okx-roundtrip-authorization-v1',authorized_round:'RT-20261218-01',authorized_at:'2026-12-20T00:00:00Z',expires_at:'2026-12-20T01:30:00Z'},NOW=()=>new Date('2026-12-20T00:30:00Z');
 const run=(o={},opts={})=>{const ex=exchange(o);
- return runRoundtrip({makeClient:()=>okxRoundtripClient(CREDS,{fetcher:ex.fetcher}),expectedHash:HASH,pinnedHash:HASH,round:'RT-20261218-01',execute:true,wait:async()=>{},...opts}).then(r=>({r,ex}));};
+ return runRoundtrip({makeClient:()=>okxRoundtripClient(CREDS,{fetcher:ex.fetcher}),expectedHash:HASH,pinnedHash:HASH,round:'RT-20261218-01',execute:true,wait:async()=>{},authorization:AUTH,clock:NOW,...opts}).then(r=>({r,ex}));};
 
 test('sell sizing: 5 USDT notional is the binding cap, plus BTC cap, lot floor, min size, 99.5% price floor',()=>{
  let p=planSell({availBtc:'0.0005',bid:'100000.0',instrument:INSTR});
- assert.equal(p.px,'99500');assert.ok(Number(p.notional_usdt)<=5);assert.equal(p.sz,'0.00005');assert.ok(Number(p.max_fill_notional_usdt)<=5);   // sized at the bid, so a fill at the bid still stays within 5 USDT
+ assert.equal(p.px,'99500');assert.ok(Number(p.notional_usdt)<=5);assert.equal(p.sz,'0.00004854');assert.ok(Number(p.max_fill_notional_usdt)<=5);   // sized at the bid plus 3% headroom, so even a rise of the bid keeps the gross fill within 5 USDT
  p=planSell({availBtc:'0.00002',bid:'100000.0',instrument:INSTR});assert.equal(p.sz,'0.00002');            // only what is available
  p=planSell({availBtc:'1',bid:'1000.0',instrument:INSTR});assert.equal(p.sz,MAX_SELL_BTC.slice(0,10));     // BTC cap binds on a cheap price
  assert.ok(Number(p.sz)<=Number(MAX_SELL_BTC));
@@ -99,7 +100,7 @@ test('execute: one sell then one buy-back; net BTC change <= 0; secrets never in
  assert.deepEqual(ex.posts.map(b=>b.side),['sell','buy']);
  assert.ok(Number(r.buy.bought_btc)<=Number(r.sell.sold_btc));assert.ok(Number(r.net_btc_change)<=0);
  assert.ok(Number(r.buy_plan.notional_usdt)<=Number(r.sell.net_usdt));assert.ok(Number(r.buy_plan.notional_usdt)<=5);
- assert.equal(r.sell.net_usdt,'4.995');
+ assert.equal(r.sell.net_usdt,'4.849');
  for(const b of ex.posts){assert.equal(b.ordType,'ioc');assert.equal(b.instId,INST);assert.equal(b.tdMode,'cash');}
  const text=JSON.stringify(r);for(const s of [UID,MAIN,...Object.values(CREDS)])assert.equal(text.includes(s),false);
  assert.doesNotThrow(()=>assertNoSecrets(r,Object.values(CREDS)));
@@ -200,4 +201,31 @@ test('settlement read failures keep the order ids and never leak an exception; a
 test('bad post-sale ask data keeps the sell receipt and stops without a buy',async()=>{
  const {r,ex}=await run({askAfter:'0'});
  assert.match(r.status,/^stopped:buy_plan_invalid_market_data/);assert.equal(r.sell.ordId,'111');assert.equal(r.orders_submitted,1);assert.deepEqual(ex.posts.map(b=>b.side),['sell']);
+});
+
+test('price headroom: a rising bid cannot push the gross fill over 5 USDT; an over-cap fill stops before the buy-back',async()=>{
+ const p=planSell({availBtc:'1',bid:'100000.0',instrument:INSTR});
+ assert.ok(Number(p.sz)*100000*(1+PRICE_UP_HEADROOM_BPS/10000)<=5);assert.ok(Number(p.sz)*100000<=5);
+ const big=buildOrder('sell',{...p,sz:'0.00005'},'R-1');                                     // 5.0 at the bid but 5.15 at +3%
+ assert.throws(()=>assertOrder(big,{sell:{bid:'100000.0',capBtc:MAX_SELL_BTC}}),/size_above_limit/);
+ const {r,ex}=await run({sellDetail:{state:'filled',accFillSz:'0.00004854',avgPx:'110000',fee:'-0.005',feeCcy:'USDT'}});   // the market ran 10% above the read: 5.34 USDT gross
+ assert.equal(r.status,'stopped:sell_gross_above_cap_no_buy');assert.equal(r.sell.ordId,'111');assert.deepEqual(ex.posts.map(b=>b.side),['sell']);
+});
+
+test('execute needs a dated, round-specific authorization (max 2h window); dry-run does not; nothing is sent when it fails',async()=>{
+ const bad=async(authorization,clock=NOW,reason)=>{const {r,ex}=await run({}, {authorization,clock});
+  assert.equal(r.status,'stopped:'+reason);assert.equal(ex.calls.length,0);assert.equal(ex.posts.length,0);};
+ await bad(null,NOW,'authorization_missing');
+ await bad({...AUTH,schema:'x'},NOW,'authorization_missing');
+ await bad({...AUTH,authorized_round:'RT-OTHER-01'},NOW,'authorization_round_not_authorized');
+ await bad({...AUTH,authorized_round:null},NOW,'authorization_round_not_authorized');
+ await bad(AUTH,()=>new Date('2026-12-19T23:59:59Z'),'authorization_not_in_window');
+ await bad(AUTH,()=>new Date('2026-12-20T01:30:01Z'),'authorization_not_in_window');
+ await bad({...AUTH,expires_at:'2026-12-20T02:00:01Z'},NOW,'authorization_window_invalid');   // longer than 2h
+ await bad({...AUTH,expires_at:'garbage'},NOW,'authorization_window_invalid');
+ await bad({...AUTH,expires_at:AUTH.authorized_at},NOW,'authorization_window_invalid');
+ assert.ok(assertAuthorization({...AUTH,expires_at:'2026-12-20T02:00:00Z'},AUTH.authorized_round,NOW()));     // exactly 2h is allowed
+ const {r}=await run({}, {execute:false,authorization:null});assert.equal(r.status,'dry_run_ready_not_submitted');   // dry-run needs no authorization
+ let n=0;const {r:late,ex}=await run({}, {clock:()=>new Date(n++<1?'2026-12-20T01:00:00Z':'2026-12-20T01:31:00Z')});   // valid at the start, expired by submit time
+ assert.equal(late.status,'stopped:authorization_expired_before_submit');assert.equal(ex.posts.length,0);
 });
