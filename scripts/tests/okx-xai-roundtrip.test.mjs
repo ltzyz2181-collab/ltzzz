@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assertAuthorization,PRICE_UP_HEADROOM_BPS,planSell,planBuy,buildOrder,assertOrder,clientOrderId,okxRoundtripClient,runRoundtrip,assertNoSecrets,consumed,MAX_SELL_BTC,INST} from '../lib/okx-xai-roundtrip.mjs';
+import {assertAuthorization,GROSS_TOLERANCE_USDT,PRICE_DEVIATION_BPS,planSell,planBuy,buildOrder,assertOrder,clientOrderId,okxRoundtripClient,runRoundtrip,assertNoSecrets,consumed,MAX_SELL_BTC,INST} from '../lib/okx-xai-roundtrip.mjs';
 import {accountHash} from '../lib/okx-xai-subaccount.mjs';
 
 const UID='900000000000000500',MAIN='900000000000000000',HASH=accountHash(UID);
@@ -36,13 +36,13 @@ function exchange(o={}){
  };
  return {fetcher,calls,posts};
 }
-const AUTH={schema:'okx-roundtrip-authorization-v1',authorized_round:'RT-20261218-01',authorized_at:'2026-12-20T00:00:00Z',expires_at:'2026-12-20T01:30:00Z'},NOW=()=>new Date('2026-12-20T00:30:00Z');
+const AUTH={schema:'okx-roundtrip-authorization-v1',authorized_round:'RT-20261218-01',authorized_at:'2026-12-20T00:00:00Z',expires_at:'2026-12-20T01:30:00Z',consumed_rounds:[]},NOW=()=>new Date('2026-12-20T00:30:00Z');
 const run=(o={},opts={})=>{const ex=exchange(o);
  return runRoundtrip({makeClient:()=>okxRoundtripClient(CREDS,{fetcher:ex.fetcher}),expectedHash:HASH,pinnedHash:HASH,round:'RT-20261218-01',execute:true,wait:async()=>{},authorization:AUTH,clock:NOW,...opts}).then(r=>({r,ex}));};
 
 test('sell sizing: 5 USDT notional is the binding cap, plus BTC cap, lot floor, min size, 99.5% price floor',()=>{
  let p=planSell({availBtc:'0.0005',bid:'100000.0',instrument:INSTR});
- assert.equal(p.px,'99500');assert.ok(Number(p.notional_usdt)<=5);assert.equal(p.sz,'0.00004854');assert.ok(Number(p.max_fill_notional_usdt)<=5);   // sized at the bid plus 3% headroom, so even a rise of the bid keeps the gross fill within 5 USDT
+ assert.equal(p.px,'99500');assert.ok(Number(p.notional_usdt)<=5);assert.equal(p.sz,'0.00005');assert.ok(Number(p.max_fill_notional_usdt)<=5);   // target ~5 USDT at the best bid
  p=planSell({availBtc:'0.00002',bid:'100000.0',instrument:INSTR});assert.equal(p.sz,'0.00002');            // only what is available
  p=planSell({availBtc:'1',bid:'1000.0',instrument:INSTR});assert.equal(p.sz,MAX_SELL_BTC.slice(0,10));     // BTC cap binds on a cheap price
  assert.ok(Number(p.sz)<=Number(MAX_SELL_BTC));
@@ -50,12 +50,12 @@ test('sell sizing: 5 USDT notional is the binding cap, plus BTC cap, lot floor, 
  p=planSell({availBtc:'1',bid:'47533.5',instrument:{...INSTR,tickSz:'1'}});assert.equal(p.px,'47296');
 });
 
-test('buy sizing: min(5 USDT, net proceeds, available USDT), never more BTC than sold, price <= 100.5% of ask',()=>{
+test('buy sizing: min(5.50 USDT tolerance, net proceeds, available USDT), never more BTC than sold, price <= 100.5% of ask',()=>{
  const base={soldBtc:'0.00005',netUsdt:'4.99',availUsdt:'50',ask:'100000.1',instrument:INSTR};
  let p=planBuy(base);assert.equal(p.ok,true);assert.ok(Number(p.sz)<=0.00005);assert.ok(Number(p.notional_usdt)<=4.99);assert.ok(Number(p.px)<=100000.1*1.005);
  p=planBuy({...base,netUsdt:'2',soldBtc:'1'});assert.ok(Number(p.notional_usdt)<=2&&Number(p.notional_usdt)>1.9);                    // net proceeds bind
  p=planBuy({...base,availUsdt:'1.5'});assert.ok(Number(p.notional_usdt)<=1.5&&Number(p.notional_usdt)>1.4);                          // available USDT binds
- p=planBuy({...base,netUsdt:'900',availUsdt:'900',soldBtc:'1'});assert.ok(Number(p.notional_usdt)<=5);  // hard 5 USDT cap
+ p=planBuy({...base,netUsdt:'900',availUsdt:'900',soldBtc:'1'});assert.ok(Number(p.notional_usdt)<=5.5);  // never above the 5.50 tolerance band
  p=planBuy({...base,soldBtc:'0.00002',netUsdt:'5',availUsdt:'5'});assert.equal(p.sz,'0.00002');            // BTC bought never exceeds BTC sold
  p=planBuy({...base,netUsdt:'0'});assert.equal(p.ok,false);assert.equal(p.reason,'no_net_proceeds_to_spend');
  p=planBuy({...base,netUsdt:'0.1'});assert.equal(p.ok,false);assert.equal(p.reason,'buyback_below_min_order_size');
@@ -65,7 +65,7 @@ test('order guard: exact sell/buy IOC shapes only; caps, floor and ceiling enfor
  const sp=planSell({availBtc:'1',bid:'100000.0',instrument:INSTR}),sell=buildOrder('sell',sp,'R-1'),sctx={sell:{bid:'100000.0',capBtc:MAX_SELL_BTC}};
  assertOrder(sell,sctx);
  for(const [name,mut] of [['other pair',o=>o.instId='ETH-USDT'],['market',o=>o.ordType='market'],['limit',o=>o.ordType='limit'],['margin',o=>o.tdMode='cross'],
-  ['above 5 USDT',o=>o.sz='0.0001'],['fill at bid above 5 USDT',o=>o.sz='0.00005025'],['below floor',o=>o.px='99499.9'],['extra field',o=>o.reduceOnly='true'],['bad id',o=>o.clOrdId='abc'],['sell id on buy side',o=>o.side='buy'],['bad side',o=>o.side='short']]){
+  ['above 5 USDT',o=>o.sz='0.0001'],['estimated above 5.50 USDT',o=>o.sz='0.000056'],['below floor',o=>o.px='99499.9'],['extra field',o=>o.reduceOnly='true'],['bad id',o=>o.clOrdId='abc'],['sell id on buy side',o=>o.side='buy'],['bad side',o=>o.side='short']]){
   const o={...sell};mut(o);assert.throws(()=>assertOrder(o,sctx),/okx_roundtrip_/,name);
  }
  const bp=planBuy({soldBtc:sp.sz,netUsdt:'4.9',availUsdt:'9',ask:'100000.1',instrument:INSTR}),buy=buildOrder('buy',bp,'R-1');
@@ -100,7 +100,7 @@ test('execute: one sell then one buy-back; net BTC change <= 0; secrets never in
  assert.deepEqual(ex.posts.map(b=>b.side),['sell','buy']);
  assert.ok(Number(r.buy.bought_btc)<=Number(r.sell.sold_btc));assert.ok(Number(r.net_btc_change)<=0);
  assert.ok(Number(r.buy_plan.notional_usdt)<=Number(r.sell.net_usdt));assert.ok(Number(r.buy_plan.notional_usdt)<=5);
- assert.equal(r.sell.net_usdt,'4.849');
+ assert.equal(r.sell.net_usdt,'4.995');
  for(const b of ex.posts){assert.equal(b.ordType,'ioc');assert.equal(b.instId,INST);assert.equal(b.tdMode,'cash');}
  const text=JSON.stringify(r);for(const s of [UID,MAIN,...Object.values(CREDS)])assert.equal(text.includes(s),false);
  assert.doesNotThrow(()=>assertNoSecrets(r,Object.values(CREDS)));
@@ -162,13 +162,16 @@ test('target account is pinned in code, not chosen by the caller',async()=>{
  assert.equal(r.status,'stopped:account_or_permission');assert.deepEqual(ex.calls,['GET /api/v5/account/config']);
 });
 
-test('stale bid: the bid is re-read just before submit and the 5 USDT cap is re-checked against it',async()=>{
- let {r,ex}=await run({bidSeq:['100000.0','100200.0']});                       // bid rises between the first read and the submit
- assert.match(r.status,/^stopped:pre_submit_guard_size_above_limit$/);assert.equal(ex.posts.length,0);assert.equal(r.orders_submitted,0);assert.equal(r.sell_plan.bid_at_submit,'100200');
- ({r,ex}=await run({bidSeq:['100000.0','100800.0']}));assert.match(r.status,/^stopped:pre_submit_guard_/);assert.equal(ex.posts.length,0);
+test('price check: the bid is re-read just before submit; a move of more than 2% stops without an order',async()=>{
+ let {r,ex}=await run({bidSeq:['100000.0','103000.0']});                       // +3% between planning and submit
+ assert.equal(r.status,'stopped:pre_submit_price_moved');assert.equal(ex.posts.length,0);assert.equal(r.orders_submitted,0);assert.equal(r.sell_plan.bid_at_submit,'103000');
+ ({r,ex}=await run({bidSeq:['100000.0','96000.0']}));assert.equal(r.status,'stopped:pre_submit_price_moved');assert.equal(ex.posts.length,0);   // a drop of 4% too
+ ({r,ex}=await run({bidSeq:['100000.0','101500.0']}));assert.equal(r.status,'stopped:pre_submit_guard_price_below_floor');assert.equal(ex.posts.length,0);   // a smaller rise: the 99.5% floor refuses the stale limit price
+ ({r,ex}=await run({bidSeq:['100000.0','99000.0']}));assert.equal(r.status,'done:roundtrip_complete');   // a 1% drop is inside the band
  ({r,ex}=await run({bidSeq:['100000.0','100000.0']}));assert.equal(r.status,'done:roundtrip_complete');
  ({r,ex}=await run({},{execute:false}));assert.equal(r.status,'dry_run_ready_not_submitted');
 });
+
 
 test('ambiguous POST: reconcile by clOrdId, never retry; unresolved leaves an actionable handle and no buy',async()=>{
  let {r,ex}=await run({sellPostThrows:true});                                    // landed: the lookup finds it, flow continues
@@ -184,7 +187,7 @@ test('ambiguous POST: reconcile by clOrdId, never retry; unresolved leaves an ac
 
 test('buy budget reserves a USDT-denominated fee; a BTC-denominated fee is included in the reported BTC change',async()=>{
  const p=planBuy({soldBtc:'1',netUsdt:'900',availUsdt:'900',ask:'100000.1',instrument:INSTR});
- assert.ok(Number(p.notional_usdt)*1.01<=5+1e-9,'notional plus a 1% quote fee stays within the 5 USDT cap');
+ assert.ok(Number(p.notional_usdt)*1.01<=5.5+1e-9,'notional plus a 1% quote fee stays within the 5.50 band');
  const q=planBuy({soldBtc:'1',netUsdt:'3',availUsdt:'3',ask:'100000.1',instrument:INSTR});assert.ok(Number(q.notional_usdt)*1.01<=3+1e-9);
  const {r}=await run({buyDetail:null,btc:'0.0005',sellDetail:undefined});
  const sold=Number(r.sell.sold_btc),bought=Number(r.buy.bought_btc);assert.ok(bought>0);
@@ -203,13 +206,16 @@ test('bad post-sale ask data keeps the sell receipt and stops without a buy',asy
  assert.match(r.status,/^stopped:buy_plan_invalid_market_data/);assert.equal(r.sell.ordId,'111');assert.equal(r.orders_submitted,1);assert.deepEqual(ex.posts.map(b=>b.side),['sell']);
 });
 
-test('price headroom: a rising bid cannot push the gross fill over 5 USDT; an over-cap fill stops before the buy-back',async()=>{
- const p=planSell({availBtc:'1',bid:'100000.0',instrument:INSTR});
- assert.ok(Number(p.sz)*100000*(1+PRICE_UP_HEADROOM_BPS/10000)<=5);assert.ok(Number(p.sz)*100000<=5);
- const big=buildOrder('sell',{...p,sz:'0.00005'},'R-1');                                     // 5.0 at the bid but 5.15 at +3%
- assert.throws(()=>assertOrder(big,{sell:{bid:'100000.0',capBtc:MAX_SELL_BTC}}),/size_above_limit/);
- const {r,ex}=await run({sellDetail:{state:'filled',accFillSz:'0.00004854',avgPx:'110000',fee:'-0.005',feeCcy:'USDT'}});   // the market ran 10% above the read: 5.34 USDT gross
- assert.equal(r.status,'stopped:sell_gross_above_cap_no_buy');assert.equal(r.sell.ordId,'111');assert.deepEqual(ex.posts.map(b=>b.side),['sell']);
+test('tolerance band: target ~5 USDT, estimated notional above 5.50 is refused, a gross above 5.50 is a POLICY_BREACH with no buy-back',async()=>{
+ const p=planSell({availBtc:'1',bid:'100000.0',instrument:INSTR});assert.ok(Number(p.sz)*100000<=5);
+ const ok=buildOrder('sell',{...p,sz:'0.000054'},'R-1');assertOrder(ok,{sell:{bid:'100000.0',capBtc:MAX_SELL_BTC}});          // 5.40 estimated: inside the band
+ assert.throws(()=>assertOrder(buildOrder('sell',{...p,sz:'0.000056'},'R-1'),{sell:{bid:'100000.0',capBtc:MAX_SELL_BTC}}),/size_above_limit/);   // 5.60 estimated: refused before any I/O
+ assert.throws(()=>assertOrder(buildOrder('sell',{...p,sz:'0.0000552'},'R-1'),{sell:{bid:'100000.0',capBtc:MAX_SELL_BTC}}),/size_above_limit/);   // limit value 5.49 but 5.52 at the bid: the estimate uses the bid, the price an IOC sell fills at
+ assert.equal(GROSS_TOLERANCE_USDT,'5.50');assert.equal(PRICE_DEVIATION_BPS,200);
+ let {r,ex}=await run({sellDetail:{state:'filled',accFillSz:'0.00005',avgPx:'105000',fee:'-0.005',feeCcy:'USDT'}});   // 5.25 gross: inside the band, flow continues
+ assert.equal(r.status,'done:roundtrip_complete');assert.deepEqual(ex.posts.map(b=>b.side),['sell','buy']);
+ ({r,ex}=await run({sellDetail:{state:'filled',accFillSz:'0.00005',avgPx:'112000',fee:'-0.005',feeCcy:'USDT'}}));   // 5.60 gross
+ assert.equal(r.status,'stopped:policy_breach_sell_gross_above_tolerance');assert.equal(r.policy_breach,true);assert.match(r.result,/^POLICY_BREACH/);assert.equal(r.sell.ordId,'111');assert.deepEqual(ex.posts.map(b=>b.side),['sell']);
 });
 
 test('execute needs a dated, round-specific authorization (max 2h window); dry-run does not; nothing is sent when it fails',async()=>{
@@ -219,6 +225,9 @@ test('execute needs a dated, round-specific authorization (max 2h window); dry-r
  await bad({...AUTH,schema:'x'},NOW,'authorization_missing');
  await bad({...AUTH,authorized_round:'RT-OTHER-01'},NOW,'authorization_round_not_authorized');
  await bad({...AUTH,authorized_round:null},NOW,'authorization_round_not_authorized');
+ await bad({...AUTH,consumed_rounds:undefined},NOW,'authorization_ledger_missing');       // no ledger: cannot prove earlier rounds, fail closed
+ await bad({...AUTH,consumed_rounds:['RT-20261218-01']},NOW,'authorization_round_already_consumed');   // a consumed round is never reusable
+ await bad({...AUTH,consumed_rounds:'RT-20261218-01'},NOW,'authorization_ledger_missing');
  await bad(AUTH,()=>new Date('2026-12-19T23:59:59Z'),'authorization_not_in_window');
  await bad(AUTH,()=>new Date('2026-12-20T01:30:01Z'),'authorization_not_in_window');
  await bad({...AUTH,expires_at:'2026-12-20T02:00:01Z'},NOW,'authorization_window_invalid');   // longer than 2h

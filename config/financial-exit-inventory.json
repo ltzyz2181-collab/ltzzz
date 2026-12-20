@@ -634,7 +634,7 @@
     },
     {
       "path": "scripts/lib/okx-xai-roundtrip.mjs",
-      "sha256": "4be9bb792a160f7f9997ed47cc92de031bbc893f059242aa634990d903fff1b2",
+      "sha256": "803e750b9ce1b72757d00c2b2e51d864e51b06d51f5f9455756e1899d7455f88",
       "disposition": "owner_authorized_oneshot_exchange_write",
       "guards": [
         {
@@ -670,7 +670,7 @@
           "required": "github.actor == github.repository_owner"
         }
       ],
-      "scope": "ONE capped round trip (GPT ruling GPT-OKX-ROUNDTRIP-20261218-01, task 1150) on sub-account ltzzzwep3ops: one BTC-USDT IOC sell <=5 USDT and <=0.00024416559 BTC at >=99.5% of best bid, then only if filled one IOC buy-back <=min(5 USDT, net proceeds) and <=BTC sold at <=100.5% of best ask. Single allowlisted POST /api/v5/trade/order, at most once per side, no transfer/withdrawal/cancel/retry, manual dispatch on main only, secrets only from Actions env. Does not modify or bypass lib/financial-exit-guard.js (PR268); needs GPT ruling and independent review before merge."
+      "scope": "ONE capped round trip (GPT ruling GPT-OKX-ROUNDTRIP-20261218-01, task 1150) on sub-account ltzzzwep3ops: one BTC-USDT IOC sell targeting ~5 USDT (estimated notional at the best bid must be <=5.50 USDT, GPT ruling revision 2026-12-20; an actual gross >5.50 is a POLICY_BREACH that stops the buy-back) and <=0.00024416559 BTC at >=99.5% of best bid, then only if filled one IOC buy-back <=net proceeds (and <=5.50 USDT) and <=BTC sold at <=100.5% of best ask; execute needs a dated authorization file (window <=2h, consumed rounds listed). Single allowlisted POST /api/v5/trade/order, at most once per side, no transfer/withdrawal/cancel/retry, manual dispatch on main only, secrets only from Actions env. Does not modify or bypass lib/financial-exit-guard.js (PR268); needs GPT ruling and independent review before merge."
     }
   ],
   "financial_execution": false,
