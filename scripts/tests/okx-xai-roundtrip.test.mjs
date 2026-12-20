@@ -16,7 +16,7 @@ function exchange(o={}){
   if(p==='/api/v5/account/config')return J(o.config??{code:'0',data:[{uid:UID,mainUid:MAIN,label:'xai-sub',perm:'read_only,trade',type:'1'}]});
   if(p.startsWith('/api/v5/account/balance'))return J({code:'0',data:[{details:[{ccy:'BTC',availBal:o.btc??'0.0005',eq:o.btc??'0.0005'},{ccy:'USDT',availBal:posts.length?(o.usdtAfter??'5.5'):(o.usdt??'0.002'),eq:'1'}]}]});
   if(p.startsWith('/api/v5/public/instruments'))return J({code:'0',data:[INSTR]});
-  if(p.startsWith('/api/v5/market/ticker'))return J({code:'0',data:[{bidPx:o.bidSeq?o.bidSeq[Math.min(tick++,o.bidSeq.length-1)]:(o.bid??'100000.0'),askPx:o.ask??'100000.1'}]});
+  if(p.startsWith('/api/v5/market/ticker'))return J({code:'0',data:[{bidPx:o.bidSeq?o.bidSeq[Math.min(tick++,o.bidSeq.length-1)]:(o.bid??'100000.0'),askPx:posts.length&&o.askAfter!==undefined?o.askAfter:(o.ask??'100000.1')}]});
   if(p.startsWith('/api/v5/trade/orders-pending'))return J(o.pending??{code:'0',data:[]});
   if(p.startsWith('/api/v5/trade/orders-history-archive'))return J(o.archive??{code:'0',data:[]});
   if(p.startsWith('/api/v5/trade/orders-history'))return J(o.history??{code:'0',data:[]});
@@ -195,4 +195,9 @@ test('buy budget reserves a USDT-denominated fee; a BTC-denominated fee is inclu
 test('settlement read failures keep the order ids and never leak an exception; a failed sell read means no buy',async()=>{
  let {r,ex}=await run({detailThrows:'sell'});
  assert.equal(r.status,'stopped:sell_state_unconfirmed_no_buy');assert.equal(r.sell.ordId,'111');assert.match(r.sell.clOrdId,/^lzrts/);assert.equal(r.orders_submitted,1);assert.equal(ex.posts.length,1);
+});
+
+test('bad post-sale ask data keeps the sell receipt and stops without a buy',async()=>{
+ const {r,ex}=await run({askAfter:'0'});
+ assert.match(r.status,/^stopped:buy_plan_invalid_market_data/);assert.equal(r.sell.ordId,'111');assert.equal(r.orders_submitted,1);assert.deepEqual(ex.posts.map(b=>b.side),['sell']);
 });

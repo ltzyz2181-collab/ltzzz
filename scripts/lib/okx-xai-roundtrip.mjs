@@ -234,7 +234,9 @@ export async function runRoundtrip({makeClient,expectedHash,round,execute,wait=s
  let b1=null,tk2=null;
  try{[b1,tk2]=await Promise.all([client('GET','/api/v5/account/balance?ccy=BTC,USDT'),client('GET','/api/v5/market/ticker?instId=BTC-USDT')]);}catch{b1=null;}
  if(!b1||!tk2||!b1.ok||!tk2.ok||!tk2.data[0])return stopAt('buyback_market_read_failed',{result:'sell_filled_buyback_not_attempted'});
- const bp=planBuy({soldBtc:decimal(sf.qty,D),netUsdt:decimal(net>0n?net:0n,D),availUsdt:trim(bal(b1,'USDT').available),ask:tk2.data[0].askPx,instrument:ins.data[0]});
+ let bp;
+ try{bp=planBuy({soldBtc:decimal(sf.qty,D),netUsdt:decimal(net>0n?net:0n,D),availUsdt:trim(bal(b1,'USDT').available),ask:tk2.data[0].askPx,instrument:ins.data[0]});}
+ catch(e){return stopAt('buy_plan_invalid_market_data_'+String(e.message).replace(/^okx_roundtrip_/,'').slice(0,40),{result:'sell_filled_buyback_not_attempted'});}   // R.sell keeps the accepted order ids
  R.buy_plan=bp;if(!bp.ok)return stopAt(bp.reason,{result:'sell_filled_buyback_not_attempted'});
  go('BUY_PLANNED');
  const buyOrder=buildOrder('buy',bp,round);
