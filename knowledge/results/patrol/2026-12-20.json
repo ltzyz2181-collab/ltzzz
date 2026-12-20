@@ -8,7 +8,11 @@
       "name": "日课补跑（保留项 6）",
       "status": "unknown",
       "reason": "natural_schedule_pending_and_duplicate_card_risk",
-      "evidence": ["gh run list --workflow deep-superagent-daily.yml：最近一次 event=schedule 为 run 50449407112 @ 2026-12-19T05:32:42Z，当日（2026-12-20 Asia/Shanghai）尚无 schedule run", "该 workflow cron 为 '30 0 * * *'（00:30Z / 08:30 CST），距本轮回执约 40 分钟自然触发", "Issue #653：08:17 与 08:30 两条路径都会写 DAILY/OPS 卡，边界未裁决；手工补跑会在同日再写卡并与本席 DAILY-3 重叠"],
+      "evidence": [
+        "gh run list --workflow deep-superagent-daily.yml：最近一次 event=schedule 为 run 50449407112 @ 2026-12-19T05:32:42Z，当日（2026-12-20 Asia/Shanghai）尚无 schedule run",
+        "该 workflow cron 为 '30 0 * * *'（00:30Z / 08:30 CST），距本轮回执约 40 分钟自然触发",
+        "Issue #653：08:17 与 08:30 两条路径都会写 DAILY/OPS 卡，边界未裁决；手工补跑会在同日再写卡并与本席 DAILY-3 重叠"
+      ],
       "decision": "本轮不手工 workflow_dispatch，避免同日重复写卡与重复计费；已在日回执 awaiting_decision 列入 Issue #653 待裁",
       "duration_ms": 0
     },
@@ -17,7 +21,9 @@
       "name": "三数次日补记（前一日 YouTube/RUM/进账）",
       "status": "skipped",
       "reason": "owner_paused_20261123",
-      "evidence": ["ops/deep-superagent/MERGED-PATROL-INSTRUCTIONS.md 第 18 行：保持 skipped，恢复须 owner 另行指示"],
+      "evidence": [
+        "ops/deep-superagent/MERGED-PATROL-INSTRUCTIONS.md 第 18 行：保持 skipped，恢复须 owner 另行指示"
+      ],
       "duration_ms": 0
     }
   ],
@@ -28,6 +34,61 @@
     "WorkBuddy skill 只读（停用 2026-11-28）",
     "微信公众平台只读（停用 2026-11-28）"
   ],
-  "summary": {"ok": 0, "failed": 0, "unknown": 1, "skipped": 1},
-  "note": "保留项只有「日课补跑」一项，三数按 owner 2026-11-23 指令保持 skipped；停用项不产出条目不列入待裁决。"
+  "summary": {
+    "ok": 0,
+    "failed": 0,
+    "unknown": 1,
+    "skipped": 1
+  },
+  "note": "保留项只有「日课补跑」一项，三数按 owner 2026-11-23 指令保持 skipped；停用项不产出条目不列入待裁决。",
+  "dispatch_tracking": {
+    "path": "knowledge/results/patrol/dispatch-2026-12-20.json",
+    "counts": {
+      "dispatched": 4,
+      "deployed_with_evidence": 0,
+      "receipt_ack": 0,
+      "awaiting_reply": 0,
+      "overdue": 0,
+      "closed_without_receipt": 0,
+      "silent": 4
+    },
+    "blockers": [
+      "no_verified_alternative_channel",
+      "no_verified_alternative_channel",
+      "no_verified_alternative_channel"
+    ]
+  },
+  "linear_mirror": {
+    "status": "ok",
+    "open_count": 39,
+    "issue_count": 49,
+    "age_hours": 22.1,
+    "stale": false
+  },
+  "deep_queue": {
+    "file": "queue-50570872384-attempt-1.json",
+    "run_id": "50570872384",
+    "status": "queue_results_verified",
+    "at_utc": "2026-12-20T02:33:04.622Z",
+    "counts": {
+      "items": 1,
+      "accepted": 0,
+      "deployed": 0,
+      "needs_gpt_decision": 1,
+      "failed": 0
+    }
+  },
+  "seat_selfcheck": {
+    "path": "knowledge/results/patrol/selfcheck-2026-12-20.json",
+    "counts": {
+      "seats": 8,
+      "proven": 3,
+      "claimed_awaiting_delivery": 0,
+      "issued_awaiting": 0,
+      "timed_out": 0,
+      "no_issue": 0,
+      "closed_without_claim": 5
+    },
+    "blockers": 5
+  }
 }
