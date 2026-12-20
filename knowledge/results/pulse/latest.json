@@ -510,25 +510,11 @@
     "dispatch_paused": false,
     "automatic_recovery": true,
     "concurrency": 1,
-    "investment_hold": false,
+    "investment_hold": true,
     "paused_agents": [],
     "all_tasks_independent_review": true
   },
   "events": [
-    {
-      "id": "daily-claim-2026-12-15-grok-9e92ec1a26a590f7",
-      "type": "controller_claim_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-15T00:15:58.908Z"
-    },
-    {
-      "id": "daily-claim-2026-12-15-qianwen-9e92ec1a26a590f7",
-      "type": "controller_claim_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-15T00:15:59.338Z"
-    },
     {
       "id": "daily-submit-2026-12-15-deepseek-9e92ec1a26a590f7",
       "type": "controller_submit_task",
@@ -1797,17 +1783,29 @@
       "actor": "qianwen",
       "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
       "at": "2026-12-20T05:09:53.286Z"
+    },
+    {
+      "id": "wallet_unknown:1797743851890",
+      "type": "sensor_unavailable",
+      "at": "2026-12-20T05:17:31.890Z",
+      "sensor": "wallet_balance"
+    },
+    {
+      "id": "wallet_unknown:1797747471137",
+      "type": "sensor_unavailable",
+      "at": "2026-12-20T06:17:51.137Z",
+      "sensor": "wallet_balance"
     }
   ],
   "agents": {
     "doubao": {
       "failures": 0,
-      "successes": 18954,
+      "successes": 18969,
       "offline": false,
       "name": "doubao",
       "ok": true,
       "http": 200,
-      "latency_ms": 67,
+      "latency_ms": 57,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1817,7 +1815,7 @@
     },
     "deepseek": {
       "failures": 0,
-      "successes": 18954,
+      "successes": 18969,
       "offline": false,
       "name": "deepseek",
       "ok": true,
@@ -1832,12 +1830,12 @@
     },
     "kimi": {
       "failures": 0,
-      "successes": 18954,
+      "successes": 18969,
       "offline": false,
       "name": "kimi",
       "ok": true,
       "http": 200,
-      "latency_ms": 64,
+      "latency_ms": 58,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1847,9 +1845,24 @@
     },
     "grok": {
       "failures": 0,
-      "successes": 18928,
+      "successes": 18943,
       "offline": false,
       "name": "grok",
+      "ok": true,
+      "http": 200,
+      "latency_ms": 31,
+      "paused": false,
+      "dispatch_allowed": true,
+      "max_concurrency": 1,
+      "priority_multiplier": 1,
+      "observation": "independent_http",
+      "evidence": "http_health_only_not_generation"
+    },
+    "qianwen": {
+      "failures": 0,
+      "successes": 18969,
+      "offline": false,
+      "name": "qianwen",
       "ok": true,
       "http": 200,
       "latency_ms": 27,
@@ -1860,29 +1873,14 @@
       "observation": "independent_http",
       "evidence": "http_health_only_not_generation"
     },
-    "qianwen": {
-      "failures": 0,
-      "successes": 18954,
-      "offline": false,
-      "name": "qianwen",
-      "ok": true,
-      "http": 200,
-      "latency_ms": 29,
-      "paused": false,
-      "dispatch_allowed": true,
-      "max_concurrency": 1,
-      "priority_multiplier": 1,
-      "observation": "independent_http",
-      "evidence": "http_health_only_not_generation"
-    },
     "wep3": {
       "failures": 0,
-      "successes": 18954,
+      "successes": 18969,
       "offline": false,
       "name": "wep3",
       "ok": true,
       "http": 200,
-      "latency_ms": 105,
+      "latency_ms": 117,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1892,25 +1890,20 @@
     }
   },
   "cooldowns": {
-    "wallet_unknown": 1797740226711,
+    "wallet_unknown": 1797747471137,
     "collector_transport": 1792041866310,
     "wallet_drop": 1792416520100
   },
   "wallet": {
     "name": "wallet_balance",
-    "ok": true,
-    "units": "210869201",
-    "balance_usdc": "210.869201",
+    "ok": false,
+    "error": "rpc_unavailable",
     "address": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
-    "chain_id": 8453,
-    "rpc": "https://base-rpc.publicnode.com",
-    "evidence": "eth_chainId_and_eth_call_balanceOf",
-    "low": false,
-    "sudden_drop": false
+    "chain_id": 8453
   },
   "mode": "parasympathetic",
   "active_controller": "gpt",
-  "ran_at": "2026-12-20T05:07:28.677Z",
+  "ran_at": "2026-12-20T06:22:54.216Z",
   "version": "0.3.8-dispatch-channels",
   "model_calls": 0,
   "financial_execution": false,
@@ -1922,96 +1915,6 @@
     "note": "未配置主动消息渠道；告警保存在/status，由外部工作流检查。"
   },
   "history": [
-    {
-      "at": "2026-12-19T05:04:00.821Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:09:00.952Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:14:04.035Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:19:04.182Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:24:07.248Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:29:10.316Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 1
-    },
-    {
-      "at": "2026-12-19T05:34:10.433Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:39:13.538Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:44:16.619Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:49:19.687Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:54:19.808Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T05:59:22.902Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T06:04:23.033Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T06:09:26.136Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2026-12-19T06:14:29.213Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
     {
       "at": "2026-12-19T06:19:29.343Z",
       "mode": "parasympathetic",
@@ -3649,12 +3552,102 @@
       "mode": "parasympathetic",
       "unhealthy": [],
       "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:12:28.814Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:17:31.890Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 1
+    },
+    {
+      "at": "2026-12-20T05:22:32.023Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:27:32.154Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:32:32.283Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:37:32.407Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:42:35.500Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:47:38.578Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:52:41.646Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T05:57:41.781Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T06:02:41.907Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T06:07:44.995Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T06:12:48.062Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2026-12-20T06:17:51.137Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 1
+    },
+    {
+      "at": "2026-12-20T06:22:54.216Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
     }
   ],
   "collector_health": "observed",
   "incentives": {
-    "at": "2026-12-20T00:59:58.433Z",
-    "source_commit": "524fbb76bc4b25a8798863add7ed00ffda578dfa",
+    "at": "2026-12-20T06:23:33.235Z",
+    "source_commit": "3874ce1c45ffb14fe9a6196be888aaf3730a46d3",
     "input_sha256": "c94ebfc91f22674d7be90d4d66fa619792281630cbef0a18ba755992e3be25b1",
     "verification": "recomputed_from_hashed_independent_receipts",
     "profiles": {
@@ -8665,7 +8658,7 @@
   "daily_dispatch_date": "2026-12-20",
   "last_balance": {
     "units": "210869201",
-    "at": 1797743248677
+    "at": 1797746561907
   },
   "dispatches": [
     {
@@ -8878,7 +8871,7 @@
   "task_board_schema_version": 4,
   "autonomic_feedback": {
     "version": 1,
-    "observed_at": "2026-12-20T05:07:28.677Z",
+    "observed_at": "2026-12-20T06:22:54.216Z",
     "cases": [],
     "open_cases": 0,
     "action_taken": {
@@ -8887,20 +8880,20 @@
       "dispatch_paused": false
     },
     "follow_up_receipt": {
-      "previous_observation_at": "2026-12-20T05:02:28.545Z",
-      "current_observation_at": "2026-12-20T05:07:28.677Z",
-      "next_probe_due_at": "2026-12-20T05:12:28.677Z"
+      "previous_observation_at": "2026-12-20T06:17:51.137Z",
+      "current_observation_at": "2026-12-20T06:22:54.216Z",
+      "next_probe_due_at": "2026-12-20T06:27:54.216Z"
     },
     "scope": "actual_health_dispatch_reflexes_not_arbitrary_patch_deployment",
     "financial_execution": false,
     "model_generation_proven": false,
     "real_money_penalty": false
   },
-  "state_revision": 18724,
-  "state_updated_at": "2026-12-20T05:09:53.286Z",
+  "state_revision": 18740,
+  "state_updated_at": "2026-12-20T06:23:33.347Z",
   "durable_revision": "pulse-state-v2",
   "stale": false,
-  "alarm_at": 1797743548677,
+  "alarm_at": 1797748074216,
   "controllers": [
     "gpt",
     "qianwen"
