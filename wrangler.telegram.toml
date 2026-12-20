@@ -3,7 +3,9 @@ main = "telegram-bot-worker.js"
 compatibility_date = "2026-09-21"
 
 [triggers]
-crons = ["*/5 * * * *"]   # 每次 deploy 会轮换 TELEGRAM_SECRET，5 分钟内把 webhook secret 对齐；勿删，否则回调 403
+# 0 条 cron：本账号 Workers Free 只有 5 条 cron 配额，占位会让 wrangler deploy 报 10072 并中断后续 secret/webhook 步骤。
+# webhook 对齐改由 deploy 后的 /configure 与 /webhook 403 自愈完成，不再依赖定时任务。
+crons = []
 
 [vars]
 TZ_OFFSET_HOURS = "8"
