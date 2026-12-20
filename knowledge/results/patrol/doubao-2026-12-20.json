@@ -1,7 +1,7 @@
 {
   "date": "2026-12-20",
   "started_at": "2026-12-20T10:21:38+08:00",
-  "finished_at": "2026-12-20T10:37:13+08:00",
+  "finished_at": "2026-12-20T10:40:17+08:00",
   "checks": [
     {
       "id": 1,
@@ -35,8 +35,8 @@
       "id": 5,
       "name": "CI 运行",
       "status": "failed",
-      "evidence": "近 24h 取 701 条 run：success320/skipped320/cancelled39/startup_failure12/failure10。failure：Small payment policy 3 次（50452378395、50559988212、50568728594，均 0 jobs/pr0）；Deep queue bridge 3 次（50550099624、50550248190、50559751394；分别受 seat policy、invalid_autonomy_field、manual_dispatch_requires_single_new_card 影响）；Dispatch seat policy 50550099675；Dispatch Sentinel 50533137102；Task Hub 50533135316；AGI Econ 50502871380。startup_failure：Workpool 6、PatchGate A1 3、PatchGate A2 3，全部 jobs=0，部分 pr=0。Task Hub cancelled 23 次，Deep issue dispatch cancelled 10 次。",
-      "notes": "startup_failure 0 jobs 属触发/工作流启动面，不先判代码回归；失败作业日志未取得，根因未证。"
+      "evidence": "近 24h 取 701 条 run：success320/skipped320/cancelled39/startup_failure12/failure10。failure：Small payment policy 3 次（50452378395、50559988212、50568728594，均 0 jobs/pr0）；Deep queue bridge 3 次（50550099624、50550248190、50559751394；分别受 seat policy、invalid_autonomy_field、manual_dispatch_requires_single_new_card 影响）；Dispatch seat policy 50550099675；Dispatch Sentinel 50533137102；Task Hub 50533135316；AGI Econ 50502871380。startup_failure：Workpool 6、PatchGate A1 3、PatchGate A2 3，全部 jobs=0，部分 pr=0。Task Hub cancelled 23 次，Deep issue dispatch cancelled 10 次。 复核追加：Deploy professional LTZZZ channel bots 50571133187 failure（2026-12-20T02:35Z），Verify live keys... 步骤失败，日志显示 Telegram health 返回 HTML/JSON parse Unexpected token。",
+      "notes": "扫描时 701 条；复核另见 1 条 failure，当前可见至少 11 条 failure；startup_failure 0 jobs 属触发/工作流启动面；部分作业日志未取得。"
     },
     {
       "id": 6,
@@ -49,7 +49,7 @@
       "id": 7,
       "name": "巡检与部署回执",
       "status": "failed",
-      "evidence": "ops/deploy-receipts 最近三份仍为 12/17：relay-proxy-body-integrity、deep-anthropic-trim、deep-anthropic-compact；均无统一 status，deployment_verified/source_commit_match 为空。WEP3 run50564294298 的 deployment-latest 报 deployment_verified=true/http=200/source_commit_match=true/source_commit=46cde70a，但无 ops/deploy-receipts 正式回执；Deep 50560060740 报 deployment_health_and_auth_verified，health.ok=true/auth401-401-200，同样非正式部署回执。",
+      "evidence": "ops/deploy-receipts 最近三份仍为 12/17：relay-proxy-body-integrity、deep-anthropic-trim、deep-anthropic-compact；均无统一 status，deployment_verified/source_commit_match 为空。WEP3 run50564294298 的 deployment-latest 报 deployment_verified=true/http=200/source_commit_match=true/source_commit=46cde70a，但无 ops/deploy-receipts 正式回执；Deep 50560060740 报 deployment_health_and_auth_verified，health.ok=true/auth401-401-200，同样非正式部署回执。 复核追加：channel bots run 50571133187 failure，未见 knowledge/results/bots/50571133187.json，部署回执仍断档。",
       "notes": "有部署 run 与验收文件、无正式回执；不得把 deployment-latest 当已交付回执。"
     },
     {
@@ -70,7 +70,7 @@
       "id": 10,
       "name": "Email",
       "status": "ok",
-      "evidence": "agently-cli +me 主地址 qingqizhu6502@agent.qq.com；today inbox 1（Deep 提醒，未读）、sent 3（巡检前 Deep 每日 1 + 本轮 Deep 唤醒/GPT 阻塞各 1）；未读总数36。Deep 唤醒 msg_HXo7OJ...、GPT 阻塞 msg_alNLUe...，发件箱已回读。",
+      "evidence": "agently-cli +me 主地址 qingqizhu6502@agent.qq.com；today inbox 1（Deep 提醒，未读）、sent 4（巡检前 Deep 每日 1 + 本轮 Deep 唤醒/GPT 阻塞/Deep 补充各 1）；未读总数36。Deep 唤醒 msg_HXo7OJ...、GPT 阻塞 msg_alNLUe...、补充唤醒 msg_woVWl...，发件箱已回读。",
       "notes": "今日主通道邮件已发；未把邮件正文、金额、凭据写入仓库。"
     },
     {
@@ -102,7 +102,7 @@
     },
     {
       "ref": "ops/deploy-receipts/DR-20261217-*.json",
-      "evidence": "最近三份仍 12/17，统一 status/deployment_verified/source_commit_match 缺失；WEP3 run50564294298 与 Deep 50560060740 有验收文件无正式回执",
+      "evidence": "最近三份仍 12/17，统一 status/deployment_verified/source_commit_match 缺失；WEP3 run50564294298 与 Deep 50560060740 有验收文件无正式回执；复核另见 channel bots run 50571133187 failure，无 bots 回执",
       "owner": "deep",
       "note": "部署回执 schema 与回执断档。"
     },
@@ -130,7 +130,7 @@
     },
     {
       "ref": "ops/deploy-receipts/",
-      "what": "WEP3/Deep 部署有 run/验收无正式回执",
+      "what": "WEP3/Deep 部署有 run/验收无正式回执；channel bots 50571133187 部署失败无回执",
       "waiting_on": "deep",
       "waiting": "约 18h（WEP3 run 50564294298）",
       "can_partial": "可先补标准回执，不重跑部署"
@@ -215,7 +215,7 @@
     {
       "item": "CI runs",
       "status": "failed",
-      "evidence": "701 runs：10 failure/12 startup/39 cancelled；startup 全 0 jobs",
+      "evidence": "701 runs：10 failure/12 startup/39 cancelled；复核+1 failure 50571133187",
       "notes": "日志未取得，根因未证"
     },
     {
@@ -227,13 +227,13 @@
     {
       "item": "deployment receipts",
       "status": "failed",
-      "evidence": "最近3份仍12/17且缺status；WEP3/Deep 无正式回执",
+      "evidence": "最近3份仍12/17且缺status；WEP3/Deep 无正式回执；channel bots 50571133187 failure 无回执",
       "notes": "run/验收≠回执"
     },
     {
       "item": "Email",
       "status": "ok",
-      "evidence": "inbox1/unread1；sent3（巡检前1+本轮2）；未读36；发件箱回读",
+      "evidence": "inbox1/unread1；sent4（巡检前1+本轮3）；未读36；发件箱回读",
       "notes": "主通道已发"
     },
     {
@@ -257,7 +257,7 @@
     {
       "item": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "BLOCKS 卡队列 50570872384 success；job needs_gpt_decision/accepted=false/outputs0；wake 与 GPT 邮件已发",
+      "evidence": "BLOCKS 卡队列 50570872384 success；job needs_gpt_decision/accepted=false/outputs0；wake/GPT/补充邮件已发",
       "notes": "job 未 accepted，不写 delivered"
     },
     {
@@ -271,9 +271,9 @@
     "me": "qingqizhu6502@agent.qq.com",
     "inbox_today": 1,
     "inbox_unread_today": 1,
-    "sent_today_total": 3,
+    "sent_today_total": 4,
     "sent_before_patrol": 1,
-    "sent_by_patrol": 2,
+    "sent_by_patrol": 3,
     "unread_total": 36,
     "main_channel_sent_today": true,
     "deep_wake": {
@@ -288,7 +288,13 @@
       "message_id": "msg_alNLUecgkJnjkSV1lFtbil-02CzSTPnXkNkPkQ1DtBwLtA",
       "created_at": "2026-12-20T02:33:02Z"
     },
-    "note": "巡检前已有 Deep 席 1 封日巡发件；本轮补发 Deep 唤醒与 GPT 阻塞报告各 1 封，发件箱已回读。"
+    "note": "巡检前已有 Deep 席 1 封日巡发件；本轮补发 Deep 唤醒、GPT 阻塞报告、Deep 补充唤醒各 1 封，发件箱已回读。",
+    "supplemental_deep_wake": {
+      "to": "qwe2181@126.com",
+      "subject": "[WAKE][seat:deep] 2026-12-20 豆包巡检补充：channel bots 部署失败",
+      "message_id": "msg_woVWl151osJE2HEvEMTguK1Rouw0FPqrUsepUi9uoBA2Rg",
+      "created_at": "2026-12-20T02:39:23Z"
+    }
   },
   "deep_blocks_card": {
     "task_id": "DEEP-SUPERAGENT-20261220-DOUBAO-BLOCKS-1",
@@ -315,5 +321,16 @@
     "method": "读取前 180 行并关键词检索 Gumroad/Deep Superagent/部署回执/企业微信/Task Hub/GPT 裁决/Linear/startup_failure/DAILY",
     "result": "未把微信退款、小程序码、消息推送、0.1.12 发版、WorkBuddy 发布、11/16 部署回执等已闭环项重复列为本轮遗漏；本轮 gaps 均指向 12/20 新增或仍在发生的证据。",
     "note": "Deep 队列容错与 Task Hub P0 已有历史闭环记录；本轮只对 12/20 的重复 DAILY、needs_gpt_decision、Hub 35 缺口列新证据。"
+  },
+  "post_scan_ci": {
+    "run_id": 50571133187,
+    "name": "Deploy professional LTZZZ channel bots",
+    "event": "workflow_dispatch",
+    "created_at": "2026-12-20T02:35:18Z",
+    "status": "failed",
+    "failed_step": "Verify live keys and register Telegram commands and webhook",
+    "evidence": "日志：Telegram health 返回 HTML，JSON.parse 报 Unexpected token '<'，exit 1；无 knowledge/results/bots/50571133187.json，无 ops/deploy-receipts 正式回执",
+    "owner": "deep",
+    "note": "扫描时 701 条后又见 1 条部署失败，已补发 Deep 唤醒；未重跑、未动凭据。"
   }
 }
