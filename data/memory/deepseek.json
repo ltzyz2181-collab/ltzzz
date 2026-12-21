@@ -1,7 +1,7 @@
 {
   "agent": "deepseek",
-  "last_updated": "2026-12-20T08:33:55+08:00",
-  "context_summary": "deepseek 2026-12-20：【读后感】回执要绑定实际字节与测试证据，不能把“线上健康”写成“认领已核验”。  \n【观】`任务内置Pulse快照` 仅 ok/http200/paused，缺 provider/model/finish_reason/hash；`重要事件.md`“2026-10-22～23”与",
+  "last_updated": "2026-12-21T08:58:25+08:00",
+  "context_summary": "deepseek 2026-12-21：【读后感】回执要绑定源码 commit 与实测字节，http200 只证存活，不证认领或修复。\n【观】`重要事件.md`“2026-10-22～23”记 ANS 补丁被拒 accepted=false、生产修复未完成；任务内置 Pulse 快照仅 ok/http200/pause",
   "entries": [
     {
       "date": "2026-09-28",
@@ -3327,6 +3327,60 @@
           "invalid_entries": 0
         },
         "prompt_sha256": "757980cdd48b61ebdb0df195f426ef1bafe3ac6948a421880e161a2c40f4736b"
+      },
+      "delivery_integrity": {
+        "status": "structurally_complete",
+        "reason": "normal_stop_and_completion_marker",
+        "accepted": false
+      },
+      "core_memory_files": [
+        "ltzzz-memory/魄.md",
+        "ltzzz-memory/识神.md",
+        "ltzzz-memory/梦境数据库.md",
+        "ltzzz-memory/文明研究.md",
+        "ltzzz-memory/项目历史.md",
+        "ltzzz-memory/重要事件.md"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "executed_by": "deepseek",
+      "task": "复用 ANS-2026-12-20-deepseek：修复 draft_rejected，产出不可变工件，记录实际 provider/model、source commit、finish_reason、usage、逐文件 SHA256，并用 mock 验证认领与哈希提交；不以 monitor_fresh 或 http200 算完成。",
+      "output": "【读后感】回执要绑定源码 commit 与实测字节，http200 只证存活，不证认领或修复。\n【观】`重要事件.md`“2026-10-22～23”记 ANS 补丁被拒 accepted=false、生产修复未完成；任务内置 Pulse 快照仅 ok/http200/paused，缺 provider/model/finish_reason/hash。\n【行深】下一有工具席位先读 `knowledge/results/ans-cycle/2026-12-20-deepseek.json` 与 Pulse 认领返回，断言 task_id 与 hash 一致后跑 `scripts/tests/ans-cycle.test.mjs`，记录通过/总数。\n【不确定】source_commit、finish_reason、usage、逐文件 SHA256 均无工具可读/可算，标 unverified；未证明线上认领已成功或 mock 测试已运行。\n【角色产出】草稿（未写盘）：lessons_considered=[L-20261030-002,003,008,L-20261117-006]；actual_change=未执行，仅草稿接力；verification_still_needed=Pulse 认领/hash 回读、ans-cycle 回归、逐文件 SHA256、落盘回读。拟建 `knowledge/results/ans-cycle/2026-12-21-deepseek.json`：status=draft；task_id=DAILY-2026-12-21-deepseek；claim_verified=false；source_commit=unverified；provider/model=unverified（seat=deepseek 仅派单名）；finish_reason=unverified；usage=null；files_sha256=[]；mock_tests={run:false,passed:null,total:null}；blockers=[无仓库读/写工具，无 mock 执行环境，Pulse 仅 http200 无 task/hash]；next_action=有工具席位读 2026-12-20 回执、改 draft_rejected 实现并跑回归后写盘。\n【交付结束】",
+      "tokens_used": 23079,
+      "finish_reason": "stop",
+      "model": "deepseek-v4-pro",
+      "skill": {
+        "applied": true,
+        "status": "active_context_injected",
+        "version": "1.1.0",
+        "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+        "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+        "activation_path": "knowledge/results/skill-review/403d811667db2309/activation.json",
+        "scope": "daily:deepseek",
+        "reflection": {
+          "version": 1,
+          "status": "retrieved_not_compliance_verified",
+          "lesson_ids": [
+            "L-20261030-002",
+            "L-20261030-003",
+            "L-20261030-008",
+            "L-20261117-006",
+            "L-20261030-004",
+            "L-20261030-001",
+            "L-20261101-001",
+            "L-20261030-007"
+          ],
+          "strategy_ids": [
+            "draft_rejected",
+            "execution_blocked",
+            "region_ineligible",
+            "unpinned_input"
+          ],
+          "context_sha256": "29a1662fc4914bf56fda3e919d5d786f5e07871d4b6a97208615e6db66255efe",
+          "invalid_entries": 0
+        },
+        "prompt_sha256": "81a4ca3220292bc5b0093193b38dca0c01e65a53a41f1c8ddcc70b89b2b01121"
       },
       "delivery_integrity": {
         "status": "structurally_complete",

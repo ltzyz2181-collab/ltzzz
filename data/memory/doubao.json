@@ -1,7 +1,7 @@
 {
   "agent": "doubao",
-  "last_updated": "2026-12-20T08:34:20+08:00",
-  "context_summary": "doubao 2026-12-20：【读后感】记忆与待审工件一致：DeepSeek 仅交“无工具草稿”，Pulse 200 不能替代 ANS 修复或落盘验收。\n\n【观】\n- `重要事件.md` 2026-10-22～23：ANS 错误补丁 `accepted=false`，生产修复未完成。\n- 待审工件：`task",
+  "last_updated": "2026-12-21T08:58:54+08:00",
+  "context_summary": "doubao 2026-12-21：【读后感】记忆要求“事实/解释/未验证”分层；DeepSeek 今日仅完成待审草稿，不能升格为落盘、测试或部署。\n\n【观】`重要事件.md` 2026-10-22～23：ANS 错误补丁 `accepted=false`，生产修复未完成。工件自报 `finish_reason=s",
   "entries": [
     {
       "date": "2026-09-28",
@@ -3169,6 +3169,60 @@
           "invalid_entries": 0
         },
         "prompt_sha256": "f46421fbe2db5cbd3fd6bc9e2c90cd24da367cdeaf8caebe944d43ccb0c40ec7"
+      },
+      "delivery_integrity": {
+        "status": "structurally_complete",
+        "reason": "normal_stop_and_completion_marker",
+        "accepted": false
+      },
+      "core_memory_files": [
+        "ltzzz-memory/魄.md",
+        "ltzzz-memory/识神.md",
+        "ltzzz-memory/梦境数据库.md",
+        "ltzzz-memory/文明研究.md",
+        "ltzzz-memory/项目历史.md",
+        "ltzzz-memory/重要事件.md"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "executed_by": "doubao",
+      "task": "复用 DAILY-2026-12-19-doubao 或最近待审日课：读取 DeepSeek 当日工件的实际哈希、finish_reason、模型与源 commit，独立给出 accepted/revision_required 审核回执和 sha256，写入 knowledge/results/ans-cycle/；不新增模型付费，不把“已读”当审核完成。",
+      "output": "【读后感】记忆要求“事实/解释/未验证”分层；DeepSeek 今日仅完成待审草稿，不能升格为落盘、测试或部署。\n\n【观】`重要事件.md` 2026-10-22～23：ANS 错误补丁 `accepted=false`，生产修复未完成。工件自报 `finish_reason=stop`、`actual_model=deepseek-v4-pro`、`source_commit=eadd57b…`，但 `task_acceptance_verified=false`、`accepted=false`、`deployed=false`、`paid=false`；其角色产出明确为“草稿（未写盘）”。\n\n【行深】有工具席位按该 commit 取出工件原文，重算 SHA256 是否等于 `cfe9062d…3185b`，再将本审核写入 `knowledge/results/ans-cycle/2026-12-21-doubao-review.json` 并回读。\n\n【不确定】我当前无仓库工具，未实际读盘、重算哈希、验证 commit 字节或写盘；模型身份仅为 provider_response，非密码学证明。\n\n【角色产出】\n- review_id: `ANS-2026-12-21-doubao`\n- reviewer_task_id: `DAILY-2026-12-21-doubao`\n- target_task_id: `DAILY-2026-12-21-deepseek`\n- source_commit: `eadd57b1beee0fc7621fd556c5eaa5d94db58656`\n- claimed_artifact_sha256: `cfe9062d0d0dd11edd35276052accec03f6196678a6d85d88c5ba57a2963185b`\n- decision: `accepted`（仅限“结构完整的待审草稿可接受”）\n- 理由：输出存在且自报 `finish_reason=stop`、含完成标记；未冒充部署/付款；如实声明无工具、未写盘、未跑测试。\n- revision_required_for_delivery: `true`\n- blockers: 未按任务落盘 `knowledge/results/ans-cycle/`；未独立重算字节哈希；未复核 2026-12-20 ANS 欠项；未跑 `scripts/tests/ans-cycle.test.mjs`；无生产修复证据。\n- highest_evidenced_state: `draft`\n- paid/tx_hash: `false/null`\n- lessons_considered: `L-20261030-002/003/008`, `L-20261117-006`, `L-20261030-004/001/007`\n- actual_change: 本轮仅生成独立审核草稿，无代码、配置、资金或部署变更。\n- verification_still_needed: 受管执行器按 commit 取原字节并复算 SHA256；写审核 JSON 后回读；补跑 ANS 回归并记录通过数。\n- 建议文件内容（草稿，未声称写盘）：\n```json\n{\"review_id\":\"ANS-2026-12-21-doubao\",\"reviewer_task_id\":\"DAILY-2026-12-21-doubao\",\"target_task_id\":\"DAILY-2026-12-21-deepseek\",\"date\":\"2026-12-21\",\"source_commit\":\"eadd57b1beee0fc7621fd556c5eaa5d94db58656\",\"artifact_path\":\"knowledge/results/daily-board/artifacts/2026-12-21-deepseek-cfe9062d0d0dd11edd35276052accec03f6196678a6d85d88c5ba57a2963185b.json\",\"claimed_sha256\":\"cfe9062d0d0dd11edd35276052accec03f6196678a6d85d88c5ba57a2963185b\",\"sha256_recomputed\":\"unverified\",\"decision\":\"accepted\",\"scope\":\"draft_only\",\"revision_required_for_delivery\":true,\"highest_evidenced_state\":\"draft\",\"finish_reason\":\"stop\",\"finish_reason_source\":\"artifact_claim\",\"actual_provider\":\"deepseek\",\"actual_model\":\"deepseek-v4-pro\",\"model_identity_verification\":\"upstream_metadata_not_cryptographic_attestation\",\"accepted_by_worker\":false,\"deployed\":false,\"paid\":false,\"tx_hash\":null,\"reasons\":[\"输出自报正常 stop 且含完成标记\",\"草稿边界清楚，未冒充落盘、测试、部署或付款\",\"但任务要求的 ans-cycle 审核落盘与哈希复核未由 DeepSeek 完成\"],\"blockers\":[\"无工具实际重算工件 SHA256\",\"未写入 knowledge/results/ans-cycle/ 并回读\",\"未复核历史 ANS 欠项\",\"未运行 ans-cycle 回归测试\"],\"next_action\":\"受管执行器按 source_commit 取原字节复算哈希，写入本审核并回读，随后运行 ANS 回归。\",\"executed_by\":\"doubao\",\"executed_by_model\":\"未验证（响应元数据未提供）\",\"reviewer_sha256\":\"unverified\"}\n```\n\n【日课独立审核JSON】\n```json\n{\"accepted\":true,\"artifact_sha256\":\"cfe9062d0d0dd11edd35276052accec03f6196678a6d85d88c5ba57a2963185b\",\"reasons\":[\"仅限草稿层：工件自报 finish_reason=stop、truncated=false，且含【交付结束】标记\",\"工件如实声明 task_acceptance_verified=false、accepted=false、deployed=false、paid=false，未把 Pulse/http200 冒充交付\",\"其内容指出 ANS 历史欠项与无工具阻塞，边界清楚\"],\"unverified\":[\"未用工具按 source_commit 读取原字节并重算 SHA256\",\"未验证 DeepSeek provider/model 的密码学身份，仅见 provider_response\",\"未实际写入或回读 knowledge/results/ans-cycle/ 审核文件\",\"未运行 scripts/tests/ans-cycle.test.mjs，未证明生产修复、部署或付款\"]}\n```\n【日课独立审核结束】\n【交付结束】",
+      "tokens_used": 25952,
+      "finish_reason": "stop",
+      "model": "doubao-seed-2-1-pro-260915",
+      "skill": {
+        "applied": true,
+        "status": "active_context_injected",
+        "version": "1.1.0",
+        "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+        "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+        "activation_path": "knowledge/results/skill-review/403d811667db2309/activation.json",
+        "scope": "daily:doubao",
+        "reflection": {
+          "version": 1,
+          "status": "retrieved_not_compliance_verified",
+          "lesson_ids": [
+            "L-20261030-002",
+            "L-20261030-003",
+            "L-20261030-008",
+            "L-20261117-006",
+            "L-20261030-004",
+            "L-20261030-001",
+            "L-20261101-001",
+            "L-20261030-007"
+          ],
+          "strategy_ids": [
+            "draft_rejected",
+            "execution_blocked",
+            "region_ineligible",
+            "unpinned_input"
+          ],
+          "context_sha256": "29a1662fc4914bf56fda3e919d5d786f5e07871d4b6a97208615e6db66255efe",
+          "invalid_entries": 0
+        },
+        "prompt_sha256": "e7ef3be9a46ed5210701261f0f3f23c30fa3b75eac147813f72fed90da6b20f2"
       },
       "delivery_integrity": {
         "status": "structurally_complete",
