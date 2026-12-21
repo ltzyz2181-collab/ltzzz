@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-21",
-  "at": "2026-12-21T11:10:27.025Z",
-  "source_commit": "d2fbaaa63d3886003886fd6802efd5d01f04ea75",
-  "execution_id": "50787465641",
+  "date": "2026-12-22",
+  "at": "2026-12-21T17:56:48.378Z",
+  "source_commit": "808cb0dd3510e4b6f060cb965216d0ceb26bc71f",
+  "execution_id": "50863428524",
   "status": "reviewed_and_next_tasks_assigned",
   "actual_files_read": [
     {
@@ -343,7 +343,7 @@
     },
     {
       "path": "data/results/2026-12-21.json",
-      "sha256": "95b8ae71204bb185ea0f3db0f35c4644ccedd277c5d8f0511b69289849fed11a"
+      "sha256": "6c5ef6f296db19f2afec5d4062666e1bab7c92bc940332ee12fb38f23acbf29c"
     },
     {
       "path": "ops/runs/INNOVATION-2026-10-12-GPT.json",
@@ -8190,6 +8190,10 @@
       "sha256": "b64122cdc455723dfa307c4afe27b52a844f5f349f7123b3e51ab8a6bf6da491"
     },
     {
+      "path": "knowledge/results/wep3/market-50835981477.json",
+      "sha256": "5e50e41f2dc5da1d1d16293633d5a5aee8841359a280957d8dce80f3db386688"
+    },
+    {
       "path": "knowledge/results/wep3/pr276-review-closeout-20261028.json",
       "sha256": "5a50e1f678e073a69d7de25dfea59db8be4f88b3411bf6008359eb436ae4b0ee"
     },
@@ -8536,6 +8540,10 @@
     {
       "path": "knowledge/results/wep3/signer-preflight-50738024368-attempt-1.json",
       "sha256": "144a7fcf8b9738f70e7402e17605d94324ea820fd1ca795dbd343d49de3a8094"
+    },
+    {
+      "path": "knowledge/results/wep3/signer-preflight-50835981477-attempt-1.json",
+      "sha256": "0d1bee2865332a5b2d143dcbbb184aa1d8526154c6273304d9114692af06f9f5"
     },
     {
       "path": "knowledge/results/wep3/snapshot-38191972893.json",
@@ -12218,14 +12226,14 @@
   "dispatches": [
     {
       "agent": "deepseek",
-      "instruction": "复用原Task ID ANS-2026-12-21-deepseek：读取knowledge/results/ans-cycle/2026-12-21.json与pulse最新回执，修复被拒草稿的claim→delivery→review断链，产出knowledge/results/dispatch/oversight/ANS-2026-12-21-deepseek-reconcile.json。交付含task_id、实际provider/model、源commit、tx_hash=null/paid=false、blockers。量测：文件存在且status=submitted_pending_review或明确blocked，不出现engineering_completion_unverified。",
-      "execute_on": "2026-12-22",
+      "instruction": "复用原 Task ID `ANS-2026-12-21-deepseek`：读 `knowledge/results/ans-cycle/` 最新回执与源 commit；在隔离分支跑 `node --test scripts/tests/ans-cycle.test.mjs`，仅 mock，不付费、不跑真实入口；提交不可变回执，含 path、SHA-256、commit、finish_reason=stop、usage；测试非全绿则写 blockers 和 next_action，不得标 deployed。",
+      "execute_on": "2026-12-23",
       "status": "queued_for_next_daily_economy"
     },
     {
       "agent": "doubao",
-      "instruction": "复用CONTROL-REVIEW-2026-12-21：对DeepSeek的ANS-2026-12-21关闭回执做异提供商独立复核，核对哈希/路径/task板回读与奖罚状态不互抵，产出knowledge/results/dispatch/oversight/CONTROL-REVIEW-2026-12-21-doubao-review.json。量测：含reviewer=实际豆包模型、独立verdict、paid=false、tx_hash=null、blockers；无独立证据不写已审核或已结算。",
-      "execute_on": "2026-12-22",
+      "instruction": "复用原 Task ID `AUTO-2026-12-21-health`：读 health 最新回执与源 commit，做一次真实心跳/自动恢复边界回读；成功记 200 与用量，失败保留原始错误；更新 receipt：provider/model、status、sha256、tx_hash=null、blockers；不新增付费模型定时，不回填历史成功。",
+      "execute_on": "2026-12-23",
       "status": "queued_for_next_daily_economy"
     }
   ],
@@ -14991,36 +14999,60 @@
       {
         "task_id": "REAL-HIRE-20261221-CLAUDE-01",
         "issue": "blocked_reconcile_existing_attempt",
-        "severity": "warning",
+        "severity": "repeated_warning",
         "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261221-CLAUDE-01.md"
       },
       {
         "task_id": "ANS-2026-12-21-deepseek",
         "issue": "engineering_completion_unverified",
-        "severity": "warning",
+        "severity": "repeated_warning",
         "repair_file": "ops/dispatch/oversight/ANS-2026-12-21-deepseek.md"
       },
       {
-        "task_id": "CONTROL-REVIEW-2026-12-21",
-        "issue": "dispatch_missing",
-        "severity": "warning",
-        "repair_file": "ops/dispatch/oversight/CONTROL-REVIEW-2026-12-21.md"
+        "task_id": "QIANWEN-RETURN-2026-12-21",
+        "issue": "external_return_claim_missing",
+        "severity": "repeated_warning",
+        "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-21.md"
+      },
+      {
+        "task_id": "DAILY-2026-12-21-deepseek",
+        "issue": "engineering_completion_unverified",
+        "severity": "repeated_warning",
+        "repair_file": "ops/dispatch/oversight/DAILY-2026-12-21-deepseek.md"
+      },
+      {
+        "task_id": "DAILY-2026-12-21-doubao",
+        "issue": "engineering_completion_unverified",
+        "severity": "repeated_warning",
+        "repair_file": "ops/dispatch/oversight/DAILY-2026-12-21-doubao.md"
+      },
+      {
+        "task_id": "AUTO-2026-12-21-health",
+        "issue": "blocked_reconcile_existing_attempt",
+        "severity": "repeated_warning",
+        "repair_file": "ops/dispatch/oversight/AUTO-2026-12-21-health.md"
+      },
+      {
+        "task_id": "DAILY-2026-12-21-qianwen",
+        "issue": "review_missing",
+        "severity": "repeated_warning",
+        "repair_file": "ops/dispatch/oversight/DAILY-2026-12-21-qianwen.md"
       }
     ]
   },
   "pulse": {
-    "ran_at": "2026-12-21T11:08:26.080Z",
+    "ran_at": "2026-12-21T17:55:54.180Z",
     "active_controller": "gpt"
   },
   "authority": "config/autonomy-authority.json",
   "priority_one": "ANS/Pulse与已验证行动奖惩闭环",
   "deputy_return_dispatch": {
-    "task_id": "QIANWEN-RETURN-2026-12-21",
-    "dispatch_file": "ops/dispatch/DAILY-2026-12-21-qianwen.md",
+    "task_id": "QIANWEN-RETURN-2026-12-22",
+    "dispatch_file": "ops/dispatch/DAILY-2026-12-22-qianwen.md",
     "status": "assigned_waiting_external_return",
     "native_qianwen_dispatch": false
   },
-  "model_call_started_at": "2026-12-21T11:10:27.029Z",
+  "model_call_started_at": "2026-12-21T17:56:48.382Z",
   "review": {
     "executor": "DeepSeek",
     "logical_role": "coordinator",
@@ -15030,8 +15062,8 @@
     "logical_agent": "gpt",
     "delegated": true,
     "status": "submitted",
-    "output": "{\"first_thought\":\"先观欠项：Pulse材料只是派单状态，不能当成功证明。明天优先收口ANS/Pulse与奖惩闭环，复用原Task ID，不新增付费或采购。\",\"findings\":[\"已读回执显示knowledge/results/defi及wep3均为tx_hash=null、on_chain_executed=false或blocked/failed，没有任何已发布或已投资凭据；capital-review-2026-12-21 output=null。\",\"ANS/Pulse尚未闭环：knowledge/results/ans-cycle/2026-12-21.json status=draft_rejected；open_warnings含ANS-2026-12-21-deepseek engineering_completion_unverified。\",\"监督列表存在大量review_missing、claim_missing、delivery_missing、external_return_claim_missing、blocked_reconcile_existing_attempt；QIANWEN-RETURN与DAILY不能互抵，须按原Task ID关单。\",\"Pulse状态parasympathetic、investment_hold=true、dispatch_paused=false只是调度参数，不能替代配置、心跳或生产交付；innovation/2026-12-21.json status=coordinator_unavailable。\",\"已考虑Harness教训L-20261030-008、L-20261117-006、L-20261030-002/003：实际最高状态只记draft/test/blocked，部署类先读回执；本次动作是收敛原Task ID关单，验证仍待执行方回读回执和独立复核。\"],\"deepseek_task\":\"复用原Task ID ANS-2026-12-21-deepseek：读取knowledge/results/ans-cycle/2026-12-21.json与pulse最新回执，修复被拒草稿的claim→delivery→review断链，产出knowledge/results/dispatch/oversight/ANS-2026-12-21-deepseek-reconcile.json。交付含task_id、实际provider/model、源commit、tx_hash=null/paid=false、blockers。量测：文件存在且status=submitted_pending_review或明确blocked，不出现engineering_completion_unverified。\",\"doubao_task\":\"复用CONTROL-REVIEW-2026-12-21：对DeepSeek的ANS-2026-12-21关闭回执做异提供商独立复核，核对哈希/路径/task板回读与奖罚状态不互抵，产出knowledge/results/dispatch/oversight/CONTROL-REVIEW-2026-12-21-doubao-review.json。量测：含reviewer=实际豆包模型、独立verdict、paid=false、tx_hash=null、blockers；无独立证据不写已审核或已结算。\",\"innovation_direction\":\"以既有ANS/Pulse奖惩回执为数据源，做无人值守派单自动对账与回读闭环：用同一注入时钟核对认领、交付、审核、结算状态，失败标阻塞且不重复调用，输出可复跑监督报告。\"}",
-    "tokens_used": 56982,
+    "output": "{\n  \"first_thought\": \"先观念头：材料里的“继续部署/继续派单”只是材料，不代表已完成；先按回执状态识别最高已证实层级，未发布、未投资、未部署就照实写未完成。先把历史漏单关闭，不另起炉灶，不重复采购。\",\n  \"findings\": [\n    \"已考虑 L-20261030-002/003/008、L-20261117-006：只认完成标记与回执；没有 finish_reason=stop、tx_hash 或部署回读，不升格为已交付/已部署/已发布。\",\n    \"INNOVATION-2026-10-12-GPT.json 实际 status=truncated_output，正文是未部署提案补丁，不能算完成。\",\n    \"MEM-20261009-DEEPSEEK 为 truncated_output，MEM-20261009-DOUBAO 为 api_error，均无模型输出回执。\",\n    \"TASK-20261009-DEEP-FUNDING 为 truncated_output，内容是审计稿，明确未部署、未移动资金，不能当投资或合约修复完成。\",\n    \"TASK-20261009-DOUBAO-VIDEO 为 review_required，明确未部署、未发布、无平台回读，不能当视频发布或 OAuth 修复完成。\",\n    \"TASK-20261009-XAI-WEP3 为 exception，无完成项；其余 GROK/VIDEO-SCRIPT 只是 review_required 草稿或脚本。\",\n    \"oversight latest 显示多个 repeated_warning：QIANWEN-RETURN-* external_return_claim_missing、DAILY/AUTO review_missing、DAILY deepseek revision_required、ANS deepseek engineering_completion_unverified，以及 CONTROL/REAL-HIRE blocked_reconcile_existing_attempt；这些都是欠项，不能用材料派单覆盖。\",\n    \"项目历史/重要事件中的“已合并/已补录/已派单待接”均未证明执行方回执、独立测试或链上核验，尤其 10-28 九项派单待接未消费。\"\n  ],\n  \"deepseek_task\": \"复用原 Task ID `ANS-2026-12-21-deepseek`：读 `knowledge/results/ans-cycle/` 最新回执与源 commit；在隔离分支跑 `node --test scripts/tests/ans-cycle.test.mjs`，仅 mock，不付费、不跑真实入口；提交不可变回执，含 path、SHA-256、commit、finish_reason=stop、usage；测试非全绿则写 blockers 和 next_action，不得标 deployed。\",\n  \"doubao_task\": \"复用原 Task ID `AUTO-2026-12-21-health`：读 health 最新回执与源 commit，做一次真实心跳/自动恢复边界回读；成功记 200 与用量，失败保留原始错误；更新 receipt：provider/model、status、sha256、tx_hash=null、blockers；不新增付费模型定时，不回填历史成功。\",\n  \"innovation_direction\": \"把 ANS/Pulse 材料降级为待验证信号：新增只读 Pulse 证据面板，按“心跳200、自动恢复、派单连续性”展示最近实测值和缺口，不调用付费模型、不广播资金。\"\n}",
+    "tokens_used": 67610,
     "model": "deepseek-v4-pro",
     "skill": {
       "applied": true,
@@ -15063,20 +15095,23 @@
         "context_sha256": "0444b6d1e3c26e5cc0312527cdf00e138f4f3b020e7a6fb47803b67723a48ee3",
         "invalid_entries": 0
       },
-      "prompt_sha256": "2a0628942a433429dafb3339bdb2fc5bc66a0b5c36375cf1c51ca541e9cc3f8a"
+      "prompt_sha256": "9c10e29215f33b6dd4a4eead97ffab74c53f996d6885bd21a7bbb1c310c9ce9b"
     }
   },
   "review_result": {
-    "first_thought": "先观欠项：Pulse材料只是派单状态，不能当成功证明。明天优先收口ANS/Pulse与奖惩闭环，复用原Task ID，不新增付费或采购。",
+    "first_thought": "先观念头：材料里的“继续部署/继续派单”只是材料，不代表已完成；先按回执状态识别最高已证实层级，未发布、未投资、未部署就照实写未完成。先把历史漏单关闭，不另起炉灶，不重复采购。",
     "findings": [
-      "已读回执显示knowledge/results/defi及wep3均为tx_hash=null、on_chain_executed=false或blocked/failed，没有任何已发布或已投资凭据；capital-review-2026-12-21 output=null。",
-      "ANS/Pulse尚未闭环：knowledge/results/ans-cycle/2026-12-21.json status=draft_rejected；open_warnings含ANS-2026-12-21-deepseek engineering_completion_unverified。",
-      "监督列表存在大量review_missing、claim_missing、delivery_missing、external_return_claim_missing、blocked_reconcile_existing_attempt；QIANWEN-RETURN与DAILY不能互抵，须按原Task ID关单。",
-      "Pulse状态parasympathetic、investment_hold=true、dispatch_paused=false只是调度参数，不能替代配置、心跳或生产交付；innovation/2026-12-21.json status=coordinator_unavailable。",
-      "已考虑Harness教训L-20261030-008、L-20261117-006、L-20261030-002/003：实际最高状态只记draft/test/blocked，部署类先读回执；本次动作是收敛原Task ID关单，验证仍待执行方回读回执和独立复核。"
+      "已考虑 L-20261030-002/003/008、L-20261117-006：只认完成标记与回执；没有 finish_reason=stop、tx_hash 或部署回读，不升格为已交付/已部署/已发布。",
+      "INNOVATION-2026-10-12-GPT.json 实际 status=truncated_output，正文是未部署提案补丁，不能算完成。",
+      "MEM-20261009-DEEPSEEK 为 truncated_output，MEM-20261009-DOUBAO 为 api_error，均无模型输出回执。",
+      "TASK-20261009-DEEP-FUNDING 为 truncated_output，内容是审计稿，明确未部署、未移动资金，不能当投资或合约修复完成。",
+      "TASK-20261009-DOUBAO-VIDEO 为 review_required，明确未部署、未发布、无平台回读，不能当视频发布或 OAuth 修复完成。",
+      "TASK-20261009-XAI-WEP3 为 exception，无完成项；其余 GROK/VIDEO-SCRIPT 只是 review_required 草稿或脚本。",
+      "oversight latest 显示多个 repeated_warning：QIANWEN-RETURN-* external_return_claim_missing、DAILY/AUTO review_missing、DAILY deepseek revision_required、ANS deepseek engineering_completion_unverified，以及 CONTROL/REAL-HIRE blocked_reconcile_existing_attempt；这些都是欠项，不能用材料派单覆盖。",
+      "项目历史/重要事件中的“已合并/已补录/已派单待接”均未证明执行方回执、独立测试或链上核验，尤其 10-28 九项派单待接未消费。"
     ],
-    "deepseek_task": "复用原Task ID ANS-2026-12-21-deepseek：读取knowledge/results/ans-cycle/2026-12-21.json与pulse最新回执，修复被拒草稿的claim→delivery→review断链，产出knowledge/results/dispatch/oversight/ANS-2026-12-21-deepseek-reconcile.json。交付含task_id、实际provider/model、源commit、tx_hash=null/paid=false、blockers。量测：文件存在且status=submitted_pending_review或明确blocked，不出现engineering_completion_unverified。",
-    "doubao_task": "复用CONTROL-REVIEW-2026-12-21：对DeepSeek的ANS-2026-12-21关闭回执做异提供商独立复核，核对哈希/路径/task板回读与奖罚状态不互抵，产出knowledge/results/dispatch/oversight/CONTROL-REVIEW-2026-12-21-doubao-review.json。量测：含reviewer=实际豆包模型、独立verdict、paid=false、tx_hash=null、blockers；无独立证据不写已审核或已结算。",
-    "innovation_direction": "以既有ANS/Pulse奖惩回执为数据源，做无人值守派单自动对账与回读闭环：用同一注入时钟核对认领、交付、审核、结算状态，失败标阻塞且不重复调用，输出可复跑监督报告。"
+    "deepseek_task": "复用原 Task ID `ANS-2026-12-21-deepseek`：读 `knowledge/results/ans-cycle/` 最新回执与源 commit；在隔离分支跑 `node --test scripts/tests/ans-cycle.test.mjs`，仅 mock，不付费、不跑真实入口；提交不可变回执，含 path、SHA-256、commit、finish_reason=stop、usage；测试非全绿则写 blockers 和 next_action，不得标 deployed。",
+    "doubao_task": "复用原 Task ID `AUTO-2026-12-21-health`：读 health 最新回执与源 commit，做一次真实心跳/自动恢复边界回读；成功记 200 与用量，失败保留原始错误；更新 receipt：provider/model、status、sha256、tx_hash=null、blockers；不新增付费模型定时，不回填历史成功。",
+    "innovation_direction": "把 ANS/Pulse 材料降级为待验证信号：新增只读 Pulse 证据面板，按“心跳200、自动恢复、派单连续性”展示最近实测值和缺口，不调用付费模型、不广播资金。"
   }
 }
