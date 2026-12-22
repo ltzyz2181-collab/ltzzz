@@ -1,0 +1,71 @@
+name: Slack 只读桥（外部任务频道 → artifact）
+# 任务号 EXT-SLACK-BRIDGE-20261222；GPT 已批准只读部署。
+# 边界：只调 conversations.history；只留带 task_id 的消息；隐私/凭据打码；不写仓库任何路径（contents: read）；
+#      产物只出 artifact，交奶茶人工贴回并标 EXTERNAL_AI_UNVERIFIED，禁止自动派单。
+on:
+  workflow_dispatch:
+    inputs:
+      channel_id:
+        description: 'Slack 频道 id（留空则用 secret SLACK_CHANNEL_ID）'
+        required: false
+      since_hours:
+        description: '回看小时数'
+        required: false
+        default: '24'
+      limit:
+        description: '最多拉取条数（<=200）'
+        required: false
+        default: '200'
+  schedule:
+    # 每 6 小时一次（UTC 00:20 / 06:20 / 12:20 / 18:20 = 北京 08:20 / 14:20 / 20:20 / 次日 02:20）
+    - cron: '20 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slack-bridge-readonly
+  cancel-in-progress: false
+
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 只读检出
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 自检（过滤/打码逻辑，不碰网络与凭据）
+        run: node scripts/sync/slack-bridge.mjs --selftest
+
+      - name: 只读拉取并过滤
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+        run: |
+          set -euo pipefail
+          CH="${{ github.event.inputs.channel_id }}"
+          HOURS="${{ github.event.inputs.since_hours }}"
+          LIM="${{ github.event.inputs.limit }}"
+          [ -z "$CH" ] || [ "$CH" = "null" ] && CH=""
+          [ -z "$HOURS" ] || [ "$HOURS" = "null" ] && HOURS=24
+          [ -z "$LIM" ] || [ "$LIM" = "null" ] && LIM=200
+          node scripts/sync/slack-bridge.mjs --out slack-bridge.json \
+            ${CH:+--channel "$CH"} --since-hours "$HOURS" --limit "$LIM"
+          node -e "const d=require('./slack-bridge.json');console.log('status='+(d.status||'ok'),'kept='+(d.counts?.kept??0),'reason='+(d.blocked_reason||'-'))"
+
+      - name: 上传 artifact（唯一交付物）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slack-bridge
+          path: slack-bridge.json
+          if-no-files-found: warn
+          retention-days: 14
