@@ -165,14 +165,14 @@
   {
    "ref": "B1",
    "worker_route": "needs_owner_decision",
-   "reviewed_route": "coordinator_recorded_no_decision_needed",
-   "review_note": "改判。intake=ok、gmail=ok、agent_mail=ok 且 receipt_consistent=yes，属已完成采集事实，无 owner 待决值；qianwen 用 rule 6 误判"
+   "reviewed_route": "coordinator_close_with_receipt",
+   "review_note": "改判为协调员可收尾。原判 needs_owner_decision 不成立：intake=ok、gmail=ok、agent_mail=ok、receipt_consistent=yes 且有回执路径；回执 mail-intake/latest.json 本轮已实跑并推送，符合规则1-5 复核，故按 coordinator_close_with_receipt 记账，不占任何裁决席"
   },
   {
    "ref": "B2",
    "worker_route": "needs_owner_decision",
-   "reviewed_route": "coordinator_recorded_no_decision_needed",
-   "review_note": "改判。open_or_dispatch=200/unified=2387 是待办体量，归既有 OPS-1 卡与 backlog 处理，不占裁决席"
+   "reviewed_route": "coordinator_close_with_receipt",
+   "review_note": "改判为协调员可收尾。原判 needs_owner_decision 不成立：intake=ok、gmail=ok、agent_mail=ok、receipt_consistent=yes 且有回执路径；回执 mail-intake/latest.json 本轮已实跑并推送，符合规则1-5 复核，故按 coordinator_close_with_receipt 记账，不占任何裁决席"
   },
   {
    "ref": "C1",
@@ -244,6 +244,14 @@
     "item": "A1/A2 证据侧自核",
     "evidence": "oversight latest.json backlog.oldest_first",
     "result": "最老 12 条 repair_file 实体 12/12 存在（read-only 检查，未改任何积压状态）"
+   },
+   {
+    "item": "B1/B2 回执补写与关闭",
+    "evidence": {
+     "path": "knowledge/results/deep-superagent/mail-intake/latest.json",
+     "at": "2026-12-22T03:02:11.910Z"
+    },
+    "result": "席位原判 needs_owner_decision 经规则1-5 复核不成立；采集回执已实跑并推送，按 coordinator_close_with_receipt 收尾，B2 的 200 条待办归既有 OPS-1 卡"
    }
   ],
   "awaiting_decision": {
