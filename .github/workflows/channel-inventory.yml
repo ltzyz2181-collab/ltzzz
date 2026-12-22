@@ -1,0 +1,48 @@
+name: DSH channel inventory (read-only)
+
+# 用途：把各通道（GitHub 队列/BLOCKS 卡/派单卡/看板/Linear 镜像/邮件摄入/裁决跟踪/企微回执/台账）
+# 在仓库里的落点逐个数一遍，给出最近数据时间与新鲜度判定，产出 artifact 供奶茶汇总。
+# 边界：只读；不改文件、不发消息、不写 Secret；结论只反映仓库内落点，不替代各通道自身健康检查。
+# 与 dsh-readonly-triage.yml 的关系：那条 09:50 做任务分流，这条 09:55 做通道数据盘点，二者都只读。
+# 任务号：DSH-SYNC-20261222
+
+on:
+  schedule:
+    # 北京时间每日 09:55（UTC 01:55），紧接 09:50 的只读分流
+    - cron: '55 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dsh-channel-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 只读检出（保留历史，供 git log 判断落点新鲜度）
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 50
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 盘点各通道落点
+        run: node scripts/sync/channel-inventory.mjs channel-inventory.json
+
+      - name: 上传 artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: channel-inventory
+          path: channel-inventory.json
+          if-no-files-found: error
+          retention-days: 14
