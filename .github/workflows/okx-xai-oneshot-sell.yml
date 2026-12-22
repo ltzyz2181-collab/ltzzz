@@ -1,4 +1,6 @@
 name: OKX xAI sub-account ONE-TIME BTC sell (owner-authorized 2026-12-16)
+# DISABLED EXECUTE (GPT ruling OKX-20261222): this legacy one-shot entry can only DRYRUN.
+# The single order-placing entry point is now .github/workflows/okx-xai-roundtrip.yml (PR #1156).
 # One-time owner-authorized spot sale of BTC for USDT on sub-account ltzzzwep3ops.
 # NOT a general order interface. Hard limits live in scripts/lib/okx-xai-oneshot-sell.mjs:
 # BTC-USDT only, sell only, IOC, size <= 0.00024416559 BTC, limit price >= 99.5% of best bid.
@@ -8,10 +10,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'dryrun = checks and plan only; execute = send the single IOC sell'
+        description: 'dryrun only: checks and plan, never sends an order (execute disabled by GPT ruling OKX-20261222)'
         type: choice
         default: dryrun
-        options: [dryrun, execute]
+        options: [dryrun]   # execute removed by GPT ruling OKX-20261222
       expected_account_hash:
         description: 'Must equal the pinned target hash dc5657b650a7580e (the code refuses anything else)'
         required: true
@@ -29,7 +31,7 @@ on:
       - 'scripts/tests/okx-xai-oneshot-sell.test.mjs'
 permissions: {contents: read}
 concurrency:
-  group: okx-xai-oneshot-sell
+  group: okx-xai-sub-account-writers   # unified with okx-xai-roundtrip.yml: writers never run together
   cancel-in-progress: false
 jobs:
   validate:
@@ -66,11 +68,13 @@ jobs:
           OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
           OKX_API_SECRET: ${{ secrets.OKX_API_SECRET || secrets.OKX_SECRET_KEY }}
           OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE || secrets.OKX_PASSPHRASE }}
-          CONFIRM: ${{ inputs.confirm }}
-          MODE: ${{ inputs.mode }}
+          CONFIRM: ''
+          MODE: dryrun
           EXPECTED_HASH: ${{ inputs.expected_account_hash }}
           ROUND: ${{ inputs.order_round }}
-        run: node scripts/okx-xai-oneshot-sell.mjs --mode "$MODE" --expected-hash "$EXPECTED_HASH" --round "$ROUND"
+        run: |
+          echo "::notice::EXECUTE disabled by GPT ruling OKX-20261222; sole order entry = okx-xai-roundtrip.yml (#1156)."
+          node scripts/okx-xai-oneshot-sell.mjs --mode dryrun --expected-hash "$EXPECTED_HASH" --round "$ROUND"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
