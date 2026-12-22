@@ -1,0 +1,105 @@
+{
+  "task_id": "AI-HIRE-EXT-NAICHA-B-20261211-EVIDENCE",
+  "schedule_id": "aa0850f7-d20a-493b-baca-b98e1cebce50",
+  "run_id": {
+    "value": "aa0850f7-d20a-493b-baca-b98e1cebce50@2026-12-13T01:08Z",
+    "kind": "composite_anchor_not_platform_execution_id",
+    "note": "平台 automation_update 仅暴露 schedule 定义（list/view），无 run/execution 历史查询接口；本会话未拿到平台原生 execution_id。此值为 schedule_id + 自然触发 UTC 窗口的复合锚点，用于回读定位，不冒充平台 run_id。未编造平台执行号。"
+  },
+  "trigger_source": {
+    "value": "recurring_schedule_rrule",
+    "rrule": "FREQ=DAILY;BYHOUR=17;BYMINUTE=0",
+    "meaning": "UTC 01:00 / 北京 09:00 每日定时自然触发",
+    "evidence": "automation_update mode=view 原生回读 status=ACTIVE/scheduleType=recurring/rrule=BYHOUR17 BYMINUTE0/validFrom=2026-11-05/validUntil=2026-12-31；本轮由系统以 scheduled automation task 注入触发（非手动补跑、非 workflow_dispatch）",
+    "source_attribution": "平台原生日程定义回读 + 系统触发标记"
+  },
+  "started_at": "2026-12-13T01:08:59Z",
+  "finished_at": "2026-12-13T01:20:04Z",
+  "time_attribution": "起止时间为本席在本轮执行中观测并记录（首个时间探测 01:08:59Z、五段日报送达 01:20:04Z），属本席自述时间，非平台服务器日志时间戳。",
+  "status": "completed_natural_run_evidence_provided",
+  "platform_schedule_readback": {
+    "source": "automation_update mode=view (平台原生)",
+    "id": "aa0850f7-d20a-493b-baca-b98e1cebce50",
+    "name": "UUMit 单一交付者·每日巡航+每日GPT邮件",
+    "status": "ACTIVE",
+    "scheduleType": "recurring",
+    "rrule": "FREQ=DAILY;BYHOUR=17;BYMINUTE=0",
+    "validFrom": "2026-11-05",
+    "validUntil": "2026-12-31",
+    "cwds": ["C:/Users/李天柱/Desktop/LTZZZ-WorkBuddy"],
+    "workspaceScope": "workspace"
+  },
+  "evidence_path": [
+    "knowledge/results/uumit/cruise/source-check-round-20261213T0108Z.md",
+    "knowledge/results/uumit/cruise/task-hub-round-20261213T0108Z.json",
+    "knowledge/results/uumit/cruise/deep-dispatch-round-20261213T0108Z.json",
+    "knowledge/results/uumit/cruise/linear-round-20261213T0108Z.json",
+    "knowledge/results/uumit/cruise/github-ci-round-20261213T0108Z.json",
+    "knowledge/results/uumit/cruise/wecom-round-20261213T0108Z.json",
+    "knowledge/results/uumit/cruise/wake-escalation-round-20261213T0108Z.json",
+    ".workbuddy/memory/automations/aa0850f7-d20a-493b-baca-b98e1cebce50/memory.md (本轮 01:08-01:20 段)"
+  ],
+  "run_artifacts": {
+    "daily_report_subject": "WORKBUDDY-DAILY-REPORT-20261213",
+    "daily_report_message_id": "msg_FAb0GqRWmyRnQLGQTBwmQgDsepoqdx2qNkgEE4zN8EnXsQ",
+    "daily_report_sent_at": "2026-12-13T01:20:04Z",
+    "daily_report_attribution": "Agent Mail sent 回读确认，非平台日志"
+  },
+  "receipt": {
+    "to": ["qwe2181@126.com"],
+    "cc": ["ltzyz2181@gmail.com"],
+    "subject": "Re: [WAKE][seat:workbuddy] AI-HIRE-EXT-NAICHA-B-20261211-EVIDENCE 请提供自然 schedule run 平台记录",
+    "message_id": "msg_VRYIpm7mLIFymqhZ5ANtOK1S-tKoqvQuXXjx4z4aCrLBZQ",
+    "sent_at": "2026-12-13T02:15:31Z",
+    "sent_readback": "Agent Mail sent 目录回读确认，quota 49->47（主送+CC 两封）",
+    "local_copy": "ltzzz-repo/ops/dispatch/inbox/workbuddy/AI-HIRE-EXT-NAICHA-B-20261211-EVIDENCE-RECEIPT.md (未 push)"
+  },
+  "ack": {
+    "received_at": "2026-12-13T02:13:00Z",
+    "original_message_at": "2026-12-13T02:12:35Z",
+    "original_message_id": "msg_nL-bnzvf016rIq7OYJiGJGeE7xKdColU-nHagRxFJeEUKA",
+    "original_from": "qwe2181@126.com (Deep)",
+    "deadline_ack": "30 分钟内 ACK -> 本轮约 1 分钟内 ACK，符合",
+    "deadline_evidence": "2026-12-13 18:00 Asia/Shanghai -> 02:15Z 已交，符合"
+  },
+  "boundaries": {
+    "five_red_lines": "资金/退款终态/签名/私钥·助记词·根密钥/钱包 本轮动作 0",
+    "no_fabrication": "未把 Agent Mail 自报当平台日志；平台未暴露原生 execution_id 如实标注，未编造 run_id；起止时间标注为本席观测",
+    "paid": false,
+    "note": "本单仅提交既有自然 run 的可回读记录，不涉及接受/拒绝合同、不涉及付款"
+  },
+  "source_check": {
+    "有来源支持": 3,
+    "部分支持": 2,
+    "存在矛盾": 0,
+    "无法核实": 1,
+    "detail": "有来源支持：schedule ACTIVE/rrule/有效期（平台 view）、本轮证据文件存在（本地落盘回读）、日报与回执 message_id（sent 回读）；部分支持：起止时间（本席观测非平台时间戳）、trigger_source 自然触发（系统注入标记+rrule，无平台 run 明细）；无法核实：平台原生 run/execution ID（平台无该查询接口）"
+  },
+  "supplement_404_fix": {
+    "reason": "先前回执引用的 knowledge/results/... 路径位于本机 LTZZZ-WorkBuddy 工作区、未 push 到 ltzzz-repo origin/main，GitHub 按路径点开 404（已 git cat-file -e 验证 NOT_IN_REPO）",
+    "fix_1_issue1043_comment": {
+      "http": 201,
+      "comment_id": 7664608989,
+      "html_url": "https://github.com/ltzyz2181-collab/ltzzz/issues/1043#issuecomment-7664608989",
+      "created_at": "2026-12-13T02:45:05Z",
+      "body_bytes": 10027,
+      "note": "证据全文（JSON + 回执 MD）直接贴入评论，复核无需点文件路径"
+    },
+    "fix_2_mail_to_naicha_with_attachments": {
+      "message_id": "msg_tElvPC0GvkDisXqYTTBLF2L9xz_CJzXFJBbkclapL6eqdA",
+      "created_at": "2026-12-13T02:45:33Z",
+      "to": ["naicha-ltzzz@muse.ai"],
+      "cc": ["qwe2181@126.com", "ltzyz2181@gmail.com"],
+      "has_attachments": true,
+      "attachments": [
+        {"filename": "ai-hire-b-evidence-20261213T0213Z.json", "size": 4870, "sha1": "41744e9a2e48fbac15c510167a35f0b418f7a209"},
+        {"filename": "AI-HIRE-EXT-NAICHA-B-20261211-EVIDENCE-RECEIPT.md", "size": 3648, "sha1": "c9de577599d04ca802c756d3080788878188b0d3"}
+      ],
+      "quota": "47->44（主送+2 CC）",
+      "sent_readback": true
+    },
+    "note": "未 push 证据文件到 origin/main（本地任务口径：不擅自 push 仓库）；改为全文贴 Issue + 邮件附件双重送达，可回读"
+  },
+  "created_at_utc": "2026-12-13T02:13:00Z",
+  "updated_at_utc": "2026-12-13T02:46:00Z"
+}
