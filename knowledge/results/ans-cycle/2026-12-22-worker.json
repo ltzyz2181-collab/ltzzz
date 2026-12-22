@@ -1,0 +1,20 @@
+{
+  "finding": "syncDailyBoard 将无法恢复产物的 generation_started 席位转成 generation_unknown_no_repurchase 后即永久搁置：该状态不在失败同步白名单，也不在正常同步状态集合，导致 hasUnverifiedBoard 持续为真且不会产生任何可回读的失败证据。recoverArtifact 的 validateArtifact 只接受 body.status==='complete'，因此 provider 结果未知/不完整时即使已有失败产物也无法恢复，卡死路径无退出。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "workers/pulse-worker/tasks.js",
+    "knowledge/results/ans-cycle/2026-12-21-reviewer.json"
+  ],
+  "minimal_patch": {
+    "file": "scripts/lib/daily-task-board.mjs",
+    "change": "在 syncDailyBoard 的 generation_started 分支中，若 recoverArtifact 已返回 false，不直接置为 generation_unknown_no_repurchase 后 continue。先判断 seat.assignment 与 seat.claim_verified：若为真，写一个绑定 run_key/date/task_id/agent/source_commit 的失败 artifact（status='incomplete_or_failed'，integrity 用 delivery-integrity 合法枚举，缺 provider 回执字段填 null），置 seat.status='generation_failed_no_repurchase' 并保存台账，让下一轮 syncFailedSeat 消费；若 assignment 或 claim_verified 为假，置 seat.status='blocked'、seat.reason='generation_unowned_no_artifact' 并保存台账，作为 fail-closed 终态且从 hasUnverifiedBoard 的失败告警集合中排除。同时在 recoverArtifact 中增加对 body.status==='incomplete_or_failed' 且 body.integrity.status 为合法失败枚举的识别，但仅允许其进入 syncFailedSeat，不当作完整产物。",
+    "tests": "scripts/tests/daily-task-board-terminal.test.mjs 新增：1) generation_started + 无 artifact + 有 assignment/claim_verified -> 产生 failure artifact 且状态为 generation_failed_no_repurchase；2) generation_started + 无 assignment -> blocked 且 hasUnverifiedBoard 不把该席位当未知；3) generation_failed_no_repurchase + 远端 artifact 哈希一致 -> 下一轮 syncFailedSeat 转 failed_no_repurchase；4) generation_unknown_no_repurchase 不再被任何合法分支产出。"
+  },
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board-terminal.test.mjs",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m=>{console.log(m.classifySyncFailure({code:'provider_result_unknown'}))})\"",
+    "git diff --check"
+  ],
+  "remaining_blocker": "delivery-integrity 的 integrity.status 合法枚举未随附，需实测确认 'unverified' 或其他失败枚举可写入 artifact 且不被 report/评审物化拒绝；failure artifact 缺 execution 字段是否破坏 daily-board-lineage、独立评审和报表下游仍未验证。"
+}
