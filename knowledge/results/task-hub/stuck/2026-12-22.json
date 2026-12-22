@@ -7,26 +7,26 @@
   "source": {
    "path": "knowledge/results/task-hub/latest.json",
    "status": "read",
-   "generated_at": "2026-12-22T07:46:44.019Z",
+   "generated_at": "2026-12-22T08:01:55.534Z",
    "schema": "ltzzz.task-hub.v1"
   },
   "totals": {
    "open": 107,
    "tasks_in_snapshot": 107,
-   "stuck_or_decision": 35,
+   "stuck_or_decision": 36,
    "reserved_family_escalations": 12,
-   "blocked_evidence": 18,
+   "blocked_evidence": 19,
    "blocked_external": 0,
    "execution_seat_decisions": 0
   },
   "counts": {
    "open": 107,
    "by_state": {
-    "new": 64,
-    "claimed": 3,
+    "new": 63,
+    "blocked": 19,
+    "lease_expired": 4,
     "delivered": 19,
-    "blocked": 18,
-    "lease_expired": 3
+    "claimed": 2
    },
    "by_seat": {
     "desktop-codex": 3,
@@ -39,11 +39,11 @@
    }
   },
   "by_state": {
-   "blocked": 18,
-   "claimed": 3,
+   "blocked": 19,
+   "claimed": 2,
    "delivered": 19,
-   "lease_expired": 3,
-   "new": 64
+   "lease_expired": 4,
+   "new": 63
   },
   "by_seat": {
    "deep": 71,
@@ -55,18 +55,18 @@
    "xai": 3
   },
   "by_category": {
-   "blocked_evidence": 18,
+   "blocked_evidence": 19,
    "delivered_verify_evidence": 18,
-   "in_progress_monitor": 3,
-   "new_awaiting_claim": 54,
+   "in_progress_monitor": 2,
+   "new_awaiting_claim": 53,
    "reserved_family": 12,
-   "stale_lease": 2
+   "stale_lease": 3
   },
   "by_action": {
-   "block_dependent_substep_only_continue_independent_work": 18,
+   "block_dependent_substep_only_continue_independent_work": 19,
    "escalate_to_gpt_decision_only": 12,
-   "monitor_next_snapshot": 57,
-   "reconcile_existing_attempt_before_any_reclaim": 2,
+   "monitor_next_snapshot": 55,
+   "reconcile_existing_attempt_before_any_reclaim": 3,
    "verify_delivery_evidence_and_pr_sha": 18
   },
   "note": "分流只写下一步，不关闭任何任务；只有五类保留家族升级 GPT。普通 blocked 标 BLOCKED_EVIDENCE 并继续独立工作，外部强制真人步骤标 BLOCKED_EXTERNAL，普通 [DECISION] 由执行席自主处理。快照为 CI 侧对 Issue 主账的回读镜像，非本席原生直连。"
@@ -91,11 +91,11 @@
    "number": 1203,
    "task_id": "LTZZZ-SEAT-DAILY-20261222-DESKTOP-CLAUDE",
    "seat": "desktop-claude",
-   "state": "new",
+   "state": "blocked",
    "title": "[TASK][desktop-claude] LTZZZ-SEAT-DAILY-20261222-DESKTOP-CLAUDE 每日开工与队列回执",
-   "category": "new_awaiting_claim",
-   "action": "monitor_next_snapshot",
-   "lease_until": null,
+   "category": "blocked_evidence",
+   "action": "block_dependent_substep_only_continue_independent_work",
+   "lease_until": "2026-12-23T07:59:31.881Z",
    "attempts": 0,
    "pr": null,
    "invalid_delivered": false,
@@ -121,12 +121,12 @@
    "number": 1193,
    "task_id": "LTZZZ-SEAT-DAILY-20261221-DESKTOP-CLAUDE",
    "seat": "desktop-claude",
-   "state": "claimed",
+   "state": "lease_expired",
    "title": "[TASK][desktop-claude] LTZZZ-SEAT-DAILY-20261221-DESKTOP-CLAUDE 每日开工与队列回执",
-   "category": "in_progress_monitor",
-   "action": "monitor_next_snapshot",
+   "category": "stale_lease",
+   "action": "reconcile_existing_attempt_before_any_reclaim",
    "lease_until": "2026-12-22T07:57:21.452Z",
-   "attempts": 0,
+   "attempts": 1,
    "pr": null,
    "invalid_delivered": false,
    "delivered_evidence_problems": [],
