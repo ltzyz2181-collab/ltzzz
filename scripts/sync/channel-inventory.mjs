@@ -81,11 +81,15 @@ for (const m of MANIFEST) {
   }
   if (!stamp) {
     if (m.kind === 'dirNewest') {
-      const n = newestInDir(abs, m.pattern);
-      if (n) {
-        const d = (n.file.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1];
-        stamp = d ? `${d}T00:00:00Z` : new Date(n.mtimeMs).toISOString();
-        source = d ? `newest_file_date:${n.file}` : `newest_file_mtime:${n.file}`;
+      // checkout 后 mtime 全被刷成拉取时间，按 mtime 排序无意义：直接取文件名最大的日期文件
+      let newest = null;
+      try {
+        for (const f of fs.readdirSync(abs)) if (m.pattern.test(f) && (!newest || f > newest)) newest = f;
+      } catch { newest = null; }
+      if (newest) {
+        const d = (newest.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1];
+        stamp = d ? `${d}T00:00:00Z` : null;
+        source = d ? `newest_file_date:${newest}` : null;
       }
     } else if (m.kind === 'dir') {
       // CI 里 checkout 会把 mtime 刷成拉取时间，因此在 Actions 环境优先用 git 提交时间
