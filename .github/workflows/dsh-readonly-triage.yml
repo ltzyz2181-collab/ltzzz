@@ -1,9 +1,13 @@
-name: DSH read-only triage (manual, small sample)
+name: DSH read-only triage (daily 09:50 CST + manual)
 # 用途：用 DSH headless 对 Task Hub 任务做一次只读分流建议，产出 artifact 供人工核对。
-# 边界：只读仓库（contents: read）、不建 issue、不评论、不改文件、不真派单、不定时。
+# 边界：只读仓库（contents: read）、不建 issue、不评论、不改文件、不真派单。
+# 触发：每日定时（北京时间 09:50 = UTC 01:50）+ 手动 workflow_dispatch；定时跑默认 5 条样本。
 # 凭据：DEEPSEEK_API_KEY 由 GitHub 在运行时按名字注入环境，headless profile 不从磁盘读凭据存储。
 
 on:
+  schedule:
+    # 北京时间每日 09:50（UTC 01:50）
+    - cron: '50 1 * * *'
   workflow_dispatch:
     inputs:
       limit:
