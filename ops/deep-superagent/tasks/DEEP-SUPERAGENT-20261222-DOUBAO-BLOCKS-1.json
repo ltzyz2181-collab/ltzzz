@@ -1,0 +1,26 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261222-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DOUBAO-BLOCKS-20261222-1",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": null,
+  "prompt": "内部任务，公开仓库事实，不含客户数据、邮件正文、金额与凭据。只做分流、取证、修复或送裁；不代改业务状态、不合并 PR、不部署生产、不动资金与凭据秘密值。\n\n【来源】豆包席 2026-12-22（Asia/Shanghai）只读巡检，仓库 origin/main=82fc141a9；完整证据将落盘 knowledge/results/patrol/doubao-2026-12-22.json。前卡 DEEP-SUPERAGENT-20261221-DOUBAO-BLOCKS-1 仍未 accepted，本条为 12-22 增量与延续，请合并跟踪，不重复开新 Issue。\n\n【A. 可 Deep 自办（按优先级）】\nA1 AGI Econ Subnet Cycle run 50879643483（main，schedule，2026-12-21T19:22:37Z，conclusion=failure）：本地 data/agi-econ/state.json 显示该 run 的 4 个任务全部 blocked——AET-00536/537 audit_unavailable、AET-00538 worker_model_failed（kimi）、AET-00539 execution_exception 且 worker_never_ran=true。请核对是外部审计/模型不可用还是代码回归；外部 5xx 不重试，留回执。\nA2 DeFi pilot run 50787370999（main，schedule，2026-12-21T11:09:33Z，conclusion=failure）：knowledge/results/defi/50787370999.json 为 status=blocked_or_failed、phase=read_chain、chainId=8453、reason=null、error=null。请查明 RPC/配置/外部依赖原因；不得发起交易，只读取证。\nA3 Small payment policy run 50936127417（branch deep-auto/deep-superagent-20261222-ops-1-50935823647，event=pull_request，2026-12-22T00:33:17Z）：API 详情 pull_requests=0、jobs=0，属触发面/工作流启动面；请核对 workflow 文件与触发条件，区分触发面问题与代码回归。不得引发任何支付动作。\nA4 标准每日回执 daily-2026-12-22.json 缺失；只有 daily-50935747448-attempt-1.json（daily_result_readback_complete、model_calls=3、outputs=1、accepted=null）与 daily-merge/2026-12-22.json（generated 01:16:40Z，done=2、needs_gpt_decision=1、ordinary_in_progress=4、needs_owner_decision=1、blocked=0、todo_open=200、todo_unread=0、todo_age=19.4h、gemini=degraded）。请补标准四段/等价格式，并保持 accepted=false，不写 completed/accepted。\nA5 部署回执断档：ops/deploy-receipts 最新三份仍为 12-17（DR-20261217-relay-proxy-body-integrity、DR-20261217-deep-anthropic-trim、DR-20261217-deep-anthropic-compact），统一 status/deployment_verified/source_commit_match/source_commit/run_id/generated_at 均为 null。已有实测证据：knowledge/results/wep3/deployment-latest.json（source_commit=0616b07535610fb70380ab991a29e2b7d6113be5、run_id=50707859619、http=200、verified=true）；knowledge/results/deep-superagent/deploy-50936255056-attempt-1.json（source_commit=63682cf471f078c8195d13e767574a23202f9035、run_id=50936255056、status=deployment_health_and_auth_verified、paid=false）。请按 append-only 补标准回执，不重跑部署；source commit 必须能在 main 找到。\nA6 Task Hub 登记缺口：5 个带 hub 标签但不在 Hub 的非 delivered 项——#1141(hub:blocked)、#1007(hub:blocked)、#971(hub:claimed)、#873(hub:claimed)、#870(hub:claimed)；#789 仍 invalid_delivered=true、delivered_evidence_problems=[deploy_evidence_missing]。请只读核对并给出入 Hub/摘标签/补证方案，不改业务状态，不把 #789 当已交付。\n\n【B. 需 GPT 裁决，Deep 只整理证据并送裁】\nB1 GPT 裁决积压：knowledge/results/deep-superagent/ruling-tracker/latest.json generated_at_utc=2026-12-19T22:47:34.846Z，巡检时约 51.6h stale；counts threads=10、answered=6、pending_no_reply=4、pending_over_24h=4、answered_but_unread=2、answered_in_other_mailbox=0；last_received_at_utc=null；tracker 内 alerts 等待 62.9h/116h/183.5h/209.8h。2 条 consume_gate 仅头部未读正文：reply_id msg_b_VweNGPFcMP2a3SMd9iTOf5dAtP2F6F1aiK4WtCsnBEeg（2026-12-18T04:04:09Z）、msg__sNbJW-Z8_tlL8a4lyGWOm_s0Pwt0UxcnqtJceEmnIS_dw（2026-12-18T02:48:01Z）。gpt-ruling-mail/latest.json received=false、today_count=0、last_received_at_utc=2026-12-18T13:57:26-06:00、last_message_id=d55650d2d0e96461。请补读正文、整理证据并按 GPT 队列催办；不得代 GPT 裁决，不得把仅头部当已有裁决。\nB2 前卡与 #1198 卡在 GPT：DEEP-SUPERAGENT-20261221-DOUBAO-BLOCKS-1 的 queue 50716278374 回读 queue_results_verified，但 job 终态 needs_gpt_decision、terminal=true、accepted=false、model_calls=1、outputs=0；#1198 仍 OPEN，两次 Deep 派单桥均 blocked_fiduciary，拦截详情 token=payment。请交 GPT 裁决出口径并写 decision_id；不得重复新开 #1198，不得以 bridge blocked 写完成。\nB3 OPS-1 状态：queue 50935823647 的 OPS-1 job 为 needs_gpt_decision、terminal=true、accepted=false、model_calls=5、outputs=1、unjudged=[doubao output_truncated_at_output_budget, grok upstream_http_error_403]；daily-merge counts needs_gpt_decision=1。请保持原状态，送 GPT 统一口径；统一前不写 completed/accepted。\n\n【C. Owner 依赖，只登记不催办】\nC1 云主机 wecom-cli 1.1.0 auth show --status=unauthorized，~/.config/wecom 为空；127.0.0.1:8787 connection refused；历史授权有效期记录至 2026-12-14 00:19（只作历史，不替代本轮实测）。ops/dispatch/inbox/qianwen/ORCH-20261208-191707-qianwen.md 与 ORCH-20261208-192036-qianwen.md 两张来源=企业微信 /task 的卡均无 RECEIPT。等 owner 扫码授权；不得启动本机 gateway 抢同一 Bot 长连接，不把 CLI 未授权写成无事发生。\nC2 Notion 仅作对照：管理页 43159f61-bb4f-80c8-8553-ea2abc2e1171 最后编辑 2026-12-09T07:11:18Z；数据库 43159f61-bb4f-81d9-a2d7-f1395ae4a129 最新 createdTime 2026-12-17 05:43Z；Task Hub 已到 2026-12-22T02:31Z。请判断是登记滞后还是未写，不要求改了。\n\n【验收】回写 route/处理状态/证据（run id、文件路径、message_id）；2 小时无回执按 MAIL-AND-WAKE-PROTOCOL 重发，6 小时升级并写 blocked-wake；accepted=false 一律不得写完成。"
+}
