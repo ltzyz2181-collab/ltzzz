@@ -25,7 +25,7 @@ const MANIFEST = [
   { id: 'wecom-gateway', name: '企业微信网关回执', path: 'knowledge/results/wecom-gateway', maxAgeH: 168, kind: 'dir', note: '网关 /health 只能在跑网关的机器上查，仓库只有历史回执' },
   { id: 'ops-ledger', name: '运营/奶茶台账（autoloop 回执）', path: 'knowledge/results/autoloop', maxAgeH: 72, kind: 'dir' },
   { id: 'notion', name: 'Notion 分流通达库', path: null, maxAgeH: null, kind: 'none', note: '仓库无落点：巡检规范要求读 NOTION_DISPATCH_DB_ID，但没有采集器写入仓库' },
-  { id: 'slack', name: 'Slack', path: null, maxAgeH: null, kind: 'none', note: '仓库无集成：仅有一份外部审计回执提到 Slack，无收发通道' },
+  { id: 'slack', name: 'Slack', path: null, maxAgeH: null, kind: 'none', note: '只读桥已部署（slack-bridge-readonly.yml，artifact slack-bridge）：缺 SLACK_BOT_TOKEN，尚无数据' },
 ];
 
 function gitLastIso(p) {
