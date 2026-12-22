@@ -142,6 +142,8 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           if [ ! -f triage-suggestions.json ]; then echo "triage-suggestions.json 不存在，跳过落盘"; exit 0; fi
@@ -163,14 +165,18 @@ jobs:
           git add -- "$TARGET"
           if git diff --cached --quiet; then echo "无变化，不提交"; exit 0; fi
           git commit -m "chore(dsh): triage $DATE [skip ci]"
-          # 并发保护：最多重试 3 次 rebase 后再推
+          # 检出用 persist-credentials: false，这里临时用 job token 组成推送地址（值不打印，日志只见变量名）
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git"
+          pushed=0
           for i in 1 2 3; do
-            if git push origin HEAD:main; then echo "pushed $TARGET (attempt $i)"; break; fi
+            if git push origin HEAD:main; then echo "pushed $TARGET (attempt $i)"; pushed=1; break; fi
             echo "push 失败，第 $i 次重试：先 rebase"
             git pull --rebase origin main || true
             sleep 3
           done
+          git remote set-url origin "https://github.com/${GH_REPO}.git"
           git --no-pager show --stat --oneline -1
+          if [ "$pushed" != "1" ]; then echo "::error::落盘推送失败（3 次重试后仍未成功）"; exit 1; fi
 
       - name: 上传 artifact
         if: always()
