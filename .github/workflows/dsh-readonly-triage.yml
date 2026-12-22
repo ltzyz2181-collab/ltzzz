@@ -1,6 +1,6 @@
 name: DSH read-only triage (daily 09:50 CST + manual)
 # 用途：用 DSH headless 对 Task Hub 任务做一次只读分流建议，产出 artifact 供人工核对。
-# 边界：只读仓库（contents: read）、不建 issue、不评论、不改文件、不真派单。
+# 边界：不建 issue、不评论、不真派单；唯一写操作 = 把本轮结果落到 knowledge/results/dsh/triage/<date>.json（只 git add 该路径）。
 # 触发：每日定时（北京时间 09:50 = UTC 01:50）+ 手动 workflow_dispatch；定时跑默认 5 条样本。
 # 凭据：DEEPSEEK_API_KEY 由 GitHub 在运行时按名字注入环境，headless profile 不从磁盘读凭据存储。
 
@@ -16,7 +16,7 @@ on:
         default: '5'
 
 permissions:
-  contents: read
+  contents: write   # 仅用于把本轮分流结果落到 knowledge/results/dsh/triage/<date>.json，只 git add 这一个路径
 
 concurrency:
   group: dsh-readonly-triage
@@ -135,6 +135,42 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY || '/dev/null', lines2.join('\n') + '\n');
           if (out.parse !== 'ok') process.exitCode = 1;
           NODE
+
+      - name: 落盘到仓库（只写 knowledge/results/dsh/triage/<date>.json）
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ ! -f triage-suggestions.json ]; then echo "triage-suggestions.json 不存在，跳过落盘"; exit 0; fi
+          DATE=$(date -u +%F)
+          DIR=knowledge/results/dsh/triage
+          mkdir -p "$DIR"
+          TARGET="$DIR/$DATE.json"
+          # 只补 run 元数据，不改 DSH 原始结论字段
+          export TARGET_PATH="$TARGET"
+          node - <<'NODE'
+          const fs=require('fs');
+          const d=JSON.parse(fs.readFileSync('triage-suggestions.json','utf8'));
+          d.run={id:process.env.RUN_ID,url:process.env.RUN_URL,commit:process.env.SHA,date:new Date().toISOString().slice(0,10)};
+          d.schema='ltzzz.dsh.triage/1';
+          fs.writeFileSync(process.env.TARGET_PATH||'',JSON.stringify(d,null,2));
+          NODE
+          git config user.name "ltzzz-dsh-bot"
+          git config user.email "dsh-bot@users.noreply.github.com"
+          git add -- "$TARGET"
+          if git diff --cached --quiet; then echo "无变化，不提交"; exit 0; fi
+          git commit -m "chore(dsh): triage $DATE [skip ci]"
+          # 并发保护：最多重试 3 次 rebase 后再推
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then echo "pushed $TARGET (attempt $i)"; break; fi
+            echo "push 失败，第 $i 次重试：先 rebase"
+            git pull --rebase origin main || true
+            sleep 3
+          done
+          git --no-pager show --stat --oneline -1
 
       - name: 上传 artifact
         if: always()
