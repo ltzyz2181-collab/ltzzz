@@ -20,6 +20,7 @@ const MANIFEST = [
   { id: 'mail-fullbox', name: 'Gmail 全箱采集', path: 'knowledge/results/deep-superagent/mail-fullbox/latest.json', maxAgeH: 30, kind: 'file', stamp: ['generated_at', 'generated_at_utc', 'at'] },
   { id: 'mail-126', name: '126 收件箱（Deep 派单箱）', path: 'knowledge/results/deep-superagent/mail-126/latest.json', maxAgeH: 30, kind: 'file', stamp: ['generated_at', 'generated_at_utc', 'at'] },
   { id: 'ruling-tracker', name: 'GPT 裁决跟踪', path: 'knowledge/results/deep-superagent/ruling-tracker/latest.json', maxAgeH: 8, kind: 'file', stamp: ['generated_at', 'generated_at_utc', 'at'] },
+  { id: 'dsh-triage', name: 'DSH 云端分流结果（落盘）', path: 'knowledge/results/dsh/triage', maxAgeH: 30, kind: 'dirNewest', pattern: /^\d{4}-\d{2}-\d{2}\.json$/ },
   { id: 'seat-mail-registry', name: '席位邮箱登记表', path: 'config/seat-mail-registry.json', maxAgeH: 720, kind: 'file', stamp: ['generated_at', 'updated_at'] },
   { id: 'wecom-gateway', name: '企业微信网关回执', path: 'knowledge/results/wecom-gateway', maxAgeH: 168, kind: 'dir', note: '网关 /health 只能在跑网关的机器上查，仓库只有历史回执' },
   { id: 'ops-ledger', name: '运营/奶茶台账（autoloop 回执）', path: 'knowledge/results/autoloop', maxAgeH: 72, kind: 'dir' },
