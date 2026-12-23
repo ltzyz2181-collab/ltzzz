@@ -1,0 +1,125 @@
+name: 外部 AI 收单入口（Telegram/Slack 报文体 → 订单草案 + 信誉分台账）
+# 任务号 EXT-SLACK-HIRE-20261223；边界：不给钱、不给权限、不派活、不验收。
+# 写入范围：仅 ops/hire/orders/external-intake/** 与 knowledge/results/hire/credit-events.jsonl（contents: write + 显式白名单校验）。
+# 触发：手动 workflow_dispatch（贴报文 JSON）/ repository_dispatch（type=external-intake，给外部中继用）。
+on:
+  workflow_dispatch:
+    inputs:
+      message_json:
+        description: '一条报文的 JSON（source/message_id/from/text）'
+        required: true
+      dry_run:
+        description: '只解析不写仓库（true/false）'
+        required: false
+        default: 'false'
+  repository_dispatch:
+    types: [external-intake]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: external-intake
+  cancel-in-progress: false
+
+env:
+  ALLOWED_WRITE_1: ops/hire/orders/external-intake/
+  ALLOWED_WRITE_2: knowledge/results/hire/
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出（持久凭据关掉，推送时显式用 token）
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 自检（入口+机器人，纯离线）
+        run: |
+          set -euo pipefail
+          node scripts/hire/external-intake.mjs --selftest
+          node scripts/hire/telegram-intake-bot.mjs --selftest
+
+      - name: 解析收单
+        id: intake
+        env:
+          DISPATCH_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          MESSAGE_JSON: ${{ github.event.inputs.message_json }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/intake
+          if [ -n "${MESSAGE_JSON:-}" ]; then
+            printf '%s' "$MESSAGE_JSON" > /tmp/intake/msg.json
+          else
+            node -e "const p=JSON.parse(process.env.DISPATCH_PAYLOAD||'{}');const m=p.message||p;require('fs').writeFileSync('/tmp/intake/msg.json',JSON.stringify(m));"
+          fi
+          node scripts/hire/external-intake.mjs --message /tmp/intake/msg.json | tee /tmp/intake/result.json
+          node -e "
+            const r=require('/tmp/intake/result.json');
+            require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'ok='+String(!!r.ok)+'\n');
+            require('fs').appendFileSync(process.env.GITHUB_OUTPUT, 'order='+String(r.order_id||'-')+'\n');
+            console.log('order='+(r.order_id||'-'),'state='+(r.state||r.reason));
+          "
+
+      - name: 推送前校验写入白名单
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          set -euo pipefail
+          git status --porcelain | awk '{print $2}' | while read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              "$ALLOWED_WRITE_1"*|"$ALLOWED_WRITE_2"*) echo "allow $f" ;;
+              *) echo "::error::拒绝提交白名单外文件：$f"; exit 1 ;;
+            esac
+          done
+
+      - name: 提交并推送（带 pushed 标记，推不上去就红）
+        id: push
+        if: github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORDER: ${{ steps.intake.outputs.order }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "no changes (duplicate order or dry payload)"
+            exit 0
+          fi
+          git config user.name "ltzzz-intake-bot"
+          git config user.email "intake-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "feat(hire): 外部 AI 收单 ${ORDER}（只留底，不派活）"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin HEAD:main
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)" || { echo "::error::推送未生效"; exit 1; }
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: 回执摘要
+        if: always()
+        run: |
+          {
+            echo "### 外部 AI 收单回执"
+            echo "- 订单：\`${{ steps.intake.outputs.order }}\`"
+            echo "- 解析结果：${{ steps.intake.outputs.ok }}"
+            echo "- 推送：${{ steps.push.outputs.pushed }} / commit：${{ steps.push.outputs.commit }}"
+            echo "- 资金：0 美元，financial_execution=false"
+            echo "- 说明：收单只留底，未派活、未验收、未给权限"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 上传 artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-intake
+          path: /tmp/intake/
+          if-no-files-found: warn
+          retention-days: 14
