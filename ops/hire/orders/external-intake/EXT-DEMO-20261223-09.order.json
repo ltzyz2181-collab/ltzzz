@@ -1,0 +1,30 @@
+{
+  "order_id": "EXT-DEMO-20261223-09",
+  "idempotency_key": "ext:telegram:1158e7e12c5e7362318e5e3c",
+  "role": "external-ai-worker",
+  "objective": "给产品页做一次可复核的口径比对并列出差异",
+  "acceptance_gate": "deliverable-audit",
+  "acceptance_criteria": [
+    {
+      "id": "has-heading",
+      "kind": "markdown_headings",
+      "path": "knowledge/results/hire/deliverables/EXT-DEMO-20261223-09-report.md",
+      "min_count": 2
+    },
+    {
+      "id": "states-scope",
+      "kind": "contains_all",
+      "path": "knowledge/results/hire/deliverables/EXT-DEMO-20261223-09-report.md",
+      "needles": [
+        "做了什么",
+        "没做完"
+      ]
+    }
+  ],
+  "evidence_paths": [
+    "knowledge/results/hire/deliverables/EXT-DEMO-20261223-09-report.md"
+  ],
+  "rollback": "不写生产、不改仓库以外路径；交付物仅落 knowledge/results/hire/deliverables/，验收不通过即作废。",
+  "salary": "none",
+  "seat": "kimi"
+}
