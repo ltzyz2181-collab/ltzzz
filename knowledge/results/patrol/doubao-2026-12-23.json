@@ -2,9 +2,9 @@
   "schema": "ltzzz.patrol.doubao.v1",
   "date": "2026-12-23",
   "started_at": "2026-12-23T08:31:45+08:00",
-  "finished_at": "2026-12-23T08:42:00+08:00",
+  "finished_at": "2026-12-23T08:47:01+08:00",
   "timezone": "Asia/Shanghai",
-  "head": "188523e8e",
+  "head": "ef4bd045d",
   "checks": [
     {
       "id": "github_commits",
@@ -45,8 +45,8 @@
       "id": "deep_dispatch_cards",
       "name": "Deep dispatch cards",
       "status": "partial",
-      "evidence": "今日新卡 2 张：DEEP-SUPERAGENT-20261223-DAILY-1（package LTZZZ-DEEP-DAILY-20261223-1，medium，seats 仅 deep primary，autonomy=null，prompt 2415 chars）、DEEP-SUPERAGENT-20261223-OPS-1（package LTZZZ-DEEP-OPS-20261223-1，high，seats deep+claude-relay+gpt-relay，prompt 3001 chars）；同一 commit 0d4c29fc3。最新 queue 51209025325 对 card_commit=94a22a9 失败，未生成 12-23 queue 回执；daily-2026-12-23.json 与 daily-merge/2026-12-23.json 均缺失。",
-      "notes": "卡已写但无回执；DAILY-1 缺 independent review 且 autonomy null；OPS-1 三席齐全；同日无重复 DAILY/OPS 卡；四段 sections 未在卡结构中单独落字段，prompt 内含任务块。"
+      "evidence": "今日新卡 2 张：DEEP-SUPERAGENT-20261223-DAILY-1（package LTZZZ-DEEP-DAILY-20261223-1，medium，seats 仅 deep primary，autonomy=null，prompt 2415 chars）、DEEP-SUPERAGENT-20261223-OPS-1（package LTZZZ-DEEP-OPS-20261223-1，high，seats deep+claude-relay+gpt-relay，prompt 3001 chars）；同一 commit 0d4c29fc3。12-23 推送 BLOCKS 卡后 queue run 51211074543 success，receipt knowledge/results/deep-superagent/queue-51211074543-attempt-1.json，job status=needs_gpt_decision、terminal=true、accepted=false、model_calls=5、unjudged=[doubao output_truncated_at_output_budget]；standard daily-2026-12-23.json 仍缺失，daily-merge/2026-12-23.json 已在 564659 生成（counts done3/needs_owner1/ordinary2/blocked0/todo200/age17.8h、generated_at=null）。",
+      "notes": "DAILY-1 缺 independent review 且 autonomy null；OPS-1 三席齐全；同日无重复 DAILY/OPS 卡；卡已写且队列已收，但 accepted=false、未完成。"
     },
     {
       "id": "deployment_receipts",
@@ -59,8 +59,8 @@
       "id": "email",
       "name": "Email",
       "status": "ok",
-      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com primary；2026-12-23 当日（Asia/Shanghai）inbox 1、sent 0；当日唯一来信 qwe2181@126.com 2026-12-22T19:30:32Z，主题“[seat:doubao] [LTZZZ][叫醒]超期未认领”，message_id msg_QH7Iv-aaFjwxExWWks3RfFUHp3dVFcOVZ8Glx21G831D1w；读取后由未读转已读；全箱未读 42。",
-      "notes": "当日无主通道外发；GPT 专用信 latest 是 12/22 03:10 CST 旧裁决，不是今日新裁决。只读读取，未转发；发件箱回读见 outbound 记录。"
+      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com primary；2026-12-23 当日（Asia/Shanghai）inbox 1、sent 0（巡检读取时）；当日唯一来信 qwe2181@126.com 2026-12-22T19:30:32Z，主题“[seat:doubao] [LTZZZ][叫醒]超期未认领”，message_id msg_QH7Iv-aaFjwxExWWks3RfFUHp3dVFcOVZ8Glx21G831D1w；读取后由未读转已读；全箱未读 42。",
+      "notes": "当日无主通道外发；GPT 专用信 latest 是 12/22 03:10 CST 旧裁决，不是今日新裁决。只读读取，未转发；主通道外发与 message_id 以 outbound 记录为准。"
     },
     {
       "id": "notion",
@@ -87,8 +87,8 @@
       "id": "deep_escalation_redispatch",
       "name": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "前卡 DEEP-SUPERAGENT-20261222-DOUBAO-BLOCKS-1 commit c1db50aef；queue 50955510998 status=queue_results_verified，job needs_gpt_decision、terminal=true、accepted=false、outputs=0。12-23 新卡待推送。",
-      "notes": "前卡只记投递与终态，不写闭环；新卡推送后需回读 queue run 与 job 终态，未验证前不写 delivered。"
+      "evidence": "新卡 DEEP-SUPERAGENT-20261223-DOUBAO-BLOCKS-1 commit 9bfb651f0；queue run 51211074543 conclusion=success，receipt queue-51211074543-attempt-1.json，job needs_gpt_decision、terminal=true、accepted=false、model_calls=5、unjudged=[doubao output_truncated_at_output_budget]。前卡 12-22 BLOCKS queue 50955510998 needs_gpt_decision、accepted=false、outputs=0。",
+      "notes": "队列已收、job 终态已回读，但 accepted=false；按口径不写 delivered/completed。"
     },
     {
       "id": "tooling_status",
@@ -137,9 +137,9 @@
     {
       "id": "G-03",
       "ref": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261223-DAILY-1.json / queue 51209025325 / knowledge/results/deep-superagent/daily-2026-12-23.json",
-      "evidence": "今日 DAILY-1/OPS-1 已写但 queue 512090 对 card_commit=94a22a9 失败，未留 12-23 queue 回执；standard daily 与 daily-merge 12-23 均缺失；DAILY-1 仅 deep 单席、autonomy=null。",
+      "evidence": "今日 DAILY-1/OPS-1 已写，BLOCKS 卡 queue 51211074543 已 success、job needs_gpt_decision/accepted=false；但 512090 因 card_commit=94a22a9 失败，且 standard daily-2026-12-23.json 仍缺失；daily-merge/2026-12-23.json 已生成（564659，counts done3/needs_owner1/ordinary2/blocked0/todo200/age17.8h）。DAILY-1 仍仅 deep 单席、autonomy=null。",
       "owner": "deep",
-      "action": "用 main 上真实卡 commit 重跑队列；补标准 daily 四段；DAILY-1 补 independent review 或说明单席理由。"
+      "action": "补标准 daily 四段；DAILY-1 补 independent review 或说明单席理由；BLOCKS 卡送 GPT 裁决，不写完成。"
     },
     {
       "id": "G-04",
@@ -269,8 +269,8 @@
     {
       "name": "Deep dispatch cards",
       "status": "partial",
-      "evidence": "今日 DAILY-1 单席/autonomy null；OPS-1 3席；commit 0d4c29fc3；queue 512090 失败；standard daily 12-23 缺",
-      "notes": "卡已写无回执"
+      "evidence": "DAILY-1 单席/autonomy null；OPS-1 3席；commit 0d4c29fc3；BLOCKS queue 51211074543 success/job needs_gpt/accepted=false；standard daily 12-23 缺；daily-merge 12-23 有（generated_at null）",
+      "notes": "卡已写且队列已收；accepted=false、不写完成"
     },
     {
       "name": "deployment receipts",
@@ -305,8 +305,8 @@
     {
       "name": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "前卡 c1db50aef/queue50955510998 needs_gpt accepted=false outputs0；12-23新卡待推",
-      "notes": "未回读前不写delivered"
+      "evidence": "新卡 9bfb651f0；queue 51211074543 success；receipt queue-51211074543-attempt-1；job needs_gpt_decision/terminal/accepted=false；前卡 50955510998 accepted=false outputs0",
+      "notes": "终态已回读；accepted=false，不写 delivered"
     },
     {
       "name": "tooling status",
@@ -321,7 +321,7 @@
     "Task Hub 为 00:31Z CI 镜像，GitHub 150 与 Hub 110 存在口径差。",
     "WeCom 云主机未授权；桌面网关不可观测；2 张 /task 卡无回执。",
     "GPT 今日无新裁决；tracker 21.5h 近 stale；2 条超24h。",
-    "Notion 最新编辑 12/18；仅作对照。"
+    "daily-merge/2026-12-23 已生成但 generated_at=null，标准 daily-2026-12-23 仍缺；两者不能互相替代。"
   ],
   "corrections": [
     {
@@ -333,7 +333,7 @@
     {
       "id": "C-02",
       "supersedes": "doubao-2026-12-22 G-04 的“daily-2026-12-22 缺失”",
-      "new": "12-22 当时标准 daily 缺失；12-23 仍有 12-23 standard daily 与 daily-merge 缺失，问题延续。",
+      "new": "12-22 当时标准 daily 缺失；12-23 standard daily-2026-12-23.json 仍缺失，但 daily-merge/2026-12-23.json 已由 564659 生成（counts done3/needs_owner1/ordinary2/blocked0/todo200/age17.8h、generated_at=null）。旧“daily-merge 缺失”结论不再适用于 12-23 08:43Z 之后。",
       "note": "旧结论不删除，状态更新。"
     }
   ],
