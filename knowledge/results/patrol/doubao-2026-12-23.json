@@ -2,7 +2,7 @@
   "schema": "ltzzz.patrol.doubao.v1",
   "date": "2026-12-23",
   "started_at": "2026-12-23T08:31:45+08:00",
-  "finished_at": "2026-12-23T08:47:01+08:00",
+  "finished_at": "2026-12-23T08:48:36+08:00",
   "timezone": "Asia/Shanghai",
   "head": "ef4bd045d",
   "checks": [
@@ -59,8 +59,8 @@
       "id": "email",
       "name": "Email",
       "status": "ok",
-      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com primary；2026-12-23 当日（Asia/Shanghai）inbox 1、sent 0（巡检读取时）；当日唯一来信 qwe2181@126.com 2026-12-22T19:30:32Z，主题“[seat:doubao] [LTZZZ][叫醒]超期未认领”，message_id msg_QH7Iv-aaFjwxExWWks3RfFUHp3dVFcOVZ8Glx21G831D1w；读取后由未读转已读；全箱未读 42。",
-      "notes": "当日无主通道外发；GPT 专用信 latest 是 12/22 03:10 CST 旧裁决，不是今日新裁决。只读读取，未转发；主通道外发与 message_id 以 outbound 记录为准。"
+      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com primary；2026-12-23 当日（Asia/Shanghai）inbox 1、sent 2、当日未读 0（读取后）；当日来信 qwe2181@126.com 2026-12-22T19:30:32Z，主题“[seat:doubao] [LTZZZ][叫醒]超期未认领”，message_id msg_QH7Iv-aaFjwxExWWks3RfFUHp3dVFcOVZ8Glx21G831D1w；全箱未读 42（分页 50）。今日外发：Deep wake 2026-12-23T00:47:38Z msg__42LrqelO6KnHr1NahdmtNq05qRv3XvxwmfW67CTp5AtRg；owner 巡检 2026-12-23T00:47:39Z msg_TE0RsQpNJ7ncUIdi7GJ9mAU3KmAk_PC58VNAir27kWt06A。",
+      "notes": "当日 inbox1/sent2；GPT 专用信 latest 仍是 12/22 03:10 CST 旧裁决，不是今日新裁决。只读读取原信，主通道与 Deep 唤醒已发并回读发件箱。"
     },
     {
       "id": "notion",
@@ -74,7 +74,7 @@
       "name": "WeCom",
       "status": "not_connected",
       "evidence": "云主机 wecom-cli 1.1.0 auth show --status=unauthorized；127.0.0.1:8787 connection refused；ops/dispatch/inbox/qianwen/ORCH-20261208-191707-qianwen.md 与 ORCH-20261208-192036-qianwen.md 两张来源=企业微信 /task 的卡均无 RECEIPT 文件；历史授权有效期至 2026-12-14 00:19。",
-      "notes": "云主机 not_connected，等 owner 扫码；按历史授权记录已等约 9d8h，本轮未启动 gateway、未抢 Bot 长连接；桌面网关本轮不可观测，云主机与桌面不合并。"
+      "notes": "云主机 not_connected，等 owner 扫码；自历史授权到期约 9d0h（216.3h），本轮未启动 gateway、未抢 Bot 长连接；桌面网关本轮不可观测，云主机与桌面不合并。"
     },
     {
       "id": "cross_source_omissions",
@@ -198,7 +198,7 @@
       "ref": "wecom-cli auth / 8787 / 2 ORCH cards",
       "evidence": "unauthorized；8787 refused；两张 来源=企业微信 /task 卡无 RECEIPT；历史授权至 2026-12-14 00:19。",
       "waiting_on": "owner",
-      "wait_hours": 202.3,
+      "wait_hours": 216.3,
       "class": "need_owner",
       "can_partial": "只登记，等扫码；不启动 gateway。"
     }
@@ -233,6 +233,12 @@
       "ref": "GPT / WeCom",
       "risk": "把 only-head 邮件当裁决；把云主机 unauthorized 与桌面网关历史 connected 合并。",
       "mitigation": "only-head 不当裁决；云主机/桌面分开写。"
+    },
+    {
+      "id": "R-06",
+      "ref": "queue 51211074543 job unjudged",
+      "risk": "BLOCKS 卡的 doubao 输出被 output budget 截断，可能漏项；job 仍 needs_gpt_decision、accepted=false。",
+      "mitigation": "报告保留完整证据；送 GPT 前重新分段/补全，不把截断输出当完整裁决输入。"
     }
   ],
   "coverage_matrix": [
@@ -281,8 +287,8 @@
     {
       "name": "Email",
       "status": "ok",
-      "evidence": "当日 inbox1/sent0；wake msg_QH7... 19:30:32Z；全箱未读42；GPT latest 12-22 03:10 CST",
-      "notes": "当日无主通道外发；只读读取"
+      "evidence": "当日 inbox1/sent2；来信 read；Deep wake 00:47:38Z；owner 巡检 00:47:39Z；全箱未读42；GPT latest 12-22 03:10 CST",
+      "notes": "两条外发均已回读；原信只读读取"
     },
     {
       "name": "Notion",
@@ -335,12 +341,37 @@
       "supersedes": "doubao-2026-12-22 G-04 的“daily-2026-12-22 缺失”",
       "new": "12-22 当时标准 daily 缺失；12-23 standard daily-2026-12-23.json 仍缺失，但 daily-merge/2026-12-23.json 已由 564659 生成（counts done3/needs_owner1/ordinary2/blocked0/todo200/age17.8h、generated_at=null）。旧“daily-merge 缺失”结论不再适用于 12-23 08:43Z 之后。",
       "note": "旧结论不删除，状态更新。"
+    },
+    {
+      "id": "C-03",
+      "supersedes": "DEEP-SUPERAGENT-20261223-DOUBAO-BLOCKS-1 的 A4 句中“daily-merge/2026-12-23.json 缺失”",
+      "new": "该卡生成时（约 00:42Z）两份均缺；00:43Z 564659 已生成 daily-merge/2026-12-23.json，现只有 standard daily-2026-12-23.json 缺失。卡已由队列消费，不回改卡；以本报告为准。",
+      "note": "daily-merge counts 已记在 G-03/矩阵；不把 daily-merge 当标准 daily。"
     }
   ],
   "main_channel_email": {
-    "sent": false,
-    "subject": null,
-    "message_id": null,
-    "note": "待发件后回填；无资金/签名内容。"
-  }
+    "sent": true,
+    "subject": "[LTZZZ][巡检] 豆包 2026-12-23 阻塞与遗漏",
+    "message_id": "msg_TE0RsQpNJ7ncUIdi7GJ9mAU3KmAk_PC58VNAir27kWt06A",
+    "at_utc": "2026-12-23T00:47:39Z",
+    "to": "ltzyz2181@gmail.com"
+  },
+  "outbound_messages": [
+    {
+      "kind": "deep_wake",
+      "to": "qwe2181@126.com",
+      "subject": "[WAKE][seat:deep] 2026-12-23 豆包巡检阻塞",
+      "message_id": "msg__42LrqelO6KnHr1NahdmtNq05qRv3XvxwmfW67CTp5AtRg",
+      "at_utc": "2026-12-23T00:47:38Z",
+      "deadline_utc": "2026-12-23T02:45Z",
+      "task_id": "DEEP-SUPERAGENT-20261223-DOUBAO-BLOCKS-1"
+    },
+    {
+      "kind": "owner_patrol",
+      "to": "ltzyz2181@gmail.com",
+      "subject": "[LTZZZ][巡检] 豆包 2026-12-23 阻塞与遗漏",
+      "message_id": "msg_TE0RsQpNJ7ncUIdi7GJ9mAU3KmAk_PC58VNAir27kWt06A",
+      "at_utc": "2026-12-23T00:47:39Z"
+    }
+  ]
 }
