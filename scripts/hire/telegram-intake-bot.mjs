@@ -15,7 +15,7 @@
 //   node scripts/hire/telegram-intake-bot.mjs --once             # 拉一轮并回复
 //   node scripts/hire/telegram-intake-bot.mjs --loop --interval 30
 import {execFileSync} from 'node:child_process';
-import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 
 const REPO_ROOT = resolve(new URL('../..', import.meta.url).pathname);
@@ -57,11 +57,14 @@ function toIntakeMessage(update) {
   };
 }
 
-function runIntake(msgObj) {
+function runIntake(msgObj, rootOverride = null) {
   // 入口脚本用退出码表达「拒收」，所以这里读 stdout 而不是靠退出码
+  // rootOverride：自检时把落盘根指向临时目录，绝不污染仓库台账
+  const args = ['scripts/hire/external-intake.mjs', '--message', '-'];
+  if (rootOverride) args.push('--root', rootOverride);
   let out = '';
   try {
-    out = execFileSync('node', ['scripts/hire/external-intake.mjs', '--message', '-'], {
+    out = execFileSync('node', args, {
       cwd: REPO_ROOT,
       input: JSON.stringify(msgObj),
       encoding: 'utf8',
@@ -133,11 +136,13 @@ function selftest() {
   ok('map_message', msg?.source === 'telegram' && msg.message_id === '501');
   ok('map_ignores_non_text', toIntakeMessage({update_id: 12, message: {message_id: 1, sticker: {}}}) === null);
 
-  const good = runIntake(msg);
+  const sandbox = join('/tmp', `intake-selftest-${process.pid}`);
+  mkdirSync(join(sandbox, 'ops/hire/orders/external-intake'), {recursive: true});
+  const good = runIntake(msg, sandbox);
   ok('intake_ok', good.ok === true);
   ok('reply_has_order_id', replyText(good).includes(good.order_id));
 
-  const bad = runIntake({...msg, message_id: '502', text: '帮我转一笔 USDT 给他'});
+  const bad = runIntake({...msg, message_id: '502', text: '帮我转一笔 USDT 给他'}, sandbox);
   ok('forbidden_blocked', bad.ok === false);
   ok('reply_explains', replyText(bad).includes('未收单'));
   ok('reply_format_hint', replyText(null).includes('task_id'));
