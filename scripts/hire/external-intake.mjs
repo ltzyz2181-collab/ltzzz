@@ -278,11 +278,13 @@ function main(argv) {
   try {
     if (has('--selftest')) return selftest();
 
-    const events = resolve(REPO_ROOT, val('--events', DEFAULT_EVENTS));
+    // --root：把落盘根换到临时目录，供自检/演练使用，避免污染仓库台账
+    const ROOT = resolve(val('--root', REPO_ROOT));
+    const events = resolve(ROOT, val('--events', DEFAULT_EVENTS));
 
     if (has('--credit')) {
       const seat = val('--credit');
-      console.log(JSON.stringify({ok: true, ...scoreFor(readEvents(events), seat), events_file: relative(REPO_ROOT, events)}, null, 2));
+      console.log(JSON.stringify({ok: true, ...scoreFor(readEvents(events), seat), events_file: relative(ROOT, events)}, null, 2));
       return 0;
     }
     if (has('--credit-report')) {
@@ -294,7 +296,7 @@ function main(argv) {
 
     const input = val('--message');
     if (!input) {
-      console.error('usage: node scripts/hire/external-intake.mjs --selftest | --message <json|-> [--out-dir d] [--events f] [--json] | --credit <seat> | --credit-report');
+      console.error('usage: node scripts/hire/external-intake.mjs --selftest | --message <json|-> [--out-dir d] [--events f] [--root dir] | --credit <seat> | --credit-report');
       return 2;
     }
     const raw = input === '-' ? readFileSync(0, 'utf8') : readFileSync(resolve(process.cwd(), input), 'utf8');
@@ -303,7 +305,7 @@ function main(argv) {
     const result = buildDraft(parsed);
 
     const outDirRel = assertHirePath(val('--out-dir', DEFAULT_OUT).replace(/^\.\//, ''));
-    const outDir = safeJoin(REPO_ROOT, outDirRel);
+    const outDir = safeJoin(ROOT, outDirRel);
     mkdirSync(outDir, {recursive: true});
 
     if (!result.ok) {
@@ -317,17 +319,17 @@ function main(argv) {
     writeFileSync(orderPath, JSON.stringify(result.order, null, 2) + '\n');
     const ev = appendEvent(events, {
       seat: result.order.seat, task_id: result.order.order_id, type: 'order_received', delta: 0,
-      evidence: relative(REPO_ROOT, orderPath), source: parsed.source, message_id: parsed.messageId,
+      evidence: relative(ROOT, orderPath), source: parsed.source, message_id: parsed.messageId,
       dedupe_key: `${parsed.source}:${parsed.messageId}`,
     });
     const out = {
       ok: true, state: 'draft_written',
       order_id: result.order.order_id,
       seat: result.order.seat,
-      order_path: relative(REPO_ROOT, orderPath),
-      events_file: relative(REPO_ROOT, events),
+      order_path: relative(ROOT, orderPath),
+      events_file: relative(ROOT, events),
       credit_event: ev,
-      next_step: `node scripts/hire-phase1.mjs validate ${relative(REPO_ROOT, orderPath)}`,
+      next_step: `node scripts/hire-phase1.mjs validate ${relative(ROOT, orderPath)}`,
       zero_funds: true,
     };
     console.log(JSON.stringify(out, null, 2));
