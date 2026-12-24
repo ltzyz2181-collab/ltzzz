@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-16",
-  "at": "2026-12-16T04:01:23.520Z",
+  "date": "2026-12-24",
+  "at": "2026-12-24T09:50:54.927Z",
   "timezone": "Asia/Shanghai",
   "tasks": [
     {
-      "id": "CONTROL-REVIEW-2026-12-10",
-      "date": "2026-12-10",
+      "id": "CONTROL-REVIEW-2026-12-18",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "gpt",
       "phase": "recorded_dispatches",
-      "due_at": "2026-12-10T17:00:00+08:00",
+      "due_at": "2026-12-18T17:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-10.json"
+        "knowledge/results/control/2026-12-18.json"
       ],
       "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
       "issue": "recorded_dispatches",
@@ -19,44 +19,14 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "CONTROL-2026-12-11-deepseek",
-      "date": "2026-12-11",
-      "issuer": "gpt",
-      "assigned_to": "deepseek",
-      "phase": "claim_missing",
-      "due_at": "2026-12-11T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-10.json"
-      ],
-      "instruction": "复用 `ANS-2026-12-08-deepseek`：只补证不重生成。核对源 commit、实际 provider/model、finish_reason=stop、SHA256、测试命令与失败项，更新 `ops/dispatch/oversight/ANS-2026-12-08-deepseek.md`；验收=必填字段齐全且不再标 `engineering_completion_unverified`，不上报已部署/已发布，不新增付费调用。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "CONTROL-2026-12-11-doubao",
-      "date": "2026-12-11",
-      "issuer": "gpt",
-      "assigned_to": "doubao",
-      "phase": "claim_missing",
-      "due_at": "2026-12-11T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-10.json"
-      ],
-      "instruction": "复用 `ANS-2026-12-09-doubao`：对已有尝试做只读对账，输出 `ops/dispatch/oversight/ANS-2026-12-09-doubao.md`，列出源回执、实际 provider/model、失败边界、blocked 原因和 next_action；不新投资/不重跑。验收=回读无 `blocked_reconcile_existing_attempt` 遗留，交易字段保持 null/paid=false。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "DAILY-2026-12-10-claude",
-      "date": "2026-12-10",
+      "id": "DAILY-2026-12-18-claude",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "claude",
       "phase": "external_pr_route_reference_only",
-      "due_at": "2026-12-10T22:00:00+08:00",
+      "due_at": "2026-12-18T22:00:00+08:00",
       "evidence": [
-        "ops/dispatch/DAILY-2026-12-10-claude.md"
+        "ops/dispatch/DAILY-2026-12-18-claude.md"
       ],
       "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
       "native_generation_verified": false,
@@ -79,8 +49,8 @@
       "status": "delivery_channel_reference_not_completion"
     },
     {
-      "id": "QIANWEN-RETURN-2026-12-10",
-      "date": "2026-12-10",
+      "id": "QIANWEN-RETURN-2026-12-18",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "external_return_claim_missing",
@@ -89,7 +59,7 @@
       "independent_review_verified": false,
       "accepted": false,
       "evidence": [
-        "knowledge/results/dispatch/qianwen-return-2026-12-10.json"
+        "knowledge/results/dispatch/qianwen-return-2026-12-18.json"
       ],
       "actual_provider": null,
       "model": null,
@@ -101,76 +71,76 @@
       "delivery_status": "not_verified",
       "native_generation_verified": false,
       "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
-      "due_at": "2026-12-10T22:00:00+08:00",
+      "due_at": "2026-12-18T22:00:00+08:00",
       "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
       "separate_external_return": true,
       "issued_by": "coordinator_rules_no_model",
       "native_qianwen_dispatch": false,
       "deployed": false,
-      "related_formal_daily_task_id": "DAILY-2026-12-10-qianwen",
+      "related_formal_daily_task_id": "DAILY-2026-12-18-qianwen",
       "formal_daily_cannot_satisfy_this_task": true,
       "issue": "external_return_claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-10-deepseek",
-      "date": "2026-12-10",
+      "id": "DAILY-2026-12-18-deepseek",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "deepseek",
-      "phase": "revision_required",
-      "due_at": "2026-12-10T22:00:00+08:00",
+      "phase": "draft_reviewed_not_deployed",
+      "due_at": "2026-12-18T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-10.json",
-        "knowledge/results/daily-board/artifacts/2026-12-10-deepseek-c0c4b94b091a15b162fe5cf8a847b5ef82b6fd0c62a1672fa7771c71c0f9625d.json"
+        "knowledge/results/daily-board/2026-12-18.json",
+        "knowledge/results/daily-board/artifacts/2026-12-18-deepseek-52b1b46df7413b72d86c1804dd5725a75345bfd9cdac758d1901376e76a734a9.json"
       ],
-      "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
+      "instruction": "只读复核ANS-2026-12-16-deepseek：读取knowledge/results/ans-cycle/对应回执与源码commit，核对task_id、claim_verified、submitted_pending_review、hash与路径绑定实际字节、finish_reason=stop及完成标记、accepted=false。在knowledge/results/ans-cycle/写一份无密钥复核回执（JSON+MD），逐项标verified/unverified/blocked，不调用付费模型、不生成新ANS内容。量测：复核件存在且字段齐全，未把pending_review写成verified。",
       "claim_verified": true,
       "submission_verified": true,
       "independent_review_verified": true,
       "deployed": false,
-      "draft_accepted": false,
+      "draft_accepted": true,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
       "requires_engineering_followup": true,
-      "issue": "revision_required",
+      "issue": "engineering_completion_unverified",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-10-doubao",
-      "date": "2026-12-10",
+      "id": "DAILY-2026-12-18-doubao",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "doubao",
-      "phase": "review_missing",
-      "due_at": "2026-12-10T22:00:00+08:00",
+      "phase": "draft_reviewed_not_deployed",
+      "due_at": "2026-12-18T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-10.json",
-        "knowledge/results/daily-board/artifacts/2026-12-10-doubao-e1bbbaea60021c83aedd2f230d5d261d2a9a9fe8f1f5b4de5dc659fc3a3793f7.json"
+        "knowledge/results/daily-board/2026-12-18.json",
+        "knowledge/results/daily-board/artifacts/2026-12-18-doubao-9d5d6aa4816113096940358c9b7be82ddd209d77ddb25fd33a2d7f75b7e0ae1d.json"
       ],
-      "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "instruction": "只读复核Pulse/心跳连续性：取knowledge/results/dispatch/oversight/latest.json中AUTO-2026-12-16-health（或最新health）条目，核对repair_file是否存在、heartbeat/HTTP状态、model_calls、review状态与阻塞。写knowledge/results/dispatch/oversight/AUTO-2026-12-16-health-recheck.json，含task_id、实际状态、review_missing是否仍成立及next_action，不调用付费模型、不伪造review通过。量测：回执落盘且latest.json对应条目可回读一致。",
       "claim_verified": true,
       "submission_verified": true,
-      "independent_review_verified": false,
+      "independent_review_verified": true,
       "deployed": false,
-      "draft_accepted": false,
+      "draft_accepted": true,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
-      "requires_engineering_followup": true,
-      "issue": "review_missing",
-      "overdue": true,
-      "status": "warning_required"
+      "requires_engineering_followup": false,
+      "issue": "engineering_completion_unverified",
+      "overdue": false,
+      "status": "evidence_present_scope_limited"
     },
     {
-      "id": "AUTO-2026-12-10-health",
-      "date": "2026-12-10",
+      "id": "AUTO-2026-12-18-health",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "grok",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-10T22:00:00+08:00",
+      "due_at": "2026-12-18T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-10.json",
-        "knowledge/results/daily-board/artifacts/2026-12-10-grok-f2cd6091fee86da4b22917277e0f68d80e15e148587da36f630ad5e1daefd63c.json"
+        "knowledge/results/daily-board/2026-12-18.json",
+        "knowledge/results/daily-board/artifacts/2026-12-18-grok-684ce968865f34b8a09711da27249f0a29da99d1e283726b908a53b5221d05e0.json"
       ],
       "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
       "claim_verified": true,
@@ -186,15 +156,15 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-10-qianwen",
-      "date": "2026-12-10",
+      "id": "DAILY-2026-12-18-qianwen",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "review_missing",
-      "due_at": "2026-12-10T22:00:00+08:00",
+      "due_at": "2026-12-18T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-10.json",
-        "knowledge/results/daily-board/artifacts/2026-12-10-qianwen-d6076708316f9e2fa70f6dbd7312bb69b9877a282d30f8d94deada1593a0320c.json"
+        "knowledge/results/daily-board/2026-12-18.json",
+        "knowledge/results/daily-board/artifacts/2026-12-18-qianwen-96f37be5c5dee6c2e163f5da8a084977d84004e79f4d6ad2bf212633d70fa47e.json"
       ],
       "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
       "claim_verified": true,
@@ -210,16 +180,16 @@
       "status": "warning_required"
     },
     {
-      "id": "ANS-2026-12-10-doubao",
-      "date": "2026-12-10",
+      "id": "ANS-2026-12-18-doubao",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "independent_draft_review_completed",
-      "due_at": "2026-12-10T03:00:00+08:00",
+      "due_at": "2026-12-18T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-10.json",
-        "knowledge/results/ans-cycle/2026-12-10-worker.json",
-        "knowledge/results/ans-cycle/2026-12-10-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-18.json",
+        "knowledge/results/ans-cycle/2026-12-18-worker.json",
+        "knowledge/results/ans-cycle/2026-12-18-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -231,16 +201,16 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "ANS-2026-12-10-deepseek",
-      "date": "2026-12-10",
+      "id": "ANS-2026-12-18-deepseek",
+      "date": "2026-12-18",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "engineering_completion_unverified",
-      "due_at": "2026-12-10T03:00:00+08:00",
+      "due_at": "2026-12-18T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-10.json",
-        "knowledge/results/ans-cycle/2026-12-10-worker.json",
-        "knowledge/results/ans-cycle/2026-12-10-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-18.json",
+        "knowledge/results/ans-cycle/2026-12-18-worker.json",
+        "knowledge/results/ans-cycle/2026-12-18-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -253,14 +223,14 @@
       "status": "warning_required"
     },
     {
-      "id": "REAL-HIRE-20261210-CLAUDE-01",
-      "date": "2026-12-10",
+      "id": "REAL-HIRE-20261218-CLAUDE-01",
+      "date": "2026-12-18",
       "issuer": "claude",
       "assigned_to": "gpt",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-10T12:00:00+08:00",
+      "due_at": "2026-12-18T12:00:00+08:00",
       "evidence": [
-        "knowledge/results/claude-team/real-hire-20261210.json"
+        "knowledge/results/claude-team/real-hire-20261218.json"
       ],
       "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
       "issue": "blocked_reconcile_existing_attempt",
@@ -268,14 +238,14 @@
       "status": "warning_required"
     },
     {
-      "id": "CONTROL-REVIEW-2026-12-11",
-      "date": "2026-12-11",
+      "id": "CONTROL-REVIEW-2026-12-19",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "gpt",
       "phase": "recorded_dispatches",
-      "due_at": "2026-12-11T17:00:00+08:00",
+      "due_at": "2026-12-19T17:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-11.json"
+        "knowledge/results/control/2026-12-19.json"
       ],
       "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
       "issue": "recorded_dispatches",
@@ -283,44 +253,14 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "CONTROL-2026-12-12-deepseek",
-      "date": "2026-12-12",
-      "issuer": "gpt",
-      "assigned_to": "deepseek",
-      "phase": "claim_missing",
-      "due_at": "2026-12-12T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-11.json"
-      ],
-      "instruction": "一次调用，复用 ANS-2026-12-10-deepseek，不新建 ID。读取 knowledge/results/ans-cycle/ 对应工件与运行回执，补齐工程完成证据：源 commit、实际 provider/model、finish_reason=stop、工件 SHA256、测试通过/失败数。写 ops/deploy-receipts/ANS-2026-12-10-deepseek.md，paid=false、tx_hash=null；缺失写 blockers+next_action，不得声称部署或奖惩。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "CONTROL-2026-12-12-doubao",
-      "date": "2026-12-12",
-      "issuer": "gpt",
-      "assigned_to": "doubao",
-      "phase": "claim_missing",
-      "due_at": "2026-12-12T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-11.json"
-      ],
-      "instruction": "一次调用，复用 ANS-2026-12-09-doubao，独立复核 DeepSeek 最新的 ANS/Pulse 回执：核对源 commit、SHA256、finish_reason、测试命令与 paid/tx_hash。产出 knowledge/results/ans-cycle/ANS-2026-12-09-doubao.reviewer.json；拒绝则 accepted=false 并写原因与待补证据，不重跑付费模型、不改奖惩分值。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "DAILY-2026-12-11-claude",
-      "date": "2026-12-11",
+      "id": "DAILY-2026-12-19-claude",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "claude",
       "phase": "external_pr_route_reference_only",
-      "due_at": "2026-12-11T22:00:00+08:00",
+      "due_at": "2026-12-19T22:00:00+08:00",
       "evidence": [
-        "ops/dispatch/DAILY-2026-12-11-claude.md"
+        "ops/dispatch/DAILY-2026-12-19-claude.md"
       ],
       "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
       "native_generation_verified": false,
@@ -343,8 +283,8 @@
       "status": "delivery_channel_reference_not_completion"
     },
     {
-      "id": "QIANWEN-RETURN-2026-12-11",
-      "date": "2026-12-11",
+      "id": "QIANWEN-RETURN-2026-12-19",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "external_return_claim_missing",
@@ -353,7 +293,7 @@
       "independent_review_verified": false,
       "accepted": false,
       "evidence": [
-        "knowledge/results/dispatch/qianwen-return-2026-12-11.json"
+        "knowledge/results/dispatch/qianwen-return-2026-12-19.json"
       ],
       "actual_provider": null,
       "model": null,
@@ -365,76 +305,76 @@
       "delivery_status": "not_verified",
       "native_generation_verified": false,
       "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
-      "due_at": "2026-12-11T22:00:00+08:00",
+      "due_at": "2026-12-19T22:00:00+08:00",
       "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
       "separate_external_return": true,
       "issued_by": "coordinator_rules_no_model",
       "native_qianwen_dispatch": false,
       "deployed": false,
-      "related_formal_daily_task_id": "DAILY-2026-12-11-qianwen",
+      "related_formal_daily_task_id": "DAILY-2026-12-19-qianwen",
       "formal_daily_cannot_satisfy_this_task": true,
       "issue": "external_return_claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-11-deepseek",
-      "date": "2026-12-11",
+      "id": "DAILY-2026-12-19-deepseek",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "deepseek",
-      "phase": "revision_required",
-      "due_at": "2026-12-11T22:00:00+08:00",
+      "phase": "draft_reviewed_not_deployed",
+      "due_at": "2026-12-19T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-11.json",
-        "knowledge/results/daily-board/artifacts/2026-12-11-deepseek-bcba5381a5b07bfeade409719232e1dbb4b62a366dbff03dfe02a14f9c0fa192.json"
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-deepseek-d167435201521257485a8d76bb41a3e8db508477edd25b018d1b31d8ee77bef4.json"
       ],
-      "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
+      "instruction": "复用原 ANS-2026-12-18-deepseek：读取 ans-cycle/2026-12-18.json（draft_rejected）与对应监督修复文件，定位拒绝字段。只做一次 ANS/Pulse 闭环修复：线上任务板可认领则认领后 submit_task 并回读 task_id/状态/hash 一致；不可认领则写 blocked，不得伪造 claim_verified。产出 knowledge/results/ans-cycle/2026-12-19-deepseek.json，含 source_commit、实际 provider/model、finish_reason、usage（未知写 null）、SHA256 绑定原路径；运行相关回归测试并记录通过/总数。不新增付费模型调用。",
       "claim_verified": true,
       "submission_verified": true,
       "independent_review_verified": true,
       "deployed": false,
-      "draft_accepted": false,
+      "draft_accepted": true,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
       "requires_engineering_followup": true,
-      "issue": "revision_required",
+      "issue": "engineering_completion_unverified",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-11-doubao",
-      "date": "2026-12-11",
+      "id": "DAILY-2026-12-19-doubao",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "doubao",
-      "phase": "review_missing",
-      "due_at": "2026-12-11T22:00:00+08:00",
+      "phase": "draft_reviewed_not_deployed",
+      "due_at": "2026-12-19T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-11.json",
-        "knowledge/results/daily-board/artifacts/2026-12-11-doubao-4d7b63f49e4d3c66fb7401d700a30019225ea6555e22ece25b78eeeb91950f71.json"
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-doubao-ee7ee1c4893a711caf4d8f990dc8cfd12a0b224ddc622f92169f38b80b59f3d6.json"
       ],
-      "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "instruction": "复用 AUTO-2026-12-18-health 与 DAILY-2026-12-18-doubao 原ID：只独立复核 DeepSeek 的 ans-cycle/2026-12-19-deepseek 交付及当日 pulse/heartbeat 回执，不生成、不代改。核对 task_id、逻辑席位、实际 provider/model、source_commit、finish_reason、claim_verified 真伪、paid=false/tx_hash=null；任一缺失即写 revision_required 并附原始回执路径。产出 ops/dispatch/oversight/ANS-2026-12-19-doubao-review.md（无密钥，记录审查时间与结论）。",
       "claim_verified": true,
       "submission_verified": true,
-      "independent_review_verified": false,
+      "independent_review_verified": true,
       "deployed": false,
-      "draft_accepted": false,
+      "draft_accepted": true,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
       "requires_engineering_followup": true,
-      "issue": "review_missing",
+      "issue": "engineering_completion_unverified",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "AUTO-2026-12-11-health",
-      "date": "2026-12-11",
+      "id": "AUTO-2026-12-19-health",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "grok",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-11T22:00:00+08:00",
+      "due_at": "2026-12-19T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-11.json",
-        "knowledge/results/daily-board/artifacts/2026-12-11-grok-18b46114e8fc5b382603d25999cd533a6582148240ec17a065c1e47fc68bf052.json"
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-grok-74cc7cd69fff4f6bdfe5640eeed7ee1bab57d935891321b87f7808b43528741e.json"
       ],
       "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
       "claim_verified": true,
@@ -450,15 +390,15 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-11-qianwen",
-      "date": "2026-12-11",
+      "id": "DAILY-2026-12-19-qianwen",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "review_missing",
-      "due_at": "2026-12-11T22:00:00+08:00",
+      "due_at": "2026-12-19T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-11.json",
-        "knowledge/results/daily-board/artifacts/2026-12-11-qianwen-f366efdf1ac5e11709e85eb43929aeadba8a964be0632aba7f5cc6897cc96a8f.json"
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-qianwen-b1b94fcca967eea178711758c07ac176b62e6c73863e724bf420c791555f2149.json"
       ],
       "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
       "claim_verified": true,
@@ -474,16 +414,16 @@
       "status": "warning_required"
     },
     {
-      "id": "ANS-2026-12-11-doubao",
-      "date": "2026-12-11",
+      "id": "ANS-2026-12-19-doubao",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "independent_draft_review_completed",
-      "due_at": "2026-12-11T03:00:00+08:00",
+      "due_at": "2026-12-19T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-11.json",
-        "knowledge/results/ans-cycle/2026-12-11-worker.json",
-        "knowledge/results/ans-cycle/2026-12-11-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-19.json",
+        "knowledge/results/ans-cycle/2026-12-19-worker.json",
+        "knowledge/results/ans-cycle/2026-12-19-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -495,16 +435,16 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "ANS-2026-12-11-deepseek",
-      "date": "2026-12-11",
+      "id": "ANS-2026-12-19-deepseek",
+      "date": "2026-12-19",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "engineering_completion_unverified",
-      "due_at": "2026-12-11T03:00:00+08:00",
+      "due_at": "2026-12-19T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-11.json",
-        "knowledge/results/ans-cycle/2026-12-11-worker.json",
-        "knowledge/results/ans-cycle/2026-12-11-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-19.json",
+        "knowledge/results/ans-cycle/2026-12-19-worker.json",
+        "knowledge/results/ans-cycle/2026-12-19-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -517,14 +457,14 @@
       "status": "warning_required"
     },
     {
-      "id": "REAL-HIRE-20261211-CLAUDE-01",
-      "date": "2026-12-11",
+      "id": "REAL-HIRE-20261219-CLAUDE-01",
+      "date": "2026-12-19",
       "issuer": "claude",
       "assigned_to": "gpt",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-11T12:00:00+08:00",
+      "due_at": "2026-12-19T12:00:00+08:00",
       "evidence": [
-        "knowledge/results/claude-team/real-hire-20261211.json"
+        "knowledge/results/claude-team/real-hire-20261219.json"
       ],
       "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
       "issue": "blocked_reconcile_existing_attempt",
@@ -532,14 +472,14 @@
       "status": "warning_required"
     },
     {
-      "id": "CONTROL-REVIEW-2026-12-12",
-      "date": "2026-12-12",
+      "id": "CONTROL-REVIEW-2026-12-20",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "gpt",
       "phase": "recorded_dispatches",
-      "due_at": "2026-12-12T17:00:00+08:00",
+      "due_at": "2026-12-20T17:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-12.json"
+        "knowledge/results/control/2026-12-20.json"
       ],
       "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
       "issue": "recorded_dispatches",
@@ -547,44 +487,14 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "CONTROL-2026-12-13-deepseek",
-      "date": "2026-12-13",
-      "issuer": "gpt",
-      "assigned_to": "deepseek",
-      "phase": "claim_missing",
-      "due_at": "2026-12-13T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-12.json"
-      ],
-      "instruction": "复用原 Task ID `ANS-2026-12-11-deepseek`，在 ltzyz2181-collab/ltzzz 单次执行 ANS/Pulse 闭环：先读 `ops/dispatch/oversight/ANS-2026-12-11-deepseek.md` 与 `scripts/run-ans-cycle.mjs`；真实认领→生成→`submit_task`→回读 task_id/hash 一致后写不可变回执，包含 executed_by、实际 provider/model、源 commit、usage。量测：新回执 SHA256、`submitted_pending_review=true`、`paid=false`、`tx_hash=null`；任一不满足或线上不可达即写 blocked，不重试、不伪造。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "CONTROL-2026-12-13-doubao",
-      "date": "2026-12-13",
-      "issuer": "gpt",
-      "assigned_to": "doubao",
-      "phase": "claim_missing",
-      "due_at": "2026-12-13T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-12.json"
-      ],
-      "instruction": "复用 `ANS-2026-12-11-deepseek` 审核链，对 DeepSeek 明日新回执做异提供商独立复核：只读该回执与源 commit，核对 SHA256、finish_reason/完成标记、实际 provider/model、claim/status 可回读；产出 `knowledge/results/ans-cycle/2026-12-11-reviewer-doubao.json`，明确 `accepted/rejected` 与差异项，不补生成、不调用付费模型二次生成。量测：复核件 SHA256、结论字段、不一致数。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "DAILY-2026-12-12-claude",
-      "date": "2026-12-12",
+      "id": "DAILY-2026-12-20-claude",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "claude",
       "phase": "external_pr_route_reference_only",
-      "due_at": "2026-12-12T22:00:00+08:00",
+      "due_at": "2026-12-20T22:00:00+08:00",
       "evidence": [
-        "ops/dispatch/DAILY-2026-12-12-claude.md"
+        "ops/dispatch/DAILY-2026-12-20-claude.md"
       ],
       "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
       "native_generation_verified": false,
@@ -607,8 +517,8 @@
       "status": "delivery_channel_reference_not_completion"
     },
     {
-      "id": "QIANWEN-RETURN-2026-12-12",
-      "date": "2026-12-12",
+      "id": "QIANWEN-RETURN-2026-12-20",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "external_return_claim_missing",
@@ -617,7 +527,7 @@
       "independent_review_verified": false,
       "accepted": false,
       "evidence": [
-        "knowledge/results/dispatch/qianwen-return-2026-12-12.json"
+        "knowledge/results/dispatch/qianwen-return-2026-12-20.json"
       ],
       "actual_provider": null,
       "model": null,
@@ -629,30 +539,30 @@
       "delivery_status": "not_verified",
       "native_generation_verified": false,
       "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
-      "due_at": "2026-12-12T22:00:00+08:00",
+      "due_at": "2026-12-20T22:00:00+08:00",
       "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
       "separate_external_return": true,
       "issued_by": "coordinator_rules_no_model",
       "native_qianwen_dispatch": false,
       "deployed": false,
-      "related_formal_daily_task_id": "DAILY-2026-12-12-qianwen",
+      "related_formal_daily_task_id": "DAILY-2026-12-20-qianwen",
       "formal_daily_cannot_satisfy_this_task": true,
       "issue": "external_return_claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-12-deepseek",
-      "date": "2026-12-12",
+      "id": "DAILY-2026-12-20-deepseek",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-12T22:00:00+08:00",
+      "due_at": "2026-12-20T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-12.json",
-        "knowledge/results/daily-board/artifacts/2026-12-12-deepseek-54d86965350365854b156f9936bcc7197e41d2015723cf3274d1d94e89504c88.json"
+        "knowledge/results/daily-board/2026-12-20.json",
+        "knowledge/results/daily-board/artifacts/2026-12-20-deepseek-6e77efecb34880423fd999392a4988ee00218f1269a5dfe1bac4f835ba697b12.json"
       ],
-      "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
+      "instruction": "在ltzyz2181-collab/ltzzz的origin/main干净基线，只读scripts/run-daily-tasks.mjs、scripts/lib/daily-task-board.mjs、pulse-client相关源码；为DAILY-2026-12-19-deepseek补真实认领与哈希回读回执：跑聚焦mock测试成功认领/暂停/空截断/重放，提交补丁、测试命令、实际测试数量与未通过项；不伪造线上认领，未过写blockers。",
       "claim_verified": true,
       "submission_verified": true,
       "independent_review_verified": true,
@@ -666,17 +576,17 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-12-doubao",
-      "date": "2026-12-12",
+      "id": "DAILY-2026-12-20-doubao",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-12T22:00:00+08:00",
+      "due_at": "2026-12-20T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-12.json",
-        "knowledge/results/daily-board/artifacts/2026-12-12-doubao-a94e9880a49d644dfdb44a4c4e6aa46b1577bba259507bad5e10090806228573.json"
+        "knowledge/results/daily-board/2026-12-20.json",
+        "knowledge/results/daily-board/artifacts/2026-12-20-doubao-e1a1dd2c7ac1dc165e45f80d129e015a3ec5ab982f0f6029497dc0f9f7374be7.json"
       ],
-      "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "instruction": "在ltzyz2181-collab/ltzzz复核knowledge/results/ans-cycle/2026-12-19.json及DeepSeek明日补交回执：逐项核对claim_verified、delivery_path、按路径字节计算SHA-256、actual provider/model、finish_reason；输出accepted/rejected+理由，并落盘ops/dispatch/oversight/ANS-2026-12-19-doubao.md；不改成已验收。",
       "claim_verified": true,
       "submission_verified": true,
       "independent_review_verified": true,
@@ -684,21 +594,21 @@
       "draft_accepted": true,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
-      "requires_engineering_followup": true,
+      "requires_engineering_followup": false,
       "issue": "engineering_completion_unverified",
-      "overdue": true,
-      "status": "warning_required"
+      "overdue": false,
+      "status": "evidence_present_scope_limited"
     },
     {
-      "id": "AUTO-2026-12-12-health",
-      "date": "2026-12-12",
+      "id": "AUTO-2026-12-20-health",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "grok",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-12T22:00:00+08:00",
+      "due_at": "2026-12-20T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-12.json",
-        "knowledge/results/daily-board/artifacts/2026-12-12-grok-738a917c57be84b1c69d545bf79f7b59432e1bd6524729a3c1f7203518e4cd7c.json"
+        "knowledge/results/daily-board/2026-12-20.json",
+        "knowledge/results/daily-board/artifacts/2026-12-20-grok-d6f91b05e7101296f8d7dae104c24b5cea6b6836d97e27c66c5719ea50dddde3.json"
       ],
       "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
       "claim_verified": true,
@@ -714,15 +624,15 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-12-qianwen",
-      "date": "2026-12-12",
+      "id": "DAILY-2026-12-20-qianwen",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "review_missing",
-      "due_at": "2026-12-12T22:00:00+08:00",
+      "due_at": "2026-12-20T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-12.json",
-        "knowledge/results/daily-board/artifacts/2026-12-12-qianwen-c8f6653cec6413f1b5fdef8087188d8409a2814dd081387c4f5fe3105acb8060.json"
+        "knowledge/results/daily-board/2026-12-20.json",
+        "knowledge/results/daily-board/artifacts/2026-12-20-qianwen-eba38496bb94f5bafae629ee8be923b7976ca89364e0b72ea6fa9391e02daa73.json"
       ],
       "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
       "claim_verified": true,
@@ -738,16 +648,16 @@
       "status": "warning_required"
     },
     {
-      "id": "ANS-2026-12-12-doubao",
-      "date": "2026-12-12",
+      "id": "ANS-2026-12-20-doubao",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "independent_draft_review_completed",
-      "due_at": "2026-12-12T03:00:00+08:00",
+      "due_at": "2026-12-20T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-12.json",
-        "knowledge/results/ans-cycle/2026-12-12-worker.json",
-        "knowledge/results/ans-cycle/2026-12-12-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-20.json",
+        "knowledge/results/ans-cycle/2026-12-20-worker.json",
+        "knowledge/results/ans-cycle/2026-12-20-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -759,16 +669,16 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "ANS-2026-12-12-deepseek",
-      "date": "2026-12-12",
+      "id": "ANS-2026-12-20-deepseek",
+      "date": "2026-12-20",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "engineering_completion_unverified",
-      "due_at": "2026-12-12T03:00:00+08:00",
+      "due_at": "2026-12-20T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-12.json",
-        "knowledge/results/ans-cycle/2026-12-12-worker.json",
-        "knowledge/results/ans-cycle/2026-12-12-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-20.json",
+        "knowledge/results/ans-cycle/2026-12-20-worker.json",
+        "knowledge/results/ans-cycle/2026-12-20-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -781,14 +691,14 @@
       "status": "warning_required"
     },
     {
-      "id": "REAL-HIRE-20261212-CLAUDE-01",
-      "date": "2026-12-12",
+      "id": "REAL-HIRE-20261220-CLAUDE-01",
+      "date": "2026-12-20",
       "issuer": "claude",
       "assigned_to": "gpt",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-12T12:00:00+08:00",
+      "due_at": "2026-12-20T12:00:00+08:00",
       "evidence": [
-        "knowledge/results/claude-team/real-hire-20261212.json"
+        "knowledge/results/claude-team/real-hire-20261220.json"
       ],
       "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
       "issue": "blocked_reconcile_existing_attempt",
@@ -796,14 +706,14 @@
       "status": "warning_required"
     },
     {
-      "id": "CONTROL-REVIEW-2026-12-13",
-      "date": "2026-12-13",
+      "id": "CONTROL-REVIEW-2026-12-21",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "gpt",
       "phase": "recorded_dispatches",
-      "due_at": "2026-12-13T17:00:00+08:00",
+      "due_at": "2026-12-21T17:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-13.json"
+        "knowledge/results/control/2026-12-21.json"
       ],
       "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
       "issue": "recorded_dispatches",
@@ -811,44 +721,44 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "CONTROL-2026-12-14-deepseek",
-      "date": "2026-12-14",
+      "id": "CONTROL-2026-12-22-deepseek",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "claim_missing",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-13.json"
+        "knowledge/results/control/2026-12-21.json"
       ],
-      "instruction": "复用原 Task ID ANS-2026-12-12-deepseek；只读核查原回执与 repair_file，补无密钥回执：写明源 commit、实际 provider/model、finish_reason、SHA-256、提交回读状态；不全绿写 blockers 与 next_action。实物：knowledge/results/ans-cycle/ 新增不可变 JSON；量测：回执自身 SHA-256 与回归测试命令/通过数。",
+      "instruction": "复用原Task ID ANS-2026-12-21-deepseek：读取knowledge/results/ans-cycle/2026-12-21.json与pulse最新回执，修复被拒草稿的claim→delivery→review断链，产出knowledge/results/dispatch/oversight/ANS-2026-12-21-deepseek-reconcile.json。交付含task_id、实际provider/model、源commit、tx_hash=null/paid=false、blockers。量测：文件存在且status=submitted_pending_review或明确blocked，不出现engineering_completion_unverified。",
       "issue": "claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "CONTROL-2026-12-14-doubao",
-      "date": "2026-12-14",
+      "id": "CONTROL-2026-12-22-doubao",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "claim_missing",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-13.json"
+        "knowledge/results/control/2026-12-21.json"
       ],
-      "instruction": "复用 ANS-2026-12-12-deepseek，对 DeepSeek 补交的工程回执做异提供商独立复核：核 SHA-256、finish_reason、provider/model、commit 与提交回读，不采信单方声明；产出 accepted/rejected+blockers。实物：knowledge/results/ans-cycle/ 下独立 review JSON；量测：列出核对项通过/失败数。",
+      "instruction": "复用CONTROL-REVIEW-2026-12-21：对DeepSeek的ANS-2026-12-21关闭回执做异提供商独立复核，核对哈希/路径/task板回读与奖罚状态不互抵，产出knowledge/results/dispatch/oversight/CONTROL-REVIEW-2026-12-21-doubao-review.json。量测：含reviewer=实际豆包模型、独立verdict、paid=false、tx_hash=null、blockers；无独立证据不写已审核或已结算。",
       "issue": "claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-13-claude",
-      "date": "2026-12-13",
+      "id": "DAILY-2026-12-21-claude",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "claude",
       "phase": "external_pr_route_reference_only",
-      "due_at": "2026-12-13T22:00:00+08:00",
+      "due_at": "2026-12-21T22:00:00+08:00",
       "evidence": [
-        "ops/dispatch/DAILY-2026-12-13-claude.md"
+        "ops/dispatch/DAILY-2026-12-21-claude.md"
       ],
       "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
       "native_generation_verified": false,
@@ -871,8 +781,8 @@
       "status": "delivery_channel_reference_not_completion"
     },
     {
-      "id": "QIANWEN-RETURN-2026-12-13",
-      "date": "2026-12-13",
+      "id": "QIANWEN-RETURN-2026-12-21",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "external_return_claim_missing",
@@ -881,7 +791,7 @@
       "independent_review_verified": false,
       "accepted": false,
       "evidence": [
-        "knowledge/results/dispatch/qianwen-return-2026-12-13.json"
+        "knowledge/results/dispatch/qianwen-return-2026-12-21.json"
       ],
       "actual_provider": null,
       "model": null,
@@ -893,30 +803,30 @@
       "delivery_status": "not_verified",
       "native_generation_verified": false,
       "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
-      "due_at": "2026-12-13T22:00:00+08:00",
+      "due_at": "2026-12-21T22:00:00+08:00",
       "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
       "separate_external_return": true,
       "issued_by": "coordinator_rules_no_model",
       "native_qianwen_dispatch": false,
       "deployed": false,
-      "related_formal_daily_task_id": "DAILY-2026-12-13-qianwen",
+      "related_formal_daily_task_id": "DAILY-2026-12-21-qianwen",
       "formal_daily_cannot_satisfy_this_task": true,
       "issue": "external_return_claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-13-deepseek",
-      "date": "2026-12-13",
+      "id": "DAILY-2026-12-21-deepseek",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-13T22:00:00+08:00",
+      "due_at": "2026-12-21T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-13.json",
-        "knowledge/results/daily-board/artifacts/2026-12-13-deepseek-0a768350cc60e12502baccdc2226e84b360ac1eb58bac0fefc3294cd43da0b91.json"
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-deepseek-cfe9062d0d0dd11edd35276052accec03f6196678a6d85d88c5ba57a2963185b.json"
       ],
-      "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
+      "instruction": "复用 ANS-2026-12-20-deepseek：修复 draft_rejected，产出不可变工件，记录实际 provider/model、source commit、finish_reason、usage、逐文件 SHA256，并用 mock 验证认领与哈希提交；不以 monitor_fresh 或 http200 算完成。",
       "claim_verified": true,
       "submission_verified": true,
       "independent_review_verified": true,
@@ -930,17 +840,17 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-13-doubao",
-      "date": "2026-12-13",
+      "id": "DAILY-2026-12-21-doubao",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-13T22:00:00+08:00",
+      "due_at": "2026-12-21T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-13.json",
-        "knowledge/results/daily-board/artifacts/2026-12-13-doubao-b13a83575cc73564996633fadf8f1fc6dd6672d87bb1f028fc26720288f08e5c.json"
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-doubao-6a53d961d5c324efe23a5697b82bc3fc1dc98bcda70ea62b5a931e5ec241bf3e.json"
       ],
-      "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "instruction": "复用 DAILY-2026-12-19-doubao 或最近待审日课：读取 DeepSeek 当日工件的实际哈希、finish_reason、模型与源 commit，独立给出 accepted/revision_required 审核回执和 sha256，写入 knowledge/results/ans-cycle/；不新增模型付费，不把“已读”当审核完成。",
       "claim_verified": true,
       "submission_verified": true,
       "independent_review_verified": true,
@@ -954,15 +864,15 @@
       "status": "warning_required"
     },
     {
-      "id": "AUTO-2026-12-13-health",
-      "date": "2026-12-13",
+      "id": "AUTO-2026-12-21-health",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "grok",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-13T22:00:00+08:00",
+      "due_at": "2026-12-21T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-13.json",
-        "knowledge/results/daily-board/artifacts/2026-12-13-grok-a92aee2029bccf20f6b84017ef16d208153da2e141e0ec20d2ba68054a86febb.json"
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-grok-c22a787251badba96aa8c708c30a30611cca924173ae4f13efdf9a9a347e937f.json"
       ],
       "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
       "claim_verified": true,
@@ -978,15 +888,15 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-13-qianwen",
-      "date": "2026-12-13",
+      "id": "DAILY-2026-12-21-qianwen",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "review_missing",
-      "due_at": "2026-12-13T22:00:00+08:00",
+      "due_at": "2026-12-21T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-13.json",
-        "knowledge/results/daily-board/artifacts/2026-12-13-qianwen-aa86d06e4a04c8d201bb6538cea156c281dfdff7e8094b7ecb8eef23fa22bfa4.json"
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-qianwen-a975d0773368aaef2d62e6829fcc60469dd4b44d138246e390844de2319374ed.json"
       ],
       "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
       "claim_verified": true,
@@ -1002,16 +912,16 @@
       "status": "warning_required"
     },
     {
-      "id": "ANS-2026-12-13-doubao",
-      "date": "2026-12-13",
+      "id": "ANS-2026-12-21-doubao",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "independent_draft_review_completed",
-      "due_at": "2026-12-13T03:00:00+08:00",
+      "due_at": "2026-12-21T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-13.json",
-        "knowledge/results/ans-cycle/2026-12-13-worker.json",
-        "knowledge/results/ans-cycle/2026-12-13-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-21.json",
+        "knowledge/results/ans-cycle/2026-12-21-worker.json",
+        "knowledge/results/ans-cycle/2026-12-21-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -1023,16 +933,16 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "ANS-2026-12-13-deepseek",
-      "date": "2026-12-13",
+      "id": "ANS-2026-12-21-deepseek",
+      "date": "2026-12-21",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "engineering_completion_unverified",
-      "due_at": "2026-12-13T03:00:00+08:00",
+      "due_at": "2026-12-21T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-13.json",
-        "knowledge/results/ans-cycle/2026-12-13-worker.json",
-        "knowledge/results/ans-cycle/2026-12-13-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-21.json",
+        "knowledge/results/ans-cycle/2026-12-21-worker.json",
+        "knowledge/results/ans-cycle/2026-12-21-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -1045,14 +955,14 @@
       "status": "warning_required"
     },
     {
-      "id": "REAL-HIRE-20261213-CLAUDE-01",
-      "date": "2026-12-13",
+      "id": "REAL-HIRE-20261221-CLAUDE-01",
+      "date": "2026-12-21",
       "issuer": "claude",
       "assigned_to": "gpt",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-13T12:00:00+08:00",
+      "due_at": "2026-12-21T12:00:00+08:00",
       "evidence": [
-        "knowledge/results/claude-team/real-hire-20261213.json"
+        "knowledge/results/claude-team/real-hire-20261221.json"
       ],
       "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
       "issue": "blocked_reconcile_existing_attempt",
@@ -1060,14 +970,14 @@
       "status": "warning_required"
     },
     {
-      "id": "CONTROL-REVIEW-2026-12-14",
-      "date": "2026-12-14",
+      "id": "CONTROL-REVIEW-2026-12-22",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "gpt",
       "phase": "recorded_dispatches",
-      "due_at": "2026-12-14T17:00:00+08:00",
+      "due_at": "2026-12-22T17:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-14.json"
+        "knowledge/results/control/2026-12-22.json"
       ],
       "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
       "issue": "recorded_dispatches",
@@ -1075,44 +985,14 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "CONTROL-2026-12-15-deepseek",
-      "date": "2026-12-15",
-      "issuer": "gpt",
-      "assigned_to": "deepseek",
-      "phase": "claim_missing",
-      "due_at": "2026-12-15T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-14.json"
-      ],
-      "instruction": "复用 ANS-2026-12-13-deepseek。读取 knowledge/results/ans-cycle/2026-12-13 全部回执和 ops/dispatch/oversight/ANS-2026-12-13-deepseek.md，核验真实模型输出、finish_reason=stop、完整结束标记、provider/model、源commit、文件SHA256与字节一致。通过则写 knowledge/results/dispatch/oversight/ANS-2026-12-13-deepseek-closure.json，含 check_passed,total_items,blocked,nontruncated_count,source_commit,artifact_sha256；失败写 blockers 与 next_action。量测=JSON字段非空且可回读；哈希绑定实际文件。禁止新建Task ID、新增付费调用、改动资金/钱包。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "CONTROL-2026-12-15-doubao",
-      "date": "2026-12-15",
-      "issuer": "gpt",
-      "assigned_to": "doubao",
-      "phase": "claim_missing",
-      "due_at": "2026-12-15T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-14.json"
-      ],
-      "instruction": "复用 DAILY-2026-12-13-doubao。作为异provider独立审核 DeepSeek 当日 ANS/日课闭项回执及源文件，核验 finish_reason、完成标记、源commit、SHA256绑定，不修复不部署。产出 knowledge/results/dispatch/oversight/DAILY-2026-12-13-doubao-review.json，含 review_total,review_pass,review_reject,evidence_sha256 和 accepted/rejected/revision_required；未验证写 unverified。量测=上述字段非空且回读成功，拒绝项附原因。不新增付费模型/定时/资金操作。",
-      "issue": "claim_missing",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "DAILY-2026-12-14-claude",
-      "date": "2026-12-14",
+      "id": "DAILY-2026-12-22-claude",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "claude",
       "phase": "external_pr_route_reference_only",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "evidence": [
-        "ops/dispatch/DAILY-2026-12-14-claude.md"
+        "ops/dispatch/DAILY-2026-12-22-claude.md"
       ],
       "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
       "native_generation_verified": false,
@@ -1135,8 +1015,8 @@
       "status": "delivery_channel_reference_not_completion"
     },
     {
-      "id": "QIANWEN-RETURN-2026-12-14",
-      "date": "2026-12-14",
+      "id": "QIANWEN-RETURN-2026-12-22",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "external_return_claim_missing",
@@ -1145,7 +1025,7 @@
       "independent_review_verified": false,
       "accepted": false,
       "evidence": [
-        "knowledge/results/dispatch/qianwen-return-2026-12-14.json"
+        "knowledge/results/dispatch/qianwen-return-2026-12-22.json"
       ],
       "actual_provider": null,
       "model": null,
@@ -1157,28 +1037,28 @@
       "delivery_status": "not_verified",
       "native_generation_verified": false,
       "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
       "separate_external_return": true,
       "issued_by": "coordinator_rules_no_model",
       "native_qianwen_dispatch": false,
       "deployed": false,
-      "related_formal_daily_task_id": "DAILY-2026-12-14-qianwen",
+      "related_formal_daily_task_id": "DAILY-2026-12-22-qianwen",
       "formal_daily_cannot_satisfy_this_task": true,
       "issue": "external_return_claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-14-deepseek",
-      "date": "2026-12-14",
+      "id": "DAILY-2026-12-22-deepseek",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-14.json",
-        "knowledge/results/daily-board/artifacts/2026-12-14-deepseek-c7797b01c2d2d5ecc0599184d6be25ee525652e16aec1f24edf6095595288888.json"
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-deepseek-778b701df41c4af56812cda533503179fd44c25076682f544ff67894044a1b19.json"
       ],
       "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
       "claim_verified": true,
@@ -1194,39 +1074,39 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-14-doubao",
-      "date": "2026-12-14",
+      "id": "DAILY-2026-12-22-doubao",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "doubao",
-      "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "phase": "review_missing",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-14.json",
-        "knowledge/results/daily-board/artifacts/2026-12-14-doubao-d7cee3fbdd0200515de9a1d453511244386fba39ed872481e58cbd4613f3ede2.json"
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-doubao-2f4c594b8fa9ed96f95e44b4f4c8642b6fac7f682b642e31dc9cef87a0eb3da9.json"
       ],
       "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
       "claim_verified": true,
       "submission_verified": true,
-      "independent_review_verified": true,
+      "independent_review_verified": false,
       "deployed": false,
-      "draft_accepted": true,
+      "draft_accepted": false,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
       "requires_engineering_followup": true,
-      "issue": "engineering_completion_unverified",
+      "issue": "review_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "AUTO-2026-12-14-health",
-      "date": "2026-12-14",
+      "id": "AUTO-2026-12-22-health",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "grok",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-14.json",
-        "knowledge/results/daily-board/artifacts/2026-12-14-grok-1e4cfc19fa38d69995ca2604b3ca98c1de27a872c8abc88a04a9e33e5d6e55e4.json"
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-grok-e12dd4ea084dc691642d80f6d2af9674bc0d937d1dc8ff16de4c2d4c14b2a926.json"
       ],
       "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
       "claim_verified": true,
@@ -1242,40 +1122,40 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-14-qianwen",
-      "date": "2026-12-14",
+      "id": "DAILY-2026-12-22-qianwen",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "qianwen",
-      "phase": "review_missing",
-      "due_at": "2026-12-14T22:00:00+08:00",
+      "phase": "blocked_reconcile_existing_attempt",
+      "due_at": "2026-12-22T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-14.json",
-        "knowledge/results/daily-board/artifacts/2026-12-14-qianwen-2c341e77af092b285f99a1ce9a5edfe575ceb8b9ce67f635c8c225b0f2a3da54.json"
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-qianwen-f9ef2ebe6d600a55cbda0b6975e1ef0f8566fadd79cec561aa19e3f9a22301a8.json"
       ],
       "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
       "claim_verified": true,
-      "submission_verified": true,
+      "submission_verified": false,
       "independent_review_verified": false,
       "deployed": false,
       "draft_accepted": false,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
       "requires_engineering_followup": false,
-      "issue": "review_missing",
+      "issue": "blocked_reconcile_existing_attempt",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "ANS-2026-12-14-doubao",
-      "date": "2026-12-14",
+      "id": "ANS-2026-12-22-doubao",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "independent_draft_review_completed",
-      "due_at": "2026-12-14T03:00:00+08:00",
+      "due_at": "2026-12-22T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-14.json",
-        "knowledge/results/ans-cycle/2026-12-14-worker.json",
-        "knowledge/results/ans-cycle/2026-12-14-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-22.json",
+        "knowledge/results/ans-cycle/2026-12-22-worker.json",
+        "knowledge/results/ans-cycle/2026-12-22-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -1287,16 +1167,16 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "ANS-2026-12-14-deepseek",
-      "date": "2026-12-14",
+      "id": "ANS-2026-12-22-deepseek",
+      "date": "2026-12-22",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "engineering_completion_unverified",
-      "due_at": "2026-12-14T03:00:00+08:00",
+      "due_at": "2026-12-22T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-14.json",
-        "knowledge/results/ans-cycle/2026-12-14-worker.json",
-        "knowledge/results/ans-cycle/2026-12-14-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-22.json",
+        "knowledge/results/ans-cycle/2026-12-22-worker.json",
+        "knowledge/results/ans-cycle/2026-12-22-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -1309,14 +1189,14 @@
       "status": "warning_required"
     },
     {
-      "id": "REAL-HIRE-20261214-CLAUDE-01",
-      "date": "2026-12-14",
+      "id": "REAL-HIRE-20261222-CLAUDE-01",
+      "date": "2026-12-22",
       "issuer": "claude",
       "assigned_to": "gpt",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-14T12:00:00+08:00",
+      "due_at": "2026-12-22T12:00:00+08:00",
       "evidence": [
-        "knowledge/results/claude-team/real-hire-20261214.json"
+        "knowledge/results/claude-team/real-hire-20261222.json"
       ],
       "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
       "issue": "blocked_reconcile_existing_attempt",
@@ -1324,14 +1204,14 @@
       "status": "warning_required"
     },
     {
-      "id": "CONTROL-REVIEW-2026-12-15",
-      "date": "2026-12-15",
+      "id": "CONTROL-REVIEW-2026-12-23",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "gpt",
       "phase": "recorded_dispatches",
-      "due_at": "2026-12-15T17:00:00+08:00",
+      "due_at": "2026-12-23T17:00:00+08:00",
       "evidence": [
-        "knowledge/results/control/2026-12-15.json"
+        "knowledge/results/control/2026-12-23.json"
       ],
       "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
       "issue": "recorded_dispatches",
@@ -1339,44 +1219,14 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "CONTROL-2026-12-16-deepseek",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "deepseek",
-      "phase": "claim_missing",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-15.json"
-      ],
-      "instruction": "复用ANS-2026-12-14-deepseek原ID：只读其repair_file，取既有ANS/Pulse运行回执与源commit；提交knowledge/results/ans-cycle/2026-12-14-deepseek.remediated.json，含源commit、实际provider/model、finish_reason=stop、完整标记、路径字节SHA-256、usage(未知null)；证据不足则写status=blocked并列出阻塞，不新增付费模型调用。",
-      "issue": "claim_missing",
-      "overdue": false,
-      "status": "not_due"
-    },
-    {
-      "id": "CONTROL-2026-12-16-doubao",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "doubao",
-      "phase": "claim_missing",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-15.json"
-      ],
-      "instruction": "复用ANS-2026-12-14-deepseek原ID并作为异provider独立审核：读取DeepSeek上述回执与对应源文件，重算SHA-256，核对claim/submit/hash三者一致；输出knowledge/results/ans-cycle/2026-12-14-doubao-review.json，注明accepted/blocked与理由，不调用付费模型、不代签。",
-      "issue": "claim_missing",
-      "overdue": false,
-      "status": "not_due"
-    },
-    {
-      "id": "DAILY-2026-12-15-claude",
-      "date": "2026-12-15",
+      "id": "DAILY-2026-12-23-claude",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "claude",
       "phase": "external_pr_route_reference_only",
-      "due_at": "2026-12-15T09:00:00+08:00",
+      "due_at": "2026-12-23T22:00:00+08:00",
       "evidence": [
-        "ops/dispatch/DAILY-2026-12-15-claude.md"
+        "ops/dispatch/DAILY-2026-12-23-claude.md"
       ],
       "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
       "native_generation_verified": false,
@@ -1399,8 +1249,8 @@
       "status": "delivery_channel_reference_not_completion"
     },
     {
-      "id": "QIANWEN-RETURN-2026-12-15",
-      "date": "2026-12-15",
+      "id": "QIANWEN-RETURN-2026-12-23",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "external_return_claim_missing",
@@ -1409,7 +1259,7 @@
       "independent_review_verified": false,
       "accepted": false,
       "evidence": [
-        "knowledge/results/dispatch/qianwen-return-2026-12-15.json"
+        "knowledge/results/dispatch/qianwen-return-2026-12-23.json"
       ],
       "actual_provider": null,
       "model": null,
@@ -1421,30 +1271,30 @@
       "delivery_status": "not_verified",
       "native_generation_verified": false,
       "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
-      "due_at": "2026-12-15T22:00:00+08:00",
+      "due_at": "2026-12-23T22:00:00+08:00",
       "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
       "separate_external_return": true,
       "issued_by": "coordinator_rules_no_model",
       "native_qianwen_dispatch": false,
       "deployed": false,
-      "related_formal_daily_task_id": "DAILY-2026-12-15-qianwen",
+      "related_formal_daily_task_id": "DAILY-2026-12-23-qianwen",
       "formal_daily_cannot_satisfy_this_task": true,
       "issue": "external_return_claim_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-15-deepseek",
-      "date": "2026-12-15",
+      "id": "DAILY-2026-12-23-deepseek",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-15T22:00:00+08:00",
+      "due_at": "2026-12-23T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-15.json",
-        "knowledge/results/daily-board/artifacts/2026-12-15-deepseek-1189574260efb7c1d09d9311a4efd2f9cf11ff734699d5c05a1bcc7dc6a5fcae.json"
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-deepseek-7dfdd888126dcf75a81cd2ef2c378f5720b8f15d59285d65b38da52041079f54.json"
       ],
-      "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
+      "instruction": "复用原 Task ID `ANS-2026-12-21-deepseek`：读 `knowledge/results/ans-cycle/` 最新回执与源 commit；在隔离分支跑 `node --test scripts/tests/ans-cycle.test.mjs`，仅 mock，不付费、不跑真实入口；提交不可变回执，含 path、SHA-256、commit、finish_reason=stop、usage；测试非全绿则写 blockers 和 next_action，不得标 deployed。",
       "claim_verified": true,
       "submission_verified": true,
       "independent_review_verified": true,
@@ -1458,39 +1308,39 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-15-doubao",
-      "date": "2026-12-15",
+      "id": "DAILY-2026-12-23-doubao",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "doubao",
-      "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-15T22:00:00+08:00",
+      "phase": "review_missing",
+      "due_at": "2026-12-23T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-15.json",
-        "knowledge/results/daily-board/artifacts/2026-12-15-doubao-25cf6f341ce74528f93e0bc75accd3c411b571eeff46c6f1ea4dcd0484148b6a.json"
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-doubao-21c75477971ebb279b78ba72d3b3c914d13fa9437bf4352dc1a3e556768fc98f.json"
       ],
-      "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "instruction": "复用原 Task ID `AUTO-2026-12-21-health`：读 health 最新回执与源 commit，做一次真实心跳/自动恢复边界回读；成功记 200 与用量，失败保留原始错误；更新 receipt：provider/model、status、sha256、tx_hash=null、blockers；不新增付费模型定时，不回填历史成功。",
       "claim_verified": true,
       "submission_verified": true,
-      "independent_review_verified": true,
+      "independent_review_verified": false,
       "deployed": false,
-      "draft_accepted": true,
+      "draft_accepted": false,
       "engineering_completion_verified": false,
       "engineering_closeout": null,
       "requires_engineering_followup": true,
-      "issue": "engineering_completion_unverified",
+      "issue": "review_missing",
       "overdue": true,
       "status": "warning_required"
     },
     {
-      "id": "AUTO-2026-12-15-health",
-      "date": "2026-12-15",
+      "id": "AUTO-2026-12-23-health",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "grok",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-15T22:00:00+08:00",
+      "due_at": "2026-12-23T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-15.json",
-        "knowledge/results/daily-board/artifacts/2026-12-15-grok-010768647b7d91c6575ee2ebebbfcb866e8864fb206b1add6a7c27f59aaf7951.json"
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-grok-dc19002cd8aa30a0d0e2251212f707bc54600c2aebc54bad9f12cf3ec63828d2.json"
       ],
       "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
       "claim_verified": true,
@@ -1506,15 +1356,15 @@
       "status": "warning_required"
     },
     {
-      "id": "DAILY-2026-12-15-qianwen",
-      "date": "2026-12-15",
+      "id": "DAILY-2026-12-23-qianwen",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "qianwen",
       "phase": "review_missing",
-      "due_at": "2026-12-15T22:00:00+08:00",
+      "due_at": "2026-12-23T22:00:00+08:00",
       "evidence": [
-        "knowledge/results/daily-board/2026-12-15.json",
-        "knowledge/results/daily-board/artifacts/2026-12-15-qianwen-4c5bcb25946330bfa0ea7b0f66b117af2de9de495f1b3243acfd392ba742eba9.json"
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-qianwen-c6028ae96bc1c5e5931335865af49dff25d7c50485a402d0c88c6d7c33d7f818.json"
       ],
       "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
       "claim_verified": true,
@@ -1530,207 +1380,16 @@
       "status": "warning_required"
     },
     {
-      "id": "REAL-HIRE-20261215-CLAUDE-01",
-      "date": "2026-12-15",
-      "issuer": "claude",
-      "assigned_to": "gpt",
-      "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-15T12:00:00+08:00",
-      "evidence": [
-        "knowledge/results/claude-team/real-hire-20261215.json"
-      ],
-      "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
-      "issue": "blocked_reconcile_existing_attempt",
-      "overdue": true,
-      "status": "warning_required"
-    },
-    {
-      "id": "CONTROL-REVIEW-2026-12-16",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "gpt",
-      "phase": "recorded_dispatches",
-      "due_at": "2026-12-16T17:00:00+08:00",
-      "evidence": [
-        "knowledge/results/control/2026-12-16.json"
-      ],
-      "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
-      "issue": "recorded_dispatches",
-      "overdue": false,
-      "status": "evidence_present_scope_limited"
-    },
-    {
-      "id": "DAILY-2026-12-16-claude",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "claude",
-      "phase": "external_pr_route_reference_only",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "evidence": [
-        "ops/dispatch/DAILY-2026-12-16-claude.md"
-      ],
-      "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
-      "native_generation_verified": false,
-      "delivery_channel": "repo_pr_only",
-      "role_status": "active_external_audit_and_planning",
-      "native_api_status": "blocked_insufficient_api_credits",
-      "native_claim_required": false,
-      "reference_only": true,
-      "delegated": false,
-      "actual_provider": null,
-      "model": null,
-      "submission_verified": false,
-      "independent_review_verified": false,
-      "pr_url": null,
-      "automatic_reexecution": false,
-      "delivery_evidence_status": "not_linked",
-      "repair_origin": null,
-      "issue": "external_pr_route_reference_only",
-      "overdue": false,
-      "status": "delivery_channel_reference_not_completion"
-    },
-    {
-      "id": "QIANWEN-RETURN-2026-12-16",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "qianwen",
-      "phase": "external_return_claim_missing",
-      "acceptance_reference_verified": false,
-      "submission_verified": false,
-      "independent_review_verified": false,
-      "accepted": false,
-      "evidence": [
-        "knowledge/results/dispatch/qianwen-return-2026-12-16.json"
-      ],
-      "actual_provider": null,
-      "model": null,
-      "claim_verified": false,
-      "claim_status": "authenticated_claim_unverified",
-      "missing_stages": [
-        "authenticated_claim"
-      ],
-      "delivery_status": "not_verified",
-      "native_generation_verified": false,
-      "scope": "repository_evidence_attestation_not_native_claim_or_production_deployment",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "instruction": "每日监督总控与Claude派单：核对原任务认领、交付、审核与上线；遗漏立即提醒、复用原Task ID补派，跨日反复遗漏给警告，不减总控权限、不重复采购付款。状态见knowledge/results/dispatch/oversight/latest.json。每日回归：读AI-START-HERE、六文件变更和最新Pulse/ANS/WEP3回执；复核一项真实阻塞，交零模型状态检查或最小补丁/测试。算力不足时只回报已检查项、准确阻塞和下次入口，不重复购买模型。千问具有同等总控运维权限；认领、交付、验收分开记录。",
-      "separate_external_return": true,
-      "issued_by": "coordinator_rules_no_model",
-      "native_qianwen_dispatch": false,
-      "deployed": false,
-      "related_formal_daily_task_id": "DAILY-2026-12-16-qianwen",
-      "formal_daily_cannot_satisfy_this_task": true,
-      "issue": "external_return_claim_missing",
-      "overdue": false,
-      "status": "not_due"
-    },
-    {
-      "id": "DAILY-2026-12-16-deepseek",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "deepseek",
-      "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/daily-board/2026-12-16.json",
-        "knowledge/results/daily-board/artifacts/2026-12-16-deepseek-b78814e2aa00702229c2c33f33e11fb17df06964588956c32c33292041457987.json"
-      ],
-      "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
-      "claim_verified": true,
-      "submission_verified": true,
-      "independent_review_verified": true,
-      "deployed": false,
-      "draft_accepted": true,
-      "engineering_completion_verified": false,
-      "engineering_closeout": null,
-      "requires_engineering_followup": true,
-      "issue": "engineering_completion_unverified",
-      "overdue": false,
-      "status": "not_due"
-    },
-    {
-      "id": "DAILY-2026-12-16-doubao",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "doubao",
-      "phase": "draft_reviewed_not_deployed",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/daily-board/2026-12-16.json",
-        "knowledge/results/daily-board/artifacts/2026-12-16-doubao-0bdb1b00648e984a70da751cd85b0292287573d0981d4fe6fa420a6788b90e82.json"
-      ],
-      "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
-      "claim_verified": true,
-      "submission_verified": true,
-      "independent_review_verified": true,
-      "deployed": false,
-      "draft_accepted": true,
-      "engineering_completion_verified": false,
-      "engineering_closeout": null,
-      "requires_engineering_followup": true,
-      "issue": "engineering_completion_unverified",
-      "overdue": false,
-      "status": "not_due"
-    },
-    {
-      "id": "AUTO-2026-12-16-health",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "grok",
-      "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/daily-board/2026-12-16.json",
-        "knowledge/results/daily-board/artifacts/2026-12-16-grok-ed23d60e70c5eb2ad32f5fcb118a0b1b3ed3c84f5b2185a2ba75450a16ff7718.json"
-      ],
-      "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
-      "claim_verified": true,
-      "submission_verified": false,
-      "independent_review_verified": false,
-      "deployed": false,
-      "draft_accepted": false,
-      "engineering_completion_verified": false,
-      "engineering_closeout": null,
-      "requires_engineering_followup": true,
-      "issue": "blocked_reconcile_existing_attempt",
-      "overdue": false,
-      "status": "not_due"
-    },
-    {
-      "id": "DAILY-2026-12-16-qianwen",
-      "date": "2026-12-16",
-      "issuer": "gpt",
-      "assigned_to": "qianwen",
-      "phase": "review_missing",
-      "due_at": "2026-12-16T22:00:00+08:00",
-      "evidence": [
-        "knowledge/results/daily-board/2026-12-16.json",
-        "knowledge/results/daily-board/artifacts/2026-12-16-qianwen-07a99258df2b486a1dfac6bd98dc3f41cccc3423a5ccbc8d7bf17c1560ddb9c5.json"
-      ],
-      "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
-      "claim_verified": true,
-      "submission_verified": true,
-      "independent_review_verified": false,
-      "deployed": false,
-      "draft_accepted": false,
-      "engineering_completion_verified": false,
-      "engineering_closeout": null,
-      "requires_engineering_followup": false,
-      "issue": "review_missing",
-      "overdue": false,
-      "status": "not_due"
-    },
-    {
-      "id": "ANS-2026-12-16-doubao",
-      "date": "2026-12-16",
+      "id": "ANS-2026-12-23-doubao",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "doubao",
       "phase": "independent_draft_review_completed",
-      "due_at": "2026-12-16T03:00:00+08:00",
+      "due_at": "2026-12-23T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-16.json",
-        "knowledge/results/ans-cycle/2026-12-16-worker.json",
-        "knowledge/results/ans-cycle/2026-12-16-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-23.json",
+        "knowledge/results/ans-cycle/2026-12-23-worker.json",
+        "knowledge/results/ans-cycle/2026-12-23-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -1742,16 +1401,16 @@
       "status": "evidence_present_scope_limited"
     },
     {
-      "id": "ANS-2026-12-16-deepseek",
-      "date": "2026-12-16",
+      "id": "ANS-2026-12-23-deepseek",
+      "date": "2026-12-23",
       "issuer": "gpt",
       "assigned_to": "deepseek",
       "phase": "engineering_completion_unverified",
-      "due_at": "2026-12-16T03:00:00+08:00",
+      "due_at": "2026-12-23T03:00:00+08:00",
       "evidence": [
-        "knowledge/results/ans-cycle/2026-12-16.json",
-        "knowledge/results/ans-cycle/2026-12-16-worker.json",
-        "knowledge/results/ans-cycle/2026-12-16-reviewer.json"
+        "knowledge/results/ans-cycle/2026-12-23.json",
+        "knowledge/results/ans-cycle/2026-12-23-worker.json",
+        "knowledge/results/ans-cycle/2026-12-23-reviewer.json"
       ],
       "independent_review_verified": true,
       "draft_accepted": false,
@@ -1764,14 +1423,213 @@
       "status": "warning_required"
     },
     {
-      "id": "REAL-HIRE-20261216-CLAUDE-01",
-      "date": "2026-12-16",
+      "id": "REAL-HIRE-20261223-CLAUDE-01",
+      "date": "2026-12-23",
       "issuer": "claude",
       "assigned_to": "gpt",
       "phase": "blocked_reconcile_existing_attempt",
-      "due_at": "2026-12-16T12:00:00+08:00",
+      "due_at": "2026-12-23T12:00:00+08:00",
       "evidence": [
-        "knowledge/results/claude-team/real-hire-20261216.json"
+        "knowledge/results/claude-team/real-hire-20261223.json"
+      ],
+      "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
+      "issue": "blocked_reconcile_existing_attempt",
+      "overdue": true,
+      "status": "warning_required"
+    },
+    {
+      "id": "CONTROL-REVIEW-2026-12-24",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "gpt",
+      "phase": "dispatch_missing",
+      "due_at": "2026-12-24T17:00:00+08:00",
+      "evidence": [
+        "knowledge/results/control/2026-12-24.json"
+      ],
+      "instruction": "读取真实回执，签发下一轮任务；先查已有派单，不重复调用已预留模型或重新采购。",
+      "issue": "dispatch_missing",
+      "overdue": true,
+      "status": "warning_required"
+    },
+    {
+      "id": "DAILY-2026-12-24-claude",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "claude",
+      "phase": "external_pr_route_reference_only",
+      "due_at": "2026-12-24T22:00:00+08:00",
+      "evidence": [
+        "ops/dispatch/DAILY-2026-12-24-claude.md"
+      ],
+      "instruction": "Claude在任的外部规划与独立审计席；按原Task ID查PR/回执。没有原生自动接单通道不等于停用；国内代执行须同任务证据，不得从别单推断。",
+      "native_generation_verified": false,
+      "delivery_channel": "repo_pr_only",
+      "role_status": "active_external_audit_and_planning",
+      "native_api_status": "blocked_insufficient_api_credits",
+      "native_claim_required": false,
+      "reference_only": true,
+      "delegated": false,
+      "actual_provider": null,
+      "model": null,
+      "submission_verified": false,
+      "independent_review_verified": false,
+      "pr_url": null,
+      "automatic_reexecution": false,
+      "delivery_evidence_status": "not_linked",
+      "repair_origin": null,
+      "issue": "external_pr_route_reference_only",
+      "overdue": false,
+      "status": "delivery_channel_reference_not_completion"
+    },
+    {
+      "id": "DAILY-2026-12-24-deepseek",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "phase": "draft_reviewed_not_deployed",
+      "due_at": "2026-12-24T22:00:00+08:00",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-24.json",
+        "knowledge/results/daily-board/artifacts/2026-12-24-deepseek-3d12b7dad3824682e078ac4e52f4c52f0fa5558dff20cdc2aab19a7a76d194a0.json"
+      ],
+      "instruction": "复用原Task ID ANS-2026-12-23-deepseek。读取被拒草稿 knowledge/results/ans-cycle/2026-12-23.json 与审方回执，定位首个失败边界（call 前写 response、哈希/路径或 finish_reason）。在独立分支修复并运行 scripts/tests/ans-cycle.test.mjs 回归；产出 knowledge/results/desktop/ANS-2026-12-23-deepseek-fixed.json，记录源 commit、实际 provider/model、测试命令及通过/失败数。不新增付费模型调用，未通过写 blockers，不标 deployed/accepted。",
+      "claim_verified": true,
+      "submission_verified": true,
+      "independent_review_verified": true,
+      "deployed": false,
+      "draft_accepted": true,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": true,
+      "issue": "engineering_completion_unverified",
+      "overdue": false,
+      "status": "not_due"
+    },
+    {
+      "id": "DAILY-2026-12-24-doubao",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "phase": "draft_reviewed_not_deployed",
+      "due_at": "2026-12-24T22:00:00+08:00",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-24.json",
+        "knowledge/results/daily-board/artifacts/2026-12-24-doubao-eec6f62d09b743bd56f654b9cdd66880481a675ca6aa751ecab4c0d3d52712bd.json"
+      ],
+      "instruction": "复用原Task ID ANS-2026-12-23-deepseek，作为独立审核席对 DeepSeek 修复后的同一源 commit 复核。只读校验 SHA-256、finish_reason=stop、实际 provider/model 与 tests 结果；产出 knowledge/results/dispatch/oversight/ANS-2026-12-23-doubao-review.json，明确 accepted/rejected+blockers。不触发付费模型/钱包，不写已结算或已部署。",
+      "claim_verified": true,
+      "submission_verified": true,
+      "independent_review_verified": true,
+      "deployed": false,
+      "draft_accepted": true,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": true,
+      "issue": "engineering_completion_unverified",
+      "overdue": false,
+      "status": "not_due"
+    },
+    {
+      "id": "AUTO-2026-12-24-health",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "phase": "blocked_reconcile_existing_attempt",
+      "due_at": "2026-12-24T22:00:00+08:00",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-24.json",
+        "knowledge/results/daily-board/artifacts/2026-12-24-grok-3b7b62e2035c8550f8393f2bad4b6337375d846ac3ebc25c77a78f0c11dd92ef.json"
+      ],
+      "instruction": "自主检查最新Pulse心跳与实际生成回执是否混淆，交可核验证据或修复，不能凭健康200宣布模型已生成。",
+      "claim_verified": true,
+      "submission_verified": false,
+      "independent_review_verified": false,
+      "deployed": false,
+      "draft_accepted": false,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": true,
+      "issue": "blocked_reconcile_existing_attempt",
+      "overdue": false,
+      "status": "not_due"
+    },
+    {
+      "id": "DAILY-2026-12-24-qianwen",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "phase": "review_missing",
+      "due_at": "2026-12-24T22:00:00+08:00",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-24.json",
+        "knowledge/results/daily-board/artifacts/2026-12-24-qianwen-fc8b897b9df674d537c8acee534f2029da7a693a433881f5085fbf90b326a934.json"
+      ],
+      "instruction": "交叉审阅其他席当日产出及证据，识别系统风险或记忆不一致，提出可验证改进；结合月度模型目录检查提出更新建议，未实测不得称已恢复或已部署。",
+      "claim_verified": true,
+      "submission_verified": true,
+      "independent_review_verified": false,
+      "deployed": false,
+      "draft_accepted": false,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "requires_engineering_followup": false,
+      "issue": "review_missing",
+      "overdue": false,
+      "status": "not_due"
+    },
+    {
+      "id": "ANS-2026-12-24-doubao",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "phase": "independent_draft_review_completed",
+      "due_at": "2026-12-24T03:00:00+08:00",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-24.json",
+        "knowledge/results/ans-cycle/2026-12-24-worker.json",
+        "knowledge/results/ans-cycle/2026-12-24-reviewer.json"
+      ],
+      "independent_review_verified": true,
+      "draft_accepted": false,
+      "deployed": false,
+      "actual_provider": "Doubao",
+      "instruction": "独立草稿审核及远端回读已完成；拒绝不等于生产完成，作者修复仍按原工作单跟进。",
+      "issue": "independent_draft_review_completed",
+      "overdue": false,
+      "status": "evidence_present_scope_limited"
+    },
+    {
+      "id": "ANS-2026-12-24-deepseek",
+      "date": "2026-12-24",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "phase": "engineering_completion_unverified",
+      "due_at": "2026-12-24T03:00:00+08:00",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-24.json",
+        "knowledge/results/ans-cycle/2026-12-24-worker.json",
+        "knowledge/results/ans-cycle/2026-12-24-reviewer.json"
+      ],
+      "independent_review_verified": true,
+      "draft_accepted": false,
+      "deployed": false,
+      "engineering_completion_verified": false,
+      "engineering_closeout": null,
+      "instruction": "原草稿拒收保留；仅以绑定原工件的新工程实物、测试、PR及不同提供商复核关闭工程交付，不重复购买旧作者请求，不将审核完成写成生产完成。",
+      "issue": "engineering_completion_unverified",
+      "overdue": true,
+      "status": "warning_required"
+    },
+    {
+      "id": "REAL-HIRE-20261224-CLAUDE-01",
+      "date": "2026-12-24",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "phase": "blocked_reconcile_existing_attempt",
+      "due_at": "2026-12-24T12:00:00+08:00",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261224.json"
       ],
       "instruction": "跟进现有每日 AI 雇佣订单及独立验收，复用原任务和已预留 ANS 交付；内部数据无需真钱，不重复采购或结算，不把规则派单归为原生 Claude 调用。",
       "issue": "blocked_reconcile_existing_attempt",
@@ -1858,8 +1716,8 @@
   "supervisor": "qianwen",
   "executed_by": "repository_rules",
   "native_qianwen_call": false,
-  "source_commit": "fad07d0c9923c3ee8db0ce491b7169b3116622e9",
-  "run_id": "49714733331",
+  "source_commit": "5a19437bee899f88de35709cae54206f3def9588",
+  "run_id": "51559365551",
   "model_calls": 0,
   "new_paid_schedules": 0,
   "paid": false,
@@ -11869,7 +11727,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261210.json"
       ],
@@ -11948,7 +11806,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-10.json"
       ],
@@ -11975,7 +11833,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-10.json",
         "knowledge/results/daily-board/artifacts/2026-12-10-deepseek-c0c4b94b091a15b162fe5cf8a847b5ef82b6fd0c62a1672fa7771c71c0f9625d.json"
@@ -12003,7 +11861,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-10.json",
         "knowledge/results/daily-board/artifacts/2026-12-10-doubao-e1bbbaea60021c83aedd2f230d5d261d2a9a9fe8f1f5b4de5dc659fc3a3793f7.json"
@@ -12031,7 +11889,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-10.json",
         "knowledge/results/daily-board/artifacts/2026-12-10-grok-f2cd6091fee86da4b22917277e0f68d80e15e148587da36f630ad5e1daefd63c.json"
@@ -12059,7 +11917,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-10.json",
         "knowledge/results/daily-board/artifacts/2026-12-10-qianwen-d6076708316f9e2fa70f6dbd7312bb69b9877a282d30f8d94deada1593a0320c.json"
@@ -12087,7 +11945,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-10.json",
         "knowledge/results/ans-cycle/2026-12-10-worker.json",
@@ -12112,15 +11970,16 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261211.json"
       ],
       "original_task_date": "2026-12-11",
-      "warning_days": 6,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:REAL-HIRE-20261211-CLAUDE-01",
       "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261211-CLAUDE-01.md"
@@ -12141,7 +12000,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/control/2026-12-10.json"
       ],
@@ -12167,7 +12026,7 @@
         "2026-12-16"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-16T15:04:26.697Z",
       "evidence": [
         "knowledge/results/control/2026-12-10.json"
       ],
@@ -12190,15 +12049,16 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-11.json"
       ],
       "original_task_date": "2026-12-11",
-      "warning_days": 6,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-11",
       "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-11.md"
@@ -12216,16 +12076,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-11.json",
         "knowledge/results/daily-board/artifacts/2026-12-11-deepseek-bcba5381a5b07bfeade409719232e1dbb4b62a366dbff03dfe02a14f9c0fa192.json"
       ],
       "original_task_date": "2026-12-11",
-      "warning_days": 6,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-11-deepseek",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-11-deepseek.md"
@@ -12243,16 +12104,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-11.json",
         "knowledge/results/daily-board/artifacts/2026-12-11-doubao-4d7b63f49e4d3c66fb7401d700a30019225ea6555e22ece25b78eeeb91950f71.json"
       ],
       "original_task_date": "2026-12-11",
-      "warning_days": 6,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-11-doubao",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-11-doubao.md"
@@ -12270,16 +12132,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-11.json",
         "knowledge/results/daily-board/artifacts/2026-12-11-grok-18b46114e8fc5b382603d25999cd533a6582148240ec17a065c1e47fc68bf052.json"
       ],
       "original_task_date": "2026-12-11",
-      "warning_days": 6,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:AUTO-2026-12-11-health",
       "repair_file": "ops/dispatch/oversight/AUTO-2026-12-11-health.md"
@@ -12297,16 +12160,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-11.json",
         "knowledge/results/daily-board/artifacts/2026-12-11-qianwen-f366efdf1ac5e11709e85eb43929aeadba8a964be0632aba7f5cc6897cc96a8f.json"
       ],
       "original_task_date": "2026-12-11",
-      "warning_days": 6,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-11-qianwen",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-11-qianwen.md"
@@ -12323,17 +12187,18 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-11.json",
         "knowledge/results/ans-cycle/2026-12-11-worker.json",
         "knowledge/results/ans-cycle/2026-12-11-reviewer.json"
       ],
       "original_task_date": "2026-12-11",
-      "warning_days": 5,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:ANS-2026-12-11-deepseek",
       "repair_file": "ops/dispatch/oversight/ANS-2026-12-11-deepseek.md"
@@ -12350,15 +12215,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261212.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:REAL-HIRE-20261212-CLAUDE-01",
       "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261212-CLAUDE-01.md"
@@ -12375,15 +12242,16 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/control/2026-12-11.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-12-deepseek",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-12-deepseek.md"
@@ -12400,15 +12268,16 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-17T15:01:22.023Z",
       "evidence": [
         "knowledge/results/control/2026-12-11.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-12-doubao",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-12-doubao.md"
@@ -12425,15 +12294,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-12.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-12",
       "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-12.md"
@@ -12450,16 +12321,18 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-12.json",
         "knowledge/results/daily-board/artifacts/2026-12-12-deepseek-54d86965350365854b156f9936bcc7197e41d2015723cf3274d1d94e89504c88.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-12-deepseek",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-12-deepseek.md"
@@ -12476,16 +12349,18 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-12.json",
         "knowledge/results/daily-board/artifacts/2026-12-12-doubao-a94e9880a49d644dfdb44a4c4e6aa46b1577bba259507bad5e10090806228573.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-12-doubao",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-12-doubao.md"
@@ -12502,16 +12377,18 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-12.json",
         "knowledge/results/daily-board/artifacts/2026-12-12-grok-738a917c57be84b1c69d545bf79f7b59432e1bd6524729a3c1f7203518e4cd7c.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:AUTO-2026-12-12-health",
       "repair_file": "ops/dispatch/oversight/AUTO-2026-12-12-health.md"
@@ -12528,16 +12405,18 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-12.json",
         "knowledge/results/daily-board/artifacts/2026-12-12-qianwen-c8f6653cec6413f1b5fdef8087188d8409a2814dd081387c4f5fe3105acb8060.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-12-qianwen",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-12-qianwen.md"
@@ -12554,17 +12433,19 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-12.json",
         "knowledge/results/ans-cycle/2026-12-12-worker.json",
         "knowledge/results/ans-cycle/2026-12-12-reviewer.json"
       ],
       "original_task_date": "2026-12-12",
-      "warning_days": 5,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:ANS-2026-12-12-deepseek",
       "repair_file": "ops/dispatch/oversight/ANS-2026-12-12-deepseek.md"
@@ -12580,15 +12461,18 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261213.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:REAL-HIRE-20261213-CLAUDE-01",
       "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261213-CLAUDE-01.md"
@@ -12604,15 +12488,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/control/2026-12-12.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-13-deepseek",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-13-deepseek.md"
@@ -12628,15 +12514,17 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-18T15:01:24.975Z",
       "evidence": [
         "knowledge/results/control/2026-12-12.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-13-doubao",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-13-doubao.md"
@@ -12652,15 +12540,18 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-13.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-13",
       "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-13.md"
@@ -12676,16 +12567,19 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-13.json",
         "knowledge/results/daily-board/artifacts/2026-12-13-deepseek-0a768350cc60e12502baccdc2226e84b360ac1eb58bac0fefc3294cd43da0b91.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-13-deepseek",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-13-deepseek.md"
@@ -12701,16 +12595,19 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-13.json",
         "knowledge/results/daily-board/artifacts/2026-12-13-doubao-b13a83575cc73564996633fadf8f1fc6dd6672d87bb1f028fc26720288f08e5c.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-13-doubao",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-13-doubao.md"
@@ -12726,16 +12623,19 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-13.json",
         "knowledge/results/daily-board/artifacts/2026-12-13-grok-a92aee2029bccf20f6b84017ef16d208153da2e141e0ec20d2ba68054a86febb.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:AUTO-2026-12-13-health",
       "repair_file": "ops/dispatch/oversight/AUTO-2026-12-13-health.md"
@@ -12751,16 +12651,19 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-13.json",
         "knowledge/results/daily-board/artifacts/2026-12-13-qianwen-aa86d06e4a04c8d201bb6538cea156c281dfdff7e8094b7ecb8eef23fa22bfa4.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-13-qianwen",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-13-qianwen.md"
@@ -12776,17 +12679,20 @@
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-13.json",
         "knowledge/results/ans-cycle/2026-12-13-worker.json",
         "knowledge/results/ans-cycle/2026-12-13-reviewer.json"
       ],
       "original_task_date": "2026-12-13",
-      "warning_days": 4,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:ANS-2026-12-13-deepseek",
       "repair_file": "ops/dispatch/oversight/ANS-2026-12-13-deepseek.md"
@@ -12801,15 +12707,19 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261214.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:REAL-HIRE-20261214-CLAUDE-01",
       "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261214-CLAUDE-01.md"
@@ -12824,15 +12734,18 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/control/2026-12-13.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-14-deepseek",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-14-deepseek.md"
@@ -12847,15 +12760,18 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-19T15:01:26.528Z",
       "evidence": [
         "knowledge/results/control/2026-12-13.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-14-doubao",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-14-doubao.md"
@@ -12870,15 +12786,19 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-14.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-14",
       "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-14.md"
@@ -12893,16 +12813,20 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-14.json",
         "knowledge/results/daily-board/artifacts/2026-12-14-deepseek-c7797b01c2d2d5ecc0599184d6be25ee525652e16aec1f24edf6095595288888.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-14-deepseek",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-14-deepseek.md"
@@ -12917,16 +12841,20 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-14.json",
         "knowledge/results/daily-board/artifacts/2026-12-14-doubao-d7cee3fbdd0200515de9a1d453511244386fba39ed872481e58cbd4613f3ede2.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-14-doubao",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-14-doubao.md"
@@ -12941,16 +12869,20 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-14.json",
         "knowledge/results/daily-board/artifacts/2026-12-14-grok-1e4cfc19fa38d69995ca2604b3ca98c1de27a872c8abc88a04a9e33e5d6e55e4.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:AUTO-2026-12-14-health",
       "repair_file": "ops/dispatch/oversight/AUTO-2026-12-14-health.md"
@@ -12965,16 +12897,20 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-14.json",
         "knowledge/results/daily-board/artifacts/2026-12-14-qianwen-2c341e77af092b285f99a1ce9a5edfe575ceb8b9ce67f635c8c225b0f2a3da54.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-14-qianwen",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-14-qianwen.md"
@@ -12989,17 +12925,21 @@
       "warning_dates": [
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-14.json",
         "knowledge/results/ans-cycle/2026-12-14-worker.json",
         "knowledge/results/ans-cycle/2026-12-14-reviewer.json"
       ],
       "original_task_date": "2026-12-14",
-      "warning_days": 3,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:ANS-2026-12-14-deepseek",
       "repair_file": "ops/dispatch/oversight/ANS-2026-12-14-deepseek.md"
@@ -13013,15 +12953,20 @@
       "first_observed_at": "2026-12-15T06:01:24.444Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261215.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:REAL-HIRE-20261215-CLAUDE-01",
       "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261215-CLAUDE-01.md"
@@ -13035,15 +12980,19 @@
       "first_observed_at": "2026-12-15T14:01:20.909Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/control/2026-12-14.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-15-deepseek",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-15-deepseek.md"
@@ -13057,15 +13006,19 @@
       "first_observed_at": "2026-12-15T14:01:20.909Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-20T15:01:36.733Z",
       "evidence": [
         "knowledge/results/control/2026-12-14.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 6,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:CONTROL-2026-12-15-doubao",
       "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-15-doubao.md"
@@ -13079,15 +13032,20 @@
       "first_observed_at": "2026-12-15T14:01:20.909Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
       "evidence": [
         "knowledge/results/dispatch/qianwen-return-2026-12-15.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-15",
       "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-15.md"
@@ -13101,16 +13059,21 @@
       "first_observed_at": "2026-12-15T14:01:20.909Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-15.json",
         "knowledge/results/daily-board/artifacts/2026-12-15-deepseek-1189574260efb7c1d09d9311a4efd2f9cf11ff734699d5c05a1bcc7dc6a5fcae.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-15-deepseek",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-15-deepseek.md"
@@ -13124,16 +13087,21 @@
       "first_observed_at": "2026-12-15T14:01:20.909Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-15.json",
         "knowledge/results/daily-board/artifacts/2026-12-15-doubao-25cf6f341ce74528f93e0bc75accd3c411b571eeff46c6f1ea4dcd0484148b6a.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-15-doubao",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-15-doubao.md"
@@ -13147,16 +13115,21 @@
       "first_observed_at": "2026-12-15T14:01:20.909Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-15.json",
         "knowledge/results/daily-board/artifacts/2026-12-15-grok-010768647b7d91c6575ee2ebebbfcb866e8864fb206b1add6a7c27f59aaf7951.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:AUTO-2026-12-15-health",
       "repair_file": "ops/dispatch/oversight/AUTO-2026-12-15-health.md"
@@ -13170,16 +13143,21 @@
       "first_observed_at": "2026-12-15T14:01:20.909Z",
       "warning_dates": [
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
       "evidence": [
         "knowledge/results/daily-board/2026-12-15.json",
         "knowledge/results/daily-board/artifacts/2026-12-15-qianwen-4c5bcb25946330bfa0ea7b0f66b117af2de9de495f1b3243acfd392ba742eba9.json"
       ],
       "original_task_date": "2026-12-15",
-      "warning_days": 2,
+      "warning_days": 7,
       "severity": "repeated_warning",
       "idempotency_key": "oversight:DAILY-2026-12-15-qianwen",
       "repair_file": "ops/dispatch/oversight/DAILY-2026-12-15-qianwen.md"
@@ -13192,18 +13170,24 @@
       "assigned_to": "deepseek",
       "first_observed_at": "2026-12-15T20:01:20.415Z",
       "warning_dates": [
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-22T15:01:23.158Z",
       "evidence": [
         "knowledge/results/ans-cycle/2026-12-16.json",
         "knowledge/results/ans-cycle/2026-12-16-worker.json",
         "knowledge/results/ans-cycle/2026-12-16-reviewer.json"
       ],
       "original_task_date": "2026-12-16",
-      "warning_days": 1,
-      "severity": "warning",
+      "warning_days": 7,
+      "severity": "repeated_warning",
       "idempotency_key": "oversight:ANS-2026-12-16-deepseek",
       "repair_file": "ops/dispatch/oversight/ANS-2026-12-16-deepseek.md"
     },
@@ -13215,18 +13199,1532 @@
       "assigned_to": "gpt",
       "first_observed_at": "2026-12-16T04:01:23.520Z",
       "warning_dates": [
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
       ],
       "state": "open",
-      "last_observed_at": "2026-12-16T04:01:23.520Z",
+      "last_observed_at": "2026-12-22T15:01:23.158Z",
       "evidence": [
         "knowledge/results/claude-team/real-hire-20261216.json"
       ],
       "original_task_date": "2026-12-16",
-      "warning_days": 1,
-      "severity": "warning",
+      "warning_days": 7,
+      "severity": "repeated_warning",
       "idempotency_key": "oversight:REAL-HIRE-20261216-CLAUDE-01",
       "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261216-CLAUDE-01.md"
+    },
+    {
+      "case_id": "9f344350b19bba47ab7bc3b0",
+      "task_id": "CONTROL-2026-12-16-deepseek",
+      "issue": "claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-16T14:01:29.562Z",
+      "warning_dates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
+      "evidence": [
+        "knowledge/results/control/2026-12-15.json"
+      ],
+      "original_task_date": "2026-12-16",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:CONTROL-2026-12-16-deepseek",
+      "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-16-deepseek.md"
+    },
+    {
+      "case_id": "2b41ff0f757ce6f6f6f6a4e8",
+      "task_id": "CONTROL-2026-12-16-doubao",
+      "issue": "claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-16T14:01:29.562Z",
+      "warning_dates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-21T15:01:23.090Z",
+      "evidence": [
+        "knowledge/results/control/2026-12-15.json"
+      ],
+      "original_task_date": "2026-12-16",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:CONTROL-2026-12-16-doubao",
+      "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-16-doubao.md"
+    },
+    {
+      "case_id": "d3cb32cc358d010cd098e14f",
+      "task_id": "QIANWEN-RETURN-2026-12-16",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-16T14:01:29.562Z",
+      "warning_dates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-22T15:01:23.158Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-16.json"
+      ],
+      "original_task_date": "2026-12-16",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-16",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-16.md"
+    },
+    {
+      "case_id": "3137c84bab48c600ae2e6e65",
+      "task_id": "DAILY-2026-12-16-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-16T14:01:29.562Z",
+      "warning_dates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-22T15:01:23.158Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-16.json",
+        "knowledge/results/daily-board/artifacts/2026-12-16-deepseek-b78814e2aa00702229c2c33f33e11fb17df06964588956c32c33292041457987.json"
+      ],
+      "original_task_date": "2026-12-16",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-16-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-16-deepseek.md"
+    },
+    {
+      "case_id": "72442f4303e951b5ae287745",
+      "task_id": "DAILY-2026-12-16-doubao",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-16T14:01:29.562Z",
+      "warning_dates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-22T15:01:23.158Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-16.json",
+        "knowledge/results/daily-board/artifacts/2026-12-16-doubao-0bdb1b00648e984a70da751cd85b0292287573d0981d4fe6fa420a6788b90e82.json"
+      ],
+      "original_task_date": "2026-12-16",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-16-doubao",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-16-doubao.md"
+    },
+    {
+      "case_id": "bce791d959149b44788356df",
+      "task_id": "AUTO-2026-12-16-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-16T14:01:29.562Z",
+      "warning_dates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-22T15:01:23.158Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-16.json",
+        "knowledge/results/daily-board/artifacts/2026-12-16-grok-ed23d60e70c5eb2ad32f5fcb118a0b1b3ed3c84f5b2185a2ba75450a16ff7718.json"
+      ],
+      "original_task_date": "2026-12-16",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-16-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-16-health.md"
+    },
+    {
+      "case_id": "da13d6390088b7837cd0e0e6",
+      "task_id": "DAILY-2026-12-16-qianwen",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-16T14:01:29.562Z",
+      "warning_dates": [
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-22T15:01:23.158Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-16.json",
+        "knowledge/results/daily-board/artifacts/2026-12-16-qianwen-07a99258df2b486a1dfac6bd98dc3f41cccc3423a5ccbc8d7bf17c1560ddb9c5.json"
+      ],
+      "original_task_date": "2026-12-16",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-16-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-16-qianwen.md"
+    },
+    {
+      "case_id": "66dd28aa6f9519f94e767b24",
+      "task_id": "REAL-HIRE-20261217-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-17T04:01:22.546Z",
+      "warning_dates": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-23T15:01:46.674Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261217.json"
+      ],
+      "original_task_date": "2026-12-17",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261217-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261217-CLAUDE-01.md"
+    },
+    {
+      "case_id": "a05e6dbc67feb9f7820b89ff",
+      "task_id": "ANS-2026-12-17-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-17T06:01:19.147Z",
+      "warning_dates": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-23T15:01:46.674Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-17.json",
+        "knowledge/results/ans-cycle/2026-12-17-worker.json",
+        "knowledge/results/ans-cycle/2026-12-17-reviewer.json"
+      ],
+      "original_task_date": "2026-12-17",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:ANS-2026-12-17-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-17-deepseek.md"
+    },
+    {
+      "case_id": "f618c9caada9a18c8f6038c3",
+      "task_id": "QIANWEN-RETURN-2026-12-17",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-17T14:01:20.960Z",
+      "warning_dates": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-23T15:01:46.674Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-17.json"
+      ],
+      "original_task_date": "2026-12-17",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-17",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-17.md"
+    },
+    {
+      "case_id": "a1e3a5a19cb2432681ffeec7",
+      "task_id": "DAILY-2026-12-17-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-17T14:01:20.960Z",
+      "warning_dates": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-23T15:01:46.674Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-17.json",
+        "knowledge/results/daily-board/artifacts/2026-12-17-deepseek-18f996f6b935f10e1bcff0292e2c47e95529c7bd42e1f2cb67cebc6d2fd85495.json"
+      ],
+      "original_task_date": "2026-12-17",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-17-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-17-deepseek.md"
+    },
+    {
+      "case_id": "befd892a7d32e92a0d0d18df",
+      "task_id": "DAILY-2026-12-17-doubao",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-17T14:01:20.960Z",
+      "warning_dates": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-23T15:01:46.674Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-17.json",
+        "knowledge/results/daily-board/artifacts/2026-12-17-doubao-4811b4dca0e92376f76dd453244881522ee5edbc244596cacab7e4381375b96e.json"
+      ],
+      "original_task_date": "2026-12-17",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-17-doubao",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-17-doubao.md"
+    },
+    {
+      "case_id": "eb6e89c4f37aca423dd2e9a6",
+      "task_id": "AUTO-2026-12-17-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-17T14:01:20.960Z",
+      "warning_dates": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-23T15:01:46.674Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-17.json",
+        "knowledge/results/daily-board/artifacts/2026-12-17-grok-f49d576ce18aab95b42ee7a5c96a0a15f3823f56a794db36366d83d7bf299042.json"
+      ],
+      "original_task_date": "2026-12-17",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-17-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-17-health.md"
+    },
+    {
+      "case_id": "bc6f838fb9e0d73ce15cf9a8",
+      "task_id": "DAILY-2026-12-17-qianwen",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-17T14:01:20.960Z",
+      "warning_dates": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-23T15:01:46.674Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-17.json",
+        "knowledge/results/daily-board/artifacts/2026-12-17-qianwen-3dc3c1d58ad3a854c7a9c45ad165c053e89e5a1556ea2a638d7db25bdeee90b9.json"
+      ],
+      "original_task_date": "2026-12-17",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-17-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-17-qianwen.md"
+    },
+    {
+      "case_id": "a3854279096dd38f7fd065e2",
+      "task_id": "REAL-HIRE-20261218-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-18T04:01:22.119Z",
+      "warning_dates": [
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261218.json"
+      ],
+      "original_task_date": "2026-12-18",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261218-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261218-CLAUDE-01.md"
+    },
+    {
+      "case_id": "0691f822e434f33a6576e6ff",
+      "task_id": "ANS-2026-12-18-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-18T06:01:19.000Z",
+      "warning_dates": [
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-18.json",
+        "knowledge/results/ans-cycle/2026-12-18-worker.json",
+        "knowledge/results/ans-cycle/2026-12-18-reviewer.json"
+      ],
+      "original_task_date": "2026-12-18",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:ANS-2026-12-18-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-18-deepseek.md"
+    },
+    {
+      "case_id": "5a3b6a0c2f6cd6dc5d0798b1",
+      "task_id": "QIANWEN-RETURN-2026-12-18",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-18T14:01:26.693Z",
+      "warning_dates": [
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-18.json"
+      ],
+      "original_task_date": "2026-12-18",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-18",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-18.md"
+    },
+    {
+      "case_id": "f6780cc02484d2233147c9b9",
+      "task_id": "DAILY-2026-12-18-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-18T14:01:26.693Z",
+      "warning_dates": [
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-18.json",
+        "knowledge/results/daily-board/artifacts/2026-12-18-deepseek-52b1b46df7413b72d86c1804dd5725a75345bfd9cdac758d1901376e76a734a9.json"
+      ],
+      "original_task_date": "2026-12-18",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-18-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-18-deepseek.md"
+    },
+    {
+      "case_id": "312917b05abab2d06840b3d4",
+      "task_id": "AUTO-2026-12-18-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-18T14:01:26.693Z",
+      "warning_dates": [
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-18.json",
+        "knowledge/results/daily-board/artifacts/2026-12-18-grok-684ce968865f34b8a09711da27249f0a29da99d1e283726b908a53b5221d05e0.json"
+      ],
+      "original_task_date": "2026-12-18",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-18-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-18-health.md"
+    },
+    {
+      "case_id": "7ea7b6968d9b98386d06d42a",
+      "task_id": "DAILY-2026-12-18-qianwen",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-18T14:01:26.693Z",
+      "warning_dates": [
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-18.json",
+        "knowledge/results/daily-board/artifacts/2026-12-18-qianwen-96f37be5c5dee6c2e163f5da8a084977d84004e79f4d6ad2bf212633d70fa47e.json"
+      ],
+      "original_task_date": "2026-12-18",
+      "warning_days": 7,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-18-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-18-qianwen.md"
+    },
+    {
+      "case_id": "d390627ae3a7a3d48f8883e5",
+      "task_id": "REAL-HIRE-20261219-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-19T04:01:26.141Z",
+      "warning_dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261219.json"
+      ],
+      "original_task_date": "2026-12-19",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261219-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261219-CLAUDE-01.md"
+    },
+    {
+      "case_id": "833b1e493225d24343797bd0",
+      "task_id": "ANS-2026-12-19-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-19T06:01:25.577Z",
+      "warning_dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-19.json",
+        "knowledge/results/ans-cycle/2026-12-19-worker.json",
+        "knowledge/results/ans-cycle/2026-12-19-reviewer.json"
+      ],
+      "original_task_date": "2026-12-19",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:ANS-2026-12-19-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-19-deepseek.md"
+    },
+    {
+      "case_id": "44e114ea7fabf55a7afc004b",
+      "task_id": "QIANWEN-RETURN-2026-12-19",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-19T14:01:23.953Z",
+      "warning_dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-19.json"
+      ],
+      "original_task_date": "2026-12-19",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-19",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-19.md"
+    },
+    {
+      "case_id": "19cd2d5085a80a9f1f717c40",
+      "task_id": "DAILY-2026-12-19-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-19T14:01:23.953Z",
+      "warning_dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-deepseek-d167435201521257485a8d76bb41a3e8db508477edd25b018d1b31d8ee77bef4.json"
+      ],
+      "original_task_date": "2026-12-19",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-19-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-19-deepseek.md"
+    },
+    {
+      "case_id": "2eb3875d851cc91b45decf43",
+      "task_id": "DAILY-2026-12-19-doubao",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-19T14:01:23.953Z",
+      "warning_dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-doubao-ee7ee1c4893a711caf4d8f990dc8cfd12a0b224ddc622f92169f38b80b59f3d6.json"
+      ],
+      "original_task_date": "2026-12-19",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-19-doubao",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-19-doubao.md"
+    },
+    {
+      "case_id": "c1a7e6ec026ff5c58355c9e8",
+      "task_id": "AUTO-2026-12-19-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-19T14:01:23.953Z",
+      "warning_dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-grok-74cc7cd69fff4f6bdfe5640eeed7ee1bab57d935891321b87f7808b43528741e.json"
+      ],
+      "original_task_date": "2026-12-19",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-19-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-19-health.md"
+    },
+    {
+      "case_id": "4d3c4974354271861962b8b6",
+      "task_id": "DAILY-2026-12-19-qianwen",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-19T14:01:23.953Z",
+      "warning_dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-19.json",
+        "knowledge/results/daily-board/artifacts/2026-12-19-qianwen-b1b94fcca967eea178711758c07ac176b62e6c73863e724bf420c791555f2149.json"
+      ],
+      "original_task_date": "2026-12-19",
+      "warning_days": 6,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-19-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-19-qianwen.md"
+    },
+    {
+      "case_id": "8ecf3d4a3305873da199dd11",
+      "task_id": "REAL-HIRE-20261220-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-20T04:01:39.463Z",
+      "warning_dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261220.json"
+      ],
+      "original_task_date": "2026-12-20",
+      "warning_days": 5,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261220-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261220-CLAUDE-01.md"
+    },
+    {
+      "case_id": "353c379390a0183c61cec259",
+      "task_id": "ANS-2026-12-20-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-20T05:54:04.964Z",
+      "warning_dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-20.json",
+        "knowledge/results/ans-cycle/2026-12-20-worker.json",
+        "knowledge/results/ans-cycle/2026-12-20-reviewer.json"
+      ],
+      "original_task_date": "2026-12-20",
+      "warning_days": 5,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:ANS-2026-12-20-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-20-deepseek.md"
+    },
+    {
+      "case_id": "006a5da40f2c4b6edb66a01e",
+      "task_id": "QIANWEN-RETURN-2026-12-20",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-20T14:01:26.057Z",
+      "warning_dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-20.json"
+      ],
+      "original_task_date": "2026-12-20",
+      "warning_days": 5,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-20",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-20.md"
+    },
+    {
+      "case_id": "5237c3325e90546b8c435f6d",
+      "task_id": "DAILY-2026-12-20-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-20T14:01:26.057Z",
+      "warning_dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-20.json",
+        "knowledge/results/daily-board/artifacts/2026-12-20-deepseek-6e77efecb34880423fd999392a4988ee00218f1269a5dfe1bac4f835ba697b12.json"
+      ],
+      "original_task_date": "2026-12-20",
+      "warning_days": 5,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-20-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-20-deepseek.md"
+    },
+    {
+      "case_id": "e1a581d15c181e48cad28b2f",
+      "task_id": "AUTO-2026-12-20-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-20T14:01:26.057Z",
+      "warning_dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-20.json",
+        "knowledge/results/daily-board/artifacts/2026-12-20-grok-d6f91b05e7101296f8d7dae104c24b5cea6b6836d97e27c66c5719ea50dddde3.json"
+      ],
+      "original_task_date": "2026-12-20",
+      "warning_days": 5,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-20-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-20-health.md"
+    },
+    {
+      "case_id": "2764dd4f9ef4f095ff3832b1",
+      "task_id": "DAILY-2026-12-20-qianwen",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-20T14:01:26.057Z",
+      "warning_dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-20.json",
+        "knowledge/results/daily-board/artifacts/2026-12-20-qianwen-eba38496bb94f5bafae629ee8be923b7976ca89364e0b72ea6fa9391e02daa73.json"
+      ],
+      "original_task_date": "2026-12-20",
+      "warning_days": 5,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-20-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-20-qianwen.md"
+    },
+    {
+      "case_id": "44974e90aaf09b27bcae2422",
+      "task_id": "REAL-HIRE-20261221-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-21T04:01:30.502Z",
+      "warning_dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261221.json"
+      ],
+      "original_task_date": "2026-12-21",
+      "warning_days": 4,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261221-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261221-CLAUDE-01.md"
+    },
+    {
+      "case_id": "548e0c39b91d2b2fb33cb606",
+      "task_id": "ANS-2026-12-21-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-21T06:01:26.767Z",
+      "warning_dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-21.json",
+        "knowledge/results/ans-cycle/2026-12-21-worker.json",
+        "knowledge/results/ans-cycle/2026-12-21-reviewer.json"
+      ],
+      "original_task_date": "2026-12-21",
+      "warning_days": 4,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:ANS-2026-12-21-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-21-deepseek.md"
+    },
+    {
+      "case_id": "cb7ae52d2d5a121d837ce312",
+      "task_id": "QIANWEN-RETURN-2026-12-21",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-21T14:01:25.753Z",
+      "warning_dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-21.json"
+      ],
+      "original_task_date": "2026-12-21",
+      "warning_days": 4,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-21",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-21.md"
+    },
+    {
+      "case_id": "ba7db43eb25b7eb476d3fb69",
+      "task_id": "DAILY-2026-12-21-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-21T14:01:25.753Z",
+      "warning_dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-deepseek-cfe9062d0d0dd11edd35276052accec03f6196678a6d85d88c5ba57a2963185b.json"
+      ],
+      "original_task_date": "2026-12-21",
+      "warning_days": 4,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-21-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-21-deepseek.md"
+    },
+    {
+      "case_id": "c3bf330df923f2443bf159cf",
+      "task_id": "DAILY-2026-12-21-doubao",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-21T14:01:25.753Z",
+      "warning_dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-doubao-6a53d961d5c324efe23a5697b82bc3fc1dc98bcda70ea62b5a931e5ec241bf3e.json"
+      ],
+      "original_task_date": "2026-12-21",
+      "warning_days": 4,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-21-doubao",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-21-doubao.md"
+    },
+    {
+      "case_id": "19d4fc1471168672a91138e6",
+      "task_id": "AUTO-2026-12-21-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-21T14:01:25.753Z",
+      "warning_dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-grok-c22a787251badba96aa8c708c30a30611cca924173ae4f13efdf9a9a347e937f.json"
+      ],
+      "original_task_date": "2026-12-21",
+      "warning_days": 4,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-21-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-21-health.md"
+    },
+    {
+      "case_id": "1a871a202000a7b93734634a",
+      "task_id": "DAILY-2026-12-21-qianwen",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-21T14:01:25.753Z",
+      "warning_dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-21.json",
+        "knowledge/results/daily-board/artifacts/2026-12-21-qianwen-a975d0773368aaef2d62e6829fcc60469dd4b44d138246e390844de2319374ed.json"
+      ],
+      "original_task_date": "2026-12-21",
+      "warning_days": 4,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-21-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-21-qianwen.md"
+    },
+    {
+      "case_id": "551aecbef1d312b06ab4b4d4",
+      "task_id": "REAL-HIRE-20261222-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-22T04:01:21.618Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261222.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261222-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261222-CLAUDE-01.md"
+    },
+    {
+      "case_id": "d64de16825c80721a7a21f3f",
+      "task_id": "ANS-2026-12-22-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-22T07:01:26.594Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-22.json",
+        "knowledge/results/ans-cycle/2026-12-22-worker.json",
+        "knowledge/results/ans-cycle/2026-12-22-reviewer.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:ANS-2026-12-22-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-22-deepseek.md"
+    },
+    {
+      "case_id": "26eb7728d0c714e9c6b2128b",
+      "task_id": "CONTROL-2026-12-22-deepseek",
+      "issue": "claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-22T14:01:31.938Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/control/2026-12-21.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:CONTROL-2026-12-22-deepseek",
+      "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-22-deepseek.md"
+    },
+    {
+      "case_id": "417c828dc4c0ff76d99bd0ea",
+      "task_id": "CONTROL-2026-12-22-doubao",
+      "issue": "claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-22T14:01:31.938Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/control/2026-12-21.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:CONTROL-2026-12-22-doubao",
+      "repair_file": "ops/dispatch/oversight/CONTROL-2026-12-22-doubao.md"
+    },
+    {
+      "case_id": "0f6bc10ee2b17a5d301a39f0",
+      "task_id": "QIANWEN-RETURN-2026-12-22",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-22T14:01:31.938Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-22.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-22",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-22.md"
+    },
+    {
+      "case_id": "3637241c2e5ef42bdb074c3b",
+      "task_id": "DAILY-2026-12-22-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-22T14:01:31.938Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-deepseek-778b701df41c4af56812cda533503179fd44c25076682f544ff67894044a1b19.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-22-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-22-deepseek.md"
+    },
+    {
+      "case_id": "b12efcd5d64c38eecbd55fdb",
+      "task_id": "DAILY-2026-12-22-doubao",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-22T14:01:31.938Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-doubao-2f4c594b8fa9ed96f95e44b4f4c8642b6fac7f682b642e31dc9cef87a0eb3da9.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-22-doubao",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-22-doubao.md"
+    },
+    {
+      "case_id": "8b080e3a09a3eccc45615297",
+      "task_id": "AUTO-2026-12-22-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-22T14:01:31.938Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-grok-e12dd4ea084dc691642d80f6d2af9674bc0d937d1dc8ff16de4c2d4c14b2a926.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-22-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-22-health.md"
+    },
+    {
+      "case_id": "fa4cf40c3a68f25343ebb2ba",
+      "task_id": "DAILY-2026-12-22-qianwen",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-22T14:01:31.938Z",
+      "warning_dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-22.json",
+        "knowledge/results/daily-board/artifacts/2026-12-22-qianwen-f9ef2ebe6d600a55cbda0b6975e1ef0f8566fadd79cec561aa19e3f9a22301a8.json"
+      ],
+      "original_task_date": "2026-12-22",
+      "warning_days": 3,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-22-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-22-qianwen.md"
+    },
+    {
+      "case_id": "b74e365c13473eece6fb3786",
+      "task_id": "REAL-HIRE-20261223-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-23T04:01:24.659Z",
+      "warning_dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261223.json"
+      ],
+      "original_task_date": "2026-12-23",
+      "warning_days": 2,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261223-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261223-CLAUDE-01.md"
+    },
+    {
+      "case_id": "8ce25bdc34e3218ccfdef2ce",
+      "task_id": "ANS-2026-12-23-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-23T07:01:40.567Z",
+      "warning_dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-23.json",
+        "knowledge/results/ans-cycle/2026-12-23-worker.json",
+        "knowledge/results/ans-cycle/2026-12-23-reviewer.json"
+      ],
+      "original_task_date": "2026-12-23",
+      "warning_days": 2,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:ANS-2026-12-23-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-23-deepseek.md"
+    },
+    {
+      "case_id": "d39339ea2080e04f6a697db5",
+      "task_id": "QIANWEN-RETURN-2026-12-23",
+      "issue": "external_return_claim_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-23T14:01:24.653Z",
+      "warning_dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/dispatch/qianwen-return-2026-12-23.json"
+      ],
+      "original_task_date": "2026-12-23",
+      "warning_days": 2,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:QIANWEN-RETURN-2026-12-23",
+      "repair_file": "ops/dispatch/oversight/QIANWEN-RETURN-2026-12-23.md"
+    },
+    {
+      "case_id": "4c77839732369cd8a4d007b2",
+      "task_id": "DAILY-2026-12-23-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-23T14:01:24.653Z",
+      "warning_dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-deepseek-7dfdd888126dcf75a81cd2ef2c378f5720b8f15d59285d65b38da52041079f54.json"
+      ],
+      "original_task_date": "2026-12-23",
+      "warning_days": 2,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-23-deepseek",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-23-deepseek.md"
+    },
+    {
+      "case_id": "30798a0f53dbd68e1a52b771",
+      "task_id": "DAILY-2026-12-23-doubao",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "doubao",
+      "first_observed_at": "2026-12-23T14:01:24.653Z",
+      "warning_dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-doubao-21c75477971ebb279b78ba72d3b3c914d13fa9437bf4352dc1a3e556768fc98f.json"
+      ],
+      "original_task_date": "2026-12-23",
+      "warning_days": 2,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-23-doubao",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-23-doubao.md"
+    },
+    {
+      "case_id": "6e296e8c5e4b02206a6906ba",
+      "task_id": "AUTO-2026-12-23-health",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "gpt",
+      "assigned_to": "grok",
+      "first_observed_at": "2026-12-23T14:01:24.653Z",
+      "warning_dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-grok-dc19002cd8aa30a0d0e2251212f707bc54600c2aebc54bad9f12cf3ec63828d2.json"
+      ],
+      "original_task_date": "2026-12-23",
+      "warning_days": 2,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:AUTO-2026-12-23-health",
+      "repair_file": "ops/dispatch/oversight/AUTO-2026-12-23-health.md"
+    },
+    {
+      "case_id": "4481c06d8a112caefae55f0e",
+      "task_id": "DAILY-2026-12-23-qianwen",
+      "issue": "review_missing",
+      "issuer": "gpt",
+      "assigned_to": "qianwen",
+      "first_observed_at": "2026-12-23T14:01:24.653Z",
+      "warning_dates": [
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/daily-board/2026-12-23.json",
+        "knowledge/results/daily-board/artifacts/2026-12-23-qianwen-c6028ae96bc1c5e5931335865af49dff25d7c50485a402d0c88c6d7c33d7f818.json"
+      ],
+      "original_task_date": "2026-12-23",
+      "warning_days": 2,
+      "severity": "repeated_warning",
+      "idempotency_key": "oversight:DAILY-2026-12-23-qianwen",
+      "repair_file": "ops/dispatch/oversight/DAILY-2026-12-23-qianwen.md"
+    },
+    {
+      "case_id": "c6ecf21ccf04212682b9dcca",
+      "task_id": "REAL-HIRE-20261224-CLAUDE-01",
+      "issue": "blocked_reconcile_existing_attempt",
+      "issuer": "claude",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-24T04:01:25.272Z",
+      "warning_dates": [
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/claude-team/real-hire-20261224.json"
+      ],
+      "original_task_date": "2026-12-24",
+      "warning_days": 1,
+      "severity": "warning",
+      "idempotency_key": "oversight:REAL-HIRE-20261224-CLAUDE-01",
+      "repair_file": "ops/dispatch/oversight/REAL-HIRE-20261224-CLAUDE-01.md"
+    },
+    {
+      "case_id": "65f3535ba73ea995cd264e67",
+      "task_id": "ANS-2026-12-24-deepseek",
+      "issue": "engineering_completion_unverified",
+      "issuer": "gpt",
+      "assigned_to": "deepseek",
+      "first_observed_at": "2026-12-24T07:01:22.652Z",
+      "warning_dates": [
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/ans-cycle/2026-12-24.json",
+        "knowledge/results/ans-cycle/2026-12-24-worker.json",
+        "knowledge/results/ans-cycle/2026-12-24-reviewer.json"
+      ],
+      "original_task_date": "2026-12-24",
+      "warning_days": 1,
+      "severity": "warning",
+      "idempotency_key": "oversight:ANS-2026-12-24-deepseek",
+      "repair_file": "ops/dispatch/oversight/ANS-2026-12-24-deepseek.md"
+    },
+    {
+      "case_id": "6d4ea09b56480eecfe86e8d3",
+      "task_id": "CONTROL-REVIEW-2026-12-24",
+      "issue": "dispatch_missing",
+      "issuer": "gpt",
+      "assigned_to": "gpt",
+      "first_observed_at": "2026-12-24T09:01:26.461Z",
+      "warning_dates": [
+        "2026-12-24"
+      ],
+      "state": "open",
+      "last_observed_at": "2026-12-24T09:50:54.927Z",
+      "evidence": [
+        "knowledge/results/control/2026-12-24.json"
+      ],
+      "original_task_date": "2026-12-24",
+      "warning_days": 1,
+      "severity": "warning",
+      "idempotency_key": "oversight:CONTROL-REVIEW-2026-12-24",
+      "repair_file": "ops/dispatch/oversight/CONTROL-REVIEW-2026-12-24.md"
     }
   ],
   "adjudicated_cases": [],
@@ -13234,48 +14732,48 @@
     "fb123b376bde9cdf327e0150",
     "174fca1ac72999ad7cf90353"
   ],
-  "qianwen_daily_task_id": "DAILY-2026-12-16-qianwen",
+  "qianwen_daily_task_id": "DAILY-2026-12-24-qianwen",
   "native_qianwen_review_verified": false,
   "native_qianwen_supervision": {
-    "date": "2026-12-16",
+    "date": "2026-12-24",
     "status": "native_supervision_draft_pending_independent_review",
     "generation_verified": true,
     "independent_review_verified": false,
     "evidence": [
-      "knowledge/results/daily-board/2026-12-16.json",
-      "knowledge/results/daily-board/artifacts/2026-12-16-qianwen-07a99258df2b486a1dfac6bd98dc3f41cccc3423a5ccbc8d7bf17c1560ddb9c5.json"
+      "knowledge/results/daily-board/2026-12-24.json",
+      "knowledge/results/daily-board/artifacts/2026-12-24-qianwen-fc8b897b9df674d537c8acee534f2029da7a693a433881f5085fbf90b326a934.json"
     ],
     "actual_provider": "qianwen",
     "model": "qwen-max",
     "artifact": {
-      "path": "knowledge/results/daily-board/artifacts/2026-12-16-qianwen-07a99258df2b486a1dfac6bd98dc3f41cccc3423a5ccbc8d7bf17c1560ddb9c5.json",
-      "sha256": "07a99258df2b486a1dfac6bd98dc3f41cccc3423a5ccbc8d7bf17c1560ddb9c5"
+      "path": "knowledge/results/daily-board/artifacts/2026-12-24-qianwen-fc8b897b9df674d537c8acee534f2029da7a693a433881f5085fbf90b326a934.json",
+      "sha256": "fc8b897b9df674d537c8acee534f2029da7a693a433881f5085fbf90b326a934"
     }
   },
   "scope": "repository_evidence_and_reminder_dispatch_not_execution_or_independent_native_audit",
   "stage_counts": {
     "scope": "verified_in_scanned_sources_not_total_project_completion",
-    "tasks_observed": 83,
-    "dispatch_records": 83,
+    "tasks_observed": 74,
+    "dispatch_records": 73,
     "claims_verified": 28,
-    "submissions_verified": 21,
-    "independent_reviews_verified": 24,
-    "drafts_accepted": 10,
+    "submissions_verified": 20,
+    "independent_reviews_verified": 26,
+    "drafts_accepted": 12,
     "engineering_deliveries_verified": 0,
     "production_deployments_verified": 0,
-    "scope_limited_evidence_records": 16,
-    "not_due": 7
+    "scope_limited_evidence_records": 18,
+    "not_due": 4
   },
   "backlog": {
-    "open_warning_cases": 426,
-    "unique_original_tasks": 426,
-    "not_rechecked_in_current_window": 373,
+    "open_warning_cases": 485,
+    "unique_original_tasks": 485,
+    "not_rechecked_in_current_window": 440,
     "by_responsible_seat": {
-      "qianwen": 118,
-      "doubao": 91,
-      "grok": 60,
-      "deepseek": 119,
-      "gpt": 38
+      "qianwen": 134,
+      "doubao": 99,
+      "grok": 68,
+      "deepseek": 137,
+      "gpt": 47
     },
     "oldest_first": [
       {
@@ -13408,5 +14906,5 @@
     ],
     "policy": "reuse_original_ids_review_existing_artifacts_no_new_order_or_model_replay; dispatch_count_is_not_completion"
   },
-  "assignment_file": "ops/dispatch/oversight/QIANWEN-OVERSIGHT-2026-12-16.md"
+  "assignment_file": "ops/dispatch/oversight/QIANWEN-OVERSIGHT-2026-12-24.md"
 }

@@ -1,0 +1,33 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261219-ISSUE-1178",
+ "package_id": "LTZZZ-DEEP-ISSUE-1178-20261219",
+ "prompt": "内部工程任务：GitHub Issue #1178《[TASK][deep] MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01 — safe migration prep + isolate platform stops》\n来源：https://github.com/ltzyz2181-collab/ltzzz/issues/1178\n原 Task ID：MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01\n数据分级：public_distributable（Issue 正文本身公开；不得粘贴敏感认证信息、客户数据或邮件正文）\n\n【Issue 正文】\n## Task ID\nMINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01\n\n## decision_id\nnone — ordinary engineering under standing Owner continuous-execution authority (2026-11-20 / 2026-12-09). This is not a GPT approval request.\n\n## Source\nDoubao project email, thread 1a28ceae020373d0, 2026-12-19T06:08:50Z, subject “小程序搬 Cloudflare + 仓库清理：方案与本地骨架完成，4 停点待 owner”.\nSender verified: qingqizhu6502@agent.qq.com; recipient Deep qwe2181@126.com; CC registered Gmail ltzyz2181@gmail.com.\n\n## Primary seat\nDeep — sole dispatch/operations coordinator.\nImplementation may be assigned to Desktop Claude / suitable engineering seat. Doubao supplies the existing local skeleton and source mapping. Deep retains the only coordination role; no relay model may adjudicate.\n\n## Unique goal\nContinue the Cloudflare mini-program migration and repository cleanup from the existing 2026-12-19 Doubao work without duplicating the Task Hub or existing implementation. Complete all safe local engineering and verification steps. Isolate only external/manual platform steps.\n\n## Current evidence from Doubao email\n- Local Worker skeleton, D1 schema and offline tests reportedly prepared; 8/8 local tests reported by Doubao, not independently re-run in this audit.\n- No deployment, database creation, file deletion, billing event or credential configuration was performed.\n- Four stop points: S1 ICP filing/domain allowlist; S2 expired CloudBase environment and recoverability of historical orders/service messages; S3 protected credential configuration; S4 front-end release and WeChat callback URL change.\n- Repository cleanup candidates: C1 git gc; C2 consolidate 42 root wrangler configs; C3 repair dead wrangler.ops-timer.toml main path; C4 move 175 Instagram assets to R2; C5 local node_modules (untracked).\n- Existing free Cloudflare quotas are claimed sufficient; verify against current platform limits before any change.\n\n## Allowed scope\n1. Deep read and preserve the existing local skeleton; Claude may complete Worker/D1/KV implementation, deterministic tests, migration scripts and rollback notes in an isolated branch.\n2. Independently verify the 8/8 test claim; add coverage for auth/session, order list/query, callback authenticity validation, idempotency, delivery state, migration/reconciliation and credential non-disclosure.\n3. Continue safe repository cleanup in separate small PRs with exact file lists, import/path checks, CI and rollback. Do not combine C1–C5 into a destructive batch.\n4. Investigate CloudBase environment state and recoverability using existing authorized read-only access. Preserve source evidence; do not assume data is deleted or recoverable.\n5. Prepare the domain/ICP and WeChat callback checklist, and prepare a deployment plan.\n6. Use protected credential storage if an existing authorized execution seat has access; never request or expose credential values in chat, Issue, email, logs or repository.\n\n## Explicitly isolated steps\n- S1: ICP filing and WeChat request-domain allowlist require actual platform/legal eligibility evidence. Mark only this step BLOCKED_EXTERNAL until a platform-authorized actor completes it.\n- S2: historical CloudBase data recovery is BLOCKED_EVIDENCE until environment state and export/recovery capability are verified. Do not fabricate rows or silently replace historical orders.\n- S3: protected credential configuration is not an Owner approval gate. Use protected storage if the authorized executor can access it; otherwise isolate the unavailable configuration step and continue tests/build.\n- S4: WeChat admin callback URL and front-end release are BLOCKED_EXTERNAL only if the platform requires a human admin login. Continue all preparation and tests.\n\n## Forbidden\n- No production cutover, live database creation, real order processing, irreversible data change, environment renewal, or WeChat admin change until the exact prerequisites are met.\n- No credential values or customer data in artifacts.\n- Do not claim local tests, Worker deployment, online health, or business acceptance without direct evidence.\n\n## Acceptance evidence\n- PR/commit SHA and changed-file list for each independent engineering slice.\n- Reproducible test command and raw pass/fail counts.\n- D1 schema/migration dry-run and data reconciliation evidence; preserve original source counts and hashes.\n- Deployment workflow run, source_commit, target/version, live health and same-SHA smoke only if a deployment is actually authorized and performed.\n- Exact status of S1–S4, including which actor/platform can perform each blocked final step.\n- Append-only receipt under the same Task ID and Deep dispatch/claim/lease record.\n\n## Stop / rollback\nStop only the specific operation if it would modify production data, expose credentials, cause an irreversible external effect, delete original data, or require a platform-mandated human step. Keep local engineering, tests, documentation and independent cleanup work running. Roll back only the affected PR/change; automatic_rollback=false.\n\n【给 deepseek 的任务】\n按 Issue 描述做一件最小可合并的工程改动。只输出整文件写入块，每块格式：\n<<<FILE:相对路径>>>\n文件完整内容\n<<<END>>>\n\n规则（按顺序，命中即停）：\n1 只输出写入块；不输出解释段落、不输出计划、不加 markdown 围栏。\n2 不得修改 owner 授权来源、凭据文件、资金目录与写入闸已拒绝的路径；普通 workflow、config、scripts、docs、tests 可改。\n3 若需求属于五个保留家族，只输出一行 BLOCKED_FIDUCIARY 并停止。\n4 若无法在边界内给出可验证改动，只输出一行 NO_SAFE_CHANGE 加不超过 20 个词的原因。\n5 最多 6 个文件；每个文件必须完整，且能通过 node --check 或对应格式校验。\n6 优先补测试；不得删除或弱化既有测试。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [],
+  "code_change": true
+ },
+ "source_task_ids": [
+  "MINIPROGRAM-CLOUDFLARE-MIGRATION-20261219-01"
+ ]
+}

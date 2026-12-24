@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import worker, { ALLOWED_MODELS, BALANCE_FLOOR_USD, BUDGET_SCHEMA, DAILY_COST_CAP_USD, MODEL_PRICES, MAX_CALL_COST_USD, MIN_INPUT_TOKENS, PROJECT_COST_CAP_USD, RelayBudget, authorized, estimateTokens, validateRequest } from '../../workers/relay-proxy/worker.mjs';
+import worker, { ALLOWED_MODELS, BALANCE_FLOOR_USD, BUDGET_SCHEMA, DAILY_COST_CAP_USD, MAX_REQUEST_BYTES, MODEL_PRICES, MAX_CALL_COST_USD, MIN_INPUT_TOKENS, PROJECT_COST_CAP_USD, RelayBudget, authorized, estimateTokens, fitRequestToBudget, sanitizeRequestValue, utf8Bytes, validateRequest } from '../../workers/relay-proxy/worker.mjs';
 import { estimateInputTokens } from '../lib/relay-seat-guard.mjs';
 
 const longText = '长上下文验收文本。'.repeat(700); // > 4096 estimated tokens
@@ -628,3 +628,37 @@ test('unverified callers cannot confirm a new balance', async () => {
   }), { PROXY_ACCESS_TOKEN: 'proxy-token', BUDGET: { idFromName: () => 'x', get: () => ({ fetch: r => instance.fetch(r) }) } });
   assert.equal(gateway.status, 401);
 });
+
+test('sanitise replaces a lone surrogate so the body re-encodes as valid JSON', () => {
+  // A string sliced between a surrogate pair (typical of log/context trimming)
+  // leaves an unpaired code unit; without normalisation the station rejects the
+  // body with "unexpected end of hex escape".
+  const body = { model: 'gpt-6.1-sol', max_tokens: 512, messages: [{ role: 'user', content: '拆开的表情' + '\uD83D' }] };
+  const cleaned = sanitizeRequestValue(body);
+  const text = cleaned.messages[0].content;
+  assert.equal(text, '拆开的表情\uFFFD');
+  assert.doesNotThrow(() => JSON.parse(JSON.stringify(cleaned)));
+});
+
+test('oversized history drops the oldest turns and keeps the newest user turn', () => {
+  const messages = [{ role: 'system', content: 'system instructions' }];
+  for (let index = 0; index < 220; index += 1) {
+    messages.push({ role: index % 2 ? 'assistant' : 'user', content: '第' + index + '轮。' + '长文'.repeat(2400) });
+  }
+  messages.push({ role: 'user', content: '最新一问' });
+  const body = { model: 'gpt-6.1-sol', max_tokens: 512, messages };
+  assert.ok(utf8Bytes(JSON.stringify(body)) > MAX_REQUEST_BYTES);
+  const fitted = fitRequestToBudget(body);
+  assert.equal(fitted.ok, true);
+  assert.ok(fitted.trimmed > 0);
+  assert.ok(fitted.bytes <= MAX_REQUEST_BYTES);
+  assert.equal(fitted.body.messages[0].role, 'system');
+  assert.equal(fitted.body.messages.at(-1).content, '最新一问');
+});
+
+test('a single turn larger than the byte budget fails closed instead of being cut', () => {
+  const body = { model: 'gpt-6.1-sol', max_tokens: 512, messages: [{ role: 'user', content: '长'.repeat(700000) }] };
+  const fitted = fitRequestToBudget(body);
+  assert.equal(fitted.ok, false);
+});
+

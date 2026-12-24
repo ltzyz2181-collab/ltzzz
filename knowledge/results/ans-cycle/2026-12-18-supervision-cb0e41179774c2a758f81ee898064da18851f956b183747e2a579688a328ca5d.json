@@ -1,0 +1,44 @@
+{
+  "run_id": "50232577415",
+  "source_commit": "a45e765ee07b2262464201bce3adca322362044d",
+  "scope": "explicit_operational_review_separate_from_engineering_acceptance",
+  "calls": [
+    {
+      "requested_agent": "DeepSeek",
+      "status": "success",
+      "at": "2026-12-18T05:29:30.565Z",
+      "executed_by": "DeepSeek",
+      "model": "deepseek-v4-pro",
+      "finish_reason": "stop",
+      "tokens_used": 34858
+    },
+    {
+      "requested_agent": "Doubao",
+      "status": "success",
+      "at": "2026-12-18T05:29:45.420Z",
+      "executed_by": "Doubao",
+      "model": "doubao-seed-2-1-pro-260915",
+      "finish_reason": "stop",
+      "tokens_used": 38179
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "worker",
+      "executed_by": "DeepSeek",
+      "model": "deepseek-v4-pro",
+      "text": "{\n  \"operation\": \"memory_promotion\",\n  \"subject\": {\n    \"candidate_id\": \"CAND-20260922-7042\",\n    \"claim\": \"**观察：当系统把“观察—执行—结果—验证”写成固定链路时，重复解释和重复启动的成本会下降；但只有在日志真正被读取、任务真正执行、结果真正落盘时，这个观察才成立。**\",\n    \"source\": \"memory/daily/grok-2026-09-22.md\",\n    \"source_sha256\": \"70429f93ac287cd83362774606b17d3930f874acf27e17ecb218712b04495b2e\"\n  },\n  \"subject_sha256\": \"511d777321c0a0079027b4c678dd447dc5eab0817b34ba0b982a82eea875bdd0\",\n  \"prescreen\": {\n    \"accepted\": false,\n    \"operation\": \"memory_promotion\",\n    \"subject_sha256\": \"511d777321c0a0079027b4c678dd447dc5eab0817b34ba0b982a82eea875bdd0\",\n    \"reasons\": [\n      \"来源文件 memory/daily/grok-2026-09-22.md 未在本次提供的不可信材料路径列表中，无法回读原始字节并重算 source_sha256。\",\n      \"候选主张将观察有效性绑定到日志、任务、落盘等行为证据，但材料未提供这些行为证据的哈希绑定或验收记录。\",\n      \"无独立复核者或异提供商评审回执支持该记忆晋升。\"\n    ]\n  },\n  \"engineering_artifact_sha256\": \"874657fe924ea54b72da3a09220982468f2b5aec9f6e6fc1452c17d3ced3dd97\"\n}\n",
+      "sha256": "297650be7e68df6865af60b69968f9e36c9e2a66a267840f8ff7daccef27274e"
+    },
+    {
+      "role": "reviewer",
+      "executed_by": "Doubao",
+      "model": "doubao-seed-2-1-pro-260915",
+      "text": "{\n  \"accepted\": false,\n  \"operation\": \"memory_promotion\",\n  \"subject_sha256\": \"511d777321c0a0079027b4c678dd447dc5eab0817b34ba0b982a82eea875bdd0\",\n  \"artifact_sha256\": \"297650be7e68df6865af60b69968f9e36c9e2a66a267840f8ff7daccef27274e\",\n  \"reasons\": [\n    \"即使后附来源文本，监督工件仍未提供 memory/daily/grok-2026-09-22.md 的原始仓库字节、路径绑定、提交指针和可复算哈希的读取流程；无法确认给定 source_sha256 与原文件字节一致。\",\n    \"候选主张本身限定为只有日志被读取、任务被执行、结果落盘时才成立，但材料未提供连续 7 天对照实验、指标记录或哈希绑定的行为证据，不能支持记忆晋升为已验证观察。\",\n    \"来源文本明确写明“今天的仓库证据只能支持‘链路已被设计并部分落盘’，不能直接证明行为改进已经发生”，因此不能把降本或减少重复启动表述为已验证效果。\",\n    \"未提供独立复核者或异提供商评审回执，也没有复核者对 subject_sha256、来源哈希和证据边界的签名或哈希绑定。\",\n    \"后附文本包含心理健康类比和 NIMH 参考，但未提供 NIMH 原文字节、访问版本或哈希证据；该部分也不改变工程观察证据不足的结论。\",\n    \"工程交付被拒绝不构成记忆候选有效的证据；engineering_artifact_sha256 仅建立引用关系，不能替代来源与行为验证。\"\n  ],\n  \"unverified\": [\n    \"未从指定仓库路径和提交读取 memory/daily/grok-2026-09-22.md 原始字节。\",\n    \"未独立重算 source_sha256=70429f93ac287cd83362774606b17d3930f874acf27e17ecb218712b04495b2e。\",\n    \"未独立重算 subject_sha256，但按要求严格回传给定哈希。\",\n    \"未验证候选所述 7 天三类任务对照实验是否实际发生。\",\n    \"未验证重复创建次数、重复索取凭证次数、成功率、失败定位时间或人工介入次数等指标。\",\n    \"未验证 NIMH 参考的具体版本、访问日期和原文哈希。\",\n    \"未验证任何独立评审回执或异提供商复核。\"\n  ]\n}\n",
+      "sha256": "2aace0ff2378117f66769a37bb47f93baefe3f55f186c11455b4c40961285864"
+    }
+  ],
+  "model_calls_added_for_supervision": 0,
+  "paid": false,
+  "tx_hash": null
+}

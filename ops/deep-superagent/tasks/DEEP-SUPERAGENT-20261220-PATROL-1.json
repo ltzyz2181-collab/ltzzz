@@ -1,0 +1,25 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261220-PATROL-1",
+ "package_id": "LTZZZ-DEEP-PATROL-20261220-1",
+ "prompt": "内部任务，仅公开仓库事实，不含邮件正文、金额、凭据、客户数据。\n\n【本卡来历】2026-12-20 巡检存在 6 条 blocked_evidence_needed 项，按 DAILY-RECEIPT-CONTRACT 第七段要求建卡分流。本卡只做分流与补证计划，不做裁决。\n\n【分组】\nGROUP A（缺 run 证据的 CI 失败通知）\n- ref 4b942b5db101d1a3 age_days=0.3 status=unknown title=\"Run failed: AGI Econ\"\n- ref 5e0d190bf2ccbdae age_days=0.6 status=unknown title=\"Run failed at startup\"\n- ref 58be00053cc4d7f8 age_days=0.6 status=unknown title=\"Run failed at startup (dup)\"\nGROUP B（外部席位回执未到）\n- ref f58eecd94c518983 age_days=0.6 status=unknown title=\"DAILY-AUDIT-20261219 Slack 看板摘要同步，请 xAI 回执\"\nGROUP C（PR 与积压）\n- ref PR-1050 age_days=6 status=open title=\"AGI-PAY Bold Innovation v0.3（缺 diff 与待决问题）\"\n- ref OVERSIGHT-BACKLOG-453 age_days=59 status=open title=\"oversight backlog 453 条未复核（409 条本窗口未重检）\"\n\n【route 集合，只用这五个】coordinator_close_with_receipt | needs_gpt_decision | needs_owner_decision | blocked_evidence_needed | deploy_confirm_only\n\n【规则，按顺序生效】\n1. 每条先补一手证据（run_id / commit / 文件路径 / 回执），补到才能改判，补不到保持 blocked_evidence_needed。\n2. 只做协调员权限内动作：补回执、确认已合并或已部署状态、补记录；不得合并 PR、不得生产部署、不得动合约或支付语义、不得发起资金动作。\n3. 部署类只确认状态，不重跑、不改配置。\n4. 需裁决的按 GPT / owner 分两组，写清卡点与不裁决后果。\n5. 实测优先：工具结果与仓库或线上不一致时以实测为准，历史记录不回改。\n6. 本条是授权负面条款，不是分流规则：不授予合并、部署、资金、签名、钱包、Safe、放款、生产写、凭据权限；不得用本条作为任何条目的路由理由。\n\n【输出格式】只输出 JSON {\"items\":[{\"ref\":\"...\",\"route\":\"<五选一>\",\"evidence\":[\"...\"],\"matched\":true|false,\"next_action\":\"<=60字\"}],\"blocked_plan\":[\"...\"]}。禁止输出 summary 字段、tasks 数组，或把本卡 prompt 整段回传。\n\n【落盘】结论并入 knowledge/results/deep-superagent/triage-2026-12-20.json 的 patrol_delta；不得写成已解决。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ]
+}

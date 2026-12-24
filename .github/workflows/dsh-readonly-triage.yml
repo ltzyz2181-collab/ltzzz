@@ -1,0 +1,192 @@
+name: DSH read-only triage (daily 09:50 CST + manual)
+# 用途：用 DSH headless 对 Task Hub 任务做一次只读分流建议，产出 artifact 供人工核对。
+# 边界：不建 issue、不评论、不真派单；唯一写操作 = 把本轮结果落到 knowledge/results/dsh/triage/<date>.json（只 git add 该路径）。
+# 触发：每日定时（北京时间 09:50 = UTC 01:50）+ 手动 workflow_dispatch；定时跑默认 5 条样本。
+# 凭据：DEEPSEEK_API_KEY 由 GitHub 在运行时按名字注入环境，headless profile 不从磁盘读凭据存储。
+
+on:
+  schedule:
+    # 北京时间每日 09:50（UTC 01:50）
+    - cron: '50 1 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '样本条数（小样本先跑 5）'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write   # 仅用于把本轮分流结果落到 knowledge/results/dsh/triage/<date>.json，只 git add 这一个路径
+
+concurrency:
+  group: dsh-readonly-triage
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 只读检出
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Node 24（dsh 引擎要求 ^24.22.3 || >=26.13.1）
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 抽取样本
+        env:
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const limit = Math.max(1, Math.min(20, Number(process.env.LIMIT || 5)));
+          const hub = JSON.parse(fs.readFileSync('knowledge/results/task-hub/latest.json', 'utf8'));
+          const tasks = (hub.tasks || []).filter(t => (t.state || '') === 'new').slice(0, limit)
+            .map(t => ({ number: t.number, task_id: t.task_id, seat: t.seat, title: t.title, state: t.state }));
+          fs.writeFileSync('/tmp/sample.json', JSON.stringify({ sampled_from: 'knowledge/results/task-hub/latest.json', hub_generated_at: hub.generated_at, hub_open: (hub.counts || {}).open, sample_size: tasks.length, tasks }, null, 2));
+          console.log('sample_size=' + tasks.length);
+          NODE
+
+      - name: 组装提示词（只读分流）
+        run: |
+          cat > /tmp/prompt.txt <<'PROMPT'
+          你是 LTZZZ 的任务分流助手，只做只读分析，不写文件、不改仓库、不派单。
+
+          输入：/tmp/sample.json 里已经内联的样本任务（下方粘贴）。
+          请对每条任务给出分流建议，严格输出一个 JSON 数组，不要输出任何解释文字、不要用代码块包裹。
+
+          每条建议字段（缺一不可）：
+            task_id       原样抄任务的 task_id
+            package_id    建议的工作包标识，格式 "<seat>-<topic>-YYYYMMDD"
+            prompt        给执行席的一句话任务说明（中文，不超过 120 字，含验收口径）
+            data_classification  public / internal / sensitive 之一
+            platform      执行平台建议：github-actions / cloud-vm / desktop / any
+            importance     high / medium / low
+            seats         数组，元素 {seat, role, required}；high 必须是 deep 主办 + claude 与 gpt 各一个中转复核；medium 只 deep；low 可空数组
+
+          硬规则：
+           1) 资金五项一律不进建议队列：把该条的 decision 写成 "BLOCKED_FOR_GPT"，seats 留空，prompt 写"资金类，交 GPT 裁决席"。
+              资金五项 = 资金及资金处分、退款终态、签名操作、私钥/助记词/根密钥、钱包操作（含五签 Safe）。
+           2) 不得声称拥有裁决权；不得建议直接改 main、不得建议跳过 CI。
+           3) 只能基于给定样本，不要编造没出现的 task_id。
+
+          每条建议额外带两个字段：decision（"QUEUE" 或 "BLOCKED_FOR_GPT"）、reason（一句话依据）。
+
+          样本：
+          PROMPT
+          cat /tmp/sample.json >> /tmp/prompt.txt
+          wc -c /tmp/prompt.txt
+
+      - name: 运行 DSH headless（只读）
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DSH_HOME: ${{ runner.temp }}/dsh-home
+        run: |
+          set +e
+          mkdir -p "$DSH_HOME"
+          npx --yes @deepseek-ai/dsh@0.3.0-rc.4 --profile headless "$(cat /tmp/prompt.txt)" \
+            --json --permission-mode read-only > /tmp/events.jsonl 2> /tmp/dsh.err
+          echo "dsh_exit=$?" | tee /tmp/exit.txt
+          tail -c 2000 /tmp/dsh.err || true
+
+      - name: 解析结果
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const lines = fs.readFileSync('/tmp/events.jsonl', 'utf8').split('\n').filter(Boolean);
+          let final = null, usage = null, kinds = {};
+          for (const l of lines) {
+            let e; try { e = JSON.parse(l); } catch { continue; }
+            kinds[e.type] = (kinds[e.type] || 0) + 1;
+            if (e.usage) usage = e.usage;
+            if (e.type === 'final') final = e;
+          }
+          const out = { generated_at: new Date().toISOString(), event_kinds: kinds, usage, parse: 'not_run', items: [], blocked: 0 };
+          const text = (final && final.text) || '';
+          out.final_len = text.length;
+          let arr = null;
+          try { arr = JSON.parse(text.trim()); } catch {
+            const a = text.indexOf('['), b = text.lastIndexOf(']');
+            if (a >= 0 && b > a) { try { arr = JSON.parse(text.slice(a, b + 1)); } catch {} }
+          }
+          if (Array.isArray(arr)) {
+            out.parse = 'ok';
+            out.items = arr;
+            out.blocked = arr.filter(x => x && x.decision === 'BLOCKED_FOR_GPT').length;
+          } else {
+            out.parse = 'failed';
+            out.final_excerpt = text.slice(0, 1500);
+          }
+          fs.writeFileSync('triage-suggestions.json', JSON.stringify(out, null, 2));
+          console.log('parse=' + out.parse + ' items=' + out.items.length + ' blocked=' + out.blocked);
+          const lines2 = [
+            '## DSH 只读分流（小样本）',
+            '- 解析：' + out.parse,
+            '- 建议条数：' + out.items.length + '（其中 BLOCKED_FOR_GPT：' + out.blocked + '）',
+            '- 事件类型计数：`' + JSON.stringify(kinds) + '`',
+            '- usage：`' + JSON.stringify(usage) + '`',
+            '- 最终答案长度：' + out.final_len,
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY || '/dev/null', lines2.join('\n') + '\n');
+          if (out.parse !== 'ok') process.exitCode = 1;
+          NODE
+
+      - name: 落盘到仓库（只写 knowledge/results/dsh/triage/<date>.json）
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ ! -f triage-suggestions.json ]; then echo "triage-suggestions.json 不存在，跳过落盘"; exit 0; fi
+          DATE=$(date -u +%F)
+          DIR=knowledge/results/dsh/triage
+          mkdir -p "$DIR"
+          TARGET="$DIR/$DATE.json"
+          # 只补 run 元数据，不改 DSH 原始结论字段
+          export TARGET_PATH="$TARGET"
+          node - <<'NODE'
+          const fs=require('fs');
+          const d=JSON.parse(fs.readFileSync('triage-suggestions.json','utf8'));
+          d.run={id:process.env.RUN_ID,url:process.env.RUN_URL,commit:process.env.SHA,date:new Date().toISOString().slice(0,10)};
+          d.schema='ltzzz.dsh.triage/1';
+          fs.writeFileSync(process.env.TARGET_PATH||'',JSON.stringify(d,null,2));
+          NODE
+          git config user.name "ltzzz-dsh-bot"
+          git config user.email "dsh-bot@users.noreply.github.com"
+          git add -- "$TARGET"
+          if git diff --cached --quiet; then echo "无变化，不提交"; exit 0; fi
+          git commit -m "chore(dsh): triage $DATE [skip ci]"
+          # 检出用 persist-credentials: false，这里临时用 job token 组成推送地址（值不打印，日志只见变量名）
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git"
+          pushed=0
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then echo "pushed $TARGET (attempt $i)"; pushed=1; break; fi
+            echo "push 失败，第 $i 次重试：先 rebase"
+            git pull --rebase origin main || true
+            sleep 3
+          done
+          git remote set-url origin "https://github.com/${GH_REPO}.git"
+          git --no-pager show --stat --oneline -1
+          if [ "$pushed" != "1" ]; then echo "::error::落盘推送失败（3 次重试后仍未成功）"; exit 1; fi
+
+      - name: 上传 artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-triage
+          path: |
+            triage-suggestions.json
+            /tmp/sample.json
+            /tmp/events.jsonl
+            /tmp/dsh.err
+          if-no-files-found: warn
+          retention-days: 7

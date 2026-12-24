@@ -1,0 +1,62 @@
+{
+ "schema": "ltzzz.patrol.doubao.supplement.v1",
+ "date": "2026-12-21",
+ "generated_at": "2026-12-21T10:52:00+08:00",
+ "supplement_items": [
+  {
+   "id": "S-01",
+   "name": "Notion 只读检索",
+   "status": "ok",
+   "evidence": "管理页 43159f61-bb4f-80c8-8553-ea2abc2e1171，最后编辑 2026-12-09T07:11:18.417Z；数据库 43159f61-bb4f-81d9-a2d7-f1395ae4a129 / data_source collection://43159f61-bb4f-817a-9984-000b37779387，12 行（阻塞6/完成4/进行中2），最新 createdTime 12/17；项目库 3f359f61-bb4f-80ab-9a4d-d2832fbd2643，3 行。",
+   "notes": "MCP 实读，不是旧 supplement 的 unknown；最后编辑 12/18，非 Task Hub 实时镜像。"
+  },
+  {
+   "id": "S-02",
+   "name": "企业微信云/桌面分离",
+   "status": "partial",
+   "evidence": "云主机 wecom-cli 1.1.0 auth=unauthorized、8787 refused、历史授权 2026-12-14 00:19；桌面 /health ok=true、connected=true、authenticated=true、uptimeSec=178339、done=31/failed=5、orchestratorConfigured=true、seatTokenCount=12。",
+   "notes": "未读群消息/task 回执未取得；不启动本机 gateway 抢同一 Bot 长连接。"
+  },
+  {
+   "id": "S-03",
+   "name": "邮件当日盘点",
+   "status": "partial",
+   "evidence": "当日 inbox 3（读取后未读2、总未读41）；sent 4。owner 巡检 msg_QM-OyAbF0ln4Hl7eygL3YFkFpaRYp8hUuiRZxHCaheW7Jg；Deep 唤醒 msg_EkcrsuhxYKiWV_E9ujmulOKPemR-KHRnK2hTlXg8bPvLQA；另两封 01:44/01:47 earlier doubao。",
+   "notes": "新 [OPINION] 02:41:57Z 已读未回，04:00Z 截止；GPT 2 条仅头部。"
+  },
+  {
+   "id": "S-04",
+   "name": "已闭环清单核对",
+   "status": "ok",
+   "evidence": "docs/2026-11-16-已闭环事项登记与勿重复清单.md 已读；退款、订单小程序码、服务号 JS 域名等旧项未重复列入本轮遗漏。",
+   "notes": "WEP3/服务号历史结论只作历史，不据此重跑。"
+  },
+  {
+   "id": "S-05",
+   "name": "BLOCKS 卡队列回读",
+   "status": "partial",
+   "evidence": "card commit 07afab8a1；queue 50716278374 queue_results_verified；job needs_gpt_decision、terminal=true、accepted=false、model_calls=1、receipts=1、outputs=0；Deep 唤醒 02:44:21Z。",
+   "notes": "投递层 delivered；执行层未 accepted，未闭环。"
+  },
+  {
+   "id": "S-06",
+   "name": "13 行覆盖矩阵复核",
+   "status": "ok",
+   "evidence": "JSON coverage_matrix 13 行，顺序：GitHub commits、Task Board、Linear、GPT decisions、CI runs、Deep dispatch cards、deployment receipts、Email、Notion、WeCom、cross-source omissions/blockers、Deep escalation-redispatch、tooling status。",
+   "notes": "与 MD 13 行表逐行一致；无缺行、无合并行。"
+  }
+ ],
+ "coverage_gaps": [
+  "Linear 仅文件快照，无 live 调阅；距 read_finished 20.8h，临近 stale。",
+  "WeCom 云主机未授权，群消息/task 回执未读；桌面 /health 不能替代。",
+  "GPT 2 条正文未读；今日无新裁决。",
+  "BLOCKS 卡 queue outputs=0，Deep 未执行/验收。",
+  "Notion 最后编辑 12/18，Task Hub 02:46Z，均非实时。"
+ ],
+ "related": {
+  "main_report": "knowledge/results/patrol/doubao-2026-12-21.json",
+  "blocks_card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261221-DOUBAO-BLOCKS-1.json",
+  "deep_wake_message_id": "msg_EkcrsuhxYKiWV_E9ujmulOKPemR-KHRnK2hTlXg8bPvLQA",
+  "owner_patrol_message_id": "msg_QM-OyAbF0ln4Hl7eygL3YFkFpaRYp8hUuiRZxHCaheW7Jg"
+ }
+}

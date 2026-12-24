@@ -1,0 +1,36 @@
+{
+ "task_id": "DEEP-SUPERAGENT-20261218-DAILY-1",
+ "package_id": "LTZZZ-DEEP-DAILY-20261218-1",
+ "prompt": "内部任务，仅公开仓库事实；不含客户数据、不含邮件正文、不含金额与凭据。\n\n【目标】2026-12-18 每日分流：把下列三项分组逐条给出一条 route，并给出当天可执行动作。只做分流与草稿，不裁决、不合并 PR、不部署、不发起资金动作。\n\n【固定 route 集合】coordinator_close_with_receipt / needs_gpt_decision / needs_owner_decision / blocked_evidence_needed / deploy_confirm_only\n\n【规则，按顺序生效】\nrule 1：只有一手证据（回执文件、run id、commit、链上或页面只读记录）能闭环的项，才可进 coordinator_close_with_receipt。\nrule 2：涉及资金、签名、钱包、退款终态、生产部署、合并 PR 的，禁止进 coordinator_close，只能 needs_gpt_decision 或 needs_owner_decision。\nrule 3：没有一手证据或证据缺口未补的，进 blocked_evidence_needed，并写清缺哪一份证据。\nrule 4：只做“已合并/已部署状态确认与记录”的部署类项，进 deploy_confirm_only，不得自行部署。\nrule 5：其余公开积压按邮件/监督/仓库三组分别给 route；不新开 task_id，不改既有卡。\nrule 6：这是授权负面条款（资金/签名/私钥/五签 Safe/放款/生产写一律不碰），不是分流规则；任何条目都不得以 rule 6 作为路由理由，也不得据此判“可关闭”。\n\nGROUP A（邮件待办 open/unknown，脱敏短标题）\nA1 ref=5ebbce17d1540d4d age_days=0.1 status=unknown task=DEEP-SUPERAGENT-20261217-OPS-1 短标题=Append-only 修正回执线程\nA2 ref=291cecd8a4e8e21a age_days=0.3 status=unknown 短标题=#1110 派单 24h 无人领取改派 deep\nA3 ref=bcae2e3a8b1ff512 age_days=0.3 status=unknown 短标题=#1109 派单 24h 无人领取改派 deep\nA4 ref=76f104218514a897 age_days=0.3 status=unknown 短标题=#1108 派单 24h 无人领取改派 deep\nA5 ref=a6cd548779f25d51 age_days=0.3 status=unknown task=PATROL-PLATFORM-ACCESS-20261217 短标题=平台访问巡检回执线程\nA6 ref=9ca8edd5a869bcfb age_days=0.5 status=unknown task=DR-20261217 短标题=relay-proxy 部署回执线程\nA7 ref=c3a9376cb2f44f80 age_days=0.6 status=open task=GOOGLE-DAILY-20261217-01 短标题=google 席位只读审阅 PR #1118\n\nGROUP B（监督 backlog oldest，缺阶段）\nB1 task_id=QIANWEN-RETURN-2026-10-16 seat=qianwen missing=external_return_claim_missing age_days=63\nB2 task_id=DAILY-2026-10-17-doubao seat=doubao missing=review_missing age_days=62\nB3 task_id=AUTO-2026-10-17-health seat=grok missing=review_missing age_days=62\nB4 task_id=DAILY-2026-10-17-deepseek seat=deepseek missing=revision_required age_days=62\n\nGROUP C（仓库观测）\nC1 backlog_open=440 unique=440 not_rechecked=391 by_seat={qianwen:122,doubao:94,grok:62,deepseek:123,gpt:39}\nC2 最近 24h conclusion=failure 的 workflow run：0 条（gh run list 40 条内）\nC3 open PR=11；其中 #1101 标题含 NEEDS GPT RULING、#1035 为 deep(auto) 任务卡分支，其余为文档/前端/功能类\nC4 裁决：今日收到 GPT 裁决回信（两箱合计 4 封，Agent Mail 1、126 箱 3，126 仅读头部）；已消费 2 条 answered_but_unread（ACP 51Ef 改口径 GPT-ACP-1U-51EF-20261217-01；钱包托管历史核验派单）\n\n【输出格式（按角色，禁止照抄本 prompt）】\n- deep（primary_executor）：只输出一个 JSON 块，字段 rows=[{group, ref 或 task_id, age_days, status, route, reason_rules:[rule 编号], next_action, evidence_needed}]，另加 counts 与 top5。禁止输出 summary 或 tasks 字段，禁止整段复制本 prompt。\n- claude-relay（independent_review）：≤200 字，只指出分流中证据不足或 rule 误用的条目，给出 ref 与理由。\n- gpt-relay（independent_review）：≤200 字，只做第二意见，不得自称裁决，不得要求资金动作。\n\n【边界】\n不得处理资金与资金处分、退款终态、签名、私钥/助记词/根密钥、钱包操作（含五签）；遇到只写 escalate_to=gpt。\n不得打印、提交或外发任何秘密值或邮件正文。",
+ "data_classification": "public_distributable",
+ "platform": "internal",
+ "importance": "high",
+ "seats": [
+  {
+   "seat": "deep",
+   "role": "primary_executor",
+   "decision_authority": false
+  },
+  {
+   "seat": "claude-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  },
+  {
+   "seat": "gpt-relay",
+   "role": "independent_review",
+   "decision_authority": false
+  }
+ ],
+ "autonomy": {
+  "mode": "auto",
+  "repo_read": [
+   "knowledge/results/deep-superagent/mail-intake/latest.json",
+   "knowledge/results/dispatch/oversight/latest.json"
+  ],
+  "code_change": false,
+  "deploy": {
+   "workflow": "deep-superagent.yml"
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "ltzzz.deploy.receipt.v1",
+  "receipt_id": "DR-20261217-relay-proxy-body-integrity",
+  "target": "ltzzz-relay-proxy",
+  "platform": "cloudflare-workers",
+  "env_id": "ltzyz2181-collab/ltzzz@main",
+  "code_commit": "c5b06df4eec1e945cb56957fa6eb852e07c84454",
+  "code_path": "workers/relay-proxy/worker.mjs",
+  "deployed_at": "2026-12-17T09:39:00Z",
+  "trigger": "Deep 席位运行报错：Failed to parse the request body as JSON: messages[525].content[0].content[0].text: unexpected end of hex escape at line 1 column 1276413 (request_id d57e9bd9-f794-47ee-a8dc-8542e0f9a933)。该错误为上游解析转发体时在 \\uXXXX 转义中途截断，特征与孤立 UTF-16 代理对 / 超长请求体被切断一致。",
+  "change": [
+    "网关入口对所有字符串做孤立代理对归一化（替换为 U+FFFD），避免 JSON 重编码产生非法转义",
+    "按 MAX_REQUEST_BYTES=1,100,000 字节预算，从最旧轮次裁剪并保留 system 与最后一轮 user，响应头 x-ltzzz-relay-trimmed-messages 回传裁剪条数",
+    "单轮即超预算时在计费预留前 413 proxy_request_bytes_exceeded fail-closed，避免为注定失败的请求付费"
+  ],
+  "verified": [
+    {
+      "kind": "unit_tests",
+      "result": "ok",
+      "evidence": "node --test scripts/tests/relay-proxy-worker.test.mjs：42/42 通过（含代理对归一化、超长历史裁剪、单轮超预算 fail-closed）"
+    },
+    {
+      "kind": "ci",
+      "result": "ok",
+      "evidence": "PR #1124 检查 test/offline success；main 运行 50021426764 Relay proxy guard tests success、50021426939 Small payment policy success"
+    },
+    {
+      "kind": "deploy",
+      "result": "ok",
+      "evidence": "Deploy LTZZZ relay proxy run 50021426835 success（workflow 内置 401 无 token smoke 通过）；合并提交 c5b06df 已含 workers/relay-proxy/worker.mjs sha256 e7dd995ba2a0011dc7a440c6d104088d9e19ce6158be64307ed3009c2545a23c"
+    }
+  ],
+  "blockers": [],
+  "next_action": "请 Deep 席位用原失败任务（request_id d57e9bd9-f794-47ee-a8dc-8542e0f9a933 对应会话）重跑一次：若仍失败，回传实际请求体大小与消息数，确认是否走到本网关；若响应头出现 x-ltzzz-relay-trimmed-messages，说明已裁剪，需在客户端同时下调历史保留条数。"
+}

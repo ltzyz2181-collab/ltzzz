@@ -3,6 +3,8 @@ main = "telegram-bot-worker.js"
 compatibility_date = "2026-09-21"
 
 [triggers]
+# 0 条 cron：本账号 Workers Free 只有 5 条 cron 配额，占位会让 wrangler deploy 报 10072 并中断后续 secret/webhook 步骤。
+# webhook 对齐改由 deploy 后的 /configure 与 /webhook 403 自愈完成，不再依赖定时任务。
 crons = []
 
 [vars]

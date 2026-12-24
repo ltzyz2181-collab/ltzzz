@@ -1,0 +1,35 @@
+{
+  "finding": "syncDailyBoard 将仍停留在 generation_started 的席位改写为 generation_unknown_no_repurchase 后，该状态被 hasUnverifiedBoard 计为未验证，但 syncFailedSeat 的接收状态白名单不包含 generation_unknown_no_repurchase，且普通同步分支因 seat.artifact 不存在而 continue，导致该席位永久无法进入失败同步或恢复路径。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "workers/pulse-worker/tasks.js",
+    "knowledge/results/ans-cycle/2026-12-17-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 的 syncDailyBoard 中，将 generation_unknown_no_repurchase 纳入 syncFailedSeat 的接收状态；同时允许 syncFailedSeat 为无 artifact 的该状态生成绑定失败 artifact。具体修改：\n\n1. syncDailyBoard 中失败同步判断条件改为：\n['missing_required_section','generation_failed_no_repurchase','generation_unknown_no_repurchase','failure_sync_unknown','failed_no_repurchase'].includes(seat.status)\n\n2. syncFailedSeat 开头新增无 artifact 分支：\nif (!seat.artifact && seat.status === 'generation_unknown_no_repurchase') {\n  const body = {\n    schema_version: 1,\n    date: record.date,\n    task_id: seat.assignment.id,\n    logical_seat: agent,\n    actual_provider: agent,\n    actual_model: null,\n    reported_model: null,\n    model_source: null,\n    source_commit: record.source_commit,\n    run_key: record.run_key,\n    output: '',\n    finish_reason: null,\n    tokens_used: null,\n    request_id: null,\n    integrity: { status: 'missing_execution_evidence', reason: 'generation_started_without_complete_artifact' },\n    required_sections: requiredSectionsForAgent(agent),\n    status: 'incomplete_or_failed',\n    provider_status: 'generation_unknown_no_repurchase',\n    accepted: false,\n    paid: false,\n    tx_hash: null,\n    failure_kind: 'provider_result_unknown'\n  };\n  const bytes = JSON.stringify(body, null, 2) + '\\n';\n  const hash = digest(bytes);\n  const relative = `knowledge/results/daily-board/artifacts/${record.date}-${agent}-${hash}.json`;\n  fs.writeFileSync(path.join(root, relative), bytes, { flag: 'wx' });\n  seat.artifact = { path: relative, sha256: hash };\n  seat.status = 'generation_unknown_no_repurchase';\n  saveLedger(root, record);\n}\n\n3. syncFailedSeat 中 fail_task 命令的 failure_kind 改为从 artifact body 读取：\nfailure_kind: body.failure_kind === 'provider_result_unknown' ? 'incomplete_or_failed_provider_output' : 'incomplete_or_failed_provider_output'\n\n（保持 workers/pulse-worker/tasks.js 现有枚举不变，仅 artifact 记录内部区分）",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m => { const r = {schema_version:2, date:'2026-12-17', run_key:'test:1', source_commit:'test', seats:{deepseek:{agent:'deepseek', status:'generation_unknown_no_repurchase', claim_verified:true, assignment:{id:'DAILY-2026-12-17-deepseek', execution_date:'2026-12-17'}, artifact:null, accepted:false, paid:false, tx_hash:null}}}; m.recoverArtifact('.', r, 'deepseek', r.seats.deepseek); })\"",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m => { console.log(m.hasUnverifiedBoard({seats:{deepseek:{status:'generation_unknown_no_repurchase'}}})); })\""
+  ],
+  "remaining_blocker": "scripts/daily-task-board.mjs 的 readRemote 固定读取 raw.githubusercontent.com/main，此仓库若未提交并推送新建失败 artifact，远端回读仍会失败；该时序阻塞不在本最小修正范围内。",
+  "lessons_considered": [
+    "L-20261030-002",
+    "L-20261030-003",
+    "L-20261030-008",
+    "L-20261117-006",
+    "L-20261030-004",
+    "L-20261030-001",
+    "L-20261101-001",
+    "L-20261030-007"
+  ],
+  "supervisory_proposal": {
+    "accepted": false,
+    "operation": "memory_promotion",
+    "subject_sha256": "511d777321c0a0079027b4c678dd447dc5eab0817b34ba0b982a82eea875bdd0",
+    "reasons": [
+      "来源文件 memory/daily/grok-2026-09-22.md 未在本次提供的不可信材料路径列表中，无法回读原始字节并重算 source_sha256。",
+      "候选主张将观察有效性绑定到日志、任务、落盘等行为证据，但材料未提供这些行为证据的哈希绑定或验收记录。",
+      "无独立复核者或异提供商评审回执支持该记忆晋升。"
+    ]
+  }
+}

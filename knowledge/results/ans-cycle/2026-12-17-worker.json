@@ -1,0 +1,16 @@
+{
+  "finding": "scripts/lib/daily-task-board.mjs 的 syncDailyBoard 在失败同步白名单中遗漏了 generation_unknown_no_repurchase 状态；该状态由 runReservedSeat 在 provider call 抛错时持久化，但 syncDailyBoard 既不进入失败同步分支，也无 artifact 可进入普通同步分支，导致任务卡死且无法自动恢复。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "scripts/daily-task-board.mjs",
+    "workers/pulse-worker/engine.js",
+    "workers/pulse-worker/tasks.js"
+  ],
+  "minimal_patch": "在 syncDailyBoard 的失败同步条件中增加 'generation_unknown_no_repurchase'，使该状态走失败同步路径。具体修改：找到以下代码段：if(seat.assignment&&seat.claim_verified&&['missing_required_section','generation_failed_no_repurchase','failure_sync_unknown','failed_no_repurchase'].includes(seat.status)){await syncFailedSeat({root,record,agent,seat,snapshot,command,readRemote,now});continue;} 将其中的状态数组改为：['missing_required_section','generation_failed_no_repurchase','generation_unknown_no_repurchase','failure_sync_unknown','failed_no_repurchase']。同时在 syncFailedSeat 内，当前逻辑要求必有 artifact。对于无 artifact 的 generation_unknown_no_repurchase，需要先将结果落成不可变失败 artifact（使用 provider_result_unknown 作为输出与 finish_reason=null），再执行远端回读和 fail_task。因此 patch 在 syncFailedSeat 中先检查 seat.artifact 是否存在：如果不存在，且 status 为 generation_unknown_no_repurchase，则基于座位构造一个失败 artifact，写入 knowledge/results/daily-board/artifacts/${date}-${agent}-${digest(bytes)}.json，然后照常走 fail_task 同步。artifact 至少包含 body.status = 'incomplete_or_failed'、body.failure_kind = 'provider_result_unknown'、task_id、run_key、logical_seat、source_commit。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node --test scripts/tests/daily-task-board.test.mjs",
+    "git diff --check"
+  ],
+  "remaining_blocker": "未验证失败 artifact 是否能通过远端 raw.githubusercontent.com/main 回读；若该 artifact 未先提交推送，syncFailedSeat 的远端校验仍会失败。"
+}

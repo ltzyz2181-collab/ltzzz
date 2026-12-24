@@ -21,6 +21,219 @@ export const BALANCE_FLOOR_USD = BALANCE_FLOOR_ENABLED ? (policy.balance_guard?.
 export const RESERVATION_TTL_MS = 10 * 60 * 1000;
 export const BUDGET_SCHEMA = 'ltzzz.relay-budget.v1';
 
+// Two body-shape hazards have broken real seat runs upstream: a lone UTF-16
+// surrogate (from a string sliced between a surrogate pair) re-encodes as an
+// invalid JSON escape, and an oversized history can be cut mid-escape by the
+// station. Both surface as "unexpected end of hex escape" far from the cause,
+// so this gateway normalises surrogates and fits the body to a byte budget
+// before anything is paid for.
+export const MAX_REQUEST_BYTES = 1000000;
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+const utf8Encoder = new TextEncoder();
+
+export function utf8Bytes(text) {
+  return utf8Encoder.encode(String(text ?? '')).length;
+}
+
+export function sanitizeRequestValue(value) {
+  if (typeof value === 'string') return value.replace(LONE_SURROGATE, '\uFFFD');
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) value[index] = sanitizeRequestValue(value[index]);
+    return value;
+  }
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) value[key] = sanitizeRequestValue(value[key]);
+    return value;
+  }
+  return value;
+}
+
+// Drops the oldest turns while keeping the leading system messages and every
+// message from the last user turn onwards, so a long chat degrades instead of
+// being truncated by the station in the middle of a JSON escape.
+export function fitRequestToBudget(body, maxBytes = MAX_REQUEST_BYTES) {
+  const bytes = utf8Bytes(JSON.stringify(body));
+  if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, bytes };
+  const messages = body?.messages;
+  if (!Array.isArray(messages) || !messages.length) return { ok: false, bytes };
+  const sizes = messages.map((message) => utf8Bytes(JSON.stringify(message)) + 1);
+  let head = 0;
+  while (head < messages.length && messages[head]?.role === 'system') head += 1;
+  const headBytes = sizes.slice(0, head).reduce((sum, value) => sum + value, 0);
+  const suffixSums = new Array(messages.length + 1).fill(0);
+  for (let index = messages.length - 1; index >= 0; index -= 1) suffixSums[index] = suffixSums[index + 1] + sizes[index];
+  const overhead = 64; // model, max_tokens and JSON envelope
+  for (let cut = messages.length - 1; cut >= head; cut -= 1) {
+    if (messages[cut]?.role !== 'user') continue;
+    if (headBytes + suffixSums[cut] + overhead > maxBytes) continue;
+    const candidate = { ...body, messages: [...messages.slice(0, head), ...messages.slice(cut)] };
+    const candidateBytes = utf8Bytes(JSON.stringify(candidate));
+    if (candidateBytes > maxBytes) continue;
+    return { ok: true, body: candidate, trimmed: cut - head, bytes: candidateBytes };
+  }
+  return { ok: false, bytes };
+}
+
+// Anthropic-shaped bodies (desktop Claude Code pointed at DeepSeek's
+// /anthropic endpoint) carry tool_use/tool_result pairs across turns, so a cut
+// is only legal before a plain user turn. Dropping a tool_result while keeping
+// the tool_use that produced it makes the upstream reject the whole request.
+function anthropicToolResultTurn(message) {
+  if (!message || message.role !== 'user' || !Array.isArray(message.content)) return false;
+  return message.content.some((block) => block && typeof block === 'object' && block.type === 'tool_result');
+}
+
+// Halving a long string keeps the JSON valid and the tool_use/tool_result
+// pairing intact, so an oversized single turn degrades instead of being cut
+// mid-escape upstream. Text is kept from the head because that is where the
+// command output and the user prompt start.
+function halveString(value) {
+  if (typeof value !== 'string' || value.length < 128) return null;
+  return value.slice(0, Math.max(64, Math.floor(value.length / 2))) + '\n…[trimmed by relay]';
+}
+
+function shrinkMessage(message) {
+  const before = utf8Bytes(JSON.stringify(message));
+  const content = message?.content;
+  if (typeof content === 'string') {
+    const next = halveString(content);
+    if (next) message.content = next;
+  } else if (Array.isArray(content)) {
+    for (const block of content) {
+      if (!block || typeof block !== 'object') continue;
+      if (typeof block.text === 'string') block.text = halveString(block.text) ?? block.text;
+      if (block.type === 'tool_result') {
+        if (typeof block.content === 'string') block.content = halveString(block.content) ?? block.content;
+        else if (Array.isArray(block.content)) {
+          for (const inner of block.content) {
+            if (inner && typeof inner.text === 'string') inner.text = halveString(inner.text) ?? inner.text;
+          }
+        }
+      }
+      if (block.type === 'tool_use' && block.input && typeof block.input === 'object') {
+        for (const key of Object.keys(block.input)) {
+          if (typeof block.input[key] === 'string') block.input[key] = halveString(block.input[key]) ?? block.input[key];
+        }
+      }
+      if (typeof block.thinking === 'string') block.thinking = halveString(block.thinking) ?? block.thinking;
+    }
+  }
+  return before - utf8Bytes(JSON.stringify(message));
+}
+
+// Last resort when no legal cut exists: compress the largest messages in
+// place (oldest first, the live prompt last) until the body fits.
+function shrinkToBudget(body, maxBytes) {
+  const messages = body?.messages;
+  let compacted = 0;
+  let bytes = utf8Bytes(JSON.stringify(body));
+  if (!Array.isArray(messages)) return { ok: bytes <= maxBytes, body, trimmed: 0, compacted, bytes };
+  for (const limit of [messages.length - 1, messages.length]) {
+    if (bytes <= maxBytes) break;
+    let progressed = true;
+    while (bytes > maxBytes && progressed) {
+      progressed = false;
+      let target = -1;
+      let targetBytes = 0;
+      for (let index = 0; index < limit; index += 1) {
+        const size = utf8Bytes(JSON.stringify(messages[index]));
+        if (size > targetBytes) {
+          targetBytes = size;
+          target = index;
+        }
+      }
+      if (target < 0) break;
+      if (shrinkMessage(messages[target]) <= 0) break;
+      compacted += 1;
+      progressed = true;
+      bytes = utf8Bytes(JSON.stringify(body));
+    }
+  }
+  bytes = utf8Bytes(JSON.stringify(body));
+  return { ok: bytes <= maxBytes, body, trimmed: 0, compacted, bytes };
+}
+
+export function fitAnthropicRequest(body, maxBytes = MAX_REQUEST_BYTES) {
+  const bytes = utf8Bytes(JSON.stringify(body));
+  const messages = body?.messages;
+  if (!Array.isArray(messages) || messages.length < 2) {
+    if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, compacted: 0, bytes };
+    return shrinkToBudget(body, maxBytes);
+  }
+  if (bytes <= maxBytes) return { ok: true, body, trimmed: 0, compacted: 0, bytes };
+  for (let cut = 1; cut < messages.length; cut += 1) {
+    if (messages[cut]?.role !== 'user' || anthropicToolResultTurn(messages[cut])) continue;
+    const candidate = { ...body, messages: messages.slice(cut) };
+    const candidateBytes = utf8Bytes(JSON.stringify(candidate));
+    if (candidateBytes <= maxBytes) return { ok: true, body: candidate, trimmed: cut, compacted: 0, bytes: candidateBytes };
+  }
+  return shrinkToBudget(body, maxBytes);
+}
+
+const ANTHROPIC_ROUTES = ['/v1/messages', '/v1/messages/count_tokens'];
+const ANTHROPIC_FORWARD_HEADERS = [
+  'authorization',
+  'x-api-key',
+  'anthropic-version',
+  'anthropic-beta',
+  'anthropic-dangerous-direct-browser-access',
+  'accept',
+];
+const ANTHROPIC_RETURN_HEADERS = ['content-type', 'anthropic-version', 'request-id', 'x-request-id', 'retry-after'];
+
+// Deep (desktop Claude Code -> DeepSeek /anthropic) keeps the caller's own
+// credential: this gateway stores no DeepSeek key, it only guarantees the body
+// that reaches DeepSeek is complete JSON within the byte budget.
+async function handleAnthropic(request, env, route) {
+  if (!request.headers.get('authorization') && !request.headers.get('x-api-key')) {
+    return json(401, 'deep_credential_missing');
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json(400, 'proxy_body_invalid');
+  }
+  body = sanitizeRequestValue(body);
+  let fitted = { ok: true, body, trimmed: 0, bytes: utf8Bytes(JSON.stringify(body)) };
+  if (route === '/v1/messages') {
+    fitted = fitAnthropicRequest(body);
+    if (!fitted.ok) {
+      return json(413, 'proxy_request_bytes_exceeded', { request_bytes: fitted.bytes });
+    }
+  }
+  const base = String(env.DEEPSEEK_ANTHROPIC_BASE || 'https://api.deepseek.com/anthropic').replace(/\/$/, '');
+  const headers = new Headers();
+  for (const name of ANTHROPIC_FORWARD_HEADERS) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  headers.set('content-type', 'application/json');
+  if (!headers.has('anthropic-version')) headers.set('anthropic-version', '2023-06-01');
+  let upstream;
+  try {
+    upstream = await fetch(base + route, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(fitted.body),
+      signal: AbortSignal.timeout(300000),
+    });
+  } catch (error) {
+    return json(504, 'deep_upstream_unreachable', { detail: String(error?.name || 'Error') });
+  }
+  const outHeaders = new Headers();
+  for (const name of ANTHROPIC_RETURN_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) outHeaders.set(name, value);
+  }
+  if (!outHeaders.has('content-type')) outHeaders.set('content-type', 'application/json');
+  outHeaders.set('x-ltzzz-deep-trim', '1');
+  outHeaders.set('x-ltzzz-compacted-blocks', String(fitted.compacted ?? 0));
+  outHeaders.set('x-ltzzz-trimmed-messages', String(fitted.trimmed));
+  outHeaders.set('x-ltzzz-request-bytes', String(fitted.bytes));
+  return new Response(upstream.body, { status: upstream.status, headers: outHeaders });
+}
+
 export const MODEL_PRICES = Object.fromEntries(
   (policy.routing?.allowlist || []).map(entry => [entry.model, {
     input: entry.price_input_usd_per_1m,
@@ -499,6 +712,10 @@ export default {
     const url = new URL(request.url);
     const route = url.pathname.replace(/\/+$/, '');
     const budgetRoute = route.replace(/^\/v1(?=\/budget\/)/, '');
+    if (ANTHROPIC_ROUTES.includes(route)) {
+      if (request.method !== 'POST') return json(405, 'proxy_method_not_allowed');
+      return handleAnthropic(request, env, route);
+    }
     const known = ['/v1/chat/completions', '/chat/completions', '/budget/confirm', '/budget/state', '/budget/close'];
     if (!known.includes(route) && !known.includes(budgetRoute)) return json(404, 'proxy_route_not_found');
     const method = budgetRoute === '/budget/state' ? 'GET' : 'POST';
@@ -536,6 +753,10 @@ export default {
     } catch {
       return json(400, 'proxy_body_invalid');
     }
+    body = sanitizeRequestValue(body);
+    const fitted = fitRequestToBudget(body);
+    if (!fitted.ok) return json(413, 'proxy_request_bytes_exceeded', { request_bytes: fitted.bytes });
+    body = fitted.body;
     const verdict = validateRequest(body, { batch });
     if (!verdict.ok) {
       return json(verdict.status, verdict.code, {
@@ -623,6 +844,7 @@ export default {
       if (value !== '') headers.set(name, value);
     }
     if (actual !== null) headers.set('x-ltzzz-cost-usd', String(actual));
+    if (fitted.trimmed) headers.set('x-ltzzz-relay-trimmed-messages', String(fitted.trimmed));
     return new Response(upstreamText, { status: upstream.status, headers });
   },
 };

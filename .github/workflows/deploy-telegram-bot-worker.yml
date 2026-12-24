@@ -1,0 +1,82 @@
+name: Deploy LTZZZ Telegram Bot Worker (interactive)
+
+# 交互式 bot worker 的独立部署通道。
+# 为什么需要：deploy-channel-bots.yml 只允许 workflow_dispatch 或 commit message 含
+# [configure-channel-bots] 时运行，且会重新生成 BOT_ADMIN_TOKEN / TELEGRAM_SECRET；
+# deploy-webhooks.yml 的 paths 又不含 channels/**，所以 #1189 这类“只改命令清单”的
+# 提交会漏部署（run 50718684423 直接 skipped）。
+# 本工作流：只部署 wrangler.telegram.toml，不写任何 Secret（按名字引用既有 Secret），
+# 部署后做 /health 验收，失败自动回滚到上一个版本。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'telegram-bot-worker.js'
+      - 'channels/telegram-content-en.mjs'
+      - 'telegram-gateway/**'
+      - 'wrangler.telegram.toml'
+      - '.github/workflows/deploy-telegram-bot-worker.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-bot-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Static checks (no network, no secrets)
+        run: |
+          node --check telegram-bot-worker.js
+          node --test scripts/tests/telegram-content-products.test.mjs
+
+      - name: Deploy worker (existing secrets are preserved, never rewritten)
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy -c wrangler.telegram.toml
+
+      - name: Health check (retry, then fail closed)
+        id: health
+        run: |
+          URL=https://ltzzz-telegram-bot.ltzyz2181.workers.dev/health
+          for i in $(seq 1 6); do
+            code=$(curl -sS -m 20 -o /tmp/health.json -w "%{http_code}" "$URL" || echo 000)
+            echo "attempt $i http=$code body=$(head -c 400 /tmp/health.json 2>/dev/null)"
+            if [ "$code" = "200" ] && node -e '
+              const h=require("/tmp/health.json");
+              const ok = h.ok===true && h.has_token===true && h.has_secret===true;
+              console.log(JSON.stringify({ok:h.ok,has_token:h.has_token,has_secret:h.has_secret,allowlist_configured:h.allowlist_configured,webhook:h.webhook??null}));
+              process.exit(ok?0:1);'; then
+              echo "health=pass" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "health=fail" >> "$GITHUB_OUTPUT"
+          exit 1
+
+      - name: Rollback to previous version when health fails
+        if: failure() && steps.health.outcome == 'failure'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 rollback -c wrangler.telegram.toml --yes || npx --yes wrangler@4 rollback --yes
+          echo "::warning::health check failed, telegram bot worker rolled back"

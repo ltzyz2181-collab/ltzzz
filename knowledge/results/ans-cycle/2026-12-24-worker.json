@@ -1,0 +1,15 @@
+{
+  "finding": "syncDailyBoard 在 recoverArtifact 无法匹配唯一完整 artifact 后，无条件将 generation_started 席位改写为 generation_unknown_no_repurchase，但该状态未进入 syncFailedSeat 的白名单，也无其他同步分支消费，导致任务在派单→生成失败/中断→恢复链路中永久卡死并持续被 hasUnverifiedBoard 标记为未验证。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "knowledge/results/ans-cycle/2026-12-23-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 的 syncDailyBoard 中，将 recoverArtifact 后的 generation_started 分支改为：先检查是否已存在唯一且通过绑定校验的 incomplete_or_failed 产物；若存在则绑定该产物并将座位状态置为 generation_failed_no_repurchase，下一轮由 syncFailedSeat 白名单消费并提交 fail_task；若不存在则保持 generation_started 并写 sync_reason=no_unique_complete_artifact_outcome_unknown，不再写入 generation_unknown_no_repurchase。新增函数 findBoundFailureArtifact(root, record, agent, seat)：在 knowledge/results/daily-board/artifacts 目录扫描日期-席位前缀的 JSON，读取每个候选并校验 body.status === 'incomplete_or_failed'、body.date === record.date、body.run_key === record.run_key、body.task_id === seat.assignment.id、body.logical_seat === agent、body.source_commit === record.source_commit，且 /SPEND_PROPOSAL\\s*[:：]/i 不匹配；唯一候选返回 artifact 对象，否则返回 null。修改后同步顺序：recoverArtifact 成功则沿用现有完整产物路径；失败后再尝试 findBoundFailureArtifact；两者都无效时保留 generation_started 并落 sync_reason，不再改状态。hasUnverifiedBoard 保持已将 generation_started 计入未验证；generation_unknown_no_repurchase 仅保留为历史兼容枚举，不再由该模块新建。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m=>{const r={schema_version:2,date:'2026-12-23',run_key:'test:1',source_commit:'403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21',seats:{deepseek:{agent:'deepseek',status:'generation_started',assignment:{id:'DAILY-2026-12-23-deepseek'},claim_verified:true,artifact:null}}}; console.log(m.hasUnverifiedBoard(r));})\"",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m=>{const e=new Error('provider_result_unknown'); console.log(m.classifySyncFailure(e));})\"",
+    "git diff -- scripts/lib/daily-task-board.mjs"
+  ],
+  "remaining_blocker": "需补充 failure artifact 在下游 daily-board-lineage、daily-independent-review、data/results 报表中的兼容性验证与跨轮回归测试（generation_started→绑定 incomplete_or_failed 产物→generation_failed_no_repurchase→下一轮 syncFailedSeat→failed_no_repurchase→hasUnverifiedBoard 转为 false），并在远端 main 回读同一 SHA-256 以确认幂等恢复。"
+}

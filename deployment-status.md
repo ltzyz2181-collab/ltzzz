@@ -926,3 +926,26 @@ owner 指示「效果一样就按这个（按量走 seed-evolving）」后，本
 - 一旦控制台开通 `doubao-seed-evolving`（或拿到 Agent Plan 专属 Key），只改 `[vars]` 一行 / 加一个 Secret，无需改代码。
 
 待裁事项（A 保持 lite 现状 / B 开通 seed-evolving / C 开通 Agent Plan / D 另指派）：已于 2026-11-14T02:59:46Z 由豆包席 `qingqizhu6502@agent.qq.com` 发出裁决请求邮件至 `ltzyz2181@gmail.com`，主题「【裁决请求】豆包 API 接入：Agent Plan 未开通 / seed-evolving 未激活，现走 lite 按量且已上线 api-orch.ltzzz.com」，message_id `msg_M3hN721RfoYZGD_hnS-0Gf7iaJ20juaa80v_uzFeEhu6rg`（已核实出现在 sent 目录）。裁决回来前维持现状，不擅自切换。
+
+---
+
+## 追加：Telegram bot worker 补部署与口径更正（2026-12-21）
+
+**事实核对（先纠偏）**：#1189 的部署 run `50718684411` 只部署了 `telegram-publisher-worker`，**不是**交互式 bot worker。main 上已有诚实版 `/products`（`channels/telegram-content-en.mjs`），但线上交互式 bot 仍是旧版本，回旧英文清单；`/help` 反而是新中文清单。机器人进程活着，三条真消息同分钟回话，webhook 正常、pending=0。
+
+| 组件 | 状态 | 证据 |
+|---|---|---|
+| `telegram-publisher-worker` | DEPLOYED（早前，仅 publisher） | run `50718684411` |
+| `telegram-bot-worker`（交互式） | DEPLOYED（2026-12-21 补部署） | run `50723651531`，Cloudflare Version `73f3a087-f1c7-4b7c-81b7-161fdb0d377b` |
+| `/products` 线上行为 | NEEDS_CHECK（待 owner 真消息验收） | 云主机与本机到 `*.workers.dev` 均不可达，无法自测 |
+| `TELEGRAM_ALLOWED_USER_IDS` / `_CHAT_IDS` | 空（`allowlist_configured=false`） | `/health` 字段；未自行加人，等 owner 决定 |
+
+**口径更正**：不要写“整个 bot 已更新”。准确表述是——publisher 早前已部署；交互式 bot worker 于 2026-12-21 补部署；`/products` 待真消息验收后才算修好。
+
+**为什么 #1189 没一起部署（根因，两条同时成立）**：
+1. `deploy-channel-bots.yml` 的 job 有门禁 `if: workflow_dispatch || contains(head_commit.message,'[configure-channel-bots]')`，squash 合并的 #1189 提交信息没带标记 → run `50718684423` 直接 `skipped`（1s）。该工作流还会重新生成 `BOT_ADMIN_TOKEN`/`TELEGRAM_SECRET`，本身不适合内容变更。
+2. `deploy-webhooks.yml` 的 paths 含 `telegram-bot-worker.js` 与 `wrangler.telegram.toml`，但**不含 `channels/**`**；#1189 改的正是 `channels/telegram-content-en.mjs`，所以完全没触发。
+
+**本次补部署怎么做的**：`workflow_dispatch` 跑 `deploy-webhooks.yml`（run `50723651531`，success）。该工作流只执行 `wrangler deploy -c`，**不写任何 Secret**，既有 Secret 按名字保留、无人触碰取值。日志确认：`ltzzz-telegram-bot` Uploaded + Deployed，Current Version ID `73f3a087-f1c7-4b7c-81b7-161fdb0d377b`（同 run 内 `ltzzz-webhook`、`ltzzz-paypal-proxy` 也各重部署一次，源码未变、幂等）。
+
+**自动部署纳入（未完成，卡点明确）**：已备好独立工作流 `.github/workflows/deploy-telegram-bot-worker.yml`（paths 含 `channels/**`、`telegram-gateway/**`；只部署、不写 Secret；`/health` 断言 `ok/has_token/has_secret` 失败即 `wrangler rollback`），但当前 gh OAuth token 缺 `workflow` scope，推不上 GitHub。解除条件：owner 授权补 `workflow` scope（一次浏览器确认）或网页手动添加该文件。
