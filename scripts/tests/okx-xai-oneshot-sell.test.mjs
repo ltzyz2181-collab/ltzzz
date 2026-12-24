@@ -135,3 +135,10 @@ test('target account is pinned in code, not chosen by the caller',async()=>{
  const {r,ex}=await run({},{pinnedHash:'dc5657b650a7580e',expectedHash:'dc5657b650a7580e'});
  assert.equal(r.status,'blocked_account_or_permission');assert.deepEqual(ex.calls,['GET /api/v5/account/config']);
 });
+
+test('the legacy sell shares the cap with the round-trip workflow (lzrts counts, an open lzrtb blocks)',()=>{
+ const row=(id,sz,state='filled')=>({clOrdId:id,state,accFillSz:sz});
+ assert.equal(consumedBtc([row('lzrts'+'a'.repeat(24),'0.0001')]),100000000n);
+ assert.equal(consumedBtc([row('lzrtb'+'b'.repeat(24),'0.0001')]),0n);
+ assert.throws(()=>consumedBtc([row('lzrtb'+'b'.repeat(24),'0','live')]),/open_order_exists/);
+});
