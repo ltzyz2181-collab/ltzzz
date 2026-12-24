@@ -38,7 +38,7 @@ export function checkFinancialInventory({sources,inventory,read}){
   if(!entry)continue;
   if(s.sha256!==entry.sha256)errors.push('registered_source_changed_requires_review:'+s.path);
   if(s.unreadable_or_unsafe||s.sensitive_name_not_read)errors.push('registered_source_unreadable:'+s.path);
-  if(!['retired_entry','guarded_small_payment','credential_separated_worker','readonly_IO_guard','identity_only','external_customer_wallet','external_contract_authority','upstream_guarded_client','readonly_observer','display_only_code_example'].includes(entry.disposition))errors.push('missing_disposition:'+s.path);
+  if(!['retired_entry','guarded_small_payment','credential_separated_worker','readonly_IO_guard','identity_only','external_customer_wallet','external_contract_authority','upstream_guarded_client','readonly_observer','display_only_code_example','owner_authorized_oneshot_exchange_write'].includes(entry.disposition))errors.push('missing_disposition:'+s.path);
   if(!Array.isArray(entry.guards)||!entry.guards.length)errors.push('missing_guard_or_scope_evidence:'+s.path);
   else for(const g of entry.guards){const text=read(g.path);if(!text?.includes(g.required))errors.push('guard_missing:'+s.path+':'+g.path);}
  }
