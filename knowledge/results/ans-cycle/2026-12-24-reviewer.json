@@ -1,0 +1,36 @@
+{
+  "accepted": false,
+  "artifact_sha256": "78ec168728d8cc8abbbb1aa538db6e3b4caea49b5fa0b93c83678856efa7303e",
+  "reasons": [
+    "核心 finding 可由源码复核：syncDailyBoard 在每个席位先调用 recoverArtifact；当 generation_started 未恢复到唯一 complete artifact 时，随后无条件改为 generation_unknown_no_repurchase，并写入 sync_reason=no_unique_complete_artifact_outcome_unknown。",
+    "generation_unknown_no_repurchase 不在 syncFailedSeat 的状态白名单 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase 中，也不满足普通 artifact 同步分支的状态白名单，因此当前源码没有消费该状态的恢复路径。",
+    "hasUnverifiedBoard 明确将 generation_unknown_no_repurchase 计入未验证状态；因此 finding 中“持续被标记为未验证”成立。",
+    "recoverArtifact 只接受通过 validateArtifact 的唯一候选，而 validateArtifact 要求 body.status === 'complete'、delivery integrity 为 structurally_complete 且无 SPEND_PROPOSAL；incomplete_or_failed artifact 不会被该函数绑定。",
+    "minimal_patch 仍是自然语言规格，不是可直接应用的统一 diff；未提供新增 findBoundFailureArtifact 的完整实现、导入/导出、精确替换块和测试代码，无法独立复核补丁可应用性。",
+    "建议的 findBoundFailureArtifact 只按日期-席位前缀扫描，无法仅凭文件名区分同 run_key/source_commit；虽然规格要求读取内容校验，但没有实际代码证明其能正确处理多个候选、损坏 JSON、哈希不一致、完整与失败产物并存等边界。",
+    "补丁规格要求校验候选文件 SHA-256 与文件名一致，但未给出实现；若只校验 body 字段而不校验文件名哈希和字节哈希，可能绑定名称与内容不一致的证据。",
+    "补丁要求发现唯一失败产物后将座位置为 generation_failed_no_repurchase，但 syncFailedSeat 白名单判断在该分支之前；同一轮不会立即 fail_task，只能依赖下一轮。交付没有可执行跨轮回归测试锁定该行为。",
+    "保持 generation_started 并写 sync_reason 的方案可避免进入死状态，但下一轮仍会重复扫描并继续保持未验证；这是 outcome unknown 的安全状态，不等于恢复闭环。交付未说明何时或如何获得进一步证据。",
+    "verification_commands 未附实际执行输出或退出码，不能证明已测试；node --check 只能检查语法，给定命令也没有覆盖建议新增的 findBoundFailureArtifact 或跨轮状态迁移。",
+    "第二条验证命令只验证当前 hasUnverifiedBoard 对 generation_started 返回 true，不能验证补丁；第三条 classifySyncFailure(new Error('provider_result_unknown')) 按当前源码会归为 internal_error，也不覆盖修复逻辑。",
+    "evidence_paths 中 scripts/lib/daily-task-board.mjs 已随源码提供并可复核；knowledge/results/ans-cycle/2026-12-23-reviewer.json 的内容虽在材料中展示，但无法据此核验其仓库路径、原始字节和哈希绑定。",
+    "remaining_blocker 属实：随附源码没有 daily-board-lineage、daily-independent-review、data/results 报表等消费者实现，无法验证 failure artifact 与新恢复路径的下游兼容性。",
+    "没有证据表明建议代码已写入、执行、提交、合并、部署或上线；本次只能验收 finding/补丁草稿的可复核性。"
+  ],
+  "unverified": [
+    "无法获得本次交付 JSON 的原始字节，不能重算 artifact_sha256，只能严格回传给定哈希。",
+    "未执行 node --check scripts/lib/daily-task-board.mjs。",
+    "未执行交付列出的 node -e 命令，未验证实际输出或退出码。",
+    "未获得建议补丁的 git diff，未验证补丁能否干净应用。",
+    "未验证 findBoundFailureArtifact 的语法、导出、目录扫描、JSON 解析、文件名哈希校验、字节哈希校验、唯一性处理和台账保存行为。",
+    "未验证多个失败 artifact、完整与失败 artifact 并存、损坏 artifact、EEXIST、台账已有 artifact、run_key/source_commit 冲突等边界。",
+    "未验证 generation_started→绑定唯一 incomplete_or_failed→generation_failed_no_repurchase→下一轮 syncFailedSeat→failed_no_repurchase→hasUnverifiedBoard 为 false 的跨轮状态机。",
+    "未验证 syncFailedSeat 对远端 failure artifact 回读、Pulse fail_task 幂等、重复命令、owner 冲突、鉴权失败、429、5xx、网络超时的行为。",
+    "未核验 scripts/delivery-integrity.mjs 中 assessDelivery 与 requiredSectionsForAgent 的枚举和各席位必需章节。",
+    "未验证 daily-board-lineage、daily-independent-review、run-daily-tasks、pending reminders、data/results 报表等下游对 incomplete_or_failed artifact 和保留 generation_started 的兼容性。",
+    "未验证 failure artifact 已提交到远端 main，也未验证 raw.githubusercontent.com 可按同一 SHA-256 回读。",
+    "未核验 knowledge/results/ans-cycle/2026-12-23-reviewer.json 的仓库提交绑定和原始字节 SHA-256。",
+    "未验证任何模型调用、API 费用、采购、支付、转账或资金事项。",
+    "未验证任何提交、CI、合并、部署、目标环境、制品 SHA、生产版本或线上关键行为。"
+  ]
+}
