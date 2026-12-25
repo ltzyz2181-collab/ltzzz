@@ -1,0 +1,26 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261225-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DOUBAO-BLOCKS-20261225-1",
+  "prompt": "内部任务，仅公开仓库事实；不含客户数据、不含邮件正文、不含金额与凭据。\n\n【目标】\n这是豆包席 2026-12-25（Asia/Shanghai）只读巡检的阻塞分流。只做核对、补证、裁决请求与状态校正；不合并 PR、不部署、不改业务代码、不动资金/签名/凭据。\n请对下列每一项分别给出：ref / 证据 / 等谁 / 已等时长 / 建议动作 / 当前状态。不得把待裁决写成已完成，不得用推断补足缺失证据。\n\n【逐项】\n1. GPT裁决-1：DEEP-SUPERAGENT-20261224-DOUBAO-BLOCKS-1。证据：run 51493100272 已 success，job=needs_gpt_decision、terminal=true、accepted=false，但没有 GPT decision_id；ruling-tracker 2026-12-24T22:49:51.479Z 显示 pending_no_reply=1、pending_over_24h=1，同一线程等待 91.6h。等谁：GPT 决策席。建议：请给出 decision_id 并裁决接受、退回重跑或补证复核。\n2. GPT裁决-2：DEEP-SUPERAGENT-20261225-DAILY-1。证据：run 51681386219，job=needs_gpt_decision、terminal=true、accepted=false、model_calls=3；复核意见指 B1/B2 路由到 needs_owner_decision 可能不成立，rule 6 适用性缺 owner 授权上下文；daily-merge 2026-12-25T01:16:22.521Z 同时保留 needs_gpt_decision、needs_owner_decision=1 与 ordinary_in_progress，且未附 GPT decision_id。等谁：GPT 或 Deep 澄清。建议：Deep 先复算 B1/B2 路由依据，再请 GPT 给出裁决或明确降级依据。\n3. GPT裁决-3：DEEP-SUPERAGENT-20261225-OPS-1。证据：run 51694492229，job=needs_gpt_decision、terminal=true、accepted=false、model_calls=5；unjudged 含 doubao output_truncated_at_output_budget、grok upstream_http_error_403；复核意见指 actual_provider 声明无支撑、mail_actions 无逐项证据；daily-merge 已降级普通跟进但无 GPT decision_id。另：队列 source_commit=387595c7a，当前卡已变为 2a2dd6dd3，执行输入与现行卡不完全一致。等谁：Deep 先复现执行输入，GPT 再裁决。建议：Deep 出具按 input_sha256 的输入差异说明，并补齐或撤回 actual_provider/mail_actions 证据；未补齐前不得接受。\n4. Deep自办-CONTROL：CONTROL-2026-12-22-doubao。证据：任务卡状态仍为 reminder_assigned_waiting_acceptance、claim_missing，原截止 2026-12-22T22:00:00+08:00；目标 knowledge/results/dispatch/oversight/CONTROL-REVIEW-2026-12-21-doubao-review.json 不存在；GitHub #1230 已于 2026-12-23T20:02:08Z 关闭，关闭评论只有 NURTURE-20261224-A 认领，没有 CONTROL 复核交付物。已等约 60.6h。等谁：Deep 重开/改派。建议：按最新规则重开或改派并保留原 task_id；无独立证据不得写完成。\n5. Deep自办-CI：近 24h 5 个 failure 与 3 个 startup_failure。证据：failure run 51707481679（Daily Agent Tasks，02:12:32Z，step 10）、51694683654（Small payment policy，00:32:56Z，jobs=0、log not found）、51648805254（IG Daily Card，step 5 Commit card）、51630143385（Dispatch Sentinel，step 8 落盘）、51569886024（AGI Econ，step 6 settlement gate）；startup_failure 51560643563、51560639742、51560641915 同在 claude/okx-xai-roundtrip-20261218，pull_requests=[]、jobs=0。等谁：Deep 诊断与补日志。建议：先按共同触发面/代码回归分类；2 小时无回执重发、6 小时升级。\n6. Deep自办-DR：标准部署回执断档。证据：ops/deploy-receipts 最近三份仍为 DR-20261217-*，12/18–12/24 无标准 DR-*；同时存在部署 run（WEP3 run 51495374574 success，source 5da8c38df 在 main；Deep run 51694756404 success，source c3e1b886f 在 main，另有非标准 receipt knowledge/results/deep-superagent/deploy-51694756404-attempt-1.json）。等谁：Deep 补正式回执。建议：为缺少 DR 的部署补标准回执或明确例外，不得用部署 run 或 latest 文件冒充正式回执。\n7. Deep自办-#789：LTZZZ-GPT-SCHEDULE-RESILIENCE-20261202。证据：GitHub #789 仍 open，Task Hub invalid_delivered=true，deliver_evidence_problems=[deploy_evidence_missing]，最后更新 2026-12-05T19:51:13Z；PR #790 存在但缺少部署证据。等谁：Deep 核验并补证。建议：要么补部署回执，要么撤回交付状态并说明缺口。\n\n【输出要求】\n每项保持 ref 与证据，不得省略。末尾必须单独一行以 ASK | gpt 开头，写明需要 GPT 裁决的问题；若无 GPT 项，写 ASK | gpt none。不要输出 JSON，不要输出计划段落，不要输出与上述无关的席位分工。\n\n【边界】\n不得处理资金及资金处分、退款终态、签名、私钥/助记词/根密钥、钱包操作（含五签）五类；遇到只记录 escalate_to=gpt。不得打印、提交或外发任何秘密值。"
+  ,
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ]
+}
