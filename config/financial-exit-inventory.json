@@ -598,7 +598,7 @@
     },
     {
       "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
-      "sha256": "f1c8681eb32aa573a43323e0c041a44af5bf4b94ff0ca736065eda8eacebd340",
+      "sha256": "a71d201d9bcd797f62a2ad334125f79077f71ceb3b94c4a4bbce9b8a356faef8",
       "disposition": "owner_authorized_oneshot_exchange_write",
       "guards": [
         {
@@ -632,9 +632,17 @@
         {
           "path": "scripts/okx-xai-oneshot-sell.mjs",
           "required": "okx_oneshot_execute_disabled"
+        },
+        {
+          "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_execute_disabled"
+        },
+        {
+          "path": "scripts/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_execute_disabled"
         }
       ],
-      "scope": "DRY-RUN ONLY since GPT ruling OKX-20261222 (task CLAUDE-OKX-P1-FIX-20261225): the library and the CLI refuse execute and contain no order-submission call; the 2026-12-16 one-time owner authorization is not exercised here (the order-placing entry is okx-xai-roundtrip). The exchange client keeps its allowlist (reads plus the single order POST) but nothing in this module calls it. Does not modify or bypass lib/financial-exit-guard.js (PR268); re-enabling needs a new GPT ruling and a committed once-only authorization ledger."
+      "scope": "DRY-RUN ONLY since GPT ruling OKX-20261222 (task CLAUDE-OKX-P1-FIX-20261225): the library and the CLI refuse execute and contain no order-submission call; the 2026-12-16 one-time owner authorization is not exercised here (the order-placing entry is okx-xai-roundtrip). The exchange client in this module is read-only (every non-GET method is refused before signing). Does not modify or bypass lib/financial-exit-guard.js (PR268); re-enabling needs a new GPT ruling and a committed once-only authorization ledger."
     },
     {
       "path": "scripts/lib/okx-xai-roundtrip.mjs",

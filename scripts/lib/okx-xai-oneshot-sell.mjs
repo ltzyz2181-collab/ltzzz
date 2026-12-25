@@ -47,7 +47,7 @@ export function assertOrder(o,bid,capBtc=MAX_BTC){
  return o;
 }
 
-// ---- transport: fixed allowlist, one write -------------------------------------
+// ---- transport: fixed allowlist, reads only -------------------------------------
 const GETS=[
  /^\/api\/v5\/account\/config$/,
  /^\/api\/v5\/account\/balance\?ccy=BTC,USDT$/,
@@ -62,14 +62,11 @@ const PUBLIC=[GETS[2],GETS[3]];
 export function okxOneShotClient(credentials,{fetcher=fetch,now=()=>new Date().toISOString(),bid=null,cap=MAX_BTC}={}){
  return async(method,path,body=null)=>{
   const isPublic=method==='GET'&&PUBLIC.some(re=>re.test(path));
-  let payload='';
-  if(method==='POST'){
-   if(path!=='/api/v5/trade/order')throw Error('okx_oneshot_endpoint_not_allowed');
-   if(!bid)throw Error('okx_oneshot_bid_required');
-   payload=JSON.stringify(assertOrder(body,bid,cap));
-  }else if(method==='GET'){
-   if(!GETS.some(re=>re.test(path)))throw Error('okx_oneshot_endpoint_not_allowed');
-  }else throw Error('okx_oneshot_method_not_allowed');
+  const payload='';
+  // READ-ONLY since GPT ruling OKX-20261222 (Codex P1 on PR #1247): this legacy client can no longer sign or send an order,
+  // so importing it directly cannot bypass the round-trip authorization ledger. Orders go only through okx-xai-roundtrip.
+  if(method!=='GET')throw Error('okx_oneshot_method_not_allowed');
+  if(!GETS.some(re=>re.test(path)))throw Error('okx_oneshot_endpoint_not_allowed');
   const headers={'Content-Type':'application/json'};
   if(!isPublic){
    if(!credentials?.key||!credentials.secret||!credentials.pass)throw Error('okx_missing_secret_triplet');
@@ -78,7 +75,7 @@ export function okxOneShotClient(credentials,{fetcher=fetch,now=()=>new Date().t
     'OK-ACCESS-SIGN':crypto.createHmac('sha256',credentials.secret).update(ts+method+path+payload).digest('base64')});
   }
   let res;
-  try{res=await fetcher(ORIGIN+path,{method,headers,body:method==='POST'?payload:undefined,redirect:'error',signal:AbortSignal.timeout(20000)});}
+  try{res=await fetcher(ORIGIN+path,{method,headers,redirect:'error',signal:AbortSignal.timeout(20000)});}
   catch{throw Error('okx_oneshot_transport_failed');}
   let j;try{j=await res.json();}catch{throw Error('okx_oneshot_non_json_http_'+res.status);}
   return {http:res.status,code:String(j.code??''),msg:String(j.msg||'').slice(0,160),data:Array.isArray(j.data)?j.data:[],ok:res.ok&&j.code==='0'};

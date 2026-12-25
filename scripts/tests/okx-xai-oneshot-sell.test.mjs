@@ -52,13 +52,17 @@ test('order guard: only the exact BTC-USDT sell IOC shape under the cap and abov
  assert.equal(clientOrderId('R-1'),clientOrderId('R-1'));assert.notEqual(clientOrderId('R-1'),clientOrderId('R-2'));
 });
 
-test('transport allowlist: only fixed reads and the single order POST',async()=>{
+test('transport is read-only: every write is refused before signing or any network call, even a perfectly valid order',async()=>{
  const ex=exchange();const c=okxOneShotClient(CREDS,{fetcher:ex.fetcher,bid:'47500.0'});
- for(const [m,p] of [['POST','/api/v5/asset/withdrawal'],['POST','/api/v5/asset/transfer'],['POST','/api/v5/trade/cancel-order'],['POST','/api/v5/trade/order?x=1'],
-  ['GET','/api/v5/account/balance'],['GET','/api/v5/asset/balances'],['DELETE','/api/v5/trade/order'],['GET','/api/v5/trade/order?instId=ETH-USDT&ordId=1']])
-  await assert.rejects(c(m,p,{}),/okx_oneshot_/,m+' '+p);
- await assert.rejects(okxOneShotClient(CREDS,{fetcher:ex.fetcher})('POST','/api/v5/trade/order',{}),/okx_oneshot_bid_required/);
- assert.equal(ex.calls.length,0);   // nothing reached the network
+ const valid=buildOrder(planSell({availBtc:'0.0005',bid:'47500.0',instrument:INSTR,capBtc:MAX_BTC}),'SELL-20261216-01');
+ for(const [m,p,b] of [['POST','/api/v5/trade/order',valid],['POST','/api/v5/trade/order',{}],['POST','/api/v5/asset/withdrawal',{}],['POST','/api/v5/asset/transfer',{}],['POST','/api/v5/trade/cancel-order',{}],
+  ['PUT','/api/v5/trade/order',valid],['DELETE','/api/v5/trade/order',{}]])
+  await assert.rejects(c(m,p,b),/okx_oneshot_method_not_allowed/,m+' '+p);
+ for(const p of ['/api/v5/account/balance','/api/v5/asset/balances','/api/v5/trade/order?instId=ETH-USDT&ordId=1','/api/v5/trade/order?x=1'])
+  await assert.rejects(c('GET',p),/okx_oneshot_endpoint_not_allowed/,p);
+ await assert.rejects(okxOneShotClient(CREDS,{fetcher:ex.fetcher})('POST','/api/v5/trade/order',valid),/okx_oneshot_method_not_allowed/);   // with or without a bid
+ assert.equal(ex.calls.length,0);assert.equal(ex.posted(),0);   // nothing reached the network
+ await c('GET','/api/v5/market/ticker?instId=BTC-USDT');assert.equal(ex.calls.length,1);   // allowlisted reads still work
 });
 
 test('dry run reports the plan and secrets never leak; nothing is ever posted',async()=>{
