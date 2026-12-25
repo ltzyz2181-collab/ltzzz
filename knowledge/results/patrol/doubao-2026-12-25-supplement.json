@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-25",
+  "timezone": "Asia/Shanghai",
+  "type": "patrol_supplement",
+  "started_at": "2026-12-25T10:36:00+08:00",
+  "finished_at": "2026-12-25T10:52:00+08:00",
+  "items": [
+    {
+      "id": "S1",
+      "name": "BLOCKS-1 分流卡落地与队列投递",
+      "status": "ok",
+      "evidence": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261225-DOUBAO-BLOCKS-1.json，commit 4cbc362407c61386829e7558be5df7db9d41c063；字段仅 task_id/package_id/prompt/data_classification/platform/importance/seats/autonomy 允许集合；seats=deep primary_executor、claude-relay independent_review、gpt-relay independent_review；queue run 51710842001（push，head 4cbc36240，source_commit 4cbc36240）success；queue-51710842001-attempt-1.json finished 2026-12-25T02:40:18.712Z，job=needs_gpt_decision、terminal=true、accepted=false、model_calls=5、unjudged=[]；outputs 3 条（doubao 1847 chars、qianwen 1718、kimi 4061）均含 ASK | gpt。",
+      "notes": "按“queue run success + job 终态”写 delivered，仅代表卡已投递，不代表阻塞已解决；job 仍等 GPT decision_id。"
+    },
+    {
+      "id": "S2",
+      "name": "卡契约与席位策略复核",
+      "status": "ok",
+      "evidence": "check-card-contract：DAILY-1 verdict=ok / unknown=[]，OPS-1 verdict=ok / unknown=[]，BLOCKS-1 verdict=ok / unknown=[]；全库 check-card-contract 汇总 cards=264、mixed=9、unknown_field_cards=3（均非本轮三卡）。dispatch-seat-policy check：checked=161、legacy=103、problems=[]。",
+      "notes": "未使用 route/source/blocks/created_at_utc/created_by 等未登记字段；未发现本轮三卡的席位策略问题。"
+    },
+    {
+      "id": "S3",
+      "name": "OPS 执行输入与留档差异",
+      "status": "partial",
+      "evidence": "OPS-1 队列 run 51694492229 的 head/source_commit=387595c7a592a80ff2adeadba8ec7fec9b7d227e；当前 main 卡 commit=2a2dd6dd3；两者 diff 仅 mail_open_or_dispatch 的 unified 计数：387595c7a=2292，2a2dd6dd3=2202。DAILY-1 队列 run 51681386219 的 head/source_commit=ea05594745400b4cb647762941aa32eca79427fd，与卡 commit 一致。",
+      "notes": "OPS 的执行输入不是当前留档版本；建议 Deep 按 queue input_sha256 重放/比对后再交 GPT 裁决，不得只看当前卡判断队列输出。"
+    },
+    {
+      "id": "S4",
+      "name": "Deep 唤醒邮件回读",
+      "status": "ok",
+      "evidence": "agently-cli message +send 于 2026-12-25T02:41:34Z 发出，to qwe2181@126.com，subject [WAKE][seat:deep] 2026-12-25 豆包巡检阻塞；sent 回读 message_id=msg_sBbsE_LpGwUqZoYyaBr4rWtrXsf8_weixyEEv2iPeko9BQ；正文含 from/task_id/ask/deadline/links，无金额/凭据/邮件正文。",
+      "notes": "2 小时 deadline 2026-12-25T04:40:00Z；6 小时无进展升级 blocked-wake。"
+    },
+    {
+      "id": "S5",
+      "name": "巡检主产物完整性",
+      "status": "ok",
+      "evidence": "doubao-2026-12-25.json 含 date/started_at/finished_at/checks/gaps/blocks/risks/coverage_gaps/coverage_matrix；coverage_matrix 固定 13 行，顺序为 GitHub commits、Task Board、Linear、GPT decisions、CI runs、Deep dispatch cards、deployment receipts、Email、Notion、WeCom、cross-source omissions/blockers、Deep escalation-redispatch、tooling status。",
+      "notes": "13 行均含 status/evidence/notes；没有缺行或合并行。"
+    }
+  ],
+  "coverage_gaps": [
+    "OPS 执行输入与当前留档差一行计数，尚未由 Deep 给出 input_sha256 重放说明。",
+    "Deep 唤醒邮件仅回读 sent，未等到 [ACK][seat:doubao] 回执。"
+  ]
+}
