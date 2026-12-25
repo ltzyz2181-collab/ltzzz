@@ -1,0 +1,14 @@
+{
+  "finding": "syncDailyBoard 中存在 generation_unknown_no_repurchase 死状态：recoverArtifact 无法绑定 incomplete_or_failed 产物时，座位被置为该状态，但该状态不在 syncFailedSeat 白名单，也不在普通 artifact 同步分支白名单，导致已失败座位永远无法进入 failed_no_repurchase 终态，hasUnverifiedBoard 永久返回 true。",
+  "evidence_paths": [
+    "scripts/lib/daily-task-board.mjs",
+    "knowledge/results/ans-cycle/2026-12-24-reviewer.json"
+  ],
+  "minimal_patch": "在 scripts/lib/daily-task-board.mjs 的 syncDailyBoard 中，将 recoverArtifact 之后、syncFailedSeat 调用之前的逻辑改为：若 seat.status 为 generation_started 或 generation_unknown_no_repurchase，先调用新增的 recoverBoundFailureArtifact(root, record, agent, seat)。该函数扫描 knowledge/results/daily-board/artifacts/${record.date}-${agent}-*.json，仅接受通过 validateFailureArtifact 校验的唯一候选。若找到唯一失败产物，绑定 artifact 并将状态置为 generation_failed_no_repurchase，随后执行 syncFailedSeat。若未找到，保持 generation_unknown_no_repurchase 并写 sync_reason=no_unique_failure_artifact。同时新增 export function validateFailureArtifact(root, record, agent, seat)，校验产物字节 SHA-256 与文件名前缀哈希一致、date/run_key/task_id/logical_seat/source_commit 绑定、body.status === 'incomplete_or_failed'。在 syncFailedSeat 前判断白名单中增加 generation_unknown_no_repurchase 但必须有恢复后的 artifact，否则跳过。",
+  "verification_commands": [
+    "node --check scripts/lib/daily-task-board.mjs",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m => { const record = {date:'2026-12-25', run_key:'test:1', source_commit:'0000000000000000000000000000000000000000', seats:{deepseek:{assignment:{id:'DAILY-2026-12-25-deepseek'}, claim_verified:true, status:'generation_unknown_no_repurchase'}}}; console.log(m.hasUnverifiedBoard(record)); })\"",
+    "node -e \"import('./scripts/lib/daily-task-board.mjs').then(m => console.log(m.classifySyncFailure(new Error('provider_result_unknown'))))\""
+  ],
+  "remaining_blocker": "未在仓库中提供 daily-board-lineage、daily-independent-review 及 data/results 消费者的完整实现，无法验证 failure artifact 绑定后下游的兼容性；且当前无实际 failure artifact 文件可做跨轮集成测试。"
+}
