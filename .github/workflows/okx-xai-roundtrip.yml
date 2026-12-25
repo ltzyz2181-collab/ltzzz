@@ -26,8 +26,13 @@ on:
     paths:
       - '.github/workflows/okx-xai-roundtrip.yml'
       - 'scripts/lib/okx-xai-roundtrip.mjs'
+      - 'scripts/lib/funded-invest-runtime.mjs'     # helpers imported by the round-trip library: a change there must re-run these tests
+      - 'scripts/lib/okx-xai-subaccount.mjs'
+      - 'scripts/lib/okx-xai-oneshot-sell.mjs'      # shared sold-BTC cap
       - 'scripts/okx-xai-roundtrip.mjs'
+      - 'config/okx-roundtrip-authorization.json'
       - 'scripts/tests/okx-xai-roundtrip.test.mjs'
+      - 'scripts/tests/okx-cli-execute-refusal.test.mjs'
 permissions: {contents: read}
 concurrency:
   group: okx-xai-sub-account-writers   # shared with okx-xai-oneshot-sell.yml: the two writers never run together
@@ -43,7 +48,7 @@ jobs:
         with: {node-version: '22'}
       - run: npm ci --ignore-scripts
       - run: node --check scripts/lib/okx-xai-roundtrip.mjs && node --check scripts/okx-xai-roundtrip.mjs
-      - run: node --test scripts/tests/okx-xai-roundtrip.test.mjs
+      - run: node --test scripts/tests/okx-xai-roundtrip.test.mjs scripts/tests/okx-cli-execute-refusal.test.mjs
   trade:
     needs: validate
     # Credentials are only ever exposed to reviewed code on main.

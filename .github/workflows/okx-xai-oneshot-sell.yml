@@ -27,8 +27,11 @@ on:
     paths:
       - '.github/workflows/okx-xai-oneshot-sell.yml'
       - 'scripts/lib/okx-xai-oneshot-sell.mjs'
+      - 'scripts/lib/funded-invest-runtime.mjs'     # helpers imported by this library
+      - 'scripts/lib/okx-xai-subaccount.mjs'
       - 'scripts/okx-xai-oneshot-sell.mjs'
       - 'scripts/tests/okx-xai-oneshot-sell.test.mjs'
+      - 'scripts/tests/okx-cli-execute-refusal.test.mjs'
 permissions: {contents: read}
 concurrency:
   group: okx-xai-sub-account-writers   # shared with okx-xai-roundtrip.yml: the two writers never run together
@@ -44,7 +47,7 @@ jobs:
         with: {node-version: '22'}
       - run: npm ci --ignore-scripts
       - run: node --check scripts/lib/okx-xai-oneshot-sell.mjs && node --check scripts/okx-xai-oneshot-sell.mjs
-      - run: node --test scripts/tests/okx-xai-oneshot-sell.test.mjs
+      - run: node --test scripts/tests/okx-xai-oneshot-sell.test.mjs scripts/tests/okx-cli-execute-refusal.test.mjs
   trade:
     needs: validate
     # Credentials are only ever exposed to reviewed code on main.

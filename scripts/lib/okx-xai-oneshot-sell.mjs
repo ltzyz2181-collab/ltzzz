@@ -89,7 +89,6 @@ export function okxOneShotClient(credentials,{fetcher=fetch,now=()=>new Date().t
 const bal=(r,ccy)=>{const row=(r.data[0]?.details||[]).find(x=>x.ccy===ccy);return {available:String(row?.availBal||'0'),total:String(row?.eq||row?.cashBal||'0')};};
 const trim=s=>String(s??'0').replace(/^(\d+\.\d{12})\d+$/,'$1');
 const stop=(receipt,status,extra={})=>Object.assign(receipt,{status,...extra});
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // Cumulative cap across runs, read from the exchange itself (durable, not from this repo): every earlier lzsell order counts,
 // and so does a sell from the round-trip workflow (lzrts); an open round-trip buy (lzrtb) also blocks, so the two writers share one cap.
@@ -104,11 +103,15 @@ export function consumedBtc(rows){
  }
  return total;
 }
-export async function runOneShotSell({makeClient,expectedHash,round,execute,wait=sleep,pinnedHash=REQUIRED_ACCOUNT_HASH}){
+// GPT ruling OKX-20261222 (P1 fix, task CLAUDE-OKX-P1-FIX-20261225): this legacy entry is DRY-RUN ONLY, in the library as well as the CLI.
+// There is no order-submission code left in this function. The single order-placing path is scripts/lib/okx-xai-roundtrip.mjs, which needs a reviewed,
+// dated, round-specific, once-only entry in config/okx-roundtrip-authorization.json. Re-enabling a sell here would need a new GPT ruling and the same committed ledger.
+export async function runOneShotSell({makeClient,expectedHash,round,execute,pinnedHash=REQUIRED_ACCOUNT_HASH}){
+ if(execute)throw Error('okx_oneshot_execute_disabled');
  if(!HASH.test(expectedHash||''))throw Error('okx_oneshot_expected_hash_invalid');
  if(expectedHash!==pinnedHash)throw Error('okx_oneshot_expected_hash_not_pinned_target');
  if(!ROUND.test(round||''))throw Error('okx_oneshot_round_invalid');
- const receipt={schema:'okx-xai-oneshot-sell-v1',target_subaccount:TARGET_SUBACCOUNT,instId:INST,mode:execute?'execute':'dryrun',order_round:round,
+ const receipt={schema:'okx-xai-oneshot-sell-v1',target_subaccount:TARGET_SUBACCOUNT,instId:INST,mode:'dryrun',order_round:round,
   status:'blocked',orders_submitted:0,account:null,checks:[],pre_balance:null,plan:null,order:null,post_balance:null,result:null,error_code:null};
  const add=(id,pass)=>receipt.checks.push({id,pass:Boolean(pass)});
  let client=makeClient(null);
@@ -146,25 +149,5 @@ export async function runOneShotSell({makeClient,expectedHash,round,execute,wait
  const dup=await client('GET','/api/v5/trade/order?instId=BTC-USDT&clOrdId='+order.clOrdId);
  if(!dup.ok&&dup.code!=='51603')return stop(receipt,'blocked_duplicate_lookup_indeterminate',{error_code:dup.code});   // only the documented not-found code means unused
  if(dup.ok&&dup.data.length)return stop(receipt,'blocked_order_round_already_used',{order:{ordId:String(dup.data[0].ordId||'')||null,state:dup.data[0].state||null}});
- if(!execute)return stop(receipt,'dry_run_ready_not_submitted',{order:{clOrdId:order.clOrdId,px:order.px,sz:order.sz,ordType:order.ordType}});
-
- const placed=await client('POST','/api/v5/trade/order',order);
- const first=placed.data[0]||{};
- if(!placed.ok||String(first.sCode||'')!=='0')return stop(receipt,'order_rejected',{error_code:String(first.sCode||placed.code),order:{clOrdId:order.clOrdId,reject_msg:String(first.sMsg||placed.msg).slice(0,160)}});
- receipt.orders_submitted=1;
- const ordId=String(first.ordId||'');
- let detail=null;
- for(let i=0;i<6&&/^\d{1,32}$/.test(ordId);i++){
-  const r=await client('GET','/api/v5/trade/order?instId=BTC-USDT&ordId='+ordId);
-  if(r.ok&&r.data[0]){detail=r.data[0];if(['filled','canceled','mmp_canceled'].includes(detail.state))break;}
-  await wait(1000);
- }
- const filled=raw(trim(detail?.accFillSz||'0'),D),avg=detail?.avgPx?raw(trim(detail.avgPx),D):0n;
- const gross=filled*avg/10n**BigInt(D);
- receipt.order={ordId,clOrdId:order.clOrdId,state:detail?.state||'unconfirmed',ordType:order.ordType,px:order.px,sz_requested:order.sz,
-  sold_btc:decimal(filled,D),avg_fill_px:detail?.avgPx||null,gross_usdt:decimal(gross,D),fee:detail?.fee||null,fee_ccy:detail?.feeCcy||null};
- const b1=await client('GET','/api/v5/account/balance?ccy=BTC,USDT');
- if(b1.ok)receipt.post_balance={btc:bal(b1,'BTC'),usdt:bal(b1,'USDT')};
- receipt.result=filled>0n?(receipt.order.state==='filled'?'filled':'partially_filled_remainder_canceled'):(detail?'not_filled_ioc_canceled':'state_unconfirmed_check_exchange');
- return stop(receipt,'order_submitted_'+receipt.result);
+ return stop(receipt,'dry_run_ready_not_submitted',{order:{clOrdId:order.clOrdId,px:order.px,sz:order.sz,ordType:order.ordType}});
 }

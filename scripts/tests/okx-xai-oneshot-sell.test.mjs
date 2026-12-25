@@ -28,7 +28,7 @@ function exchange(o={}){
  return {fetcher,calls,posted:()=>posted};
 }
 const run=(o={},opts={})=>{const ex=exchange(o);
- return runOneShotSell({makeClient:bid=>okxOneShotClient(CREDS,{fetcher:ex.fetcher,bid}),expectedHash:HASH,pinnedHash:HASH,round:'SELL-20261216-01',execute:true,wait:async()=>{},...opts}).then(r=>({r,ex}));};
+ return runOneShotSell({makeClient:bid=>okxOneShotClient(CREDS,{fetcher:ex.fetcher,bid}),expectedHash:HASH,pinnedHash:HASH,round:'SELL-20261216-01',execute:false,...opts}).then(r=>({r,ex}));};
 
 test('sizing: cap, lot floor, min size, price floor at 99.5% of bid',()=>{
  let p=planSell({availBtc:'0.0005',bid:'47500.0',instrument:INSTR});
@@ -61,23 +61,26 @@ test('transport allowlist: only fixed reads and the single order POST',async()=>
  assert.equal(ex.calls.length,0);   // nothing reached the network
 });
 
-test('execute: sells within the limit, reports fill evidence and balances',async()=>{
+test('dry run reports the plan and secrets never leak; nothing is ever posted',async()=>{
  const {r,ex}=await run();
- assert.equal(r.status,'order_submitted_filled');assert.equal(r.orders_submitted,1);assert.equal(ex.posted(),1);
- assert.equal(r.order.ordId,'12345');assert.equal(r.order.sold_btc,'0.00024416');assert.equal(r.order.avg_fill_px,'47510.5');
- assert.equal(r.order.fee,'-0.0116');assert.equal(r.order.fee_ccy,'USDT');assert.equal(r.order.gross_usdt,'11.60016368');
- assert.equal(r.pre_balance.btc.available,'0.0005');assert.equal(r.post_balance.usdt.available,'11.5');
- const body=JSON.parse(ex.calls.find(c=>c.startsWith('BODY ')).slice(5));
- assert.equal(body.side,'sell');assert.equal(body.ordType,'ioc');assert.equal(body.instId,INST);assert.ok(Number(body.sz)<=Number(MAX_BTC));
- assert.equal(ex.calls.filter(c=>c.startsWith('POST')).length,1);
+ assert.equal(r.status,'dry_run_ready_not_submitted');assert.equal(r.mode,'dryrun');assert.equal(r.orders_submitted,0);assert.equal(ex.posted(),0);
+ assert.equal(r.order.sz,'0.00024416');assert.ok(Number(r.order.sz)<=Number(MAX_BTC));assert.equal(r.order.ordType,'ioc');
+ assert.equal(r.pre_balance.btc.available,'0.0005');assert.equal(r.post_balance,null);
+ assert.equal(ex.calls.some(c=>c.startsWith('POST')||c.startsWith('BODY ')),false);
  const text=JSON.stringify(r);for(const s of [UID,MAIN,...Object.values(CREDS)])assert.equal(text.includes(s),false);
  assert.doesNotThrow(()=>assertNoSecrets(r,Object.values(CREDS)));
 });
 
-test('dryrun never posts; partial and unfilled IOC are reported as such',async()=>{
- let {r,ex}=await run({},{execute:false});assert.equal(r.status,'dry_run_ready_not_submitted');assert.equal(r.orders_submitted,0);assert.equal(ex.posted(),0);
- ({r}=await run({detail:{state:'canceled',accFillSz:'0.0001',avgPx:'47600',fee:'-0.0047',feeCcy:'USDT'}}));assert.equal(r.result,'partially_filled_remainder_canceled');assert.equal(r.order.sold_btc,'0.0001');
- ({r}=await run({detail:{state:'canceled',accFillSz:'0',avgPx:'',fee:'0',feeCcy:'USDT'}}));assert.equal(r.result,'not_filled_ioc_canceled');assert.equal(r.order.sold_btc,'0');
+test('execute is refused by the library before any exchange call (GPT ruling OKX-20261222)',async()=>{
+ const ex=exchange();
+ const args={makeClient:bid=>okxOneShotClient(CREDS,{fetcher:ex.fetcher,bid}),expectedHash:HASH,pinnedHash:HASH,round:'SELL-20261216-01'};
+ for(const v of [true,1,'execute','true'])await assert.rejects(runOneShotSell({...args,execute:v}),/okx_oneshot_execute_disabled/,String(v));
+ await assert.rejects(runOneShotSell({makeClient:()=>null,expectedHash:'zz',round:'R-1',execute:true}),/okx_oneshot_execute_disabled/);   // refused even before argument checks
+ assert.equal(ex.calls.length,0);assert.equal(ex.posted(),0);
+});
+
+test('dryrun never posts',async()=>{
+ const {r,ex}=await run({},{execute:false});assert.equal(r.status,'dry_run_ready_not_submitted');assert.equal(r.orders_submitted,0);assert.equal(ex.posted(),0);
 });
 
 test('fails closed: wrong account, main account, read-only, withdraw perm stop before any balance read or order',async()=>{
@@ -98,8 +101,7 @@ test('blocks: no BTC, dust below minimum, reused round, rejected order',async()=
  let {r,ex}=await run({btc:'0'});assert.equal(r.status,'blocked_btc_below_min_order_size');assert.equal(ex.posted(),0);
  ({r,ex}=await run({btc:'0.000005'}));assert.equal(r.status,'blocked_btc_below_min_order_size');assert.equal(ex.posted(),0);
  ({r,ex}=await run({dup:true}));assert.equal(r.status,'blocked_order_round_already_used');assert.equal(ex.posted(),0);assert.equal(r.orders_submitted,0);
- ({r,ex}=await run({reject:true}));assert.equal(r.status,'order_rejected');assert.equal(r.orders_submitted,0);assert.equal(r.error_code,'51008');
- await assert.rejects(runOneShotSell({makeClient:()=>null,expectedHash:'zz',round:'R-1',execute:true}),/expected_hash_invalid/);
+ await assert.rejects(runOneShotSell({makeClient:()=>null,expectedHash:'zz',round:'R-1'}),/expected_hash_invalid/);
 });
 
 test('one-time authorization is cumulative across runs and read from the exchange',async()=>{
@@ -110,10 +112,10 @@ test('one-time authorization is cumulative across runs and read from the exchang
  ({r,ex}=await run({history:{code:'0',data:[sold('0.00024416559')]}}));assert.equal(r.status,'blocked_authorization_consumed');assert.equal(ex.posted(),0);
  // an earlier partial fill leaves only the remainder
  ({r,ex}=await run({archive:{code:'0',data:[sold('0.0001')]}}));
- assert.equal(r.status,'order_submitted_filled');assert.equal(r.authorization.already_sold_btc,'0.0001');
- assert.ok(Number(JSON.parse(ex.calls.find(c=>c.startsWith('BODY ')).slice(5)).sz)<=0.00014416559);
+ assert.equal(r.status,'dry_run_ready_not_submitted');assert.equal(r.authorization.already_sold_btc,'0.0001');assert.equal(ex.posted(),0);
+ assert.ok(Number(r.order.sz)<=0.00014416559);
  // unrelated orders do not count; an earlier lzsell order still open blocks
- ({r}=await run({history:{code:'0',data:[{clOrdId:'other',state:'filled',accFillSz:'1'}]}}));assert.equal(r.status,'order_submitted_filled');
+ ({r}=await run({history:{code:'0',data:[{clOrdId:'other',state:'filled',accFillSz:'1'}]}}));assert.equal(r.status,'dry_run_ready_not_submitted');
  ({r,ex}=await run({history:{code:'0',data:[sold('0','live')]}}));assert.equal(r.status,'blocked_open_order_exists');assert.equal(ex.posted(),0);
  assert.equal(consumedBtc([sold('0.0001'),sold('0.00005')]),150000000n);
 });
@@ -128,9 +130,9 @@ test('fails closed on any indeterminate lookup',async()=>{
 
 test('target account is pinned in code, not chosen by the caller',async()=>{
  // caller supplies the hash of another sub-account that is not the pinned target
- await assert.rejects(runOneShotSell({makeClient:()=>null,expectedHash:HASH,pinnedHash:'0123456789abcdef',round:'R-1',execute:true}),/expected_hash_not_pinned_target/);
+ await assert.rejects(runOneShotSell({makeClient:()=>null,expectedHash:HASH,pinnedHash:'0123456789abcdef',round:'R-1'}),/expected_hash_not_pinned_target/);
  // default pin (the repo constant) also refuses an arbitrary hash
- await assert.rejects(runOneShotSell({makeClient:()=>null,expectedHash:HASH,round:'R-1',execute:true}),/expected_hash_not_pinned_target/);
+ await assert.rejects(runOneShotSell({makeClient:()=>null,expectedHash:HASH,round:'R-1'}),/expected_hash_not_pinned_target/);
  // key belongs to a different sub-account than the pin: stops before any balance read
  const {r,ex}=await run({},{pinnedHash:'dc5657b650a7580e',expectedHash:'dc5657b650a7580e'});
  assert.equal(r.status,'blocked_account_or_permission');assert.deepEqual(ex.calls,['GET /api/v5/account/config']);

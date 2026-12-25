@@ -598,7 +598,7 @@
     },
     {
       "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
-      "sha256": "81a5e850916a7b449a7bacf76bd7286d8349c37c216664806b98d263975e094d",
+      "sha256": "f1c8681eb32aa573a43323e0c041a44af5bf4b94ff0ca736065eda8eacebd340",
       "disposition": "owner_authorized_oneshot_exchange_write",
       "guards": [
         {
@@ -622,15 +622,19 @@
           "required": "blocked_history_lookup_indeterminate"
         },
         {
-          "path": "scripts/okx-xai-oneshot-sell.mjs",
-          "required": "okx_oneshot_confirmation_missing"
-        },
-        {
           "path": ".github/workflows/okx-xai-oneshot-sell.yml",
           "required": "github.actor == github.repository_owner"
+        },
+        {
+          "path": "scripts/lib/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_execute_disabled"
+        },
+        {
+          "path": "scripts/okx-xai-oneshot-sell.mjs",
+          "required": "okx_oneshot_execute_disabled"
         }
       ],
-      "scope": "ONE-TIME owner-authorized (2026-12-16) BTC-USDT IOC sell <=0.00024416559 BTC at >=99.5% of best bid on sub-account ltzzzwep3ops. Single allowlisted POST /api/v5/trade/order, no transfer/withdrawal, manual dispatch on main only, secrets only from Actions env. Does not modify or bypass lib/financial-exit-guard.js (PR268); needs GPT ruling before merge."
+      "scope": "DRY-RUN ONLY since GPT ruling OKX-20261222 (task CLAUDE-OKX-P1-FIX-20261225): the library and the CLI refuse execute and contain no order-submission call; the 2026-12-16 one-time owner authorization is not exercised here (the order-placing entry is okx-xai-roundtrip). The exchange client keeps its allowlist (reads plus the single order POST) but nothing in this module calls it. Does not modify or bypass lib/financial-exit-guard.js (PR268); re-enabling needs a new GPT ruling and a committed once-only authorization ledger."
     },
     {
       "path": "scripts/lib/okx-xai-roundtrip.mjs",
