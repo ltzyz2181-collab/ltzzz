@@ -1,0 +1,54 @@
+{
+  "accepted": false,
+  "artifact_sha256": "23d2fef381e18ffb9c806629b8aee2eb3aaadc448833ff1a141796649604c7ee",
+  "reasons": [
+    "核心 finding 可由 scripts/lib/daily-task-board.mjs 复核：syncDailyBoard 每轮先调用 recoverArtifact；当 seat.status 为 generation_started、seat.artifact 为空且 recoverArtifact 找不到唯一 complete artifact 时，代码随后将状态改为 generation_unknown_no_repurchase，并写入 sync_reason=no_unique_complete_artifact_outcome_unknown。",
+    "generation_unknown_no_repurchase 确实不在 syncFailedSeat 的前置状态白名单 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase 中；普通 artifact 同步分支也要求 seat.artifact 存在且状态属于 generated_pending_sync、sync_unknown、submitted_pending_review、review_unknown、completed_draft_review、rejected_draft_review，因此该状态在当前源码中没有迁移出口。",
+    "hasUnverifiedBoard 明确将 generation_unknown_no_repurchase 计入未验证状态；在该席位停滞且无其他变更时，会持续使看板保持未核验。",
+    "runReservedSeat 在 call() 返回 {ok:false} 或返回内容未通过 assessDelivery 完整性检查时，确实会写入 status 为 incomplete_or_failed 的不可变 artifact，并包含 date、task_id、logical_seat、source_commit、run_key 等绑定字段；若进程在台账更新前崩溃，台账仍可能停在 generation_started。",
+    "现有 recoverArtifact 只通过 validateArtifact 识别产物，而 validateArtifact 硬性要求 body.status === 'complete'，并重新校验 structurally_complete 及输出不得包含 SPEND_PROPOSAL；因此已落盘的 incomplete_or_failed artifact 不能被现有恢复函数认领。finding 对断点和根因的描述成立。",
+    "但交付的 minimal_patch 是嵌入 JSON 的代码片段和自然语言说明，不是可直接应用的完整 diff；给定源码中也不存在 validateFailureArtifact 或 recoverBoundFailureArtifact，syncDailyBoard 未调用这些函数，syncFailedSeat 白名单也未加入 generation_unknown_no_repurchase。因此不能把该交付验收为已实现的工程修复。",
+    "建议补丁的控制流不完整：文字要求在 recoverArtifact 后调用 recoverBoundFailureArtifact，并把 generation_unknown_no_repurchase 加入 syncFailedSeat 白名单，但没有实际代码保证恢复失败、未绑定 artifact、多个候选、complete 与 failed artifact 并存等情况下不会误入失败同步。",
+    "建议的目录扫描仅以 knowledge/results/daily-board/artifacts/${date}-${agent}- 为文件名前缀，前缀本身不证明 run_key、task_id 或 source_commit；虽然片段计划读取内容后校验，但没有实现和测试证明跨 run、跨 commit、损坏 JSON、哈希不符等候选均被拒绝。",
+    "verification_commands 只是命令清单，未提供执行输出、退出码或测试回执；本次也不能声称这些命令已经运行。所列 node --check 只能检查语法，后两个内联命令也未覆盖完整状态机、远端回读、fail_task 幂等和终态 hasUnverifiedBoard=false。",
+    "remaining_blocker 关于 call() 抛异常路径的说明与源码一致：runReservedSeat 捕获异常后在内存中生成 generation_unknown 结果，但只有在后续写 artifact 过程中不再次崩溃才会落盘 incomplete_or_failed artifact；若 call 抛出后进程在写盘前终止，当前没有 provider_result_unknown 失败产物。",
+    "supervisory_proposal 对 memory_promotion 的拒绝方向正确：即使材料后附了完整来源文本，仍缺少独立文件字节、仓库路径、提交绑定和 source_sha256 重算证据；观察性总结也不能因工程 finding 成立而自动晋升为长期 Memory。"
+  ],
+  "unverified": [
+    "无法获得工程交付 JSON 的原始字节，不能独立重算 artifact_sha256，只能严格回传给定哈希 23d2fef381e18ffb9c806629b8aee2eb3aaadc448833ff1a141796649604c7ee。",
+    "未执行 node --check scripts/lib/daily-task-board.mjs，也未执行交付列出的任何 node -e 验证命令。",
+    "未获得建议修改的 git diff、实际变更文件、提交或合并记录；无法验证补丁能否干净应用。",
+    "未验证 validateFailureArtifact、recoverBoundFailureArtifact 的真实实现、导出、语法、路径校验、SHA-256 文件名与字节一致性、JSON 解析、绑定字段校验、唯一候选选择和 saveLedger 行为。",
+    "未验证零候选、单候选、多候选、损坏 artifact、文件名哈希与内容不一致、同席位不同 run_key、不同 source_commit、seat.artifact 已存在、complete 与 incomplete_or_failed artifact 并存等边界。",
+    "未验证 generation_started 或 generation_unknown_no_repurchase 绑定唯一失败产物后，是否能在同一轮或下一轮幂等进入 generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase，并最终不再触发 hasUnverifiedBoard。",
+    "未验证 syncFailedSeat 对远端 raw.githubusercontent.com 回读、artifact 已提交到 main、Pulse fail_task 命令、重复命令、owner 冲突、鉴权失败、429、5xx、网络超时和快照过期的实际行为。",
+    "未核验 scripts/delivery-integrity.mjs 中 assessDelivery 与 requiredSectionsForAgent 的完整规则。",
+    "未核验 daily-board-lineage、daily-independent-review、pending reminders、data/results 报表等下游消费者对失败产物恢复路径的兼容性。",
+    "未验证任何模型调用、API 费用、采购、支付、转账或资金事项。",
+    "未验证任何 CI、提交、合并、部署、目标环境、制品 SHA、生产版本或线上关键行为。",
+    "监督工件的原始字节不可独立获得，不能重算 supervisory artifact hash，只能严格回传给定哈希 61b14d6ae1e0a4d317e26ecfab5a04a4b866fd8d18f0881dd00793bedb9a9414。",
+    "memory/daily/grok-2026-09-23.md 未作为仓库中的独立可读文件提供；无法核验其真实路径、提交、原始字节和 source_sha256=ae3fcc43f6a7c9c62b5cf1d2f90702acb240912dfad8312f39bd49955f65a810。",
+    "无法核验 subject_sha256=adaf854cc81df1ccd01ec7b748bf113728e5c4ed116c4bd66edcbb70359731b0 与候选对象规范化字节之间的哈希关系，也无法确认 candidate_id=CAND-20260923-ae3f 的出处和登记状态。"
+  ],
+  "supervisory_review": {
+    "accepted": false,
+    "operation": "memory_promotion",
+    "subject_sha256": "adaf854cc81df1ccd01ec7b748bf113728e5c4ed116c4bd66edcbb70359731b0",
+    "artifact_sha256": "61b14d6ae1e0a4d317e26ecfab5a04a4b866fd8d18f0881dd00793bedb9a9414",
+    "reasons": [
+      "拒绝该 memory_promotion：来源文件 memory/daily/grok-2026-09-23.md 没有作为独立仓库文件提供，无法读取原始字节并重算 source_sha256；后附 Markdown 文本不能替代文件路径、提交和哈希回执。",
+      "候选内容是关于结构化追踪链路减少重复凭证、重复部署和重复解释的观察性、经验性主张；材料给出的是 7 天抽样验证建议，而不是已完成的测量结果，不能晋升为已证实长期记忆。",
+      "候选中关于调度器、ARK_API_KEY、dry-run、健康检查的具体事实未在本次源码材料中获得对应文件和提交核验；不能依据内嵌来源文本或工程补丁 finding 推定其为真。",
+      "candidate_id、claim、source、source_sha256 与 subject_sha256 的绑定缺少独立规范化序列化和哈希验证回执；无法确认 subject_sha256 所覆盖的确切字节范围。",
+      "该监督结论独立于工程验收：即使 daily-task-board 的故障断点 finding 成立，也不能据此通过 Grok 记忆候选的晋升。"
+    ],
+    "unverified": [
+      "未读取 memory/daily/grok-2026-09-23.md 的仓库原始字节。",
+      "未验证 source_sha256=ae3fcc43f6a7c9c62b5cf1d2f90702acb240912dfad8312f39bd49955f65a810。",
+      "未验证 subject_sha256=adaf854cc81df1ccd01ec7b748bf113728e5c4ed116c4bd66edcbb70359731b0。",
+      "未验证 candidate_id=CAND-20260923-ae3f 是否存在于记忆工作流登记中。",
+      "未验证候选主张所述 7 天抽样指标是否已经执行或存在结果数据。",
+      "未验证来源文件的提交时间、作者、分支、部署或记忆晋升流程状态。"
+    ]
+  }
+}
