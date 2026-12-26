@@ -22,7 +22,7 @@
 
 ## S4 GPT/邮件快照与日报版本（partial）
 
-**证据**：ruling-tracker 12/24T22:49:51Z（27.7h）；mail-126 12/24T22:49:51Z、400 扫描/50 头部、body_read=false；mail-intake 12/25T06:17:28Z（20.2h）、agent_mail=not_configured_deferred；daily-merge 12/26T01:16:24Z，counts ordinary 4/owner 0/intake 19h，email 字段无 status/message_id/sent_at；send-2026-12-26 00:34:31Z，delivered_readback_ok，message_id <179824521701.2806.5061081066816021484@126.com>，counts ordinary 3/owner 1/intake 0h，body sha 5f0d6419…，当前 daily-merge body a6d9aa4c…，subject sha 相同。
+**证据**：ruling-tracker 12/24T22:49:51Z（27.7h）；mail-126 12/24T22:49:51Z、400 扫描/50 头部、body_read=false；mail-intake 12/25T06:17:28Z（20.2h）、agent_mail=not_configured_deferred；daily-merge 12/26T01:16:24Z，counts ordinary 4/owner 0/intake 19h，email 字段无 status/message_id/sent_at；send-2026-12-26 00:34:31Z，delivered_readback_ok，message_id <179824521701.2806.5061081066816021484@126.com>，counts ordinary 3/owner 1/intake 0h，body sha 5f0d6419…，当前 daily-merge body a6d9aa4c…，subject sha 相同。 另有 knowledge/results/deep-superagent/mail-imap-deep-2026-12-26.json 02:38:47Z，status=ok、20 条、window_days=1、bodies_persisted=false；该箱为 306122054@qq.com，含 12/26 日报与 xai 回执，needs_rulings 仅淘宝退款终态，不是 126 裁决箱。
 
 **说明**：当前正文未再发；不能用 send receipt 证明当前日报已发。4 个 needs_gpt job 的 escalation email_sent=false。
 

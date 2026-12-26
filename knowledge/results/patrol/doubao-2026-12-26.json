@@ -3,7 +3,7 @@
   "timezone": "Asia/Shanghai",
   "mode": "read_only_patrol_with_registration",
   "started_at": "2026-12-26T10:22:52+08:00",
-  "finished_at": "2026-12-26T10:50:00+08:00",
+  "finished_at": "2026-12-26T10:46:00+08:00",
   "checks": [
     {
       "id": "github_commits",
@@ -30,7 +30,7 @@
       "id": "gpt_decisions",
       "name": "GPT 裁决",
       "status": "partial",
-      "evidence": "knowledge/results/deep-superagent/ruling-tracker/latest.json generated_at=2026-12-24T22:49:51.479Z（27.7h 前）；decider=ltzyz2181@gmail.com；threads 7 / answered 6 / pending_no_reply 1 / pending_over_24h 1 / answered_in_other_mailbox 0 / other_mailbox_ruling_heads 50 / answered_but_unread 0；consume_gate=[]。gpt-ruling-mail/latest.json generated_at=2026-12-24T22:50:00.665Z；received=true、today_count=1、last_received=2026-12-24T14:23:51-05:00、last_subject=Re: LTZZZ 日报 + GPT裁决（审计补充）、last_message_id=82eaf7355e5b8c22、body_read=false。",
+      "evidence": "knowledge/results/deep-superagent/ruling-tracker/latest.json generated_at=2026-12-24T22:49:51.479Z（27.7h 前）；decider=ltzyz2181@gmail.com；threads 7 / answered 6 / pending_no_reply 1 / pending_over_24h 1 / answered_in_other_mailbox 0 / other_mailbox_ruling_heads 50 / answered_but_unread 0；consume_gate=[]。gpt-ruling-mail/latest.json generated_at=2026-12-24T22:50:00.665Z；received=true、today_count=1、last_received=2026-12-24T14:23:51-05:00、last_subject=Re: LTZZZ 日报 + GPT裁决（审计补充）、last_message_id=82eaf7355e5b8c22、body_read=false。 另：knowledge/results/deep-superagent/mail-imap-deep-2026-12-26.json（02:38:47Z，status=ok，20 条、window_days=1、bodies_persisted=false）显示 12/26 日报与 xai 回执，needs_rulings 仅两条淘宝退款终态，未见 GPT 裁决线程；该箱是 306122054@qq.com，不是 126 裁决箱。",
       "notes": "唯一 alert 为【回执·方案待批】【doubao】dsh分流：deepseek_api_key 条目已存在，部署方案待批；tracker 记 waiting 91.6h（快照 27.7h 前），按当前时间推算约 119.3h，须以新扫描为准；无 decision_id。Agent Mail 12/26 当日 inbox=0，126 箱快照未刷新且仅 50 个裁决头部、正文未读；今日无新裁决可确认。4 个 Deep 终态 job 的 escalation 全部 email_sent=false、gpt_decision_recorded=false，说明“队列已判 needs_gpt”但并未真正送达/记账。"
     },
     {
@@ -45,7 +45,7 @@
       "name": "Deep 派单卡与回执",
       "status": "partial",
       "evidence": "12/26 新卡 2 张，均 commit 77e2f785e（00:33:27Z）：DEEP-SUPERAGENT-20261226-DAILY-1（package LTZZZ-DEEP-DAILY-20261226-1，medium，seats 仅 deep primary_executor，autonomy null，prompt 2402 字节）；DEEP-SUPERAGENT-20261226-OPS-1（package LTZZZ-DEEP-OPS-20261226-1，high，seats deep/claude-relay/gpt-relay，autonomy auto，prompt 3002 字节）。queue 51871247853 回执 finished=2026-12-26T00:33:41.477Z，source_commit=f538c5f37，paid=false、transactions=0；DAILY job needs_gpt_decision、terminal=true、accepted=false、model_calls=3、receipts=3、outputs=1；OPS job needs_gpt_decision、terminal=true、accepted=false、model_calls=5、receipts=5、outputs=1、unjudged=doubao:output_truncated_at_output_budget、grok:upstream_http_error_403。",
-      "notes": "check-card-contract：cards=267、mixed=9、unknown_field_cards=3；12/26 两卡未在 mixed/unknown 告警行。dispatch-seat-policy check：checked 164、legacy 103、problems=[]。DAILY review reason=C3 route lacks supporting evidence and requires owner decision；OPS review reason=Incomplete coverage of 20 oldest items, missing required fields, unsupported completion claims。执行输入与留档卡不一致：queue source f538c5f37 与当前卡 77e2f785e 不同；OPS 输入 unified=2179，当前卡 2225。daily-2026-12-26.json 不存在；queue-51871195752-attempt-1.json 不存在；daily-51871195752 与 daily-merge/2026-12-26 存在，但均不能替代缺失的日回执。"
+      "notes": "check-card-contract：cards=267、mixed=9、unknown_field_cards=3；12/26 两卡未在 mixed/unknown 告警行。dispatch-seat-policy check：checked 164、legacy 103、problems=[]。DAILY review reason=C3 route lacks supporting evidence and requires owner decision；OPS review reason=Incomplete coverage of 20 oldest items, missing required fields, unsupported completion claims。执行输入与留档卡不一致：queue source f538c5f37 与当前卡 77e2f785e 不同；OPS 输入 unified=2179，当前卡 2225。daily-2026-12-26.json 不存在；queue-51871195752-attempt-1.json 不存在；daily-51871195752 与 daily-merge/2026-12-26 存在，但均不能替代缺失的日回执。 本轮 BLOCKS-1 卡 queue 51885588457 已 success，job terminal needs_gpt_decision、model_calls=5、outputs=2、receipts=5、review.needs_gpt_decision=false 但 escalation.reason=partial_seat_coverage、email_sent=false、gpt_decision_recorded=false；只算 delivered_partial。"
     },
     {
       "id": "deployment_receipts",
@@ -58,8 +58,8 @@
       "id": "email",
       "name": "Email 通道",
       "status": "ok",
-      "evidence": "agently-cli +me：主别名 qingqizhu6502@agent.qq.com；scope 含 mail:read/send，日发送配额 50。12/26 CST 采集时 inbox=0、sent=0、全箱 unread=42；其中 qwe2181@126.com 未读 28 封，最老 2026-11-30T04:33:07Z；12/21T01:23:35Z [ACK+TRIAGE][doubao] 2026-12-20 巡检5遗漏/5阻塞已读并入Deep跟踪 仍未读。Deep 自动合并日报 send-2026-12-26.json：delivered_readback_ok、smtp_status=sent、message_id=<179824521701.2806.5061081066816021484@126.com>、00:34:31Z、recipients 2、channel=smtp_fallback_126、body_persisted=false。",
-      "notes": "Deep 自动日报实际发出的是旧版正文：send receipt body sha256=5f0d6419…，当前 daily-merge body=a6d9aa4c…；subject sha256 相同 8af35af6…，counts 不同（send ordinary 3/owner 1/intake_age 0h；当前 daily-merge ordinary 4/owner 0/intake_age 19h）。daily-merge 的 email 字段无 status/message_id/sent_at，不能证明当前正文再次发出。本席巡检邮件另行发送，message_id 见 email_dispatch。"
+      "evidence": "agently-cli +me：主别名 qingqizhu6502@agent.qq.com；scope 含 mail:read/send，日发送配额 50。12/26 CST 采集时 inbox=0、sent=0、全箱 unread=42；其中 qwe2181@126.com 未读 28 封，最老 2026-11-30T04:33:07Z；12/21T01:23:35Z [ACK+TRIAGE][doubao] 2026-12-20 巡检5遗漏/5阻塞已读并入Deep跟踪 仍未读。Deep 自动合并日报 send-2026-12-26.json：delivered_readback_ok、smtp_status=sent、message_id=<179824521701.2806.5061081066816021484@126.com>、00:34:31Z、recipients 2、channel=smtp_fallback_126、body_persisted=false。 12/26 发件箱共 2 封：1 封为其它任务 WORKBUDDY-CONNECTORS；本席巡检唤醒 message_id=msg_ruCl_UIjOFW1RKrjHERdyzVNjJOeqd8VF3Z8F2dAkFQq9w、02:43:42Z、to qwe2181@126.com。",
+      "notes": "Deep 自动日报实际发出的是旧版正文：send receipt body sha256=5f0d6419…，当前 daily-merge body=a6d9aa4c…；subject sha256 相同 8af35af6…，counts 不同（send ordinary 3/owner 1/intake_age 0h；当前 daily-merge ordinary 4/owner 0/intake_age 19h）。daily-merge 的 email 字段无 status/message_id/sent_at，不能证明当前正文再次发出。本席巡检邮件另行发送，message_id 见 email_dispatch。 按 owner 既定规则，阻塞/裁决走 GPT/Deep，未向 owner 发巡检催办邮件；owner 动作（PR #1247 批准、WeCom 授权）仅登记。"
     },
     {
       "id": "notion",
@@ -101,11 +101,11 @@
     },
     {
       "id": "G2",
-      "ref": "DEEP-SUPERAGENT-20261225-OPS-1 / 20261225-DOUBAO-BLOCKS-1 / 20261226-DAILY-1 / 20261226-OPS-1",
-      "evidence": "四单 queue job 均 needs_gpt_decision、terminal=true、accepted=false；12/25 OPS model_calls=5、BLOCKS model_calls=5、12/26 DAILY model_calls=3、OPS model_calls=5；四单 escalation 均 delivery=gpt_decision_queue_not_owner_approval、email_sent=false、gpt_decision_recorded=false、personal_owner_approval_required=false。ruling-tracker 仅 1 pending，未覆盖这 4 单。",
+      "ref": "DEEP-SUPERAGENT-20261225-OPS-1 / 20261225-DOUBAO-BLOCKS-1 / 20261226-DAILY-1 / 20261226-OPS-1 / DEEP-SUPERAGENT-20261226-DOUBAO-BLOCKS-1",
+      "evidence": "四单 queue job 均 needs_gpt_decision、terminal=true、accepted=false；12/25 OPS model_calls=5、BLOCKS model_calls=5、12/26 DAILY model_calls=3、OPS model_calls=5；四单 escalation 均 delivery=gpt_decision_queue_not_owner_approval、email_sent=false、gpt_decision_recorded=false、personal_owner_approval_required=false。ruling-tracker 仅 1 pending，未覆盖这 4 单。 另：本轮 BLOCKS-1 queue 51885588457 也 needs_gpt_decision、escalation.email_sent=false、gpt_decision_recorded=false，partial_seat_coverage（2 outputs，doubao output_truncated）。",
       "responsible_seat": "Deep / GPT",
       "age_hours": 119.3,
-      "notes": "“队列跑完”不等于“已交 GPT 裁决”；tracker 的 91.6h 是旧值，实际约 119.3h（推算）。daily-merge 却写 needs_gpt_decision=0、ordinary_in_progress=4，口径冲突。"
+      "notes": "“队列跑完”不等于“已交 GPT 裁决”；tracker 的 91.6h 是旧值，实际约 119.3h（推算）。daily-merge 却写 needs_gpt_decision=0、ordinary_in_progress=4，口径冲突。 本轮卡队列虽 success，但 GPT 记录仍未发生。"
     },
     {
       "id": "G3",
@@ -134,7 +134,7 @@
     {
       "id": "G6",
       "ref": "knowledge/results/deep-superagent/daily-merge/2026-12-26.json / send-2026-12-26.json / mail-intake/latest.json / mail-126/latest.json",
-      "evidence": "daily-merge 当前 body sha=a6d9aa4c、counts ordinary 4/owner 0/intake 19h，send receipt body sha=5f0d6419、counts 3/1/0h；subject sha 相同；send message_id 存在但 body 不同。mail-126 latest 27.7h、400 扫描/50 头部、body_read=false；mail-intake latest 20.2h、agent_mail=not_configured_deferred；Agent Mail 未读 42，其中 Deep 28 封、最老 11/30。",
+      "evidence": "daily-merge 当前 body sha=a6d9aa4c、counts ordinary 4/owner 0/intake 19h，send receipt body sha=5f0d6419、counts 3/1/0h；subject sha 相同；send message_id 存在但 body 不同。mail-126 latest 27.7h、400 扫描/50 头部、body_read=false；mail-intake latest 20.2h、agent_mail=not_configured_deferred；Agent Mail 未读 42，其中 Deep 28 封、最老 11/30。 新 mail-imap-deep-2026-12-26.json 02:38Z 是 306122054 箱的 20 条窗，不等于 126 裁决箱；126 仍 body_read=false。",
       "responsible_seat": "Deep / 豆包",
       "age_hours": 27.7,
       "notes": "同一日报两个版本，当前正文未再发；邮件、tracker、intake 三处新鲜度都不足，不能用旧快照说今日无裁决或已发全通道。"
@@ -187,7 +187,7 @@
       "id": "R1",
       "level": "high",
       "ref": "daily-merge/2026-12-26 + send-2026-12-26",
-      "evidence": "send 的是 body 5f0d6419、ordinary 3/owner 1/intake 0h；当前 daily-merge 是 a6d9aa4c、ordinary 4/owner 0/intake 19h；同时正文写“4 条已降级”和“今天没有需要 GPT 裁决的项”。",
+      "evidence": "send 的是 body 5f0d6419、ordinary 3/owner 1/intake 0h；当前 daily-merge 是 a6d9aa4c、ordinary 4/owner 0/intake 19h；同时正文写“4 条已降级”和“今天没有需要 GPT 裁决的项”。 12/26 00:33:37Z 实发日报主题亦为“完成=2 待GPT裁决=0 阻塞=0 邮件待办=200 超24h=1 Gemini=degraded”。",
       "notes": "把“已判定/已降级”写成“已完成/零裁决”，会盖掉 4 单 needs_gpt；当前正文未再发，不能算日报已闭环。"
     },
     {
@@ -208,7 +208,7 @@
       "id": "R4",
       "level": "medium",
       "ref": "mail-126/mail-intake/ruling-tracker",
-      "evidence": "mail-126 27.7h、body_read=false；mail-intake 20.2h、agent_mail deferred；ruling-tracker 27.7h。",
+      "evidence": "mail-126 27.7h、body_read=false；mail-intake 20.2h、agent_mail deferred；ruling-tracker 27.7h。 新 mail-imap-deep-2026-12-26 02:38Z 只覆盖 20 条 306122054 箱，未覆盖 126 正文。",
       "notes": "用旧快照会得出“今日无裁决/无新邮件”的假结论；需刷新后才可判断。Agent Mail 本身可读，但 CI 侧仍未接入。"
     },
     {
@@ -278,7 +278,7 @@
     {
       "name": "GPT decisions",
       "status": "partial",
-      "evidence": "tracker 12/24T22:49:51Z；pending_no_reply 1、over24 1、alert 91.6h；4 单 escalation email_sent=false。",
+      "evidence": "tracker 12/24T22:49:51Z；pending_no_reply 1、over24 1、alert 91.6h；4 单 escalation email_sent=false。 新 Deep IMAP 02:38Z 20 条未含裁决；126 body_read=false。",
       "notes": "仅头部、正文未读；91.6h 为旧值，推算 119.3h。"
     },
     {
@@ -302,8 +302,8 @@
     {
       "name": "Email",
       "status": "ok",
-      "evidence": "inbox 0/sent 0/unread 42；Deep 自动日报 send-2026-12-26 message_id 179824521701…。",
-      "notes": "日报旧版正文已发、当前正文未再发；本席巡检邮件见 email_dispatch。"
+      "evidence": "inbox 0/sent 2/unread 42；Deep 日报 00:33:37Z message_id 179824521701…；本席唤醒 02:43:42Z msg_ruCl_…。",
+      "notes": "日报旧版正文已发、当前正文未再发；owner 催办按规则未发，owner 动作仅登记。"
     },
     {
       "name": "Notion",
@@ -325,9 +325,9 @@
     },
     {
       "name": "Deep escalation-redispatch",
-      "status": "ok",
-      "evidence": "BLOCKS-1 卡已建、check-card-contract 通过、seat policy problems=[]；commit/push 后回读 queue。",
-      "notes": "delivered 只指卡已投递；阻塞未解决。"
+      "status": "partial",
+      "evidence": "BLOCKS-1 卡已推、commit 1283f7bef、queue 51885588457 success；job terminal needs_gpt_decision、model_calls=5、outputs=2、partial_seat_coverage。",
+      "notes": "delivered 指卡已投递；GPT decision_id 仍未记录，阻塞未解决。"
     },
     {
       "name": "tooling status",
@@ -337,16 +337,21 @@
     }
   ],
   "email": {
-    "status": "pending",
+    "status": "ok",
     "inbox_today": 0,
-    "sent_today_before_patrol": 0,
+    "sent_today": 2,
+    "sent_today_before_patrol": 1,
     "unread_total": 42,
     "deep_unread": 28,
     "oldest_deep_unread": "2026-11-30T04:33:07Z",
     "deep_daily_message_id": "<179824521701.2806.5061081066816021484@126.com>",
-    "patrol_wake_message_id": null,
+    "deep_daily_subject": "[LTZZZ日报] 2026-12-26 完成=2 待GPT裁决=0 阻塞=0 邮件待办=200 超24h=1 Gemini=degraded",
+    "deep_daily_at": "2026-12-26T00:33:37Z",
+    "patrol_wake_message_id": "msg_ruCl_UIjOFW1RKrjHERdyzVNjJOeqd8VF3Z8F2dAkFQq9w",
+    "patrol_wake_at": "2026-12-26T02:43:42Z",
     "owner_patrol_message_id": null,
-    "notes": "Deep 自动日报 00:34:31Z 已发但正文与当前 daily-merge 不一致；本席巡检邮件待发后回读发件箱。"
+    "owner_patrol_status": "not_sent_by_policy",
+    "notes": "Deep 自动日报已发（旧版正文）；本席 Deep 唤醒已发并回读 message_id；按 owner 既定规则，阻塞/裁决走 GPT/Deep，不向 owner 发巡检催办，owner 动作仅登记。"
   },
   "supersedes": null
 }
