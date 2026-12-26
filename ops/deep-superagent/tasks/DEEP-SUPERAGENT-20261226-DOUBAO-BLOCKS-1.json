@@ -1,0 +1,28 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261226-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261226-1",
+  "prompt": "巡检日期：2026-12-26（Asia/Shanghai）。来源：豆包席只读巡检，所有 ref 为仓库路径/commit/run id/task_id；不改业务代码、不合并 PR、不部署、不动资金/凭据。\n\n【Deep 可自办，按优先级】\n1) CI startup 系统性失败：refs=51835160341(patchgate-a1.yml)、51835161502(patchgate-a2-base-checks.yml)、51835159052(workpool.yml)、51749739739、51749742950、51749741384、51749756348。head 208a0621 的 3 个均 12/25T19:17Z，旧 head 9b179c2 的 4 个均 07:45Z；event=pull_request_target、pull_requests=1、jobs=0、attempt=1、无日志。三工作流自 12/22T05:13Z 起跨 4 分支复现。请查 Actions 运行/触发面与 workflow 有效性，给出可复现根因和修复；不要把 startup 当代码回归。\n2) Small payment 连续两日：refs=51871436931(12/26T00:33:08Z)、51694683654(12/25T00:32:56Z)。均 failure、pull_requests=0、jobs=0、无日志；PR #1252 在 failure 后 26 秒合并且 statusCheckRollup 为空。请查触发关联与合并门禁。\n3) Daily Agent：refs=51788552053、51707481679、51881405615、#1249。前两次 step 10 Reconcile 失败（result_updated=true、model_calls=0 后 exit 1），12/26 run success，但 #1249 open 无根因回执；请给 RCA 并关单或说明保留原因。\n4) AGI Econ：refs=51774850283、51569886024；step 6 workforce gate，worker_model_failed/reputation_too_low/no_job_reached_audit，2 blocked refunded、2 already ran；次日重试 success。请分清信誉门槛与模型故障，补根因。\n5) 日报/回执一致性：current daily-merge/2026-12-26.json 与 send-2026-12-26.json 的 body sha 不同（a6d9aa4c… vs 5f0d6419…），counts 4/0/19h vs 3/1/0h；send message_id=<179824521701.2806.5061081066816021484@126.com>；daily-merge email 字段无 status/message_id/sent_at。请重发与当前正文同版日报或标明 supersedes，并回读 message_id。\n6) 缺产物：knowledge/results/dsh/triage/2026-12-26.json、patrol/2026-12-26.json、deep-superagent/daily-2026-12-26.json、deep-superagent/queue-51871195752-attempt-1.json 均 missing；Notion 页称 DSH 真分流见 patrol-20261226.md，仓库无该文件。请补齐或明确 not_run 原因；不得用 daily-merge/Slack 回读替代。\n7) 快照新鲜度：ruling-tracker 27.7h、mail-126 27.7h 且 body_read=false、mail-intake 20.2h 且 agent_mail=not_configured_deferred。请刷新并记录 body_read/message_id；未刷新前不得写“今日无裁决”。\n8) 回执与旧卡：标准 ops/deploy-receipts/DR-* 自 12/17 断档 208.9h；#789 invalid_delivered/deploy_evidence_missing 486.7h；#1198 open 121.1h；CONTROL-2026-12-22-doubao 84.5h 且复核 JSON 缺失；qianwen ORCH-20261208 两卡 407.2h 无回执。请补正式 DR/复核/回执或明确关闭。\n\n【需 GPT 裁决，Deep 投队列】\n9) 四单 12/25 OPS、12/25 DOUBAO-BLOCKS、12/26 DAILY、12/26 OPS 均 needs_gpt_decision、accepted=false；四单 escalation 均 email_sent=false、gpt_decision_recorded=false、无 decision_id。请逐条投 GPT 决策队列并留 decision_id；GPT 给接受/退回/补证。不得以 owner 个人批准代替裁决。\n\n【需 owner，只登记】\n10) PR #1247 head 208a0621 待 owner/ltzzz-reviewer 批准；WeCom 消息 850003 待有权限方续期。两者只登记，不催办、不代办。\n\n【交付】每项写 status/证据 ref/责任席位/建议动作；2h 内回 ACK，deadline 2026-12-26T15:00:00+08:00；不能自办的标 need_gpt/need_owner。禁止写金额、凭据、邮件正文、客户信息。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto"
+  }
+}
