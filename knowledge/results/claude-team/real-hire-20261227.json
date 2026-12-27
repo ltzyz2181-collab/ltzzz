@@ -121,6 +121,6 @@
   "delivery_accepted": false,
   "deployed": false,
   "model_execution_source_commit": "62f9f582dfb80db425798c4c3fe9019fd984c08d",
-  "latest_reconciled_at": "2026-12-27T05:53:11.856Z",
+  "latest_reconciled_at": "2026-12-27T15:41:38.365Z",
   "rejection_reason": "核心 finding 与源码相符：runReservedSeat 会在 call() 失败或交付不完整时写入 status=incomplete_or_failed 的不可变 artifact；若在写 artifact 后、更新台账前崩溃，seat.status 仍为 generation_started。 | 现有 recoverArtifact 只调用 validateArtifact，而 validateArtifact 要求 body.status === 'complete' 且交付 structurally_complete，因此不能恢复 incomplete_or_failed artifact。 | syncDailyBoard 在 recoverArtifact 未找到唯一 complete artifact 后，会把 generation_started 改为 generation_unknown_no_repurchase；该状态不在 syncFailedSeat 的前置白名单中，也不满足普通 artifact 同步分支的状态条件。 | hasUnverifiedBoard 明确把 generation_unknown_no_repurchase 视为未验证状态，因此该席位会持续阻塞看板收敛；finding 所描述的永久滞留路径在当前代码中成立。 | 但交付物只是内嵌的代码片段和自然语言补丁说明，不是可直接应用的完整 diff；给定源码中不存在 validateFailureArtifact 或 recoverBoundFailureArtifact，syncDailyBoard 也未调用它们。 | 建议补丁未被证明可运行：未提供实际修改后的文件、导出方式、git diff、提交、测试结果或执行输出；不能把草稿验收为已实现修复。 | 补丁控制流仍需复核：recoverArtifact 与 recoverBoundFailureArtifact 的先后、complete 与 failed artifact 并存、零候选或多候选、seat.artifact 已存在、跨 run_key/source_commit 候选等场景没有随附自动化测试证明。 | verification_commands 仅为命令清单，未给出退出码和输出；其中 node --check 只能验证语法，内联 node 命令也未覆盖远端回读、Pulse fail_task 幂等、重复同步和 hasUnverifiedBoard 终态收敛。"
 }
