@@ -1,0 +1,26 @@
+{
+  "accepted": false,
+  "artifact_sha256": "613e877b9853d1815ddf9b35a8e59c08c0eb0cc581c7f753a6735bae08606fa0",
+  "reasons": [
+    "核心 finding 与源码相符：runReservedSeat 会在 call() 失败或交付不完整时写入 status=incomplete_or_failed 的不可变 artifact；若在写 artifact 后、更新台账前崩溃，seat.status 仍为 generation_started。",
+    "现有 recoverArtifact 只调用 validateArtifact，而 validateArtifact 要求 body.status === 'complete' 且交付 structurally_complete，因此不能恢复 incomplete_or_failed artifact。",
+    "syncDailyBoard 在 recoverArtifact 未找到唯一 complete artifact 后，会把 generation_started 改为 generation_unknown_no_repurchase；该状态不在 syncFailedSeat 的前置白名单中，也不满足普通 artifact 同步分支的状态条件。",
+    "hasUnverifiedBoard 明确把 generation_unknown_no_repurchase 视为未验证状态，因此该席位会持续阻塞看板收敛；finding 所描述的永久滞留路径在当前代码中成立。",
+    "但交付物只是内嵌的代码片段和自然语言补丁说明，不是可直接应用的完整 diff；给定源码中不存在 validateFailureArtifact 或 recoverBoundFailureArtifact，syncDailyBoard 也未调用它们。",
+    "建议补丁未被证明可运行：未提供实际修改后的文件、导出方式、git diff、提交、测试结果或执行输出；不能把草稿验收为已实现修复。",
+    "补丁控制流仍需复核：recoverArtifact 与 recoverBoundFailureArtifact 的先后、complete 与 failed artifact 并存、零候选或多候选、seat.artifact 已存在、跨 run_key/source_commit 候选等场景没有随附自动化测试证明。",
+    "verification_commands 仅为命令清单，未给出退出码和输出；其中 node --check 只能验证语法，内联 node 命令也未覆盖远端回读、Pulse fail_task 幂等、重复同步和 hasUnverifiedBoard 终态收敛。"
+  ],
+  "unverified": [
+    "无法获得本次工程交付 JSON 的原始字节，不能独立重算给定 artifact_sha256，只能按要求严格回传。",
+    "未执行 node --check scripts/lib/daily-task-board.mjs 或交付列出的 node -e、git diff --check 命令。",
+    "未验证建议代码的语法、模块导出、文件写入、saveLedger 调用和实际状态迁移。",
+    "未验证零候选、唯一失败候选、多候选、损坏 JSON、文件名哈希与内容不一致、不同 run_key、不同 source_commit、complete 与 incomplete_or_failed artifact 并存等边界。",
+    "未验证 generation_started/generation_unknown_no_repurchase 恢复后能否幂等进入 generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase，并最终使 hasUnverifiedBoard=false。",
+    "未验证远端 artifact 回读、main 分支持久化、Pulse fail_task、重复命令、任务 owner 冲突、鉴权失败、429、5xx、超时和快照过期行为。",
+    "未核验 scripts/delivery-integrity.mjs 中 assessDelivery 与 requiredSectionsForAgent 的完整规则。",
+    "未核验 daily-board-lineage、daily-independent-review、pending reminders、data/results 报表等下游消费者对新增恢复路径的兼容性。",
+    "未验证任何 CI、提交、合并、部署、目标环境、制品 SHA、生产版本或线上关键行为。",
+    "未验证任何模型调用、API 费用、采购、支付、转账或资金事项。"
+  ]
+}
