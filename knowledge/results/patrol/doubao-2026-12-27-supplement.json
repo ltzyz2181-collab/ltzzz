@@ -87,6 +87,13 @@
       "status": "failed",
       "evidence": "run 52045412019（Deep Superagent queue and GPT decision bridge，push，created 2026-12-27T02:37:18Z，head 227088182d0d9b3ebfe333d8772d64ffb901ebff，conclusion failure）；queue-52045412019-attempt-1.json at 2026-12-27T02:37:56.823Z：status=queue_blocked、error=invalid_deploy、task_id=DEEP-SUPERAGENT-20261103、items=[]、financial_execution=false、transactions=0、paid=false、tx_hash=null；checkout 成功且 receipt 已落盘。本席 BLOCKS-1 初稿的 autonomy.deploy 为 null，normalizeAutonomy 会判 invalid_deploy；已移除 deploy 键，当前 normalizeAutonomy 返回 deploy=null 且不报错，dispatch-seat-policy 167/103/problems[]。",
       "notes": "00:31/00:33 的 not our ref 是 workflow_dispatch card_commit 指向远端不存在提交；02:37 push-trigger 证明 checkout 本身可成功。新阻断是 invalid_deploy（items=[]），但 task_id 为 DEEP-SUPERAGENT-20261103，不能归到本卡。12/27 三张卡仍无 queue 回执。"
+    },
+    {
+      "id": "SUP-13",
+      "name": "BLOCKS-1-R1 队列消费与终态",
+      "status": "partial",
+      "evidence": "run 52046041157 success；queue-52046041157-attempt-1.json status=queue_results_verified、source_commit=4bae9d2a1、items[0].task_id=DEEP-SUPERAGENT-20261227-DOUBAO-BLOCKS-1、post_attempted=true、first_post_http=202、execution_id=7fc6f168-08ac-42a7-9089-3efc579b893b、job.status=needs_gpt_decision、terminal=true、accepted=false、platform_accepted=false、deployed=false、paid=false、model_calls=5、unjudged=[{seat:doubao,error:output_truncated_at_output_budget}]。",
+      "notes": "BLOCKS-1 已真正进入队列并终态，不是 delivered/accepted；DAILY-1/OPS-1 仍无 queue 回执。R1 是初版 invalid_deploy 的修正重派，不是第二次执行；初版 items=[] 未 POST。"
     }
   ],
   "outbound": {

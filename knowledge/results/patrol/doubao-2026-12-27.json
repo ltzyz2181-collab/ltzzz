@@ -2,7 +2,7 @@
   "date": "2026-12-27",
   "timezone": "Asia/Shanghai",
   "started_at": "2026-12-27T10:20:45+08:00",
-  "finished_at": "2026-12-27T10:47:00+08:00",
+  "finished_at": "2026-12-27T10:48:00+08:00",
   "as_of_utc": "2026-12-27T02:27:49Z",
   "prep": {
     "repo": "/home/user/ltzzz",
@@ -52,9 +52,9 @@
     {
       "id": "deep_dispatch_cards",
       "name": "Deep 派单卡与回执",
-      "status": "failed",
-      "evidence": "12/27 两张新卡：DEEP-SUPERAGENT-20261227-DAILY-1（pkg LTZZZ-DEEP-DAILY-20261227-1，public_distributable/internal，medium，seats 仅 deep primary_executor、decision_authority=false，autonomy=null，prompt 2402）由 41714a7c7；DEEP-SUPERAGENT-20261227-OPS-1（pkg LTZZZ-DEEP-OPS-20261227-1，high，seats deep primary + claude-relay independent_review + gpt-relay independent_review，autonomy.mode=auto、code_change=true、deploy workflow deep-superagent.yml，prompt 3002）由 15827e005。两卡均无 queue 回执：queue-52031906541*、queue-52032115295* 不存在。run 52031906541（00:31:33Z，head 15827e005，checkout ref b94b3bd77884baf15a27b9502dfce5488ad53c97）failure，consume 日志 fatal: remote error: upload-pack: not our ref；run 52032115295（00:33:26Z，head 41714a7c7，checkout ref 2142887fe8bb7834805ab8aa39cd90e13b8ae21f）同样 not our ref。两次 checkout ref 在本地/远端均 absent；后续 /tools/push-receipt-commit.mjs 与 /scripts/report-deep-issue-result.mjs 报 MODULE_NOT_FOUND（两文件在 origin/main 存在，说明 checkout 未落盘）。两次 pull_requests=[]、jobs=2，非 startup_failure。已有 daily-52031848490（source 27df4e758，model_calls3、outputs1、receipts3、paid=false）与 daily-51908773724（source 30d483b4，3/1/3、paid=false）；daily-2026-12-27.json 不存在。daily-merge/2026-12-27.json done=2、blocked=0、source_commit=null；其 done=2 来自上述两条 daily supervision 回执，不是 DAILY-1/OPS-1 消费成功。 首轮推送后的新证据：run 52045412019（Deep Superagent queue and GPT decision bridge，main，event=push，created 2026-12-27T02:37:18Z，head 227088182d0d9b3ebfe333d8772d64ffb901ebff）checkout 成功，status=failure；其 receipt queue-52045412019-attempt-1.json at 02:37:56.823Z status=queue_blocked、error=invalid_deploy、task_id=DEEP-SUPERAGENT-20261103、items=[]、model_calls 未给出、paid=false、transactions=0；说明 02:37 这一轮不是 checkout 不存在，而是队列在 autonomy.deploy 校验处被阻断，未产生可执行 job。",
-      "notes": "卡已写但无 12/27 卡的 queue 回执，属“未完成”不是“已派单完成”。02:37 的 push-trigger 已证明 checkout 能成功，00:31/00:33 的 not our ref 是 workflow_dispatch 的 card_commit 指向远端不存在提交；新阻断是 invalid_deploy（items=[]）。本席分流卡初稿曾带 autonomy.deploy=null，会触发同一校验，已在产物中移除；但 520454 的 task_id 是 DEEP-SUPERAGENT-20261103，不能记到本卡名下。DAILY-1 的 medium 单席符合 config/dispatch-seat-policy-20261117.json 的 medium 规则；任务书对“分流卡至少 deep + independent_review”的要求只约束新建分流卡，不追溯改写现有 medium 策略。daily-merge 与队列失败冲突，需 Deep 修正。"
+      "status": "partial",
+      "evidence": "12/27 两张新卡：DEEP-SUPERAGENT-20261227-DAILY-1（pkg LTZZZ-DEEP-DAILY-20261227-1，public_distributable/internal，medium，seats 仅 deep primary_executor、decision_authority=false，autonomy=null，prompt 2402）由 41714a7c7；DEEP-SUPERAGENT-20261227-OPS-1（pkg LTZZZ-DEEP-OPS-20261227-1，high，seats deep primary + claude-relay independent_review + gpt-relay independent_review，autonomy.mode=auto、code_change=true、deploy workflow deep-superagent.yml，prompt 3002）由 15827e005。两卡均无 queue 回执：queue-52031906541*、queue-52032115295* 不存在。run 52031906541（00:31:33Z，head 15827e005，checkout ref b94b3bd77884baf15a27b9502dfce5488ad53c97）failure，consume 日志 fatal: remote error: upload-pack: not our ref；run 52032115295（00:33:26Z，head 41714a7c7，checkout ref 2142887fe8bb7834805ab8aa39cd90e13b8ae21f）同样 not our ref。两次 checkout ref 在本地/远端均 absent；后续 /tools/push-receipt-commit.mjs 与 /scripts/report-deep-issue-result.mjs 报 MODULE_NOT_FOUND（两文件在 origin/main 存在，说明 checkout 未落盘）。两次 pull_requests=[]、jobs=2，非 startup_failure。已有 daily-52031848490（source 27df4e758，model_calls3、outputs1、receipts3、paid=false）与 daily-51908773724（source 30d483b4，3/1/3、paid=false）；daily-2026-12-27.json 不存在。daily-merge/2026-12-27.json done=2、blocked=0、source_commit=null；其 done=2 来自上述两条 daily supervision 回执，不是 DAILY-1/OPS-1 消费成功。 首轮推送后的新证据：run 52045412019（Deep Superagent queue and GPT decision bridge，main，event=push，created 2026-12-27T02:37:18Z，head 227088182d0d9b3ebfe333d8772d64ffb901ebff）checkout 成功，status=failure；其 receipt queue-52045412019-attempt-1.json at 02:37:56.823Z status=queue_blocked、error=invalid_deploy、task_id=DEEP-SUPERAGENT-20261103、items=[]、model_calls 未给出、paid=false、transactions=0；说明 02:37 这一轮不是 checkout 不存在，而是队列在 autonomy.deploy 校验处被阻断，未产生可执行 job。 修正重派成功：BLOCKS-1-R1（commit 4bae9d2a1，task_id DEEP-SUPERAGENT-20261227-DOUBAO-BLOCKS-1，pkg LTZZZ-DEEP-BLOCKS-20261227-1）触发 run 52046041157（02:43:25Z，success）；receipt queue-52046041157-attempt-1.json status=queue_results_verified、source_commit=4bae、items[0].status=job_terminal_observed、post_attempted=true、first_post_http=202、execution_id=7fc6f168-08ac-42a7-9089-3efc579b893b、job.status=needs_gpt_decision、terminal=true、accepted=false、deployed=false、paid=false、model_calls=5、unjudged=[{seat:doubao,error:output_truncated_at_output_budget}]、runtime_source_commit=836efee81。",
+      "notes": "BLOCKS-1 已真正进入队列并被消费，job 终态 needs_gpt_decision，不是 accepted/deployed；DAILY-1/OPS-1 仍无 queue 回执。02:37 invalid_deploy 是本席初版 autonomy.deploy=null 导致（items=[]，未 POST）；修正后因只改旧文件不触发队列，故新增 R1 才被 selectQueueCards 选中。queue 52045743541 no_new_queue_cards 说明 M 变更不被消费，不是失败。"
     },
     {
       "id": "deploy_receipts",
@@ -88,11 +88,11 @@
   "gaps": [
     {
       "id": "GAP-01",
-      "ref": "run 52031906541 / 52032115295 / 52045412019; queue-52045412019-attempt-1.json; ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261227-DAILY-1.json; ...OPS-1.json; ...DOUBAO-BLOCKS-1.json",
-      "evidence": "00:31/00:33 两次 queue bridge consume failure：checkout ref b94b3bd.../2142887fe... not our ref，随后 push-receipt-commit.mjs 与 report-deep-issue-result.mjs MODULE_NOT_FOUND；queue-52031906541*、queue-52032115295* 均不存在。02:37 push-trigger run 52045412019 checkout 成功（head 227088182...），却 queue_blocked error=invalid_deploy task_id=DEEP-SUPERAGENT-20261103 items=[]，仍无 12/27 DAILY-1/OPS-1/BLOCKS-1 的 queue 回执。",
+      "ref": "run 52031906541 / 52032115295 / 52045412019 / 52045743541 / 52046041157; queue-52046041157-attempt-1.json; 三张 12/27 卡",
+      "evidence": "00:31/00:33 两次 queue consume failure：checkout ref b94b3bd.../2142887fe... not our ref，随后脚本 MODULE_NOT_FOUND；02:37 52045412019 因本席初版 deploy:null 触发 invalid_deploy（items=[]，未 POST）；02:40 52045743541 对修正后的旧文件返回 no_new_queue_cards（M 变更不消费）；02:43/02:45 52046041157 消费 R1，receipt queue_results_verified，job terminal needs_gpt_decision，accepted=false/deployed=false，doubao worker 输出被 output_budget 截断。DAILY-1/OPS-1 仍无 queue 回执。",
       "seat": "Deep",
       "severity": "high",
-      "gap": "12/27 DAILY/OPS 卡已写但无 queue 回执，未消费。"
+      "gap": "Deep 派单卡：DAILY-1/OPS-1 已写但无 12/27 queue 回执（BLOCKS-1 已消费但 job needs_gpt_decision）"
     },
     {
       "id": "GAP-02",
@@ -210,12 +210,12 @@
   "blocks": [
     {
       "id": "BLK-01",
-      "ref": "run 52031906541 / 52032115295",
-      "blocker": "queue 先经历 checkout ref 不存在（00:31/00:33），02:37 又因 invalid_deploy 在 autonomy 校验处阻断（items=[]）",
-      "waiting_on": "Deep",
-      "waited": "约2.1h（自 2026-12-27T00:31Z）",
-      "can_partial": "先校验 workflow_dispatch card_commit 必须存在，再修 autonomy.deploy schema 的前置检查；可修代码，不需资金/owner",
-      "route": "deep_self"
+      "ref": "run 52031906541 / 52032115295 / 52045412019 / 52045743541 / 52046041157; DAILY-1/OPS-1",
+      "blocker": "DAILY-1/OPS-1 未进入队列；BLOCKS-1 已消费但 job needs_gpt_decision（doubao 输出截断）",
+      "waiting_on": "Deep（重派 DAILY/OPS）+ GPT（BLOCKS-1 终态裁决）",
+      "waited": "约2.23h（自 2026-12-27T00:31Z）",
+      "can_partial": "Deep 可先用新卡重派 DAILY/OPS；GPT 可对 BLOCKS-1 的 truncated doubao 输出作裁决；不需资金/owner",
+      "route": "deep_self+gpt_decision"
     },
     {
       "id": "BLK-02",
@@ -261,6 +261,15 @@
       "waited": "19.55h / 20.38h",
       "can_partial": "可刷新只读快照；Linear MCP 已抽查 LTZ-10",
       "route": "deep_self"
+    },
+    {
+      "id": "BLK-07",
+      "ref": "queue-52046041157-attempt-1.json items[0].job",
+      "blocker": "BLOCKS-1 job 终态 needs_gpt_decision：doubao worker output_truncated_at_output_budget，unjudged 1",
+      "waiting_on": "GPT",
+      "waited": "约0.03h（completed 2026-12-27T02:45:25Z）",
+      "can_partial": "GPT 可对截断输出作裁决/要求重跑；不涉及资金/部署",
+      "route": "gpt_decision"
     }
   ],
   "risks": [
@@ -315,8 +324,8 @@
     {
       "id": "RSK-09",
       "ref": "run 52045412019; queue-52045412019-attempt-1.json",
-      "risk": "02:37 队列已能 checkout 并落 receipt，不能再概括为“队列桥完全坏”；当前新阻断是 invalid_deploy（items=[]），错误归因会漏掉 autonomy 校验。",
-      "severity": "medium"
+      "risk": "队列对新卡可用（BLOCKS R1 已 POST 202 并终态），不能再说“桥全坏”；但 M 变更不消费（520457 no_new），DAILY/OPS 必须新建/重派，且 BLOCKS job 因 doubao 截断 needs_gpt_decision。",
+      "severity": "high"
     }
   ],
   "corrections": [
@@ -373,9 +382,9 @@
     },
     {
       "item": "Deep dispatch cards",
-      "status": "failed",
-      "evidence": "DAILY-1/OPS-1/BLOCKS-1 已写；00:31/00:33 queue failure（not our ref+MODULE_NOT_FOUND）；02:37 52045412019 queue_blocked invalid_deploy items=[]；无 12/27 queue 回执；daily-merge done=2 非卡消费",
-      "notes": "checkout 输入问题 ≠ 队列全坏；新阻断是 invalid_deploy；卡未消费"
+      "status": "partial",
+      "evidence": "BLOCKS-1-R1 经 52046041157 queue_results_verified、job terminal needs_gpt_decision（post 202、model_calls5、accepted/deployed false、doubao truncated）；DAILY-1/OPS-1 仍无 queue 回执；520454 invalid_deploy、520457 no_new（M 不消费）",
+      "notes": "BLOCKS 卡已投递并终态；DAILY/OPS 未消费，不能写 delivered"
     },
     {
       "item": "deployment receipts",
@@ -410,8 +419,8 @@
     {
       "item": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "建 DEEP-SUPERAGENT-20261227-DOUBAO-BLOCKS-1 并推送（227088 链）；02:37 52045412019 已触发但 invalid_deploy、无 job 终态；计划邮件唤醒 Deep",
-      "notes": "卡推送不等于 delivered；queue 已运行但 blocked，需回读 job 终态"
+      "evidence": "DEEP-SUPERAGENT-20261227-DOUBAO-BLOCKS-1 初版 invalid_deploy；R1 commit 4bae9d2a1 经 52046041157 消费，job needs_gpt_decision；计划邮件唤醒 Deep",
+      "notes": "卡已投递且 job 终态，但非 accepted/deployed；需 GPT 对截断输出裁决"
     },
     {
       "item": "tooling status",
