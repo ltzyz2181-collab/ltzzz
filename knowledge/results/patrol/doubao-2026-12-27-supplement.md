@@ -18,3 +18,4 @@
 9. **资金**：`df8cd4602` 正文 paid=false、new_payments=0，但标题写 payment；`d1b0f27fa` payments_submitted=0、transactions_submitted=0；未发现新增资金动作。
 10. **02:37 队列重跑**：run `52045412019`（push，head `227088182...`）checkout 成功，但 receipt `queue_blocked`、`error=invalid_deploy`、`task_id=DEEP-SUPERAGENT-20261103`、`items=[]`、paid=false；说明 not-our-ref 是 dispatch 输入问题，新阻断在 autonomy.deploy 校验；本席 BLOCKS-1 初稿的 `deploy:null` 已移除并复检 `normalizeAutonomy`/seat policy 通过。
 11. **BLOCKS-1-R1 队列消费**：run `52046041157` success，receipt `queue_results_verified`；job 终态 `needs_gpt_decision`、`accepted=false`、`deployed=false`、`paid=false`、`model_calls=5`、`unjudged=[doubao output_truncated_at_output_budget]`；DAILY/OPS 两卡仍无 queue 回执。
+12. **双通道邮件**：Deep 唤醒 `msg_hV_ORJ4Lo6a31KvBuO7ZvbkmJn8HPDrRCaAH5Y2mY9PctA`（02:48:40Z → qwe2181@126.com）；owner 主通道 `msg_jiPC2jpUm4gGp9YJUUXqU69cLg8w7vVq3ygRaQHCqXbHVQ`（02:48:46Z → ltzyz2181@gmail.com）；均已读回 sent 箱，未获 ACK。

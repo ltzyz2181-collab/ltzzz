@@ -1,7 +1,7 @@
 {
   "date": "2026-12-27",
   "timezone": "Asia/Shanghai",
-  "generated_at": "2026-12-27T02:47:00Z",
+  "generated_at": "2026-12-27T02:50:00Z",
   "status": "supplement_readonly",
   "items": [
     {
@@ -94,22 +94,29 @@
       "status": "partial",
       "evidence": "run 52046041157 success；queue-52046041157-attempt-1.json status=queue_results_verified、source_commit=4bae9d2a1、items[0].task_id=DEEP-SUPERAGENT-20261227-DOUBAO-BLOCKS-1、post_attempted=true、first_post_http=202、execution_id=7fc6f168-08ac-42a7-9089-3efc579b893b、job.status=needs_gpt_decision、terminal=true、accepted=false、platform_accepted=false、deployed=false、paid=false、model_calls=5、unjudged=[{seat:doubao,error:output_truncated_at_output_budget}]。",
       "notes": "BLOCKS-1 已真正进入队列并终态，不是 delivered/accepted；DAILY-1/OPS-1 仍无 queue 回执。R1 是初版 invalid_deploy 的修正重派，不是第二次执行；初版 items=[] 未 POST。"
+    },
+    {
+      "id": "SUP-14",
+      "name": "巡检双通道邮件发送",
+      "status": "ok",
+      "evidence": "agently-cli message +send --confirmed 两封，均 ok:true queued；sent 箱回读：Deep msg_hV_ORJ4Lo6a31KvBuO7ZvbkmJn8HPDrRCaAH5Y2mY9PctA at 2026-12-27T02:48:40Z to qwe2181@126.com subject [WAKE][seat:deep] 2026-12-27 豆包巡检阻塞；owner msg_jiPC2jpUm4gGp9YJUUXqU69cLg8w7vVq3ygRaQHCqXbHVQ at 2026-12-27T02:48:46Z to ltzyz2181@gmail.com subject [LTZZZ][巡检] 豆包 2026-12-27 阻塞与遗漏。",
+      "notes": "已发并读回 sent 箱，不等于收件方已读/已 ACK；正文未落库，无金额/凭据/客户信息。"
     }
   ],
   "outbound": {
     "main_channel_email": {
       "to": "ltzyz2181@gmail.com",
       "subject": "[LTZZZ][巡检] 豆包 2026-12-27 阻塞与遗漏",
-      "status": "planned_not_sent",
-      "message_id": null,
-      "sent_at": null
+      "status": "sent_readback_found",
+      "message_id": "msg_jiPC2jpUm4gGp9YJUUXqU69cLg8w7vVq3ygRaQHCqXbHVQ",
+      "sent_at": "2026-12-27T02:48:46Z"
     },
     "deep_wake": {
       "to": "qwe2181@126.com",
       "subject": "[WAKE][seat:deep] 2026-12-27 豆包巡检阻塞",
-      "status": "planned_not_sent",
-      "message_id": null,
-      "sent_at": null
+      "status": "sent_readback_found",
+      "message_id": "msg_hV_ORJ4Lo6a31KvBuO7ZvbkmJn8HPDrRCaAH5Y2mY9PctA",
+      "sent_at": "2026-12-27T02:48:40Z"
     }
   }
 }

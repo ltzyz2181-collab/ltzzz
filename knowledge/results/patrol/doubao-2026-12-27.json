@@ -2,7 +2,7 @@
   "date": "2026-12-27",
   "timezone": "Asia/Shanghai",
   "started_at": "2026-12-27T10:20:45+08:00",
-  "finished_at": "2026-12-27T10:48:00+08:00",
+  "finished_at": "2026-12-27T10:50:00+08:00",
   "as_of_utc": "2026-12-27T02:27:49Z",
   "prep": {
     "repo": "/home/user/ltzzz",
@@ -81,8 +81,8 @@
       "id": "email",
       "name": "Email 通道",
       "status": "partial",
-      "evidence": "agently-cli +me：alias qingqizhu6502@agent.qq.com，alias_id alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh，primary，scopes mail:read/mail:send，日发配额50。今日（after 2026-12-26T16:00:00Z）inbox 0、sent 0；全收件箱 unread 42，has_more=false。Deep 126 SMTP 日报 daily-merge/send-2026-12-27.json：status=delivered_readback_ok、smtp_status=sent、message_id=<179833162660.2908.9033512991105660074@126.com>、at=2026-12-27T00:34:34.828Z、recipients_count=2（gmail/qq）、channel=smtp_fallback_126、smtp_code=250、secrets_included=false、body_persisted=false、readback_status=found。Deep IMAP 12/27：mail-imap-deep-2026-12-27.json at 2026-12-27T01:54:55.982Z，mailbox 306122054@qq.com，INBOX，window1天，20封，10 UIDs，bodies_persisted=false，send_capability=false，status ok。mail-intake/latest.json at 2026-12-26T06:05:17.726Z（20.38h旧），status=ok_deferred_channels，unified2189/open_or_dispatch200/duplicates_removed664/ruling_conflicts0，agent_mail=not_configured_deferred。",
-      "notes": "Agent Mail 今日 0 收 0 发，42 封全箱未读；126 SMTP 日报不是 Agent Mail 发件记录。mail-intake 把 agent_mail 标 not_configured_deferred，与 agently-cli 可用矛盾，属20.38h旧快照。Gmail 今日裁决无法直接读（云主机无 gmail_cli）。本轮主通道巡检邮件将在产物推送后发送并另记 supplement。"
+      "evidence": "agently-cli +me：alias qingqizhu6502@agent.qq.com，alias_id alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh，primary，scopes mail:read/mail:send，日发配额50。巡检开始时（after 2026-12-26T16:00:00Z）inbox 0、sent 0；全收件箱 unread 42，has_more=false。Deep 126 SMTP 日报 daily-merge/send-2026-12-27.json：status=delivered_readback_ok、smtp_status=sent、message_id=<179833162660.2908.9033512991105660074@126.com>、at=2026-12-27T00:34:34.828Z、recipients_count=2（gmail/qq）、channel=smtp_fallback_126、smtp_code=250、secrets_included=false、body_persisted=false、readback_status=found。Deep IMAP 12/27：mail-imap-deep-2026-12-27.json at 2026-12-27T01:54:55.982Z，mailbox 306122054@qq.com，INBOX，window1天，20封，10 UIDs，bodies_persisted=false，send_capability=false，status ok。mail-intake/latest.json at 2026-12-26T06:05:17.726Z（20.38h旧），status=ok_deferred_channels，unified2189/open_or_dispatch200/duplicates_removed664/ruling_conflicts0，agent_mail=not_configured_deferred。 本席于 2026-12-27T02:48:40Z / 02:48:46Z 经 agently-cli message +send --confirmed 发出 2 封并读回 sent 箱：Deep 唤醒 message_id=msg_hV_ORJ4Lo6a31KvBuO7ZvbkmJn8HPDrRCaAH5Y2mY9PctA（to qwe2181@126.com，subject [WAKE][seat:deep] 2026-12-27 豆包巡检阻塞）；owner 主通道 message_id=msg_jiPC2jpUm4gGp9YJUUXqU69cLg8w7vVq3ygRaQHCqXbHVQ（to ltzyz2181@gmail.com，subject [LTZZZ][巡检] 豆包 2026-12-27 阻塞与遗漏）。两封 created_at 与 subject/收件人已回读，发件箱 found。",
+      "notes": "Agent Mail 今日收件 0，发件 2（本席巡检通道）；全箱未读 42。126 SMTP 日报不是 Agent Mail 发件记录。mail-intake 把 agent_mail 标 not_configured_deferred，与 agently-cli 可用矛盾，属20.38h旧快照。Gmail 今日裁决仍无法直接读（云主机无 gmail_cli）；owner 主通道与 Deep 唤醒已发，不能把“已发”写成“已获回执”。"
     }
   ],
   "gaps": [
@@ -395,8 +395,8 @@
     {
       "item": "Email",
       "status": "partial",
-      "evidence": "Agent Mail 今日 inbox0/sent0/unread42；126 SMTP 日报 delivered_readback_ok 00:34Z；Deep IMAP QQ 20/1天",
-      "notes": "126 ≠ Agent Mail；mail-intake 20.38h 旧；Gmail 今日 unknown"
+      "evidence": "Agent Mail 今日 inbox0/sent2/unread42；本席 02:48:40Z/02:48:46Z 发 Deep+owner 2 封并读回 sent 箱（msg_hV... / msg_jiP...）；126 SMTP 日报 00:34Z；Deep IMAP QQ 20/1天",
+      "notes": "主通道与唤醒已发；126 ≠ Agent Mail；Gmail 今日裁决 unknown；不能写已获回复"
     },
     {
       "item": "Notion",
@@ -419,8 +419,8 @@
     {
       "item": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "DEEP-SUPERAGENT-20261227-DOUBAO-BLOCKS-1 初版 invalid_deploy；R1 commit 4bae9d2a1 经 52046041157 消费，job needs_gpt_decision；计划邮件唤醒 Deep",
-      "notes": "卡已投递且 job 终态，但非 accepted/deployed；需 GPT 对截断输出裁决"
+      "evidence": "BLOCKS-1-R1 经 52046041157 消费，job needs_gpt_decision；Deep 唤醒邮件已发并读回 msg_hV_ORJ4...；等 ACK",
+      "notes": "卡已投递且终态，但非 accepted/deployed；唤醒已发，未获 ACK"
     },
     {
       "item": "tooling status",
