@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-27",
+  "timezone": "Asia/Shanghai",
+  "generated_at": "2026-12-27T02:35:00Z",
+  "status": "supplement_readonly",
+  "items": [
+    {
+      "id": "SUP-01",
+      "name": "PR #1247 状态纠正",
+      "status": "ok",
+      "evidence": "GitHub API：PR #1247 state=MERGED，merged_at=2026-12-26T02:46:39Z，merge_commit_sha=a386fc49e02f14c1494d59b7704fea73fbe73193；review ltzzz-reviewer APPROVED 2026-12-26T02:46:29Z；checks 2×validate success、offline success、2×trade skipped；merge commit 在 origin/main 祖先链。",
+      "notes": "12/26 旧说法“等待 owner 批准/仍 open”作废。未发现下单或部署；不得把 merged 写成 deployed。"
+    },
+    {
+      "id": "SUP-02",
+      "name": "Linear live 只读抽查",
+      "status": "ok",
+      "evidence": "Linear MCP ListIssues view=All 两页共59项，workspace team=LTZZZ/key=LTZ；LTZ-5 In Progress 2026-11-28T20:00:06.777Z；LTZ-6 Done 2026-11-08T06:24:25.481Z；LTZ-7 In Progress 2026-12-22T19:37:58.701Z；LTZ-8 In Progress 2026-12-18T20:00:26.647Z；LTZ-10 In Progress 2026-12-26T13:03:43.704Z。",
+      "notes": "快照 read_finished_at_utc=2026-12-26T06:54:46.149Z 早于 LTZ-10 更新，故快照不可能包含 12/26 21:03 CST；Notion 的说法由 live 证实。live 仅此一次全量 list，仍不称实时板。"
+    },
+    {
+      "id": "SUP-03",
+      "name": "Notion 页面与数据库",
+      "status": "ok",
+      "evidence": "page_id=44359f61-bb4f-81c6-af44-c9f1747668a9，title=DSH-DAILY-PATROL-20261227，page_last_edited_at=2026-12-27T02:00:06.386Z，状态=进行中，任务ID=DSH-DAILY-PATROL-20261227；席位/来源/证据/阻塞为空。database=43159f61-bb4f-81d9-a2d7-f1395ae4a129；data_source=collection://43159f61-bb4f-817a-9984-000b37779387；16 行。12/26 页=44259f61-bb4f-8192-b958-d713e7db89c0；管理页=43159f61-bb4f-80c8-8553-ea2abc2e1171。",
+      "notes": "Notion 是 DSH 日志，不是 TaskHub 镜像；12/27 页早于 TaskHub 02:16 快照。页面余额数值不转抄。"
+    },
+    {
+      "id": "SUP-04",
+      "name": "WeCom 桌面/云主机分开核",
+      "status": "partial",
+      "evidence": "云主机：auth=unauthorized；sessions list code 893999/AuthError 893201；gateway 8787 refused。桌面：auth=authorized；sessions list 返回 woMEjkKAAA5UXvD_i1NdNgMbpd-WG0hQ（李天柱/single/2026-12-26 11:37:45）、wrMEjkKAAAEegPYLqC-x4J_ClzEAIYAg（group/11:37:22）、wrMEjkKAAA2QDr73R38E1xAD2DD97y9g（LTZZZ 测试/12-10 13:49:32），至少1未展开；gateway 8787 refused。",
+      "notes": "桌面授权不等于群消息可读；CLI 只有 send/sessions。云主机需 owner 扫码，已等时长 unknown；不启动本机 gateway 抢同一 Bot 长连接。"
+    },
+    {
+      "id": "SUP-05",
+      "name": "WeCom 旧 /task 卡审计",
+      "status": "partial",
+      "evidence": "ops/dispatch/inbox/qianwen/ORCH-20261208-191707-qianwen.md 建立 2026-12-09T03:17:07.463Z，约431.18h；ORCH-20261208-192036-qianwen.md 03:20:36.559Z，约431.13h；来源=企业微信 /task；均无 -RECEIPT.md。",
+      "notes": "qianwen 责任；不是本席巡检可闭环项，登记不催办。"
+    },
+    {
+      "id": "SUP-06",
+      "name": "Agent Mail 收件箱/已发/未读",
+      "status": "partial",
+      "evidence": "agently-cli +me：qingqizhu6502@agent.qq.com（primary，alias_id alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh，mail:read/mail:send，日发配额50）。今日 after=2026-12-26T16:00:00Z：inbox 0、sent 0；全箱 unread 42，has_more=false。126 SMTP 日报 send-2026-12-27 已 delivered_readback_ok（recipients_count=2，smtp 250，readback found）。",
+      "notes": "今日无 Agent Mail message_id；126 日报不是 Agent Mail 发件。主通道巡检邮件在产物推送后补发，见 outbound。"
+    },
+    {
+      "id": "SUP-07",
+      "name": "部署回执 run 复核",
+      "status": "ok",
+      "evidence": "run 50021426835 success head c5b06df4eec1e945cb56957fa6eb852e07c84454（Deploy LTZZZ relay proxy，2026-12-17T09:31:56Z）；50025695635 success head d6edb34a09a8a46dc16832071148f40f99ddfbcd（09:55:35Z）；50028796246 success head b1651eb0938159ee15adfeab016b75af90f91135（10:12:31Z）；三 head 均为 origin/main 祖先。",
+      "notes": "最后 3 份标准 DR 自洽；断档 232.13h 仍需补。"
+    },
+    {
+      "id": "SUP-08",
+      "name": "Daily Board v2 12/27",
+      "status": "partial",
+      "evidence": "knowledge/results/daily-board/2026-12-27.json：schema_version=2、run_key=52036663019:1、source_commit=8bad47301aaa5b580ec5dc354a4356a1b3e184d0、paid=false、tx_hash=null、generated_at=null；deepseek rejected_draft_review；doubao rejected_draft_review（artifact sha 9a32ca43...，review sha 68df6d05...）；grok failed_no_repurchase（incomplete/empty_output）；qianwen submitted_pending_review（gpt reviewer，native fallback deepseek，review 未执行）；accepted=0。",
+      "notes": "本席 12/27 日课/日审 accepted=false；这是任务状态，不是巡检交付状态。"
+    },
+    {
+      "id": "SUP-09",
+      "name": "PR 队列 11 项",
+      "status": "partial",
+      "evidence": "#1222 #1220 #1175 #1157 #1153 #1050 #1035 #968 #950 #857 #764；全部 isDraft=false、mergeable=UNKNOWN、mergeStateStatus=UNKNOWN；最老 #764 约576.5h。",
+      "notes": "GitHub 未计算可合并性；不能把 UNKNOWN 当可合并或冲突。"
+    },
+    {
+      "id": "SUP-10",
+      "name": "资金动作只读核查",
+      "status": "ok",
+      "evidence": "df8cd4602：knowledge/results/claude-team/real-hire-20261227.json status=waiting_same_day_ANS_assignment、paid=false、tx_hash=null、new_payments_this_run=0、native_openai_calls=0、native_anthropic_calls=0、external_generation_attempts_this_run=0、money.kind=internal_non_cash_collaboration、internal_credit_settlement=not_performed；commit subject 却写 Actual daily external AI hire payment and acceptance evidence。d1b0f27fa：funded-invest/inspection-52040531206-attempt-1.json payments_submitted=0、transactions_submitted=0、model_calls=0；original_cash_orders 为既有 filled 订单只读回读。",
+      "notes": "未发现新增资金动作；df8cd4602 标题与正文相反，需 Claude/Deep 修正口径，不改账。"
+    },
+    {
+      "id": "SUP-11",
+      "name": "CI 失败细目",
+      "status": "ok",
+      "evidence": "52031906541/52032115295 Deep queue consume；51935515245/51970848605 AGI step6；51972054265 Sentinel step8 空冲突仍 exit1；51981144905 TaskHub step10 receipt_build_failed；51885996730 Pages cancelled。两次 AGI 的 cycle_outcome 都是 ok=false, reason=no_job_reached_audit；第一次 total4/audited0/skipped2/blocked2，第二次 total4/audited0/skipped3/blocked1。",
+      "notes": "AGI 共同成因是未进入审计；不能当代码回归。Deep queue 共同成因是 checkout ref 不存在，不是模型或卡字段。"
+    }
+  ],
+  "outbound": {
+    "main_channel_email": {
+      "to": "ltzyz2181@gmail.com",
+      "subject": "[LTZZZ][巡检] 豆包 2026-12-27 阻塞与遗漏",
+      "status": "planned_not_sent",
+      "message_id": null,
+      "sent_at": null
+    },
+    "deep_wake": {
+      "to": "qwe2181@126.com",
+      "subject": "[WAKE][seat:deep] 2026-12-27 豆包巡检阻塞",
+      "status": "planned_not_sent",
+      "message_id": null,
+      "sent_at": null
+    }
+  }
+}

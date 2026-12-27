@@ -1,0 +1,35 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261227-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261227-1",
+  "prompt": "【任务】2026-12-27 豆包巡检阻塞分流：先修 Deep 队列桥，再修正当日“已完成”口径，补部署/裁决证据；只读核对优先，禁止资金、凭据、生产部署。\n\n【A. 最重：12/27 Deep 队列两连失败】\n证据：\n- run 52031906541（Deep Superagent queue and GPT decision bridge，main，workflow_dispatch，2026-12-27T00:31:33Z，head 15827e005，pull_requests=[]，jobs=2）failure；consume 日志 `fatal: remote error: upload-pack: not our ref b94b3bd77884baf15a27b9502dfce5488ad53c97`；随后 `Cannot find module /home/runner/work/ltzzz/ltzzz/tools/push-receipt-commit.mjs` 与 `.../scripts/report-deep-issue-result.mjs`。\n- run 52032115295（00:33:26Z，head 41714a7c7）同样：checkout ref `2142887fe8bb7834805ab8aa39cd90e13b8ae21f` not our ref，两个脚本 MODULE_NOT_FOUND。\n- 两个 checkout ref 在远端均不存在；两个脚本在 origin/main 实际存在，说明 checkout 失败导致工作区没有脚本。\n- `knowledge/results/deep-superagent/queue-52031906541-attempt-1.json`、`queue-52032115295-attempt-1.json` 均不存在。\n- 12/27 卡：`ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261227-DAILY-1.json`（pkg LTZZZ-DEEP-DAILY-20261227-1，medium，单席 deep）、`.../DEEP-SUPERAGENT-20261227-OPS-1.json`（pkg LTZZZ-DEEP-OPS-20261227-1，high，deep+claude-relay+gpt-relay），分别由 41714a7c7、15827e005 落盘。\n请办：\n1) 定位 workflow 为何把不存在的 `b94b3bd...`/`2142887fe...` 传给 checkout（触发参数、source_commit、bridge 构造、默认 ref），给文件行号级根因；\n2) 修复 ref 解析与脚本存在性前置检查，重跑 queue，确保产生 `queue-<run_id>-attempt-1.json`；\n3) 回读 12/27 DAILY-1/OPS-1 的真实消费结果；若仍失败，写 blocked 卡，不得写 done。\n\n【B. 口径冲突：daily-merge 与 Notion】\n证据：\n- `knowledge/results/deep-superagent/daily-merge/2026-12-27.json`：done=2、needs_gpt_decision=1、blocked=0、source_commit=null；done=2 来自 `daily-51908773724` 与 `daily-52031848490` 两条 supervision 回执，不是 DAILY-1/OPS-1 消费；同文说今日无 blocked、不建卡。\n- `daily-merge/send-2026-12-27.json`：`delivered_readback_ok`、smtp 250、message_id `<179833162660.2908.9033512991105660074@126.com>`、00:34:34Z、2 收件人、channel smtp_fallback_126。\n- Notion 页 `44359f61-bb4f-81c6-af44-c9f1747668a9`（DSH-DAILY-PATROL-20261227，02:00:06Z）：称“DSH 真分流”、引用 `patrol-20261227.md`，但仓库无 `dsh/triage/2026-12-27.json`、无该 md；同时写“唤醒邮件/仓库卡未发 not_delivered”。\n请办：\n4) 在 daily-merge 中把“supervision 回执”和“新卡消费”分栏，纠正 done=2/blocked=0；把 12/27 页改成“queue 两连失败、两卡无回执、triage 未落盘”；\n5) 生成并提交 12/27 `dsh/triage/2026-12-27.json`（只读分流，不得真派单）；若不能生成，写 missing 原因。\n\n【C. 部署回执断档】\n证据：标准 DR 最新 `DR-20261217-deep-anthropic-compact.json`（2026-12-17T10:20:00Z），至 12/27T02:27Z 断档 232.13h；12/18–12/27 无 `DR-*`；12/26 的 `deploy-51871496626-attempt-1.json` 是非标准回执，不能冒充。\n请办：6) 列 12/18 以来所有 deploy run（workflow、run id、head、conclusion、live 检查），逐项补标准 DR；无法补的写 `missing+原因`，禁止用旧快照顶替。\n\n【D. GPT 裁决与邮件正文】\n证据：`ruling-tracker/latest.json` generated 2026-12-24T22:49:51.479Z（约51.63h旧）；pending_no_reply=1、pending_over_24h=1；唯一 alert 为 `deepseek_api_key` 部署方案，last_ask_at 2026-12-21T03:16:45Z（约143.18h）；`gpt-ruling-mail/latest.json` net126 scanned=400、body_read=false，50 个裁决头只有头部；`mail-intake/latest.json` 20.38h旧且 agent_mail=not_configured_deferred，但 agently-cli 实测可用。\n请办：7) 刷新 tracker 与 mail-intake；读取 126 的 50 个裁决头正文，逐条标 `ruled / only_header / no_reply`；不得把 only-header 写成已裁决。`deepseek_api_key` 线程走 GPT 决策队列，不找 owner 当裁决。\n\n【E. AGI 审计与 #1249】\n证据：run 51935515245（12/26T10:35:37Z）与 51970848605（15:50:41Z）step6 均 failure，cycle_outcome `ok=false, reason=no_job_reached_audit`；第一次 total4/audited0/skipped2/blocked2，第二次 total4/audited0/skipped3/blocked1，含 reputation_too_low、retry_budget_exhausted、worker_model_failed。\n`#1249` / run 51707481679 step10 `Reconcile committed deliveries without model calls` failure；GPT 12/26T19:45:51Z 审计：result_updated=true、model_calls=0、production_deployment_accepted=false、exit1，根因仍 `BLOCKED_EVIDENCE`。\n请办：8) 只读复算 AGI eligibility 与 reputation，给出“调规则/补信誉/降重试预算”三选一建议，涉及规则改动交 gpt-relay 裁决；\n9) 复跑 #1249 step10 并抓脚本入参/退出码/输入状态，给文件行号根因；不得猜成模型故障或账本 gate。\n\n【F. 资金口径与脱敏】\n证据：`df8cd4602` 标题 `Actual daily external AI hire payment and acceptance evidence`，但 `real-hire-20261227.json` paid=false、new_payments_this_run=0、status waiting_same_day_ANS_assignment；`d1b0f27fa` payments_submitted=0、transactions_submitted=0。Notion 页含未脱敏余额数值。\n请办：10) 追加 correction 说明标题不等于付款；不改账、不重写历史；11) 让 Notion 页删除余额数值，只留 `paid=false`/`transactions=0` 事实，并注明由谁脱敏。\n\n【验收】\n- 每条给 ref + 命令/文件行号 + 结果；A 必须给出 queue run 终态与 queue 回执；B 必须改 daily-merge 与 Notion；C 必须逐部署项。\n- 禁止资金、签名、放款、凭据读写、生产部署；涉及规则/资金交 gpt-relay。\n- 截止 2026-12-27T10:00:00Z（18:00 CST）。超时未闭环请回 blocked + 卡点，不得沉默。\n",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/patrol/doubao-2026-12-27.json",
+      "knowledge/results/deep-superagent/daily-merge/2026-12-27.json",
+      "ops/deploy-receipts/"
+    ],
+    "code_change": true,
+    "deploy": null
+  }
+}
