@@ -16,3 +16,4 @@
 7. **Daily Board**：run_key `52036663019:1`，source `8bad47301`，paid=false、tx=null；deepseek/doubao rejected、grok failed_no_repurchase、qianwen pending review；accepted=0。
 8. **PR**：11 个 open PR 全部 mergeable/mergeStateStatus=UNKNOWN；最老 #764 约 576.5h。
 9. **资金**：`df8cd4602` 正文 paid=false、new_payments=0，但标题写 payment；`d1b0f27fa` payments_submitted=0、transactions_submitted=0；未发现新增资金动作。
+10. **02:37 队列重跑**：run `52045412019`（push，head `227088182...`）checkout 成功，但 receipt `queue_blocked`、`error=invalid_deploy`、`task_id=DEEP-SUPERAGENT-20261103`、`items=[]`、paid=false；说明 not-our-ref 是 dispatch 输入问题，新阻断在 autonomy.deploy 校验；本席 BLOCKS-1 初稿的 `deploy:null` 已移除并复检 `normalizeAutonomy`/seat policy 通过。

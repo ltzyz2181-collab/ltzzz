@@ -1,7 +1,7 @@
 {
   "date": "2026-12-27",
   "timezone": "Asia/Shanghai",
-  "generated_at": "2026-12-27T02:35:00Z",
+  "generated_at": "2026-12-27T02:47:00Z",
   "status": "supplement_readonly",
   "items": [
     {
@@ -80,6 +80,13 @@
       "status": "ok",
       "evidence": "52031906541/52032115295 Deep queue consume；51935515245/51970848605 AGI step6；51972054265 Sentinel step8 空冲突仍 exit1；51981144905 TaskHub step10 receipt_build_failed；51885996730 Pages cancelled。两次 AGI 的 cycle_outcome 都是 ok=false, reason=no_job_reached_audit；第一次 total4/audited0/skipped2/blocked2，第二次 total4/audited0/skipped3/blocked1。",
       "notes": "AGI 共同成因是未进入审计；不能当代码回归。Deep queue 共同成因是 checkout ref 不存在，不是模型或卡字段。"
+    },
+    {
+      "id": "SUP-12",
+      "name": "02:37 队列重跑与分流卡 autonomy 修正",
+      "status": "failed",
+      "evidence": "run 52045412019（Deep Superagent queue and GPT decision bridge，push，created 2026-12-27T02:37:18Z，head 227088182d0d9b3ebfe333d8772d64ffb901ebff，conclusion failure）；queue-52045412019-attempt-1.json at 2026-12-27T02:37:56.823Z：status=queue_blocked、error=invalid_deploy、task_id=DEEP-SUPERAGENT-20261103、items=[]、financial_execution=false、transactions=0、paid=false、tx_hash=null；checkout 成功且 receipt 已落盘。本席 BLOCKS-1 初稿的 autonomy.deploy 为 null，normalizeAutonomy 会判 invalid_deploy；已移除 deploy 键，当前 normalizeAutonomy 返回 deploy=null 且不报错，dispatch-seat-policy 167/103/problems[]。",
+      "notes": "00:31/00:33 的 not our ref 是 workflow_dispatch card_commit 指向远端不存在提交；02:37 push-trigger 证明 checkout 本身可成功。新阻断是 invalid_deploy（items=[]），但 task_id 为 DEEP-SUPERAGENT-20261103，不能归到本卡。12/27 三张卡仍无 queue 回执。"
     }
   ],
   "outbound": {
