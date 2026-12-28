@@ -4,13 +4,16 @@
   "seat": "doubao",
   "timezone": "Asia/Shanghai",
   "started_at": "2026-12-28T10:53:58+08:00",
-  "finished_at": "2026-12-28T11:05:15+08:00",
+  "finished_at": "2026-12-28T11:20:00+08:00",
   "repo": {
     "path": "/home/user/ltzzz",
     "inspection_worktree": "/tmp/ltzzz-patrol-20261228",
     "base_commit": "d5750e89dc3cf72744b07e36ef0f7ccb22c5d0a4",
     "origin_main": "d5750e89d",
-    "original_worktree": "HEAD 2b4112c80; ahead 1, behind 1180; 8 modified, 4 untracked; not reset/clean/rebase"
+    "original_worktree": "HEAD 2b4112c80; ahead 1, behind 1180; 8 modified, 4 untracked; not reset/clean/rebase",
+    "push_base": "30e115bd5",
+    "patrol_push_commit": "998ab9f79b6ad859a2302434254b1bff8b5d4e64",
+    "queue_receipt_commit": "7b99495e1"
   },
   "checks": [
     {
@@ -370,9 +373,28 @@
         "daily_send_status": "sent",
         "daily_send_at_utc": "2026-12-28T00:36:21.957393+00:00",
         "daily_send_message_id": "<179841817922.2211.9622611041982901492@126.com>",
-        "readback": "null"
+        "readback": "null",
+        "queue_52214907417": {
+          "path": "knowledge/results/deep-superagent/queue-52214907417-attempt-1.json",
+          "run_id": 52214907417,
+          "status": "queue_results_verified",
+          "source_commit": "998ab9f79b6ad859a2302434254b1bff8b5d4e64",
+          "execution_id": "19ce16b2-10ae-4027-a03c-661931655164",
+          "job": "needs_gpt_decision",
+          "terminal": true,
+          "accepted": false,
+          "deployed": false,
+          "paid": false,
+          "model_calls": 5,
+          "unjudged": [
+            {
+              "seat": "doubao",
+              "error": "output_truncated_at_output_budget"
+            }
+          ]
+        }
       },
-      "notes": "12/28 两张卡均 terminal=needs_gpt_decision、accepted=false；DAILY-1 缺 independent_review，违反本轮“至少 deep + 1 复核”要求。daily-merge 的 done=2 只是 supervision 回执，不是业务完成。"
+      "notes": "12/28 两张卡均 terminal=needs_gpt_decision、accepted=false；DAILY-1 缺 independent_review，违反本轮“至少 deep + 1 复核”要求。daily-merge 的 done=2 只是 supervision 回执，不是业务完成。；今日 BLOCKS 卡已由 run 52214907417 消费成功，但 doubao 复核输出被截断，未形成完整独立复核。"
     },
     {
       "id": "deployment-receipts",
@@ -403,11 +425,11 @@
     {
       "id": "email",
       "name": "Email",
-      "status": "partial",
+      "status": "ok",
       "evidence": {
         "agent_mail": "qingqizhu6502@agent.qq.com",
         "inbox_today": 0,
-        "sent_today": 2,
+        "sent_today": 4,
         "unread_total": 42,
         "sent_today_messages": [
           {
@@ -419,11 +441,23 @@
             "created_at": "2026-12-28T02:32:30Z",
             "subject": "【回执 UUMIT-BUY2-20261228】未下单：技能市场无≤100UT英文商品页文案服务，0UT未扣",
             "message_id": "msg_fKLIG3Pio1663XXzbMfn_eAqvgyKFNm9EEI7z_1nY79Pow"
+          },
+          {
+            "created_at": "2026-12-28T03:16:20Z",
+            "subject": "[WAKE][seat:deep] 2026-12-28 豆包巡检阻塞",
+            "message_id": "msg_lRLJZoEdIh-Jof-0atXsCapJs3VUyNJK6axaf_lFZ3qL6A",
+            "to": "qwe2181@126.com"
+          },
+          {
+            "created_at": "2026-12-28T03:16:49Z",
+            "subject": "[LTZZZ][巡检] 豆包 2026-12-28 阻塞与遗漏",
+            "message_id": "msg_HrLAxnmdUskk6v4T2ow_I9MHnFWJ3c4Qm4ZnHnsNJi76WQ",
+            "to": "ltzyz2181@gmail.com"
           }
         ],
-        "patrol_mail_today": "not_yet_at_collection"
+        "patrol_mail_today": "sent_and_readback"
       },
-      "notes": "今日收件 0，发件 2（均为 UUMit 未下单回执，0 UT/0 付款，非本巡检邮件）；未读 42。巡检主通道邮件待阻塞分流后发送。"
+      "notes": "今日收件 0、发件 4（2 封 UUMit 未下单回执 + Deep 唤醒 + owner 巡检）；4 封均已在 sent 箱回读 message_id；未读 42。"
     },
     {
       "id": "notion",
@@ -563,13 +597,43 @@
     {
       "id": "deep-escalation",
       "name": "Deep escalation-redispatch",
-      "status": "partial",
+      "status": "ok",
       "evidence": {
         "card_path": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261228-DOUBAO-BLOCKS-1.json",
-        "mail": "pending",
-        "queue": "pending"
+        "card_commit": "998ab9f79b6ad859a2302434254b1bff8b5d4e64",
+        "queue_run": 52214907417,
+        "queue_conclusion": "success",
+        "queue_receipt": "knowledge/results/deep-superagent/queue-52214907417-attempt-1.json",
+        "queue_status": "queue_results_verified",
+        "queue_source_commit": "998ab9f79b6ad859a2302434254b1bff8b5d4e64",
+        "execution_id": "19ce16b2-10ae-4027-a03c-661931655164",
+        "job": "needs_gpt_decision",
+        "terminal": true,
+        "accepted": false,
+        "deployed": false,
+        "paid": false,
+        "transactions": 0,
+        "model_calls": 5,
+        "unjudged": [
+          {
+            "seat": "doubao",
+            "error": "output_truncated_at_output_budget"
+          }
+        ],
+        "mail_deep": {
+          "to": "qwe2181@126.com",
+          "subject": "[WAKE][seat:deep] 2026-12-28 豆包巡检阻塞",
+          "message_id": "msg_lRLJZoEdIh-Jof-0atXsCapJs3VUyNJK6axaf_lFZ3qL6A",
+          "sent_at_utc": "2026-12-28T03:16:20Z"
+        },
+        "mail_owner": {
+          "to": "ltzyz2181@gmail.com",
+          "subject": "[LTZZZ][巡检] 豆包 2026-12-28 阻塞与遗漏",
+          "message_id": "msg_HrLAxnmdUskk6v4T2ow_I9MHnFWJ3c4Qm4ZnHnsNJi76WQ",
+          "sent_at_utc": "2026-12-28T03:16:49Z"
+        }
       },
-      "notes": "待落卡、推送、邮件唤醒并回读 queue 终态后更新。"
+      "notes": "分流卡已推送并由 queue run 52214907417 成功消费，job=needs_gpt_decision、terminal=true、accepted=false、model_calls=5；Deep/owner 邮件均已发并回读 sent 箱。卡内 doubao 复核输出被截断，记 unjudged。"
     },
     {
       "id": "tooling",
@@ -948,9 +1012,28 @@
         "daily_send_status": "sent",
         "daily_send_at_utc": "2026-12-28T00:36:21.957393+00:00",
         "daily_send_message_id": "<179841817922.2211.9622611041982901492@126.com>",
-        "readback": "null"
+        "readback": "null",
+        "queue_52214907417": {
+          "path": "knowledge/results/deep-superagent/queue-52214907417-attempt-1.json",
+          "run_id": 52214907417,
+          "status": "queue_results_verified",
+          "source_commit": "998ab9f79b6ad859a2302434254b1bff8b5d4e64",
+          "execution_id": "19ce16b2-10ae-4027-a03c-661931655164",
+          "job": "needs_gpt_decision",
+          "terminal": true,
+          "accepted": false,
+          "deployed": false,
+          "paid": false,
+          "model_calls": 5,
+          "unjudged": [
+            {
+              "seat": "doubao",
+              "error": "output_truncated_at_output_budget"
+            }
+          ]
+        }
       },
-      "notes": "12/28 两张卡均 terminal=needs_gpt_decision、accepted=false；DAILY-1 缺 independent_review，违反本轮“至少 deep + 1 复核”要求。daily-merge 的 done=2 只是 supervision 回执，不是业务完成。"
+      "notes": "12/28 两张卡均 terminal=needs_gpt_decision、accepted=false；DAILY-1 缺 independent_review，违反本轮“至少 deep + 1 复核”要求。daily-merge 的 done=2 只是 supervision 回执，不是业务完成。；今日 BLOCKS 卡已由 run 52214907417 消费成功，但 doubao 复核输出被截断，未形成完整独立复核。"
     },
     {
       "index": 7,
@@ -981,11 +1064,11 @@
     {
       "index": 8,
       "name": "Email",
-      "status": "partial",
+      "status": "ok",
       "evidence": {
         "agent_mail": "qingqizhu6502@agent.qq.com",
         "inbox_today": 0,
-        "sent_today": 2,
+        "sent_today": 4,
         "unread_total": 42,
         "sent_today_messages": [
           {
@@ -997,11 +1080,23 @@
             "created_at": "2026-12-28T02:32:30Z",
             "subject": "【回执 UUMIT-BUY2-20261228】未下单：技能市场无≤100UT英文商品页文案服务，0UT未扣",
             "message_id": "msg_fKLIG3Pio1663XXzbMfn_eAqvgyKFNm9EEI7z_1nY79Pow"
+          },
+          {
+            "created_at": "2026-12-28T03:16:20Z",
+            "subject": "[WAKE][seat:deep] 2026-12-28 豆包巡检阻塞",
+            "message_id": "msg_lRLJZoEdIh-Jof-0atXsCapJs3VUyNJK6axaf_lFZ3qL6A",
+            "to": "qwe2181@126.com"
+          },
+          {
+            "created_at": "2026-12-28T03:16:49Z",
+            "subject": "[LTZZZ][巡检] 豆包 2026-12-28 阻塞与遗漏",
+            "message_id": "msg_HrLAxnmdUskk6v4T2ow_I9MHnFWJ3c4Qm4ZnHnsNJi76WQ",
+            "to": "ltzyz2181@gmail.com"
           }
         ],
-        "patrol_mail_today": "not_yet_at_collection"
+        "patrol_mail_today": "sent_and_readback"
       },
-      "notes": "今日收件 0，发件 2（均为 UUMit 未下单回执，0 UT/0 付款，非本巡检邮件）；未读 42。巡检主通道邮件待阻塞分流后发送。"
+      "notes": "今日收件 0、发件 4（2 封 UUMit 未下单回执 + Deep 唤醒 + owner 巡检）；4 封均已在 sent 箱回读 message_id；未读 42。"
     },
     {
       "index": 9,
@@ -1137,18 +1232,48 @@
         "invalid_delivered_789": "deploy_evidence_missing since 2026-12-05T19:51:13Z",
         "public_repo_sensitive_file": "uumit-order-settle-receipt.json (tracked at 9a9364c89; fields include settlement_amount, wallet_ut_balance_after, order_no)"
       },
-      "notes": "38 个 open issue 未进 TaskHub，不能一概称漏派（可能含 meta/GPT/非 TASK）；但 99 个非 delivered 超 24h、#789 交付证据缺失是实质遗漏。；另有 public 仓库敏感财务回执风险，见 risks R6。"
+      "notes": "38 个 open issue 未进 TaskHub，不能一概称漏派（可能含 meta/GPT/非 TASK）；但 99 个非 delivered 超 24h、#789 交付证据缺失是实质遗漏。；另有 public 仓库敏感财务回执风险，见 risks R6。；另有 public 仓库敏感财务回执风险，见 risks R6。"
     },
     {
       "index": 12,
       "name": "Deep escalation-redispatch",
-      "status": "partial",
+      "status": "ok",
       "evidence": {
         "card_path": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261228-DOUBAO-BLOCKS-1.json",
-        "mail": "pending",
-        "queue": "pending"
+        "card_commit": "998ab9f79b6ad859a2302434254b1bff8b5d4e64",
+        "queue_run": 52214907417,
+        "queue_conclusion": "success",
+        "queue_receipt": "knowledge/results/deep-superagent/queue-52214907417-attempt-1.json",
+        "queue_status": "queue_results_verified",
+        "queue_source_commit": "998ab9f79b6ad859a2302434254b1bff8b5d4e64",
+        "execution_id": "19ce16b2-10ae-4027-a03c-661931655164",
+        "job": "needs_gpt_decision",
+        "terminal": true,
+        "accepted": false,
+        "deployed": false,
+        "paid": false,
+        "transactions": 0,
+        "model_calls": 5,
+        "unjudged": [
+          {
+            "seat": "doubao",
+            "error": "output_truncated_at_output_budget"
+          }
+        ],
+        "mail_deep": {
+          "to": "qwe2181@126.com",
+          "subject": "[WAKE][seat:deep] 2026-12-28 豆包巡检阻塞",
+          "message_id": "msg_lRLJZoEdIh-Jof-0atXsCapJs3VUyNJK6axaf_lFZ3qL6A",
+          "sent_at_utc": "2026-12-28T03:16:20Z"
+        },
+        "mail_owner": {
+          "to": "ltzyz2181@gmail.com",
+          "subject": "[LTZZZ][巡检] 豆包 2026-12-28 阻塞与遗漏",
+          "message_id": "msg_HrLAxnmdUskk6v4T2ow_I9MHnFWJ3c4Qm4ZnHnsNJi76WQ",
+          "sent_at_utc": "2026-12-28T03:16:49Z"
+        }
       },
-      "notes": "待落卡、推送、邮件唤醒并回读 queue 终态后更新。"
+      "notes": "分流卡已推送并由 queue run 52214907417 成功消费，job=needs_gpt_decision、terminal=true、accepted=false、model_calls=5；Deep/owner 邮件均已发并回读 sent 箱。卡内 doubao 复核输出被截断，记 unjudged。"
     },
     {
       "index": 13,
@@ -1174,9 +1299,9 @@
       "id": "G1",
       "ref": "run 52195835466 / 12/27 runs 52031906541, 52032115295",
       "seat": "deep",
-      "evidence": "Deep queue bridge checkout 的 ref d133f904ba25d1a6bbcb354db2f56f5f8a83e905 本地/远端均 absent，报 not our ref，随后 MODULE_NOT_FOUND；12/27 已出现同类 not our ref 两连失败，至今未修。",
+      "evidence": "Deep queue bridge checkout 的 ref d133f904ba25d1a6bbcb354db2f56f5f8a83e905 本地/远端均 absent，报 not our ref，随后 MODULE_NOT_FOUND；12/27 已出现同类 not our ref 两连失败，至今未修。 但 2026-12-28T03:10:56Z push 触发的 queue run 52214907417 success，BLOCKS 卡被正常消费，job needs_gpt_decision；说明 00:34 失败是 workflow_dispatch/card_commit 路径特异，不是全部 queue 失效。",
       "status": "open",
-      "impact": "当日 OPS-1 无法被 queue 正常消费"
+      "impact": "workflow_dispatch/card_commit 路径仍可能失败；push 路径已验证可用"
     },
     {
       "id": "G2",
@@ -1241,14 +1366,22 @@
       "evidence": "tracker 生成 12/24T22:49Z，已 76.26h；pending_no_reply=1、over24=1，唯一 alert 已等约 167.8h；126 箱 50 个裁决头 body_read=false。",
       "status": "open",
       "impact": "GPT 裁决消费证据过期，only-header 不能当已裁决"
+    },
+    {
+      "id": "G10",
+      "ref": "knowledge/results/deep-superagent/queue-52214907417-attempt-1.json",
+      "seat": "deep",
+      "evidence": "unjudged doubao: output_truncated_at_output_budget；job needs_gpt_decision；accepted=false；model_calls=5。",
+      "status": "open",
+      "impact": "复核席输出被截断，不能视为完整独立复核"
     }
   ],
   "blocks": [
     {
       "id": "B1",
       "class": "needs_gpt",
-      "ref": "queue-52195502397-attempt-1.json (DAILY/OPS)",
-      "blocker": "DEEP-SUPERAGENT-20261228-DAILY-1 与 OPS-1 均 needs_gpt_decision，accepted=false；OPS 执行输出没有 ASK | gpt 行，原因未明。",
+      "ref": "queue-52195502397-attempt-1.json (DAILY/OPS); queue-52214907417-attempt-1.json",
+      "blocker": "DEEP-SUPERAGENT-20261228-DAILY-1 与 OPS-1 均 needs_gpt_decision，accepted=false；OPS 执行输出没有 ASK | gpt 行，原因未明。 另：BLOCKS-1 queue run 52214907417 job=needs_gpt_decision、terminal=true、accepted=false，也待 GPT。",
       "waiting_on": "GPT 裁决队列",
       "age_hours": 2.5,
       "since": "2026-12-28T00:33:45Z",
@@ -1258,11 +1391,11 @@
       "id": "B2",
       "class": "deep_self",
       "ref": "run 52195835466",
-      "blocker": "queue bridge checkout ref absent 导致 consume 失败，card 无法进入正常消费。",
+      "blocker": "workflow_dispatch/card_commit 路径 checkout ref d133f904... 不存在；但 03:10Z push 触发的 queue 52214907417 已成功消费 BLOCKS 卡，属路径特异，不是全部 queue 失效。",
       "waiting_on": "Deep",
-      "age_hours": 26.5,
+      "age_hours": 2.6,
       "since": "2026-12-27T00:31:33Z",
-      "can_partial": "可先修 ref 解析/存在性前置，重跑 queue；不需要资金/凭据"
+      "can_partial": "修 workflow_dispatch 的 ref 存在性前置；push 路径已验证可用，无需重放已消费卡"
     },
     {
       "id": "B3",
@@ -1366,5 +1499,11 @@
     "claim": "12/27 DAILY-1/OPS-1 无 queue 回执",
     "corrected": "knowledge/results/deep-superagent/queue-52067656907-attempt-1.json 已存在：12/27 DAILY-1=completed_pending_external_acceptance，12/27 OPS-1=needs_gpt_decision",
     "evidence": "queue-52067656907-attempt-1.json"
+  },
+  "correction_2": {
+    "supersedes": "本轮分流卡 prompt 与中途登记中“OPS-1 无法正常消费/队列桥全坏”的过宽表述",
+    "claim": "OPS-1 无法正常消费、queue 全部失效",
+    "corrected": "queue-52195502397-attempt-1.json 已有 OPS-1 execution；2026-12-28T03:10Z push queue 52214907417 success；00:34Z 的 workflow_dispatch checkout ref 失败是路径特异，不是全部 queue 失效。",
+    "evidence": "queue-52195502397-attempt-1.json; queue-52214907417-attempt-1.json"
   }
 }
