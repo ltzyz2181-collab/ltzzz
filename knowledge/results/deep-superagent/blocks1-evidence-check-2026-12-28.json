@@ -1,0 +1,42 @@
+{
+ "schema": "ltzzz.deep-superagent.evidence-check.v1",
+ "date": "2026-12-28",
+ "generated_at_utc": "2026-12-28T04:07:30Z",
+ "subject_card": "DEEP-SUPERAGENT-20261228-DOUBAO-BLOCKS-1",
+ "queue_receipt": "knowledge/results/deep-superagent/queue-52214907417-attempt-1.json",
+ "method": "只读：在本仓 origin/main 工作树内逐条核对席位所报路径是否存在、是否含其所称行号；不读席位之外的任何邮箱正文",
+ "claims": [
+  {
+   "claimed_by": "qianwen",
+   "claim": ".github/workflows/main.yml 存在，且 jobs.build.steps[10] 为 Reconcile committed deliveries without model calls",
+   "observed": "文件不存在（本仓 .github/workflows 下共 205 个 yml，无 main.yml）；因此 step10 及其入参、退出码均不可核验",
+   "verdict": "not_exist"
+  },
+  {
+   "claimed_by": "qianwen",
+   "claim": "config/grok-config.json 存在，其中含 api_error 配置段",
+   "observed": "文件不存在（本仓无 config/grok-config.json）",
+   "verdict": "not_exist"
+  },
+  {
+   "claimed_by": "qianwen",
+   "claim": "run 52205919584 的 step10 日志显示 exit 1",
+   "observed": "未提供 run id 链接与回读方式；本席只核对运行记录存在性时不采信该结论",
+   "verdict": "unreadable_claim"
+  },
+  {
+   "claimed_by": "kimi",
+   "claim": "内部只读分类草稿，未调用任何工具、未读仓库/邮件/Notion",
+   "observed": "输出自认无工具调用，全部结论为对任务书陈述的分类，不含仓库事实",
+   "verdict": "self_declared_no_evidence"
+  }
+ ],
+ "inference": "该卡两份席位输出均不含可核验的仓库事实：一份给出不存在的文件路径与行号，一份自认未读仓库。job 终态 needs_gpt_decision、review approved=false，需 GPT 给 decision_id 与处置口径；本席不裁决、不改席位原文、不重跑。",
+ "boundaries": {
+  "funds": false,
+  "signature": false,
+  "production_write": false,
+  "credentials": false,
+  "external_messages": 0
+ }
+}

@@ -1,0 +1,375 @@
+{
+ "schema": "ltzzz.deep-superagent.daily.v1",
+ "date": "2026-12-28",
+ "generated_at_utc": "2026-12-28T04:04:38Z",
+ "seat": "deep",
+ "host": "vm",
+ "repo": "ltzyz2181-collab/ltzzz",
+ "branch": "main",
+ "receipt_base_commit": "6a6334595",
+ "card_commit": "f683dfd45",
+ "mail": {
+  "path": "knowledge/results/deep-superagent/mail-intake/latest.json",
+  "at": "2026-12-28T03:59:51.983Z",
+  "status": "ok",
+  "unified": 2282,
+  "open_or_dispatch": 200,
+  "duplicates": 527,
+  "agent_mail": {
+   "status": "ok",
+   "count": 49,
+   "open_count": 22
+  },
+  "gmail_fullbox": {
+   "status": "ok",
+   "provider": "gmail_imap",
+   "count": 1833,
+   "open_count": 1821,
+   "full_box_total": 8446,
+   "window_since": "28-Nov-2026",
+   "window_truncated": false,
+   "bodies_read": 50
+  },
+  "net126": {
+   "status": "ok",
+   "provider": "net126_pop3",
+   "count": 400,
+   "open_count": null,
+   "open_count_note": "POP3 无已读标记，open_count 不可判定",
+   "window_truncated": true,
+   "bodies_persisted": false
+  },
+  "qq": {
+   "status": "not_configured",
+   "reason": "blocked_missing_credentials"
+  }
+ },
+ "gpt_ruling_received": {
+  "path": "knowledge/results/deep-superagent/gpt-ruling-mail/latest.json",
+  "received": true,
+  "today_count": 6,
+  "last_received_at_utc": "2026-12-27T19:53:58+00:00",
+  "days_since_last_ruling": 0,
+  "severity": "ok",
+  "note": "两箱合并：Agent Mail 今日 0 封、126 箱今日 6 封裁决类回信（126 只读头部，正文需另读）"
+ },
+ "ruling_tracker": {
+  "path": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+  "generated_at_utc": "2026-12-28T04:00:48.729Z",
+  "counts": {
+   "threads": 9,
+   "answered": 6,
+   "pending_no_reply": 2,
+   "answered_in_other_mailbox": 1,
+   "other_mailbox_ruling_heads": 63,
+   "answered_but_unread": 0,
+   "pending_over_24h": 1,
+   "consume_gate_count": 0,
+   "alerts": 2
+  },
+  "consumed_this_run": [],
+  "consumed_note": "answered_but_unread=0，本轮无逐条消费对象，未生成 rulings-consumed-2026-12-28.json；answered_in_other_mailbox=1（63 个裁决头部）正文在 126 箱，POP3 只读头部，未读正文，不据此写「已裁」或「未回」",
+  "pending_over_24h_items": 1
+ },
+ "repo_observation": {
+  "oversight_path": "knowledge/results/dispatch/oversight/latest.json",
+  "oversight_date": "2026-12-28",
+  "backlog": {
+   "open_warning_cases": 510,
+   "unique_original_tasks": 510,
+   "not_rechecked_in_current_window": 468,
+   "by_responsible_seat": {
+    "qianwen": 142,
+    "doubao": 103,
+    "grok": 72,
+    "deepseek": 144,
+    "gpt": 49
+   }
+  },
+  "failures_last_24h": [
+   {
+    "run_id": "52215552858",
+    "name": "Task Hub (任务中心 · 每 15 分钟)",
+    "event": "workflow_dispatch",
+    "created_at": "2026-12-28T03:16:00Z",
+    "conclusion": "failure"
+   }
+  ],
+  "failures_last_24h_count": 1,
+  "open_pr_count": 11,
+  "open_pr_top": [
+   "#1222",
+   "#1220",
+   "#1175",
+   "#1157",
+   "#1153",
+   "#1050"
+  ],
+  "daily_workflow_today": {
+   "dispatch_runs": [
+    "52195446273",
+    "52221266684"
+   ],
+   "schedule_runs": []
+  }
+ },
+ "queue": {
+  "run_id": "52221128743",
+  "attempt": 1,
+  "card_task_id": "DEEP-SUPERAGENT-20261228-DAILY-2",
+  "card_commit": "f683dfd45",
+  "receipt_path": "knowledge/results/deep-superagent/queue-52221128743-attempt-1.json",
+  "status": "queue_results_verified",
+  "job_status": "needs_gpt_decision",
+  "model_calls": 3,
+  "plan_model": "deepseek-v4-pro",
+  "worker_seat": "qianwen",
+  "worker_model": "qwen-max",
+  "review_model": "deepseek-v4-pro",
+  "independent_review_approved": false,
+  "independent_review_summary": "B1/B2 误判：path 存在且 receipt_consistent=yes，rule 4 不成立；无生产部署/资金/签名触发；rule 6 勉强成立但弱；A1/A2/C1/C3 路由正确"
+ },
+ "routes": [
+  {
+   "ref": "A1",
+   "worker_route": "blocked_evidence_needed",
+   "reviewed_route": "blocked_evidence_needed",
+   "recheck": "只有汇总计数、path=none，rule 4 命中，维持",
+   "action_this_run": "记录，不新增补证请求"
+  },
+  {
+   "ref": "A2",
+   "worker_route": "blocked_evidence_needed",
+   "reviewed_route": "blocked_evidence_needed",
+   "recheck": "同上，按席位汇总无逐项回执",
+   "action_this_run": "记录"
+  },
+  {
+   "ref": "B1",
+   "worker_route": "needs_owner_decision",
+   "reviewed_route": "coordinator_close_with_receipt",
+   "recheck": "agent_mail=ok、gmail=ok、path 存在、receipt_consistent=yes，rule 3/4/5 均不命中；rule 6 无 owner 待给值；按 12-22、12-25 两次同判改判",
+   "action_this_run": "通道状态确认回写本回执并推送，判为闭环（不改任何卡/频道）"
+  },
+  {
+   "ref": "B2",
+   "worker_route": "needs_owner_decision",
+   "reviewed_route": "coordinator_close_with_receipt",
+   "recheck": "open_or_dispatch=200、unified=2282、at=03:59:51Z，与 intake 回读一致；同上改判",
+   "action_this_run": "同 B1"
+  },
+  {
+   "ref": "C1",
+   "worker_route": "needs_gpt_decision",
+   "reviewed_route": "needs_gpt_decision",
+   "recheck": "queue-52214907417 中 DEEP-SUPERAGENT-20261228-DOUBAO-BLOCKS-1 终态 needs_gpt_decision、review approved=false，rule 3 命中，维持",
+   "action_this_run": "汇总给 GPT，附造假证据"
+  },
+  {
+   "ref": "C3",
+   "worker_route": "needs_gpt_decision",
+   "reviewed_route": "needs_gpt_decision",
+   "recheck": "daily-merge/2026-12-28 的 needed_gpt_decision=1（DEEP-SUPERAGENT-20261228-OPS-1 无 ASK 行），rule 3 命中，维持",
+   "action_this_run": "汇总给 GPT"
+  }
+ ],
+ "sections": {
+  "done": [
+   {
+    "item": "邮件摄入实跑（Agent Mail 近 21 天 + Gmail 全箱 IMAP + 126 箱头部）",
+    "evidence": {
+     "path": "knowledge/results/deep-superagent/mail-intake/latest.json",
+     "at": "2026-12-28T03:59:51.983Z"
+    },
+    "result": "status=ok；unified=2282、open_or_dispatch=200、duplicates=527；agent_mail 49/22；gmail 1833/1821（全箱 8446、窗口自 28-Nov 未截断、读正文 50）；net126 400（open_count=null）；qq not_configured"
+   },
+   {
+    "item": "GPT 裁决回信核对",
+    "evidence": {
+     "path": "knowledge/results/deep-superagent/gpt-ruling-mail/latest.json"
+    },
+    "result": "received=true、today_count=6、last=2026-12-27T19:53:58+00:00、days_since=0、severity=ok"
+   },
+   {
+    "item": "裁决跟踪刷新与消费判断",
+    "evidence": {
+     "path": "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+     "generated_at_utc": "2026-12-28T04:00:48.729Z"
+    },
+    "result": "answered_but_unread=0 → 本轮无消费对象（未生成 rulings-consumed-2026-12-28.json）；answered_in_other_mailbox=1（63 头部）正文未读，按 unknown 记录"
+   },
+   {
+    "item": "当日第二张日报卡写入并推送（当日 DAILY-1/OPS-1 已由 08:34 那次占用，本轮按 append-only 只新增 DAILY-2）",
+    "evidence": {
+     "path": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261228-DAILY-2.json",
+     "commit": "f683dfd45"
+    },
+    "result": "单卡单 push；push 首次被拒（远端 c5cc57b6f 领先），rebase 后重推成功，git ls-remote 回读 f683dfd45"
+   },
+   {
+    "item": "队列实跑",
+    "evidence": {
+     "run_id": "52221128743",
+     "path": "knowledge/results/deep-superagent/queue-52221128743-attempt-1.json"
+    },
+    "result": "status=queue_results_verified、job_status=needs_gpt_decision、model_calls=3（plan deepseek-v4-pro / worker qwen-max / review deepseek-v4-pro approved=false）"
+   },
+   {
+    "item": "席位路由逐条复核",
+    "evidence": {
+     "path": "knowledge/results/deep-superagent/queue-52221128743-attempt-1.json"
+    },
+    "result": "A1/A2 blocked_evidence_needed 维持；B1/B2 needs_owner_decision 改判 coordinator_close_with_receipt；C1/C3 needs_gpt_decision 维持"
+   },
+   {
+    "item": "B1/B2 通道状态确认回写（coordinator_close_with_receipt 的落地动作）",
+    "evidence": {
+     "path": "knowledge/results/deep-superagent/daily-2026-12-28.json",
+     "section": "routes"
+    },
+    "result": "通道双 ok、receipt_consistent=yes 已写进本回执并推送；未改频道、未改卡、未发任何外发消息"
+   },
+   {
+    "item": "巡检项 6 日课补跑",
+    "evidence": {
+     "workflow": "deep-superagent-daily.yml",
+     "run_id": "52221266684",
+     "path": "knowledge/results/patrol/2026-12-28.json"
+    },
+    "result": "当日无 schedule run，已 workflow_dispatch 补跑 52221266684，终态 completed success（2m22s）"
+   },
+   {
+    "item": "BLOCKS-1 席位所报路径只读核对（证据摘要）",
+    "evidence": {
+     "path": "knowledge/results/deep-superagent/blocks1-evidence-check-2026-12-28.json"
+    },
+    "result": "qianwen 所报 .github/workflows/main.yml 与 config/grok-config.json 均不存在；kimi 自认未读仓库。结论：两份输出无仓库事实，需 GPT 给 decision_id"
+   }
+  ],
+  "awaiting_decision": {
+   "gpt": [
+    {
+     "item": "DEEP-SUPERAGENT-20261228-DOUBAO-BLOCKS-1 席位输出不可信",
+     "blocked_on": "qianwen 给出 .github/workflows/main.yml step10 与 config/grok-config.json 等「证据」，但无 run id、无终态回读；kimi 明示未调用工具、未读仓库。job 终态 needs_gpt_decision、review approved=false，缺 decision_id",
+     "consequence_if_no_decision": "每日 daily-merge 重复计入 pending，队列每天多烧 3 次调用；且不追究会让「编造路径当证据」变成可接受做法",
+     "what_deep_can_do_without_ruling": "已做：路径存在性核对完成（blocks1-evidence-check-2026-12-28.json，两条均不存在）。可继续做：等 GPT 处置口径后归档，不重跑、不改席位原文"
+    },
+    {
+     "item": "DEEP-SUPERAGENT-20261228-OPS-1 无 ASK 行",
+     "blocked_on": "job 终态 needs_gpt_decision 但输出没有 ASK | gpt 行，无法绑定 decision_id",
+     "consequence_if_no_decision": "该项永远停在 pending，daily-merge 的 needs_gpt_decision 恒为 1",
+     "what_deep_can_do_without_ruling": "只读复核该 OPS 卡的 route 行是否齐全，不下结论；不重跑、不改卡"
+    },
+    {
+     "item": "B1/B2 改判口径是否固化为判例",
+     "blocked_on": "卡模板 rule 1 禁止输出 close，但复核阶段按规则 1-5 判定可关；qianwen 判 owner、独立复核判「owner vs execute 不明」",
+     "consequence_if_no_decision": "同类项每天被判 needs_owner_decision 再人工改判，误升 owner，并使「每日复核」无稳定口径",
+     "what_deep_can_do_without_ruling": "本轮先按 12-22、12-25 既有同判执行，并只做状态确认；不改 contract、不改卡模板"
+    }
+   ],
+   "owner": [
+    {
+     "item": "无",
+     "note": "本日无 owner 级待裁；未触及资金、签名、放款、账号注册、多签"
+    }
+   ]
+  },
+  "next_immediate": [
+   {
+    "item": "查 12-26、12-27 两天缺 daily 回执的根因（只读）",
+    "done_when": "给出「daily-merge 有产物但 daily-<date>.json 缺失」的对照结论并写进次日回执"
+   },
+   {
+    "item": "对 daily-merge 与 daily 回执的写入口做一次口径说明（不新增 workflow）",
+    "done_when": "在 ops/deep-superagent 文档里补一句「daily-<date>.json 由本席手写，非 workflow 产物」，或按 GPT 口径改成 workflow 步（需裁决）"
+   },
+   {
+    "item": "回读 OPS-1 卡状态，确认仍停在 pending 且无新回执",
+    "done_when": "queue-52195502397 与 daily-merge/2026-12-28 的 pending 计数一致"
+   }
+  ],
+  "later": [
+   {
+    "item": "OPS-1 结案",
+    "depends_on": "GPT 给出 decision_id 并明确接受/重跑"
+   },
+   {
+    "item": "B1/B2 判例固化（写入 contract 或判例文档）",
+    "depends_on": "GPT 书面确认可固化后，另开卡修改 contract 与卡模板"
+   },
+   {
+    "item": "126 箱 answered_in_other_mailbox 的裁决正文消费",
+    "depends_on": "126 箱仅有 POP3 头部读取；需 owner 授权 IMAP 凭据或转发正文，未读前不写已裁"
+   },
+   {
+    "item": "2026-12 月度 skill 迭代巡查",
+    "depends_on": "已在 2026-11-30 完成且 status=deployed；本月不重复执行，仅记 skipped"
+   }
+  ]
+ },
+ "patrol": {
+  "path": "knowledge/results/patrol/2026-12-28.json",
+  "items": [
+   {
+    "id": 6,
+    "status": "ok",
+    "run_id": "52221266684"
+   }
+  ],
+  "skipped": [
+   "item1-5 removed 2026-11-28",
+   "item7 owner_paused_20261123"
+  ],
+  "note": "巡检项为低优先，不影响主流水线；未动资金/凭据/生产写/记忆库/skill"
+ },
+ "monthly_skill_iteration": {
+  "status": "skipped_monthly_skill_iteration",
+  "reason": "knowledge/results/skill-iteration/2026-12.json 已存在且 status=deployed（2026-11-30 生成），非每月 1 日，按规则跳过"
+ },
+ "answers": {
+  "deployed_or_done": "已完成：邮件双通道采集（unified=2282 / open=200）、GPT 裁决回信核对（received=true / today=6）、裁决跟踪刷新（answered_but_unread=0）、DAILY-2 卡与队列 run 52221128743、六条 route 复核、B1/B2 状态确认回写、巡检项 6 补跑已触发。没有部署：本轮 deploys=0、merges=0。",
+  "waiting_for_ruling": "待裁决 3 项 GPT：BLOCKS-1 席位输出不可信（缺 decision_id）、OPS-1 无 ASK 行、B1/B2 判例固化。owner 级 0 项。",
+  "next_and_later": "马上做：BLOCKS-1 路径只读核对出证据摘要、回读补跑终态、查 12-26/12-27 缺回执根因。后面做：等 GPT 结案 OPS-1、判例固化后改 contract、126 箱裁决正文消费（待授权）。"
+ },
+ "counts": {
+  "writes_performed": 12,
+  "writes_detail": [
+   "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261228-DAILY-2.json（commit f683dfd45）",
+   "采集产物 8 个文件（mail-intake/latest + runs.jsonl、mail-backlog、mail-fullbox/latest + last-ok、mail-126、gpt-ruling-mail、ruling-tracker）",
+   "knowledge/results/patrol/2026-12-28.json",
+   "knowledge/results/deep-superagent/blocks1-evidence-check-2026-12-28.json",
+   "knowledge/results/deep-superagent/daily-2026-12-28.json"
+  ],
+  "workflow_dispatch": 1,
+  "merges_performed": 0,
+  "deploys_performed": 0,
+  "financial_execution": false,
+  "seats_touched": [
+   "qianwen",
+   "deepseek"
+  ],
+  "external_messages_sent": 0
+ },
+ "email": {
+  "status": "sent",
+  "to": "ltzyz2181@gmail.com",
+  "from": "qingqizhu6502@agent.qq.com",
+  "subject": "[LTZZZ][每日] Deep 巡检与分流 2026-12-28",
+  "message_id": "msg_VeFu5xDlsZf3DUBn4Qsd-RFe5xOVg5m5Yfmb8rXWuFVBvg",
+  "sent_at_utc": "2026-12-28T04:06:37Z",
+  "readback": "message +list --dir sent 命中同 message_id 与同主题",
+  "sections_order": "白话两段【做了什么】【等你裁决】在前，四段明细在后"
+ },
+ "notes": [
+  "当日 DAILY-1/OPS-1 由 08:34 那次生成（bf128aa3a），本轮不改旧卡，只追加 DAILY-2",
+  "独立复核 approved=false，本轮所有 route 均经本席按规则 1-5 重跑后给出",
+  "本轮未合并 PR、未部署、未动资金/签名/合约/allowedAgents",
+  "daily-2026-12-26.json、daily-2026-12-27.json 在仓库中不存在，已列入 next_immediate 只读核查"
+ ],
+ "preliminary_finding": {
+  "item": "12-26 / 12-27 缺 daily 回执根因（初步）",
+  "evidence": "daily-merge/2026-12-26.json、daily-merge/2026-12-27.json 均在 origin/main 中存在，queue-52067656907 等回执也在；仅 daily-2026-12-26.json / daily-2026-12-27.json 缺失",
+  "conclusion": "那两天 daily-merge 与队列都跑过，但「写 daily 回执」这一步没有产物——该步是本席手写，不是 workflow 生成，没人执行就空缺",
+  "status": "pending_doc_or_gpt_口径"
+ }
+}
