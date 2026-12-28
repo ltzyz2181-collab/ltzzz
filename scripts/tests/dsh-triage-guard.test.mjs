@@ -16,6 +16,7 @@ const hub = {
     // 历史坑：标题写 desktop-codex，label 却被写成 seat:deep
     {number: 1260, task_id: 'LTZZZ-SEAT-DAILY-20261227-DESKTOP-CODEX', seat: 'deep', state: 'new', title: '[TASK][desktop-codex] LTZZZ-SEAT-DAILY-20261227-DESKTOP-CODEX 每日开工与队列回执'},
     {number: 1265, task_id: null, seat: 'deep', state: 'new', title: '[TASK][deep] PATROL-AGI-ECON-SUBNET-51970848605 AGI Econ Subnet Cycle failure'},
+    {number: 1249, task_id: null, seat: 'deep', state: 'new', title: '[TASK][deep] PATROL-DAILY-AGENT-TASKS-51707481679 Daily Agent Tasks failure'},
     {number: 901, task_id: 'TASK-DEMO-20261228', seat: 'deep', state: 'new', title: '[TASK] 无席别标签的普通任务'},
   ],
 };
@@ -133,4 +134,13 @@ test('模型漏抄 number 但 package_id 里带唯一卡号：能反解到真实
     items: [item({package_id: 'deep-patrol-1265-1267-20261228'})],
   });
   assert.deepEqual(rules(ambiguous), ['R4_UNKNOWN_CARD']);
+});
+
+test('模型抄的是标题里的 GitHub run id：也能唯一反解到原卡', () => {
+  const v = validateTriage({
+    hub,
+    date: DATE,
+    items: [item({package_id: 'deep-patrol-daily-agent-tasks-51707481679-20261228', seat: 'deep', seats: [{seat: 'deep', role: '主办', required: true}]})],
+  });
+  assert.deepEqual(v, []);
 });
