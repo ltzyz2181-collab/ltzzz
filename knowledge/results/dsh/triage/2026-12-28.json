@@ -1,0 +1,149 @@
+{
+  "schema": "ltzzz.dsh.triage/1",
+  "generated_at": "2026-12-28T03:55:00.000Z",
+  "date_cst": "2026-12-28",
+  "source": "manual-correction",
+  "corrected_by": "奶茶生成更正版分流，豆包（doubao 席）复核并部署校验后落盘",
+  "supersedes": "2026-12-27.json（旧工件把桌面席日课误派 Deep、含旧日期任务，已作废）",
+  "run": {
+    "id": null,
+    "url": null,
+    "commit": null,
+    "note": "人手更正版：由 DSH 分流校验器 scripts/dsh-triage-guard.mjs 先校验后写入"
+  },
+  "guard": {
+    "schema": "ltzzz.dsh.triage.guard/1",
+    "date": "2026-12-28",
+    "rules": [
+      "R1 seat 必须等于原卡标签（标题 [TASK][<seat>]）",
+      "R2 桌面席卡禁止改派 deep",
+      "R3 旧日期任务不进当日分流"
+    ]
+  },
+  "dropped": [],
+  "items": [
+    {
+      "number": 1267,
+      "task_id": "LTZZZ-SEAT-DAILY-20261228-DESKTOP-CODEX",
+      "package_id": "desktop-codex-daily-kickoff-20261228",
+      "prompt": "完成 desktop-codex 2026-12-28 每日开工与队列回执，列明领取项、阻塞项与证据链接；验收以回执可回读、无漏项为准。",
+      "data_classification": "internal",
+      "platform": "desktop",
+      "importance": "low",
+      "seat": "desktop-codex",
+      "seats": [],
+      "decision": "QUEUE",
+      "reason": "原卡标签为 desktop-codex，由该桌面席自办；旧工件误派 Deep 已更正。"
+    },
+    {
+      "number": 1266,
+      "task_id": "LTZZZ-SEAT-DAILY-20261228-DESKTOP-CLAUDE",
+      "package_id": "desktop-claude-daily-kickoff-20261228",
+      "prompt": "完成 desktop-claude 2026-12-28 每日开工与队列回执，列明领取项与阻塞项；WEP3 只读核查已 done，回执里注明即可。",
+      "data_classification": "internal",
+      "platform": "desktop",
+      "importance": "low",
+      "seat": "desktop-claude",
+      "seats": [],
+      "decision": "QUEUE",
+      "reason": "原卡标签为 desktop-claude，由该桌面席自办；旧工件误派 Deep 已更正。"
+    },
+    {
+      "manual": true,
+      "manual_ref": "WEP3-READONLY-CHECK-20261228",
+      "source_note": "奶茶 2026-12-28 更正版：WEP3 只读核查已由 Claude 席完成（done），不重复派单、不进 Deep 队列。",
+      "task_id": "WEP3-READONLY-CHECK-20261228",
+      "package_id": "claude-wep3-readonly-check-20261228",
+      "prompt": "WEP3 只读核查已 done（Claude 席）。本条仅登记状态，不再派单；验收以原回执可回读为准。",
+      "data_classification": "internal",
+      "platform": "any",
+      "importance": "low",
+      "seat": "claude",
+      "seats": [],
+      "decision": "DONE_NO_DISPATCH",
+      "reason": "奶茶更正：WEP3=Claude 已完成，避免重复执行。"
+    },
+    {
+      "manual": true,
+      "manual_ref": "MONEY-RECON-3PLACES-20261228",
+      "source_note": "奶茶 2026-12-28 更正版：三处钱对账按 xAI / 豆包 / WorkBuddy 三席分摊，不归 Deep。",
+      "task_id": "MONEY-RECON-3PLACES-20261228",
+      "package_id": "money-recon-3places-20261228",
+      "prompt": "三处钱对账：xAI 席、豆包席、WorkBuddy 席各交一份只读对账回执（金额、来源、证据链接）；不碰资金、不做转账。",
+      "data_classification": "sensitive",
+      "platform": "any",
+      "importance": "medium",
+      "seats": [
+        {"seat": "xai", "role": "主办", "required": true},
+        {"seat": "doubao", "role": "协作", "required": true},
+        {"seat": "workbuddy", "role": "协作", "required": true}
+      ],
+      "decision": "QUEUE",
+      "reason": "奶茶更正：三处钱=xAI/豆包/WorkBuddy，无需 Deep 承接；只读对账，不涉资金动作。"
+    },
+    {
+      "manual": true,
+      "manual_ref": "UUMIT-COPY-PURCHASE-20261228",
+      "source_note": "奶茶 2026-12-28 更正版：UUMit 文案采购等 owner 在四个候选方案里选一个，豆包席待命执行。",
+      "task_id": "UUMIT-COPY-PURCHASE-20261228",
+      "package_id": "doubao-uumit-copy-purchase-20261228",
+      "prompt": "UUMit 英文商品页文案采购：等 owner 定方案（放宽 150UT / 降级中文 80UT / 指定技能链接 / 发任务 99UT）后由豆包席执行；未定不下单、不扣 UT。",
+      "data_classification": "internal",
+      "platform": "any",
+      "importance": "medium",
+      "seats": [
+        {"seat": "doubao", "role": "主办", "required": true}
+      ],
+      "decision": "WAITING_OWNER",
+      "reason": "奶茶更正：UUMit=豆包席等 owner 选，技能市场内暂无 ≤100UT 的英文商品页文案服务。"
+    },
+    {
+      "number": 1265,
+      "task_id": null,
+      "package_id": "deep-patrol-agi-econ-subnet-20261228",
+      "prompt": "排查 AGI Econ Subnet Cycle 工作流失败（51970848605），保留失败日志并提交最小修复与验证证据；验收以原因定位、CI 通过为准。",
+      "data_classification": "internal",
+      "platform": "github-actions",
+      "importance": "medium",
+      "seat": "deep",
+      "seats": [
+        {"seat": "deep", "role": "主办", "required": true}
+      ],
+      "decision": "QUEUE",
+      "reason": "原卡标签 deep，工作流失败排查属 Deep 本职；不涉资金五项。"
+    },
+    {
+      "number": 1249,
+      "task_id": null,
+      "package_id": "deep-patrol-daily-agent-tasks-20261228",
+      "prompt": "排查 Daily Agent Tasks 工作流失败（51707481679），保留失败日志并提交最小修复与验证证据；验收以原因定位、CI 通过为准。",
+      "data_classification": "internal",
+      "platform": "github-actions",
+      "importance": "medium",
+      "seat": "deep",
+      "seats": [
+        {"seat": "deep", "role": "主办", "required": true}
+      ],
+      "decision": "QUEUE",
+      "reason": "原卡标签 deep，工作流失败排查属 Deep 本职；不涉资金五项。"
+    },
+    {
+      "manual": true,
+      "manual_ref": "OKX-ORDERS0-20261228",
+      "source_note": "奶茶 2026-12-28 更正版：欧易（OKX）由 GPT 裁决席主办 + owner 本人操作，orders=0（今日无挂单/无成交）。",
+      "task_id": "OKX-ORDERS0-20261228",
+      "package_id": "gpt-okx-orders0-20261228",
+      "prompt": "欧易（OKX）：GPT 裁决席主办、owner 本人执行；核对 orders=0（无挂单、无成交），只读留证，不动资金。",
+      "data_classification": "sensitive",
+      "platform": "any",
+      "importance": "medium",
+      "seats": [
+        {"seat": "gpt", "role": "主办", "required": true}
+      ],
+      "owner_action_required": true,
+      "decision": "QUEUE",
+      "reason": "奶茶更正：欧易=GPT+owner，orders0；资金相关一律不走 Deep 自动队列。"
+    }
+  ],
+  "blocked": 0
+}
