@@ -118,3 +118,19 @@ test('sanitize 遇到桌面席改派 deep 不吞掉，按 blocking 报错', () =
   assert.ok(r.violations.length > 0);
   assert.ok(r.dropped.some((d) => d.blocking));
 });
+
+test('模型漏抄 number 但 package_id 里带唯一卡号：能反解到真实卡，不误判 R4', () => {
+  const v = validateTriage({
+    hub,
+    date: DATE,
+    items: [item({package_id: 'deep-patrol-daily-agent-tasks-1265-20261228', seat: 'deep', seats: [{seat: 'deep', role: '主办', required: true}]})],
+  });
+  assert.deepEqual(v, []);
+  // 同一条里出现两个卡号算有歧义，仍按查无此卡处理
+  const ambiguous = validateTriage({
+    hub,
+    date: DATE,
+    items: [item({package_id: 'deep-patrol-1265-1267-20261228'})],
+  });
+  assert.deepEqual(rules(ambiguous), ['R4_UNKNOWN_CARD']);
+});
