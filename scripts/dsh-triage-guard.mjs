@@ -93,6 +93,14 @@ export function indexCards(hub) {
 export function resolveCard(index, item) {
   if (item?.number != null && index.byNumber.has(String(item.number))) return index.byNumber.get(String(item.number));
   if (item?.task_id && index.byTaskId.has(item.task_id)) return index.byTaskId.get(item.task_id);
+  // 模型常常只给 package_id/prompt 而漏抄 number：允许从里面出现的卡号反解，
+  // 但必须唯一命中，避免张冠李戴。
+  const hay = [item?.package_id, item?.prompt, item?.reason].filter((s) => typeof s === 'string').join(' ');
+  const hits = new Set();
+  for (const m of hay.matchAll(/\b(\d{3,4})\b/g)) {
+    if (index.byNumber.has(m[1])) hits.add(m[1]);
+  }
+  if (hits.size === 1) return index.byNumber.get([...hits][0]);
   return null;
 }
 
