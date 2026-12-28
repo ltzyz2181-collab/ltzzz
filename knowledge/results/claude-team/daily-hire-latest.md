@@ -1,9 +1,9 @@
-# 每日AI雇佣数据 · 2026-12-27
+# 每日AI雇佣数据 · 2026-12-28
 
-任务：REAL-HIRE-20261227-CLAUDE-01；模式：internal；状态：internal_delivery_rejected。
+任务：REAL-HIRE-20261228-CLAUDE-01；模式：internal；状态：dispatched。
 
-来源调用：DeepSeek / deepseek-v4-pro / 35775 tokens / run 52065176324；Doubao / doubao-seed-2-1-pro-260915 / 37005 tokens / run 52065176324。
+来源调用：见订单回执，未补造调用。
 
 USDC付款：未付款；内部积分结算：未由本流程执行；工程草稿不代表生产部署。
 
-实物及独审哈希见 real-hire-20261227.json。累计 69 单，验收 20，拒收 42。
+实物及独审哈希见 real-hire-20261228.json。累计 70 单，验收 20，拒收 42。
