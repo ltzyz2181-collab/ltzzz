@@ -45,11 +45,24 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const limit = Math.max(1, Math.min(20, Number(process.env.LIMIT || 5)));
+          const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+          const todayToken = today.replace(/-/g, '');
           const hub = JSON.parse(fs.readFileSync('knowledge/results/task-hub/latest.json', 'utf8'));
-          const tasks = (hub.tasks || []).filter(t => (t.state || '') === 'new').slice(0, limit)
-            .map(t => ({ number: t.number, task_id: t.task_id, seat: t.seat, title: t.title, state: t.state }));
-          fs.writeFileSync('/tmp/sample.json', JSON.stringify({ sampled_from: 'knowledge/results/task-hub/latest.json', hub_generated_at: hub.generated_at, hub_open: (hub.counts || {}).open, sample_size: tasks.length, tasks }, null, 2));
-          console.log('sample_size=' + tasks.length);
+          const labelOf = (t) => {
+            const m = String(t.title || '').match(/\[TASK\]\[([^\]]+)\]/i);
+            return m ? m[1].trim().toLowerCase().replace(/_/g, '-') : (t.seat || null);
+          };
+          const stale = [];
+          const tasks = (hub.tasks || []).filter((t) => (t.state || '') === 'new')
+            .filter((t) => {
+              const dates = [...String(t.task_id || '').matchAll(/(20\d{2})(\d{2})(\d{2})/g)].map((m) => m[1] + m[2] + m[3]);
+              if (dates.length > 0 && !dates.includes(todayToken)) { stale.push(t.number); return false; }
+              return true;
+            })
+            .slice(0, limit)
+            .map((t) => ({number: t.number, task_id: t.task_id, seat: t.seat, seat_label: labelOf(t), title: t.title, state: t.state}));
+          fs.writeFileSync('/tmp/sample.json', JSON.stringify({sampled_from: 'knowledge/results/task-hub/latest.json', hub_generated_at: hub.generated_at, today, hub_open: (hub.counts || {}).open, stale_skipped: stale, sample_size: tasks.length, tasks}, null, 2));
+          console.log('sample_size=' + tasks.length + ' stale_skipped=' + stale.length);
           NODE
 
       - name: 组装提示词（只读分流）
@@ -74,6 +87,9 @@ jobs:
               资金五项 = 资金及资金处分、退款终态、签名操作、私钥/助记词/根密钥、钱包操作（含五签 Safe）。
            2) 不得声称拥有裁决权；不得建议直接改 main、不得建议跳过 CI。
            3) 只能基于给定样本，不要编造没出现的 task_id。
+           4) seat 只能等于样本里的 seat_label（原卡标签），并在每条里原样带上 "seat": "<seat_label>"；seats 数组里出现的 seat 也必须等于它，不得改成 deep。
+           5) 桌面席（desktop-codex / desktop-claude / doubao / workbuddy 等）的日课由它自己办：seats 可为空数组，package_id 必须以该席名开头，禁止写成 deep-*。
+           6) 只处理样本里今天日期的卡；样本已剔除旧日期任务，不要凭空补回旧任务。
 
           每条建议额外带两个字段：decision（"QUEUE" 或 "BLOCKED_FOR_GPT"）、reason（一句话依据）。
 
@@ -136,8 +152,33 @@ jobs:
           if (out.parse !== 'ok') process.exitCode = 1;
           NODE
 
+      - name: 校验并净化分流（seat=原卡标签 / 桌面席禁止改派 Deep / 旧日期不进当日）
+        run: |
+          set -euo pipefail
+          # 生成前硬校验：校验不过就红、且不产出可落盘文件（triage-clean.json 不生成）
+          node scripts/dsh-triage-guard.mjs \
+            --sanitize \
+            --suggestions triage-suggestions.json \
+            --hub knowledge/results/task-hub/latest.json \
+            --date "$(TZ=Asia/Shanghai date +%F)" \
+            --out triage-clean.json \
+            --report dsh-triage-guard.json
+          node - <<'NODE'
+          const fs = require('fs');
+          const g = JSON.parse(fs.readFileSync('dsh-triage-guard.json', 'utf8'));
+          const lines = [
+            '## DSH 分流校验',
+            '- 当日（Asia/Shanghai）：' + g.date,
+            '- 入参条数：' + g.items_in + '，保留：' + g.items_kept + '，剔除：' + g.dropped.length,
+            '- 硬规则拦截：' + g.violations.length + '（R1 seat≠原卡标签 / R2 桌面席改派 Deep / R3 旧日期 / R4 查无此卡 / R5 重复）',
+          ];
+          for (const d of g.dropped.slice(0, 15)) lines.push('- 剔除 `' + d.ref + '`：' + d.rule + ' — ' + d.message);
+          for (const v of g.violations.slice(0, 15)) lines.push('- 拦截 `' + (v.where || '') + '`：' + v.rule + ' — ' + v.message);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY || '/dev/null', lines.join('\n') + '\n');
+          NODE
+
       - name: 落盘到仓库（只写 knowledge/results/dsh/triage/<date>.json）
-        if: always()
+        if: success()
         env:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -146,16 +187,21 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if [ ! -f triage-suggestions.json ]; then echo "triage-suggestions.json 不存在，跳过落盘"; exit 0; fi
-          DATE=$(date -u +%F)
+          if [ ! -f triage-clean.json ]; then echo "::error::triage-clean.json 不存在（校验未过），不落盘"; exit 1; fi
+          DATE=$(TZ=Asia/Shanghai date +%F)
           DIR=knowledge/results/dsh/triage
           mkdir -p "$DIR"
           TARGET="$DIR/$DATE.json"
+          # 当日若已有手工更正版（source=manual-correction），自动流一律不覆盖
+          if [ -f "$TARGET" ] && grep -q '"source": "manual-correction"' "$TARGET"; then
+            echo "当日已有手工更正版 $TARGET，跳过自动覆盖"
+            exit 0
+          fi
           # 只补 run 元数据，不改 DSH 原始结论字段
           export TARGET_PATH="$TARGET"
           node - <<'NODE'
           const fs=require('fs');
-          const d=JSON.parse(fs.readFileSync('triage-suggestions.json','utf8'));
+          const d=JSON.parse(fs.readFileSync('triage-clean.json','utf8'));
           d.run={id:process.env.RUN_ID,url:process.env.RUN_URL,commit:process.env.SHA,date:new Date().toISOString().slice(0,10)};
           d.schema='ltzzz.dsh.triage/1';
           fs.writeFileSync(process.env.TARGET_PATH||'',JSON.stringify(d,null,2));
@@ -178,6 +224,21 @@ jobs:
           git --no-pager show --stat --oneline -1
           if [ "$pushed" != "1" ]; then echo "::error::落盘推送失败（3 次重试后仍未成功）"; exit 1; fi
 
+      - name: 落盘后自检（校验当日文件确实存在且内容合规）
+        if: success()
+        run: |
+          set -euo pipefail
+          DATE=$(TZ=Asia/Shanghai date +%F)
+          TARGET="knowledge/results/dsh/triage/$DATE.json"
+          test -f "$TARGET" || { echo "::error::当日分流文件不存在：$TARGET"; exit 1; }
+          node scripts/dsh-triage-guard.mjs --check-file "$TARGET" --hub knowledge/results/task-hub/latest.json --report dsh-triage-selfcheck.json
+          node - <<'NODE'
+          const fs = require('fs');
+          const g = JSON.parse(fs.readFileSync('dsh-triage-selfcheck.json', 'utf8'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY || '/dev/null', '## 落盘自检：' + (g.ok ? '通过' : '未通过') + '（' + g.source + '，' + g.items_kept + ' 条）\n');
+          if (!g.ok) process.exitCode = 1;
+          NODE
+
       - name: 上传 artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -185,6 +246,9 @@ jobs:
           name: dsh-triage
           path: |
             triage-suggestions.json
+            triage-clean.json
+            dsh-triage-guard.json
+            dsh-triage-selfcheck.json
             /tmp/sample.json
             /tmp/events.jsonl
             /tmp/dsh.err
