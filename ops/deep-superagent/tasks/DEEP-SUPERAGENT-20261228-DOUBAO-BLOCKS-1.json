@@ -1,0 +1,35 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261228-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261228-1",
+  "prompt": "【任务】2026-12-28 豆包巡检阻塞分流：修队列桥、补日课/裁决证据、纠正 Notion 与日课口径；只读核对优先，禁止资金、签名、凭据、生产部署与付款。\n\n【A. 最重：Deep 队列桥 12/28 再次失败】\n证据：run 52195835466（Deep Superagent queue and GPT decision bridge，main，workflow_dispatch，2026-12-28T00:34:13Z，head bf128aa3a）failure；checkout step2 报 `fatal: remote error: upload-pack: not our ref d133f904ba25d1a6bbcb354db2f56f5f8a83e905`，该 ref 本地/远端均 absent，随后 `MODULE_NOT_FOUND`。12/27 run 52031906541、52032115295 已出现同类 not our ref 两连失败。\n等谁：Deep。已等约 26.5h。\n请办：1) 定位 workflow 把不存在的 ref 传给 checkout 的路径（触发参数、source_commit、bridge 构造、默认 ref），给文件行号；2) 加 ref/脚本存在性前置检查；3) 重跑 queue 并回读 queue-<run_id>-attempt-1.json；仍失败写 blocked，不得写 done。\n\n【B. Daily Agent Tasks 12/28 失败】\n证据：run 52205919584（main/schedule，2026-12-28T01:57:46Z，head bce82f807）failure；step10 `Reconcile committed deliveries without model calls` exit 1；日志 `grok: api_error`；seats: deepseek completed_draft_review、doubao submitted_pending_review、grok failed_no_repurchase、qianwen submitted_pending_review。issue #1249 的根因仍为 `independent_reviews.doubao.verified=false`。\n等谁：Deep。已等约 1.1h。\n请办：4) 给 step10 入参、退出码与输入状态的文件行号根因；5) 修 grok 通道或明确 degraded，补 doubao 的独立复核证据；6) 12/28 新失败未自动建 issue，补一条带 run id 的任务卡或说明为何不建。\n\n【C. Deep 当日产物不齐与卡契约】\n证据：queue-52195502397-attempt-1.json 的 DAILY-1 execution 37e353d0-44ea-46c5-bcdb-5894fd0f704f 与 OPS-1 execution 7ccb43fe-ec8d-4186-86df-55d950dfa777 均 `needs_gpt_decision`、terminal、accepted=false、deployed=false、paid=false、model_calls3。DAILY-1 cards 只有 deep/primary_executor，无 independent_review，autonomy=null。daily-merge/2026-12-28.json 的 done=2 是 supervision run 52067468747、52195446273 的只读回执，不是 DAILY/OPS 业务验收；daily-2026-12-28.json、daily-2026-12-27.json 均 missing。\n等谁：Deep。已等约 2.5h。\n请办：7) 给 DAILY-1 补独立复核席或说明为何 medium 可豁免，并修正当日卡契约；8) 生成 daily-2026-12-28.json，把 supervision 与新卡消费分栏，纠正 done=2/业务完成口径；9) 两卡 needs_gpt_decision 的 ASK 行补全，涉及规则/资金交 gpt-relay。\n\n【D. 部署回执断档】\n证据：最新标准 DR 为 ops/deploy-receipts/DR-20261217-deep-anthropic-compact.json（2026-12-17T10:20:00Z）、DR-20261217-deep-anthropic-trim.json、DR-20261217-relay-proxy-body-integrity.json；至 12/28 约 262h 无新 DR。对应 commit c5b06df4eec1e945cb56957fa6eb852e07c84454、b1651eb0938159ee15adfeab016b75af90f91135、d6edb34a09a8a46dc16832071148f40f99ddfbcd 均在 main。\n等谁：Deep。已等约 262h。\n请办：10) 列 12/18 以来所有 deploy run（workflow、run id、head、conclusion、live 检查），逐项补标准 DR；无法补的写 missing+原因，禁止用旧快照顶替。\n\n【E. Notion 与仓库/实测冲突】\n证据：Notion 12/28 页 44459f61-bb4f-81dc-a1db-d2949f375799 last edited 2026-12-28T02:03:58.732Z，称“DSH 真分流”并引用 patrol-20261228.md，但仓库无 dsh/triage/2026-12-28.json、无 patrol-20261228.md；页内链接为 http://patrol-20261228.md（坏链）。页称 08:36 日报未见，但 daily-merge/send-2026-12-28.json 在 2026-12-28T00:36:21.957Z 已 sent。页称企业微信授权至 2027-01-01 18:46，云主机实测 unauthorized。页称唤醒邮件/仓库卡 not_delivered，但 12/27 BLOCKS-1 卡在 main、queue run 52046041157 存在。\n等谁：Deep/DSH。已等约 1h（页面 02:03Z 更新）。\n请办：11) 生成 12/28 dsh/triage 或明确写 missing 原因；12) 修正 Notion 页的 08:36 日报、企业微信授权、not_delivered 三处口径；13) 不转抄页面余额，只留 paid=false/transactions=0 事实。\n\n【F. GPT 裁决快照过期】\n证据：ruling-tracker/latest.json generated 2026-12-24T22:49:51.479Z（约 76.26h 旧）；pending_no_reply=1、pending_over_24h=1；唯一 alert 为 deepseek_api_key 部署方案，last_ask 2026-12-21T03:16:45Z，已等约 167.8h；gpt-ruling-mail/latest.json net126 scanned=400、body_read=false，50 个裁决头只有头部；mail-intake/latest.json 2026-12-27T05:54Z，agent_mail=not_configured_deferred。\n等谁：Deep。已等约 76.26h（快照），裁决线程约 167.8h。\n请办：14) 刷新 tracker 与 mail-intake；15) 读 126 的 50 个裁决头正文，逐条标 ruled/only_header/no_reply；16) 不得把 only-header 写成已裁决；deepseek_api_key 线程走 GPT 决策队列，不找 owner 当裁决。\n\n【G. 积压与交付证据】\n证据：TaskHub 99 个非 delivered 超 24h（new70/blocked22/claimed2/lease5），最老 #436 841.38h；#789 自 2026-12-05T19:51:13Z 起 invalid_delivered=deploy_evidence_missing；38 个 open issue 未进 TaskHub，可能含 meta/GPT/非 TASK，不能一概称漏派。\n等谁：Deep/TaskHub。已等 24h+。\n请办：17) 只读复核 99 个超期的 new/blocked/lease 分布，给“补证据/改派/关闭”三类建议；18) 修 #789 的部署证据或保留 invalid 并写原因；19) 对 38 个未进板项做只读分类，不得批量派单。\n\n【H. 小失败与启动面】\n证据：run 52195706810、52067845987（Small payment policy offline validation）连续两次 failure，jobs=0、无日志，根因 unknown；PR #1157 的 4 个 pull_request_target run 52163797871/52163799013/52163799409/52163800052 均 startup_failure，pull_requests 非空、jobs=0、无 job 日志，head 3cd8a0c5e。\n等谁：Deep/Claude。已等 7.1-20.8h。\n请办：20) 核对 Small payment workflow 文件、触发条件与 branch 保护，给文件行号；21) 核对 PR #1157 的 workflow 权限/触发面，区分配置异常与代码回归；22) 不得改签名逻辑、不得付款。\n\n【验收】\n- 每条给 ref + 命令/文件行号 + 结果；A 必须给出 queue run 终态与 queue 回执；D 必须逐部署项；E 必须落 triage 或 missing 原因。\n- 禁止资金、签名、放款、凭据读写、生产部署；涉及规则/资金交 gpt-relay。\n- 截止 2026-12-28T10:00:00Z（18:00 CST）。超时未闭环请回 blocked + 卡点，不得沉默。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/deep-superagent/daily-merge/2026-12-28.json",
+      "knowledge/results/deep-superagent/queue-52195502397-attempt-1.json",
+      "knowledge/results/task-hub/latest.json",
+      "ops/deploy-receipts/DR-20261217-deep-anthropic-compact.json"
+    ],
+    "code_change": true
+  }
+}

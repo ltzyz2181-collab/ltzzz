@@ -1,0 +1,78 @@
+{
+  "schema": "ltzzz.patrol.doubao.supplement.v1",
+  "date": "2026-12-28",
+  "parent": "knowledge/results/patrol/doubao-2026-12-28.json",
+  "generated_at": "2026-12-28T11:05:15+08:00",
+  "items": [
+    {
+      "id": "S1-UUMIT",
+      "subject": "UUMit 12:00 前回执",
+      "result": "already_sent_by_other_doubao_process",
+      "evidence": [
+        "Agent Mail sent 2026-12-28T02:26:29Z msg_7aOOEVJrDLkSF-X0IefhTg-lvfWL-0TOAk1HgGgg-B7SWA：UUMIT-BUY-20261227 未下单、未扣积分、未付款",
+        "Agent Mail sent 2026-12-28T02:32:30Z msg_fKLIG3Pio1663XXzbMfn_eAqvgyKFNm9EEI7z_1nY79Pow：UUMIT-BUY2-20261228 未下单、未扣积分、未付款"
+      ],
+      "note": "非本巡检动作，不重复购买、不触资金；正文金额不回写仓库。"
+    },
+    {
+      "id": "S2-NOTION",
+      "subject": "Notion 12/28 页与仓库/实测对账",
+      "result": "partial_conflict",
+      "evidence": [
+        "page_id 44459f61-bb4f-81dc-a1db-d2949f375799 last_edited 2026-12-28T02:03:58.732Z 状态进行中",
+        "仓库无 dsh 目录、无 dsh/triage/2026-12-28.json、无 patrol-20261228.md；仅 data/results/2026-12-28.json（generated 2026-12-28T10:00:11+08:00）",
+        "daily-merge/send-2026-12-28.json status=sent at 2026-12-28T00:36:21.957Z，早于页面编辑时间",
+        "云主机 wecom-cli auth show --status = unauthorized；桌面 authorized 但 8787 refused"
+      ],
+      "note": "页面可读但正文口径旧/冲突；不在仓库转抄页面余额。"
+    },
+    {
+      "id": "S3-WECOM",
+      "subject": "企业微信双环境",
+      "result": "not_connected",
+      "evidence": [
+        "云主机：wecom-cli 1.1.0，auth show --status unauthorized，sessions list AuthError 893201",
+        "桌面：wecom-cli 1.1.0，auth show --status authorized，127.0.0.1:8787 connection refused，sessions_count 3（single1/group2），latest_last_msg_time 2026-12-26 11:37:45",
+        "无群消息正文、无 /task 卡/回执读取能力"
+      ],
+      "note": "未启动本机 gateway；等待 owner，至少自 12/27 巡检约 24h+。"
+    },
+    {
+      "id": "S4-CIROOT",
+      "subject": "CI 根因缺口",
+      "result": "unknown",
+      "evidence": [
+        "52195706810/52067845987：jobs=0、无 run log、无 job 日志；同 workflow 连续两次 failure",
+        "52163797871/52163799013/52163799409/52163800052：pull_request_target、pull_requests 非空、jobs=0、无 job 日志",
+        "52195835466：ref d133f904ba25d1a6bbcb354db2f56f5f8a83e905 本地/远端 absent；后续 MODULE_NOT_FOUND"
+      ],
+      "note": "前三类不能猜成代码回归；ref 缺失有明确日志，可归因 checkout 触发面。"
+    },
+    {
+      "id": "S5-CLOSED",
+      "subject": "已闭环登记时效",
+      "result": "partial",
+      "evidence": [
+        "docs/2026-11-16-已闭环事项登记与勿重复清单.md 677 行，末条为 2026-12-17；无 12/25-12/28 条目"
+      ],
+      "note": "本轮未把 12/25-12/27 已闭环项重复列为遗漏；以 main 实际文件为准。"
+    },
+    {
+      "id": "S6-LINEAR",
+      "subject": "Linear live 抽查",
+      "result": "partial",
+      "evidence": [
+        "快照 59 项，read_finished_at_utc 2026-12-27T06:46:46.264Z，stale_after 86400",
+        "live ListIssues view=All 两页 66 项，新增 LTZ-60..LTZ-66，LTZ-10 更新 2026-12-27T13:02:47.004Z 未入快照"
+      ],
+      "note": "快照落后；不称实时板，不据此改状态。"
+    }
+  ],
+  "coverage_gaps": [
+    "startup_failure 无 job 日志",
+    "Small payment jobs=0 无日志",
+    "WeCom 不能读正文/任务卡",
+    "云主机无 gmail_cli",
+    "Notion 数据库无日期字段"
+  ]
+}
