@@ -63,6 +63,10 @@ export function cardLabelFromTitle(title) {
   return m ? normalizeSeat(m[1]) : null;
 }
 
+export function isDateLike(token) {
+  return /^20\d{6}$/.test(String(token));
+}
+
 export function dateTokens(value) {
   if (typeof value !== 'string') return [];
   return [...value.matchAll(/(20\d{2})(\d{2})(\d{2})/g)].map((m) => `${m[1]}-${m[2]}-${m[3]}`);
@@ -72,6 +76,7 @@ export function dateTokens(value) {
 export function indexCards(hub) {
   const byNumber = new Map();
   const byTaskId = new Map();
+  const byRunId = new Map();
   for (const t of hub?.tasks ?? []) {
     const labelFromTitle = cardLabelFromTitle(t.title);
     const hubSeat = normalizeSeat(t.seat);
@@ -86,8 +91,14 @@ export function indexCards(hub) {
     };
     if (card.number != null) byNumber.set(String(card.number), card);
     if (card.task_id) byTaskId.set(card.task_id, card);
+    // 卡片标题里常带 GitHub run id / PR 号（如 PATROL-DAILY-AGENT-TASKS-51707481679），
+    // 模型爱抄这一串。按它反解，保证唯一。
+    for (const m of String(card.title).matchAll(/\b(\d{8,20})\b/g)) {
+      if (isDateLike(m[1])) continue; // YYYYMMDD 是日期，不当 run id 用
+      byRunId.set(m[1], card);
+    }
   }
-  return {byNumber, byTaskId};
+  return {byNumber, byTaskId, byRunId};
 }
 
 export function resolveCard(index, item) {
@@ -101,6 +112,13 @@ export function resolveCard(index, item) {
     if (index.byNumber.has(m[1])) hits.add(m[1]);
   }
   if (hits.size === 1) return index.byNumber.get([...hits][0]);
+  // 再试标题里的 run id / PR 号（8-20 位），必须唯一命中
+  const runHits = new Set();
+  for (const m of hay.matchAll(/\b(\d{8,20})\b/g)) {
+    if (isDateLike(m[1])) continue;
+    if (index.byRunId.has(m[1])) runHits.add(m[1]);
+  }
+  if (runHits.size === 1) return index.byRunId.get([...runHits][0]);
   return null;
 }
 
