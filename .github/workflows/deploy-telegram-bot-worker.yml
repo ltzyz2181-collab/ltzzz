@@ -5,7 +5,8 @@ name: Deploy LTZZZ Telegram Bot Worker (interactive)
 # [configure-channel-bots] 时运行，且会重新生成 BOT_ADMIN_TOKEN / TELEGRAM_SECRET；
 # deploy-webhooks.yml 的 paths 又不含 channels/**，所以 #1189 这类“只改命令清单”的
 # 提交会漏部署（run 50718684423 直接 skipped）。
-# 本工作流：只部署 wrangler.telegram.toml，不写任何 Secret（按名字引用既有 Secret），
+# 本工作流：只部署 wrangler.telegram.toml，不重写任何已有 Secret；
+# 例外：若仓库已有 SLACK_BOT_TOKEN（Slack 镜像转发用），只写这一个 Secret，且回显只有长度不影响安全的值（不打印值）。
 # 部署后做 /health 验收，失败自动回滚到上一个版本。
 
 on:
@@ -45,6 +46,19 @@ jobs:
           node --check telegram-bot-worker.js
           node --test scripts/tests/telegram-content-products.test.mjs
 
+      - name: Provision Slack secret for mirror forwarding (skipped when absent)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: |
+          if [ -z "$SLACK_BOT_TOKEN" ]; then
+            echo "SLACK_BOT_TOKEN absent in repo secrets; skip provisioning (mirror stays disabled)"
+            exit 0
+          fi
+          printf '%s' "$SLACK_BOT_TOKEN" | npx --yes wrangler@4 secret put SLACK_BOT_TOKEN -c wrangler.telegram.toml
+          echo "SLACK_BOT_TOKEN provisioned (length=$(printf '%s' "$SLACK_BOT_TOKEN" | wc -c))"
+
       - name: Deploy worker (existing secrets are preserved, never rewritten)
         uses: cloudflare/wrangler-action@v4
         with:
@@ -62,7 +76,7 @@ jobs:
             if [ "$code" = "200" ] && node -e '
               const h=require("/tmp/health.json");
               const ok = h.ok===true && h.has_token===true && h.has_secret===true;
-              console.log(JSON.stringify({ok:h.ok,has_token:h.has_token,has_secret:h.has_secret,allowlist_configured:h.allowlist_configured,webhook:h.webhook??null}));
+              console.log(JSON.stringify({ok:h.ok,has_token:h.has_token,has_secret:h.has_secret,slack_configured:h.slack_configured??null,slack_channel:h.slack_channel??null,allowlist_configured:h.allowlist_configured,webhook:h.webhook??null}));
               process.exit(ok?0:1);'; then
               echo "health=pass" >> "$GITHUB_OUTPUT"
               exit 0
