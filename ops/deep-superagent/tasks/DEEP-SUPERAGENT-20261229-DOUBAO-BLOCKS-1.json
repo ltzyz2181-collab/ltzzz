@@ -1,0 +1,34 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261229-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261229-1",
+  "prompt": "【任务】2026-12-29 豆包巡检阻塞分流：优先修复 12/29 队列桥两连失败与当日卡无回执；核清 Daily 日课失败、GPT 待裁决、TaskHub 403、#1267 归属冲突。只读核对优先；禁止资金、签名、放款、凭据、生产部署与付款；不得把“已判定/已派单”写成“已完成”。每条给 ref、证据、等谁、已等时长、建议动作与验收标准。\n\n【A. 可 Deep 自办｜12/29 队列桥再次 checkout 失败，12/29 卡无回执】\nref: run 52417552059（2026-12-29T00:31:30Z，head 509dda9e3）、run 52417780206（00:33:07Z，head 7bd833533）；workflow `Deep Superagent queue and GPT decision bridge`。\n证据: 两 run 的 checkout ref 都是 `cd0ad3780a03d304aebbf8b77f9d8a9ba3fffc3b`；日志报 `fatal: remote error: upload-pack: not our ref cd0ad...`，随后 `MODULE_NOT_FOUND`；该 SHA 本地 `git cat-file -t` absent、远端 `git ls-remote` 无结果。12/29 DAILY-1/OPS-1 卡在 commit 7bd833533（00:33:05Z）写入，但 `grep -l DEEP-SUPERAGENT-20261229 knowledge/results/deep-superagent/queue-*.json` = 0；最新 queue 仍是 12/28 的 `queue-52221128743-attempt-1.json`。\n等谁: Deep。已等约 2.4h（从 00:33Z 起）。\n建议: 定位 source_commit/card_commit/checkout ref 的生产路径（给文件:行号）；加“ref 必须存在于 main”的前置校验；用实际 SHA 7bd833533 重跑 queue；回读 `queue-<run_id>-attempt-1.json`。重跑仍失败写 blocked，不得写 delivered。\n\n【B. 可 Deep 自办｜12/28 Daily Agent Tasks 失败，根因是 sync 退出码而非 step10】\nref: run 52325349172（2026-12-28T15:24:05Z，head 88f61fef5）、job 161830298733；`knowledge/results/daily-board/2026-12-28.json`；`scripts/daily-task-board.mjs:41`。\n证据: 失败步是 `node scripts/daily-task-board.mjs sync`，不是上轮卡写的 step10；日志 `{\"date\":\"2026-12-28\",\"result_updated\":true,\"model_calls\":0}` 后 `Process completed with exit code 1`。ledger seats：grok=`failed_no_repurchase`（403 credits），doubao/qianwen=`submitted_pending_review`；`independent_reviews.doubao=false`。`:41` 在 `hasUnverifiedBoard(record)` 或任一 independent_review 未 verified 时置 exitCode=1。\n等谁: Deep。已等约 11.5h。\n建议: 给 doubao 独立复核补可核验证据；若确实没有，显式标 degraded，不得冒充 verified；修 grok 通道或标 degraded；重跑并回读；为此 run 建带 run id 的任务卡；同时纠正“失败在 step10 Reconcile”的旧口径。\n\n【C. 可 Deep 自办｜GPT 已裁决但 tracker 未消费】\nref: `knowledge/results/deep-superagent/ruling-tracker/latest.json`（generated 2026-12-28T04:00:48Z，22.9h 旧）；GitHub `#1291`；Agent Mail `msg_5tAvELMEI8wRcAWFQQulfAf355l88Y4qyOacXji8zssT1g`。\n证据: #1291 于 2026-12-28T20:00:48Z 给出 `UUMIT-BUY-20261227` 的 NO_PURCHASE 裁决，同一正文邮件 20:01:48Z 到达 Agent Mail；tracker 仍把该线程记为 `answered_in_other_mailbox`，`body_read=false`，63 个 126 裁决头也未读正文；`consume_gate=[]`。裁决已存在，不是“无裁决”。\n等谁: Deep 消费。已等约 2.4h（邮件到达后）。\n建议: 读 #1291 与邮件正文，更新 tracker 为已裁决/已消费；关闭 #1291 的待消费状态；不购买、不托管、不建替代任务、不扣 UT；把消费回执写进 queue/daily，不得只改 tracker 状态。\n\n【D. 需 GPT 裁决｜两线程超 24h 无回，Deep 不得代裁】\nref: tracker 线程 `task:UUMIT-BUY2-20261228`（last_ask 2026-12-28T02:32:30Z，已 24.4h）；`task:DOUBAO-TELEGRAM-GROUP-20261225`（last_ask 2026-12-25T02:35:04Z，已 96.3h）。\n证据: 两者 status=`pending_no_reply`；tracker 的 alert 只记了后者 73.4h，未把 BUY2 的 24h 超时重算。两线程均无裁决正文，不能把 only-header 当裁决。\n等谁: GPT 决策席（由 Deep 转 GPT 决策队列），不找 owner 代替裁决。已等 24.4h / 96.3h。\n建议: Deep 把两条按既有 envelope 转 GPT，保留 task_id；GPT 未回前写 blocked，不得默认购买、默认拉群或执行任何资金动作。\n\n【E. 可 Deep 自办｜TaskHub 403 同类 8 连失败】\nref: `#1290` `TASK-HUB-GITHUB-API-RATE-LIMIT-20261229-01`；runs 52215552858（03:16Z）、52367605384、52368629170、52368654686、52368952901、52369126557、52369129632、52369217839（19:21:39–19:31:01Z）；错误 `task_hub_github_http_403`。\n证据: 8 次同错误；12/29 02:31Z 快照已恢复生成，说明可临时绕过，但 #1290 仍 new，根因未闭环。不能因快照恢复就判“已修复”。\n等谁: Deep/TaskHub。已等约 7.5h（从 19:21Z 起）。\n建议: 查 token/安装 token 的权限与 rate limit、并发与事件风暴；给文件:行号；补 #1290 证据后再关；恢复后做一次回读并记录 run id。\n\n【F. 可 Deep 自办｜#1267 15 分钟内双改派，标题与标签冲突】\nref: `#1267`；`#1294`（00:46:41Z 改派 desktop-claude）；`#1295`（01:01:59Z 再改派 deep）；TaskHub `seat=deep`、`state=new`。\n证据: 两次改派间隔 15 分 18 秒；当前 labels 为 `dispatch,seat:deep,hub:new,deep:task`，标题仍是 `[TASK][desktop-codex] ...`，assignee 为 null。邮件记录在 #1294/#1295，不能当任务卡。\n等谁: Deep/TaskHub。已等约 1.9h（从 01:01Z 起）。\n建议: 明确唯一归属并回写标题/标签/assignee；说明第一次改派为何被第二次覆盖；不能同时保留 desktop-claude 与 deep 两个执行预期；仍不能定则转 GPT，不派给 owner。\n\n【验收】\n- A 必须给 queue run 终态 + queue 回执；B 必须给 sync 失败文件行号与复核证据；C 必须给 tracker 消费前后状态；D 必须有 GPT 线程号/回执或 blocked；E 必须给 #1290 证据；F 必须给唯一归属。\n- 禁止资金、签名、放款、凭据读写、生产部署；涉及规则/资金交 gpt-relay；不得把页面/邮件头部当正文裁决。\n- 截止 2026-12-29T10:00:00Z（18:00 CST）。超时未闭环回 blocked + 卡点，不得沉默。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+      "knowledge/results/deep-superagent/daily-merge/2026-12-29.json",
+      "knowledge/results/task-hub/latest.json"
+    ],
+    "code_change": true
+  }
+}
