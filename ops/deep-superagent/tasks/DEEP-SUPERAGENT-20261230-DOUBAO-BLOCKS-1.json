@@ -1,0 +1,35 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261230-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261230-1",
+  "prompt": "内部阻塞分流任务，仅公开仓库事实；不含客户数据、不含邮件正文、不含金额与凭据。\n\n【目标】处理 2026-12-30 豆包巡检登记的可自办阻塞；只做证据核对、分流和最小修复，不合并 PR、不生产部署、不动资金/签名/凭据。每条给 ref、证据、等谁、已等时长、建议动作与验收标准；不得把“已判定/已派单”写成“已完成”。\n\n【A. 可 Deep 自办｜队列桥手动 dispatch 固定旧 base，consume 失败且无 queue 回执】\nref: run 52646650201（2026-12-30T00:32:33Z，workflow_dispatch，head 6e64bb4c9b190f902b1d04583721806d7aea9163，card_commit a2aba28226562af139ef9372c1e4ab1f9cf2148e）；workflow `.github/workflows/deep-superagent-queue.yml`。\n证据: verify success，consume 第 6/7 步失败；checkout 的 a2aba282 不含 `tools/push-receipt-commit.mjs` 与 `scripts/report-deep-issue-result.mjs`，报 `MODULE_NOT_FOUND`；`queue-52646650201-attempt-1.json` 未生成，artifact no files。已等约 2.2h。\n建议: 校验 workflow_dispatch 的 card_commit 必须是当前 main 或至少包含依赖脚本；用当前 main 重跑；回读 queue 回执与 job 终态。不得改卡重试模型。\n\n【B. 可 Deep 自办｜日回执链断档，12/29 日监督 blocked 且 outputs 为空】\nref: `knowledge/results/deep-superagent/daily-2026-12-30.json`（missing）、`daily-2026-12-29.json`（missing）、`daily-2026-12-27.json`（missing）；run 52473342607（2026-12-29T07:30:29Z，head e6471c702）。\n证据: `daily-52473342607-attempt-1.json` status=blocked、job_status=blocked、model_calls=1、outputs=[]、blocked_reason=daily_job_blocked、verify skipped；同日 daily-merge 以 needs_gpt/ordinary 记账，但当日 daily 文件不存在。已等约 19.2h。\n建议: 补写明确 blocked 回执或可回读的 daily 文件；说明 blocked 的具体输入缺口；不得用 merge 文件冒充 daily。若重跑模型会产生费用，改为只读补证并写 blocked。\n\n【C. 可 Deep 自办｜Deep isolated deploy 仍 blocked，缺服务隔离/绑定证据】\nref: run 52471736049（2026-12-29T07:19:18Z，workflow_dispatch，head a43593b49）；`knowledge/results/deep-superagent/deploy-52471736049-attempt-1.json`。\n证据: status=blocked、stage=production_readback、error=deployment_isolation_or_service_binding_unverified、stages=[]、model_calls=0；source_readset_match=true，observed_main_commit=3d60ec152。已等约 19.4h。\n建议: 只做服务绑定/隔离证据核对与失败项定位；不得生产部署、不得改生产配置；若需部署授权，单独转 GPT 确认，不把本卡当部署许可。回读部署回执或 blocked 证据。\n\n【D. 可 Deep 自办｜GPT 裁决已到但 tracker 未消费，#1291 未入板】\nref: `knowledge/results/deep-superagent/ruling-tracker/latest.json`（generated 2026-12-28T04:00:48Z，约 46.7h 旧）；`knowledge/results/deep-superagent/gpt-ruling-mail/latest.json`；GitHub #1291；#1289；`knowledge/results/task-hub/latest.json`。\n证据: tracker counts pending_no_reply=2、answered_in_other_mailbox=1、other_mailbox_ruling_heads=63、pending_over_24h=1、consume_gate=[]；#1291（UUMIT-BUY-20261227 NO_PURCHASE，2026-12-28T20:00:48Z）仍 OPEN，未出现在 TaskHub 140 条中；#1289（DEEP-RULING-INBOX-CONSUMPTION-20261229-01）state=new。已等约 30.7h（#1291 到达后）。\n建议: 读 #1291 正文与邮件正文，更新 tracker 为已读/已消费；把 #1291 入板或说明过滤原因；在 #1289 留消费回执。不得购买、托管、建替代任务、扣 UT。\n\n【E. 可 Deep 自办｜Small payment policy 两次 failure 但 jobs=0，根因未定】\nref: run 52471643916（2026-12-29T07:18:37Z，PR deep-auto/...20261229-ops-1，head b5843c636）；run 52647252112（2026-12-30T00:36:38Z，PR deep-auto/...20261230-ops-1，head 392d13a84）；workflow `.github/workflows/small-payment-policy.yml`。\n证据: 两 run 均 conclusion=failure、jobs total_count=0、无失败 step、日志下载为空；分别 34s/28s 完成；同 workflow 两次同类。已等约 19.4h / 2.1h。\n建议: 判断为 workflow 触发/解析/事件层问题还是测试失败；给文件:行号或 Actions 诊断；不得把“无 job”写成“测试通过”，不得付款或触发资金动作。修复后用真实 PR 触碰路径复测。\n\n【F. 可 Deep 自办｜DSH guard R1 席位改写失败，非数据缺失】\nref: run 52485443595（2026-12-29T08:51:54Z，schedule，head f5350af41）；`.github/workflows/dsh-triage*.yml`（按实际 workflow 名为准）；`GOV-RELAY-DECISION-AUTHORITY-DRIFT-20261229-01`（LTZ-70）。\n证据: triage 第 8 步失败；guard 输出 `in=5 kept=4 dropped=1 blocking=1`；`DROP/BLOCK R1_SEAT_NOT_CARD_LABEL`：suggestions 中 seat=claude/gpt 均不等于原卡标签 deep。已等约 17.9h。\n建议: 修原卡的 seat 标签或在生成侧禁止改写卡片 seat；重跑 guard 并回读 kept/dropped/blocking；不得放宽 R1 规则绕过。若涉及中转裁决权配置，交 gpt-relay，不自行改权限。\n\n【G. 可 Deep 自办｜两条 delivered 但 PR 未合并；#789 交付证据缺失】\nref: TaskHub delivered #1143（PR 1153 open，head ef2fedc9a）；#473（PR 764 open，head dc4f31dbe）；#789（invalid_delivered=true，delivered_evidence_problems=[deploy_evidence_missing]）。\n证据: `knowledge/results/task-hub/latest.json` 19 条 delivered，其中 #1143/#473 的 PR state=open、merged_at 为空，head commit 不在当前 main；#789 state=new 且 invalid_delivered=true，最后更新 2026-12-05T19:51:13Z。已等 12 天/41 天/25 天。\n建议: 逐条核 merge commit；未合并的撤掉 delivered 或补 main 证据；#789 补部署回执或改 blocked。不得把“PR 打开”写成“已交付”。\n\n【H. 可 Deep 自办｜TaskHub 40 条 open 非 PR 未入板，含 #1291 与老任务】\nref: `knowledge/results/task-hub/latest.json`（open 140）；GitHub open 非 PR 180；缺口 40：5,10,13,14,15,16,60,397,509,520,610,611,619,655,656,727,742,793,870,873,913,929,932,971,986,995,1007,1011,1072,1084,1085,1141,1176,1198,1200,1212,1213,1214,1276,1291。\n证据: 180-140=40；其中 #1291 带 task 标签但从未入板；#5/#10/#14/#16 等仍是 task 形态；#929 与巡检覆盖矩阵相关。已等 0.5–1974h（按 issue updated）。\n建议: 核对 ingest 规则（label/type/state），把应入板项补入或写明排除原因；不得为了让数字对齐而删 issue。\n\n【验收】\n- A 给 queue run 终态 + queue 回执；B 给 blocked/daily 回执路径；C 给绑定/隔离证据或 blocked；D 给 tracker 消费前后状态与 #1291 入板结果；E 给 0 jobs 根因或 blocked；F 给 guard 回读；G 给每条的 merge/commit 证据；H 给入板或排除理由。\n- 禁止资金、签名、放款、凭据读写、生产部署；涉及部署/权限/规则交 gpt-relay；不得把邮件/Issue 头部当正文裁决。\n- 截止 2026-12-30T18:00:00+08:00（10:00Z）。超时未闭环回 blocked + 卡点，不得沉默。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/task-hub/latest.json",
+      "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+      "knowledge/results/deep-superagent/daily-merge/2026-12-30.json",
+      "ops/dispatch/inbox/gpt/linear-board-latest.json"
+    ],
+    "code_change": true
+  }
+}
