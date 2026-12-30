@@ -4,7 +4,7 @@
   "run_id": "52696118771",
   "source_commit": "a9fb20beaf12fddbaa7739d485dd6f1f576bc20b",
   "at": "2026-12-30T06:37:46.466Z",
-  "status": "claimed_before_model_calls",
+  "status": "draft_rejected",
   "generation_policy": "ans_short_non_thinking_v2",
   "priority": "ANS autonomous dispatch and feedback",
   "tasks": [
@@ -19,8 +19,44 @@
       "role": "independent_reviewer"
     }
   ],
-  "calls": [],
-  "artifacts": [],
+  "calls": [
+    {
+      "requested_agent": "DeepSeek",
+      "status": "success",
+      "at": "2026-12-30T06:37:50.304Z",
+      "executed_by": "DeepSeek",
+      "model": "deepseek-v4-pro",
+      "finish_reason": "stop",
+      "tokens_used": 34658
+    },
+    {
+      "requested_agent": "Doubao",
+      "status": "success",
+      "at": "2026-12-30T06:38:03.947Z",
+      "executed_by": "Doubao",
+      "model": "doubao-seed-2-1-pro-260915",
+      "finish_reason": "stop",
+      "tokens_used": 36354
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "worker",
+      "task_id": "ANS-2026-12-30-deepseek",
+      "executed_by": "DeepSeek",
+      "model": "deepseek-v4-pro",
+      "sha256": "83db7050e574f32595c90b76b98bf12e400d5d083f89e6845d716a57003917a6",
+      "path": "knowledge/results/ans-cycle/2026-12-30-worker.json"
+    },
+    {
+      "role": "reviewer",
+      "task_id": "ANS-2026-12-30-doubao",
+      "executed_by": "Doubao",
+      "model": "doubao-seed-2-1-pro-260915",
+      "sha256": "308e539d99ab7b6cac68be38424f9aa12d4141cea6ee33d422494fdf499b636f",
+      "path": "knowledge/results/ans-cycle/2026-12-30-reviewer.json"
+    }
+  ],
   "openai_calls": 0,
   "financial_execution": false,
   "paid": false,
@@ -35,5 +71,217 @@
     },
     "subject_sha256": "d4bc8d096351bd146488548d23df838819f734664d9472be5346c889b64532aa",
     "source_text": "# Grok 每日观察与代码审查 — 2026-09-24\n\n## 装备论：可验证观察\n\n**观察：当系统同时具备“任务入口、状态快照、结果账本”时，AI 的执行连续性更容易被验证；只有存在真实落盘结果，才不能把“计划/口头承诺”误当成完成。**\n\n### 证据与验证方法\n\n- 今日仓库出现了 treasury queue、产品清单、销售策略和每日 memory patrol 等实际提交，说明“任务→结果文件/提交”已经开始形成外化装备。\n- 连续 7 天记录：任务是否触发、是否有 commit/产物、失败原因、是否需要重复提醒。\n- 比较仅有聊天承诺的任务与有任务 ID/状态/结果文件的任务，观察完成率、失败定位时间和重复确认次数。\n\n### 对心理健康议题的启发（思想讨论，不是医学证据）\n\n- 焦虑：把“担心是否完成”转成可查询状态，可能减少不确定性驱动的重复确认；这只是行为组织假设。\n- 抑郁：把目标拆成低门槛动作并留下可见结果，可能增加行动反馈；不能据此诊断或治疗抑郁症。\n- 双相相关议题：记录睡眠、精力、活动量和情绪变化可帮助观察时间序列，但不能由装备论、AI 或日志单独诊断双相障碍，也不能替代专业评估、药物或心理治疗证据。\n\n## APP / Web3 代码审查\n\n### 发现的真实改进点\n\n`treasury-queue-worker.js` 当前对 `POST /queue/submit` 与 `POST /queue/execute` 使用 `LTZZZ_AGENT_TOKEN` 鉴权，但 `GET /queue/list` 未经过同一鉴权门。该接口会返回队列中的收款地址、金额、用途和状态；即使没有私钥，也属于不必要的信息暴露和可维护性不一致。\n\n### 本次处理\n\n本次没有直接改生产代码：当前 GitHub 读取结果未提供可安全用于覆盖的完整 blob SHA/发布验证链，避免误覆盖 Treasury Worker。建议的最小修改是：\n\n```js\nif (path === '/queue/list' && request.method === 'GET') {\n  const gate = requireAuth(env, request);\n  if (!gate.ok) return json(gate, 401);\n  return await listQueue(env, url);\n}\n```\n\n并将 `limit` 约束为 `Math.min(Number(...), 100)`，防止过大读取。\n\n## 状态\n\n### 已上线\n\n- 今日观察与验证方法已写入本文件。\n- 今日代码审查已完成并留下记录。\n- 已确认 Treasury Queue、Policy limits、Dry-run、XAI status board 等相关提交存在。\n- 未修改密钥、真实资金、支付逻辑或生产权限。\n\n### 等人工凭证\n\n- `GET /queue/list` 鉴权最小修复：需具备完整 blob SHA/受控发布链后再提交。\n- Safe 链上真实执行仍不是本 Worker 的功能；当前代码明确是 queue-only / no-private-key，真实转账仍需 Safe/钱包执行凭证。\n- Telegram、X、PayPal、Meta 等外部平台以真实运行日志和平台凭证为准，不能仅凭代码存在宣布完成。\n"
-  }
+  },
+  "pulse_observed_at": "2026-12-30T06:33:27.351Z",
+  "actual_autonomic_feedback": {
+    "version": 1,
+    "observed_at": "2026-12-30T06:33:27.351Z",
+    "cases": [],
+    "open_cases": 0,
+    "action_taken": {
+      "type": "apply_health_dispatch_controls",
+      "paused_agents": [],
+      "dispatch_paused": false
+    },
+    "follow_up_receipt": {
+      "previous_observation_at": "2026-12-30T06:28:24.267Z",
+      "current_observation_at": "2026-12-30T06:33:27.351Z",
+      "next_probe_due_at": "2026-12-30T06:38:27.351Z"
+    },
+    "scope": "actual_health_dispatch_reflexes_not_arbitrary_patch_deployment",
+    "financial_execution": false,
+    "model_generation_proven": false,
+    "real_money_penalty": false
+  },
+  "remote_claims": true,
+  "inputs": [
+    {
+      "file": "scripts/lib/daily-task-board.mjs",
+      "sha256": "96121b2afbcb814d199ab21e2fd419b2ddeb91aeb86e37a048638b30b52549c8",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "scripts/daily-task-board.mjs",
+      "sha256": "a3416d4f6f70d161fbfbaec4e3e64c1e4d84c2146b80b85d68a6a63e54a222fb",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "scripts/lib/pulse-client.mjs",
+      "sha256": "74678862d82f618f87abc0111319903100ea69a61857b6e87f4adde87906b4a7",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "workers/pulse-worker/index.js",
+      "sha256": "3b3bceabedbeb3c4b19f7d011d51a4a2d9ef02b2ded84a00c34f24f334106e1f",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "workers/pulse-worker/engine.js",
+      "sha256": "b46053c7f73001ef110a3260930ce2a642b136444b7856a77b8fef1a85872d0e",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "workers/pulse-worker/tasks.js",
+      "sha256": "9577bcec2bd2716dc276fe7c5b9ebd5f19392dd5979ba621190c4895f3fb54cf",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "scripts/lib/daily-assignment.mjs",
+      "sha256": "149bf53f6daa890ba86ce45c515a5dc158fe3be6ad1f7252a5e77c5bf2f48813",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "scripts/run-autonomous-control.mjs",
+      "sha256": "944d60d024a0a51388c020fa43e7f9d3cb6a85f3cdeaee00d0d770594d87b7ba",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "scripts/run-daily-tasks.mjs",
+      "sha256": "9ac1d3fd4a9fbf6561db2de58b7d0bd08cc8d4a832373a50c2b755be476fe1b2",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "docs/ANS-AUTONOMOUS-PULSE.md",
+      "sha256": "7c8e34b2186faa1da46936c60f9c9002ab1fd93ba324d532e5c11dc46f4b5722",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "ltzzz-memory/装备论.md",
+      "sha256": "757c84ddbb5c8267f7b86420400a4d2c3b71858d387abb85edf739c2644bcf20",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    },
+    {
+      "file": "knowledge/results/ans-cycle/2026-12-29-reviewer.json",
+      "sha256": "dd229e183275afdac6bb6a134dff045d74da767085492cc3751f8156705cb58b",
+      "commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a"
+    }
+  ],
+  "execution_source_commit": "d4f001bcb54b3a542a0760f0aa37bf666448783a",
+  "skill": {
+    "applied": true,
+    "status": "active_context_injected",
+    "version": "1.1.0",
+    "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+    "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+    "activation_path": "knowledge/results/skill-review/403d811667db2309/activation.json",
+    "scope": "ans-worker-and-independent-review",
+    "reflection": {
+      "version": 1,
+      "status": "retrieved_not_compliance_verified",
+      "lesson_ids": [
+        "L-20261030-002",
+        "L-20261030-003",
+        "L-20261030-008",
+        "L-20261117-006",
+        "L-20261030-004",
+        "L-20261030-001",
+        "L-20261101-001",
+        "L-20261030-007"
+      ],
+      "strategy_ids": [
+        "draft_rejected",
+        "execution_blocked",
+        "region_ineligible",
+        "unpinned_input"
+      ],
+      "context_sha256": "7bc61fe5dcf5fedaa11b0e0c989c3ed0c55beea8fd8e5f3757dd2a1c1ccc6e7e",
+      "invalid_entries": 0
+    }
+  },
+  "execution_expectation": {
+    "expected_status": "draft_independently_reviewed",
+    "source": "controller_fixed_expectation_not_model_prediction",
+    "verification": "bound independent artifact review only; no deployment or platform acceptance"
+  },
+  "provider_attempts": [
+    {
+      "requested_agent": "DeepSeek",
+      "executed_by": "DeepSeek",
+      "model": "deepseek-v4-pro",
+      "model_source": "provider_response",
+      "status": "success",
+      "finish_reason": "stop",
+      "tokens_used": 34658,
+      "request_id": "5c10ecf5-c1e5-4713-aa13-821c3c40bbfb",
+      "completion_id": "5c10ecf5-c1e5-4713-aa13-821c3c40bbfb",
+      "stream_complete": true,
+      "error": null
+    },
+    {
+      "requested_agent": "Doubao",
+      "executed_by": "Doubao",
+      "model": "doubao-seed-2-1-pro-260915",
+      "model_source": "provider_response",
+      "status": "success",
+      "finish_reason": "stop",
+      "tokens_used": 36354,
+      "request_id": null,
+      "completion_id": null,
+      "stream_complete": null,
+      "error": null
+    }
+  ],
+  "worker_raw_output": "```json\n{\n  \"finding\": \"daily-task-board.mjs 在 runReservedSeat 将失败 artifact 原子落盘后、写入 seat.artifact/status 并 saveLedger 前崩溃时，recoverArtifact 只接受 status==='complete' 的成功 artifact，导致已落盘的 incomplete_or_failed 失败 artifact 无法恢复；随后 syncDailyBoard 将 generation_started 降级为 generation_unknown_no_repurchase，而该状态不在 syncFailedSeat 白名单中，座位永久阻塞，hasUnverifiedBoard 永远为 true，进程无法收敛。\",\n  \"evidence_paths\": [\n    \"scripts/lib/daily-task-board.mjs\",\n    \"knowledge/results/ans-cycle/2026-12-29-reviewer.json\"\n  ],\n  \"minimal_patch\": \"--- a/scripts/lib/daily-task-board.mjs\\n+++ b/scripts/lib/daily-task-board.mjs\\n@@ function validateArtifact(root, record, agent, seat) {\\n   return bytes;\\n }\\n \\n+function validateFailureArtifact(root, record, agent, seat) {\\n+  const a = seat.artifact;\\n+  if (!a || !/^[a-f0-9]{64}$/.test(a.sha256 || '') || a.path !== `knowledge/results/daily-board/artifacts/${record.date}-${agent}-${a.sha256}.json`) throw Error('artifact_path_invalid');\\n+  const bytes = fs.readFileSync(path.join(root, a.path));\\n+  if (digest(bytes) !== a.sha256) throw Error('artifact_hash_mismatch');\\n+  const body = JSON.parse(bytes);\\n+  if (body.date !== record.date || body.run_key !== record.run_key || body.task_id !== seat.assignment?.id || body.logical_seat !== agent || body.source_commit !== record.source_commit || body.status !== 'incomplete_or_failed' || /SPEND_PROPOSAL\\\\s*[:：]/i.test(body.output || '')) throw Error('artifact_binding_invalid');\\n+  return bytes;\\n+}\\n+\\n // Bounded, read-only recovery for a crash between immutable artifact write and\\n // ledger update. An absent/ambiguous artifact never causes another model call.\\n export function recoverArtifact(root, record, agent, seat) {\\n   if (!['generation_started','generation_unknown_no_repurchase'].includes(seat.status) || seat.artifact || !seat.assignment || !seat.claim_verified) return false;\\n   const directory = path.join(root,'knowledge/results/daily-board/artifacts');\\n   if (!fs.existsSync(directory)) return false;\\n   const prefix = `${record.date}-${agent}-`;\\n-  const matches = [];\\n+  const completeMatches = [];\\n+  const failureMatches = [];\\n   for (const name of fs.readdirSync(directory).filter(n=>n.startsWith(prefix) && n.endsWith('.json'))) {\\n     const hash = name.slice(prefix.length,-5);\\n     const candidate = {...seat, artifact:{path:`knowledge/results/daily-board/artifacts/${name}`,sha256:hash}};\\n-    try { validateArtifact(root,record,agent,candidate); matches.push(candidate.artifact); } catch { /* Not this reservation's complete artifact. */ }\\n+    try { validateArtifact(root,record,agent,candidate); completeMatches.push(candidate.artifact); continue; } catch {}\\n+    try { validateFailureArtifact(root,record,agent,candidate); failureMatches.push(candidate.artifact); } catch {}\\n   }\\n-  if (matches.length !== 1) return false;\\n-  seat.artifact = matches[0];\\n-  seat.status = 'generated_pending_sync';\\n+  if (completeMatches.length + failureMatches.length !== 1) return false;\\n+  if (completeMatches.length === 1) {\\n+    seat.artifact = completeMatches[0];\\n+    seat.status = 'generated_pending_sync';\\n+  } else {\\n+    seat.artifact = failureMatches[0];\\n+    seat.status = 'generation_failed_no_repurchase';\\n   seat.recovery = 'immutable_artifact_verified_no_model_replay';\\n+  }\\n   saveLedger(root,record);\\n   return true;\\n }\\n\",\n  \"verification_commands\": [\n    \"node --check scripts/lib/daily-task-board.mjs\",\n    \"node --input-type=module -e \\\"import {recoverArtifact} from './scripts/lib/daily-task-board.mjs'; console.log(typeof recoverArtifact)\\\"\",\n    \"git diff --stat\"\n  ],\n  \"remaining_blocker\": \"未实际执行补丁；需构造 generation_started + 落盘 incomplete_or_failed artifact 的夹具验证唯一恢复、零候选/多候选拒绝、幂等及后续 syncFailedSeat→failed_no_repurchase 收敛。\"\n}\n```",
+  "worker_raw_sha256": "a4a46882ed8cb7c64d231347eb05aebd07b428e7d7d6c63fc799b5540d993a16",
+  "worker_format": "json_engineering_draft",
+  "action_taken": {
+    "type": "engineering_draft_created_not_deployed",
+    "artifact_sha256": "83db7050e574f32595c90b76b98bf12e400d5d083f89e6845d716a57003917a6"
+  },
+  "follow_up_receipt": {
+    "artifact_sha256": "83db7050e574f32595c90b76b98bf12e400d5d083f89e6845d716a57003917a6",
+    "reviewer_provider": "Doubao",
+    "reviewer_model": "doubao-seed-2-1-pro-260915",
+    "accepted": false,
+    "scope": "independent_engineering_draft_review_not_production_execution"
+  },
+  "audit_raw_output": "{\"accepted\":false,\"artifact_sha256\":\"83db7050e574f32595c90b76b98bf12e400d5d083f89e6845d716a57003917a6\",\"reasons\":[\"核心故障判断与给定源码相符：runReservedSeat 在设置 seat.artifact、seat.status 并 saveLedger 前，已通过 fs.writeFileSync(file, bytes, {flag:'wx'}) 原子写入 artifact；若此时崩溃，台账仍停留在 generation_started。\",\"失败 artifact 的产生条件成立：runReservedSeat 在 result.ok 非 true、assessDelivery 不是 structurally_complete，或输出匹配 SPEND_PROPOSAL 时，将 artifact.status 写为 incomplete_or_failed。\",\"现有 recoverArtifact 确实只恢复成功 artifact：目录扫描时仅调用 validateArtifact，而 validateArtifact 强制 body.status === 'complete'，并重新校验 assessDelivery 为 structurally_complete，因此不会接受 incomplete_or_failed artifact。\",\"syncDailyBoard 的阻塞链路成立：recoverArtifact 对 generation_started 恢复失败后，会把状态改为 generation_unknown_no_repurchase；该状态不在 syncFailedSeat 的白名单 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase 中。\",\"hasUnverifiedBoard 明确包含 generation_unknown_no_repurchase，因此在给定源码没有其他迁移路径时，该座位会持续被视为未验证并阻止进程退出码收敛。\",\"补丁草稿的总体修复方向静态上合理：新增失败 artifact 校验，将唯一且绑定正确的失败 artifact 恢复为 generation_failed_no_repurchase，使下一次 syncDailyBoard 可进入既有 syncFailedSeat 分支。\",\"但补丁草稿存在关键语义缺口：validateFailureArtifact 只要求 body.status === 'incomplete_or_failed'，没有像 runReservedSeat 那样区分 integrity.status === 'missing_required_section'；因此缺失必需章节的失败 artifact 也会被恢复为 generation_failed_no_repurchase，而源码正常路径应写为 missing_required_section。\",\"补丁对 SPEND_PROPOSAL 的失败恢复条件不完整：runReservedSeat 对成功结果要求输出不得包含 SPEND_PROPOSAL，但失败 artifact 本身可能因包含 SPEND_PROPOSAL 而成为 incomplete_or_failed；validateFailureArtifact 却一律拒绝包含 SPEND_PROPOSAL 的失败 artifact，无法恢复这一类已落盘失败证据。\",\"补丁未重新使用 assessDelivery/requiredSectionsForAgent 校验 artifact.integrity 与输出的一致性，无法防止 artifact 内 integrity 字段被构造或与实际 output 不匹配；虽然 runReservedSeat 当前会写入 integrity，但恢复函数对失败证据的语义校验仍不完整。\",\"补丁只展示片段，不是已应用到仓库的完整工程修改；给定源码中不存在 validateFailureArtifact，recoverArtifact 也仍是只接受 complete artifact 的原实现，因此不能验收为已修复代码。\",\"补丁 hunk 头为 @@ function validateArtifact...，不是标准 unified diff 行号位置；在缺少补丁执行证据时，不能确认其可无冲突应用。\",\"补丁中 failureMatches 分支设置 seat.status 后，seat.recovery 赋值位于 if/else 外层，缩进虽不影响 JavaScript 语法，但片段未提供完整上下文和实际语法检查结果，不能仅凭文本确认最终文件可运行。\",\"verification_commands 只是命令清单，没有退出码、stdout/stderr、测试结果或回读记录；不能证明 node --check、模块导入或 git diff 已实际执行。\",\"所列命令覆盖不足：即使全部通过，也只证明语法/导入和存在 diff，不能证明唯一失败 artifact 恢复、零候选/多候选拒绝、幂等、远端回读、fail_task 同步或 hasUnverifiedBoard 收敛。\",\"evidence_paths 中的 knowledge/results/ans-cycle/2026-12-29-reviewer.json 是另一份评审材料，且其内容讨论的 artifact_sha256 与本次哈希不同，不能作为当前补丁已实现或测试通过的证据。\",\"remaining_blocker 明确承认未实际执行补丁，因此本次最高只能视为可讨论的代码/规格草稿，不能声称已部署、上线或完成生产恢复。\"],\"unverified\":[\"无法获得本次交付 JSON 的原始字节，不能独立重算 artifact_sha256，只能严格回传给定哈希。\",\"未实际应用 minimal_patch，未验证补丁能否无冲突合入 scripts/lib/daily-task-board.mjs。\",\"未实际执行 node --check scripts/lib/daily-task-board.mjs。\",\"未实际执行模块导入命令，未验证 recoverArtifact 在修改后的导出行为。\",\"未查看 git diff、提交、合并或 CI 结果。\",\"未构造 generation_started 加唯一 incomplete_or_failed artifact 的夹具验证恢复。\",\"未验证零候选、多候选、损坏 JSON、文件名哈希与内容不一致、路径穿越形态、不同日期、run_key、task_id、logical_seat、source_commit 的拒绝行为。\",\"未验证 complete artifact 与 incomplete_or_failed artifact 同时存在时的唯一性选择。\",\"未验证 missing_required_section 与普通 generation_failed_no_repurchase 是否能按 runReservedSeat 原语义分别恢复。\",\"未验证包含 SPEND_PROPOSAL 的失败 artifact 是否应被接受、如何绑定以及后续 fail_task 行为。\",\"未验证 artifact.integrity 缺失、被篡改或与 output/required_sections 不一致时恢复函数是否 fail-closed。\",\"未验证从 generation_unknown_no_repurchase 恢复失败 artifact 的行为，以及恢复后重复运行 recoverArtifact/syncDailyBoard 的幂等性。\",\"未验证失败 artifact 已提交到远端 main、readRemote 可读取且远端字节哈希一致。\",\"未验证 Pulse fail_task 的真实提交、重复命令幂等、任务 owner 冲突、鉴权失败、快照过期、429、5xx、超时和网络异常路径。\",\"未验证修复后状态能实际到达 failed_no_repurchase，并使 scripts/daily-task-board.mjs 的 hasUnverifiedBoard 判定和进程退出码收敛。\",\"未核验 scripts/delivery-integrity.mjs 中 assessDelivery 与 requiredSectionsForAgent 的完整规则。\",\"未核验 daily-board-lineage、daily-independent-review、pending reminders、data/results 报表等下游消费者对新增恢复路径的兼容性。\",\"未验证部署回执、目标环境、制品 SHA、生产版本或线上关键行为。\",\"未验证任何模型调用、API 费用、采购、支付、转账或资金事项。\"]}",
+  "audit": {
+    "accepted": false,
+    "artifact_sha256": "83db7050e574f32595c90b76b98bf12e400d5d083f89e6845d716a57003917a6",
+    "reasons": [
+      "核心故障判断与给定源码相符：runReservedSeat 在设置 seat.artifact、seat.status 并 saveLedger 前，已通过 fs.writeFileSync(file, bytes, {flag:'wx'}) 原子写入 artifact；若此时崩溃，台账仍停留在 generation_started。",
+      "失败 artifact 的产生条件成立：runReservedSeat 在 result.ok 非 true、assessDelivery 不是 structurally_complete，或输出匹配 SPEND_PROPOSAL 时，将 artifact.status 写为 incomplete_or_failed。",
+      "现有 recoverArtifact 确实只恢复成功 artifact：目录扫描时仅调用 validateArtifact，而 validateArtifact 强制 body.status === 'complete'，并重新校验 assessDelivery 为 structurally_complete，因此不会接受 incomplete_or_failed artifact。",
+      "syncDailyBoard 的阻塞链路成立：recoverArtifact 对 generation_started 恢复失败后，会把状态改为 generation_unknown_no_repurchase；该状态不在 syncFailedSeat 的白名单 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase 中。",
+      "hasUnverifiedBoard 明确包含 generation_unknown_no_repurchase，因此在给定源码没有其他迁移路径时，该座位会持续被视为未验证并阻止进程退出码收敛。",
+      "补丁草稿的总体修复方向静态上合理：新增失败 artifact 校验，将唯一且绑定正确的失败 artifact 恢复为 generation_failed_no_repurchase，使下一次 syncDailyBoard 可进入既有 syncFailedSeat 分支。",
+      "但补丁草稿存在关键语义缺口：validateFailureArtifact 只要求 body.status === 'incomplete_or_failed'，没有像 runReservedSeat 那样区分 integrity.status === 'missing_required_section'；因此缺失必需章节的失败 artifact 也会被恢复为 generation_failed_no_repurchase，而源码正常路径应写为 missing_required_section。",
+      "补丁对 SPEND_PROPOSAL 的失败恢复条件不完整：runReservedSeat 对成功结果要求输出不得包含 SPEND_PROPOSAL，但失败 artifact 本身可能因包含 SPEND_PROPOSAL 而成为 incomplete_or_failed；validateFailureArtifact 却一律拒绝包含 SPEND_PROPOSAL 的失败 artifact，无法恢复这一类已落盘失败证据。",
+      "补丁未重新使用 assessDelivery/requiredSectionsForAgent 校验 artifact.integrity 与输出的一致性，无法防止 artifact 内 integrity 字段被构造或与实际 output 不匹配；虽然 runReservedSeat 当前会写入 integrity，但恢复函数对失败证据的语义校验仍不完整。",
+      "补丁只展示片段，不是已应用到仓库的完整工程修改；给定源码中不存在 validateFailureArtifact，recoverArtifact 也仍是只接受 complete artifact 的原实现，因此不能验收为已修复代码。",
+      "补丁 hunk 头为 @@ function validateArtifact...，不是标准 unified diff 行号位置；在缺少补丁执行证据时，不能确认其可无冲突应用。",
+      "补丁中 failureMatches 分支设置 seat.status 后，seat.recovery 赋值位于 if/else 外层，缩进虽不影响 JavaScript 语法，但片段未提供完整上下文和实际语法检查结果，不能仅凭文本确认最终文件可运行。",
+      "verification_commands 只是命令清单，没有退出码、stdout/stderr、测试结果或回读记录；不能证明 node --check、模块导入或 git diff 已实际执行。",
+      "所列命令覆盖不足：即使全部通过，也只证明语法/导入和存在 diff，不能证明唯一失败 artifact 恢复、零候选/多候选拒绝、幂等、远端回读、fail_task 同步或 hasUnverifiedBoard 收敛。",
+      "evidence_paths 中的 knowledge/results/ans-cycle/2026-12-29-reviewer.json 是另一份评审材料，且其内容讨论的 artifact_sha256 与本次哈希不同，不能作为当前补丁已实现或测试通过的证据。",
+      "remaining_blocker 明确承认未实际执行补丁，因此本次最高只能视为可讨论的代码/规格草稿，不能声称已部署、上线或完成生产恢复。"
+    ],
+    "unverified": [
+      "无法获得本次交付 JSON 的原始字节，不能独立重算 artifact_sha256，只能严格回传给定哈希。",
+      "未实际应用 minimal_patch，未验证补丁能否无冲突合入 scripts/lib/daily-task-board.mjs。",
+      "未实际执行 node --check scripts/lib/daily-task-board.mjs。",
+      "未实际执行模块导入命令，未验证 recoverArtifact 在修改后的导出行为。",
+      "未查看 git diff、提交、合并或 CI 结果。",
+      "未构造 generation_started 加唯一 incomplete_or_failed artifact 的夹具验证恢复。",
+      "未验证零候选、多候选、损坏 JSON、文件名哈希与内容不一致、路径穿越形态、不同日期、run_key、task_id、logical_seat、source_commit 的拒绝行为。",
+      "未验证 complete artifact 与 incomplete_or_failed artifact 同时存在时的唯一性选择。",
+      "未验证 missing_required_section 与普通 generation_failed_no_repurchase 是否能按 runReservedSeat 原语义分别恢复。",
+      "未验证包含 SPEND_PROPOSAL 的失败 artifact 是否应被接受、如何绑定以及后续 fail_task 行为。",
+      "未验证 artifact.integrity 缺失、被篡改或与 output/required_sections 不一致时恢复函数是否 fail-closed。",
+      "未验证从 generation_unknown_no_repurchase 恢复失败 artifact 的行为，以及恢复后重复运行 recoverArtifact/syncDailyBoard 的幂等性。",
+      "未验证失败 artifact 已提交到远端 main、readRemote 可读取且远端字节哈希一致。",
+      "未验证 Pulse fail_task 的真实提交、重复命令幂等、任务 owner 冲突、鉴权失败、快照过期、429、5xx、超时和网络异常路径。",
+      "未验证修复后状态能实际到达 failed_no_repurchase，并使 scripts/daily-task-board.mjs 的 hasUnverifiedBoard 判定和进程退出码收敛。",
+      "未核验 scripts/delivery-integrity.mjs 中 assessDelivery 与 requiredSectionsForAgent 的完整规则。",
+      "未核验 daily-board-lineage、daily-independent-review、pending reminders、data/results 报表等下游消费者对新增恢复路径的兼容性。",
+      "未验证部署回执、目标环境、制品 SHA、生产版本或线上关键行为。",
+      "未验证任何模型调用、API 费用、采购、支付、转账或资金事项。"
+    ],
+    "executed_by": "Doubao",
+    "model": "doubao-seed-2-1-pro-260915",
+    "scope": "engineering_draft_only"
+  },
+  "deployed": false,
+  "completed_at": "2026-12-30T06:38:40.809Z"
 }

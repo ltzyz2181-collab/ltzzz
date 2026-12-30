@@ -1,0 +1,43 @@
+{
+  "accepted": false,
+  "artifact_sha256": "83db7050e574f32595c90b76b98bf12e400d5d083f89e6845d716a57003917a6",
+  "reasons": [
+    "核心故障判断与给定源码相符：runReservedSeat 在设置 seat.artifact、seat.status 并 saveLedger 前，已通过 fs.writeFileSync(file, bytes, {flag:'wx'}) 原子写入 artifact；若此时崩溃，台账仍停留在 generation_started。",
+    "失败 artifact 的产生条件成立：runReservedSeat 在 result.ok 非 true、assessDelivery 不是 structurally_complete，或输出匹配 SPEND_PROPOSAL 时，将 artifact.status 写为 incomplete_or_failed。",
+    "现有 recoverArtifact 确实只恢复成功 artifact：目录扫描时仅调用 validateArtifact，而 validateArtifact 强制 body.status === 'complete'，并重新校验 assessDelivery 为 structurally_complete，因此不会接受 incomplete_or_failed artifact。",
+    "syncDailyBoard 的阻塞链路成立：recoverArtifact 对 generation_started 恢复失败后，会把状态改为 generation_unknown_no_repurchase；该状态不在 syncFailedSeat 的白名单 missing_required_section、generation_failed_no_repurchase、failure_sync_unknown、failed_no_repurchase 中。",
+    "hasUnverifiedBoard 明确包含 generation_unknown_no_repurchase，因此在给定源码没有其他迁移路径时，该座位会持续被视为未验证并阻止进程退出码收敛。",
+    "补丁草稿的总体修复方向静态上合理：新增失败 artifact 校验，将唯一且绑定正确的失败 artifact 恢复为 generation_failed_no_repurchase，使下一次 syncDailyBoard 可进入既有 syncFailedSeat 分支。",
+    "但补丁草稿存在关键语义缺口：validateFailureArtifact 只要求 body.status === 'incomplete_or_failed'，没有像 runReservedSeat 那样区分 integrity.status === 'missing_required_section'；因此缺失必需章节的失败 artifact 也会被恢复为 generation_failed_no_repurchase，而源码正常路径应写为 missing_required_section。",
+    "补丁对 SPEND_PROPOSAL 的失败恢复条件不完整：runReservedSeat 对成功结果要求输出不得包含 SPEND_PROPOSAL，但失败 artifact 本身可能因包含 SPEND_PROPOSAL 而成为 incomplete_or_failed；validateFailureArtifact 却一律拒绝包含 SPEND_PROPOSAL 的失败 artifact，无法恢复这一类已落盘失败证据。",
+    "补丁未重新使用 assessDelivery/requiredSectionsForAgent 校验 artifact.integrity 与输出的一致性，无法防止 artifact 内 integrity 字段被构造或与实际 output 不匹配；虽然 runReservedSeat 当前会写入 integrity，但恢复函数对失败证据的语义校验仍不完整。",
+    "补丁只展示片段，不是已应用到仓库的完整工程修改；给定源码中不存在 validateFailureArtifact，recoverArtifact 也仍是只接受 complete artifact 的原实现，因此不能验收为已修复代码。",
+    "补丁 hunk 头为 @@ function validateArtifact...，不是标准 unified diff 行号位置；在缺少补丁执行证据时，不能确认其可无冲突应用。",
+    "补丁中 failureMatches 分支设置 seat.status 后，seat.recovery 赋值位于 if/else 外层，缩进虽不影响 JavaScript 语法，但片段未提供完整上下文和实际语法检查结果，不能仅凭文本确认最终文件可运行。",
+    "verification_commands 只是命令清单，没有退出码、stdout/stderr、测试结果或回读记录；不能证明 node --check、模块导入或 git diff 已实际执行。",
+    "所列命令覆盖不足：即使全部通过，也只证明语法/导入和存在 diff，不能证明唯一失败 artifact 恢复、零候选/多候选拒绝、幂等、远端回读、fail_task 同步或 hasUnverifiedBoard 收敛。",
+    "evidence_paths 中的 knowledge/results/ans-cycle/2026-12-29-reviewer.json 是另一份评审材料，且其内容讨论的 artifact_sha256 与本次哈希不同，不能作为当前补丁已实现或测试通过的证据。",
+    "remaining_blocker 明确承认未实际执行补丁，因此本次最高只能视为可讨论的代码/规格草稿，不能声称已部署、上线或完成生产恢复。"
+  ],
+  "unverified": [
+    "无法获得本次交付 JSON 的原始字节，不能独立重算 artifact_sha256，只能严格回传给定哈希。",
+    "未实际应用 minimal_patch，未验证补丁能否无冲突合入 scripts/lib/daily-task-board.mjs。",
+    "未实际执行 node --check scripts/lib/daily-task-board.mjs。",
+    "未实际执行模块导入命令，未验证 recoverArtifact 在修改后的导出行为。",
+    "未查看 git diff、提交、合并或 CI 结果。",
+    "未构造 generation_started 加唯一 incomplete_or_failed artifact 的夹具验证恢复。",
+    "未验证零候选、多候选、损坏 JSON、文件名哈希与内容不一致、路径穿越形态、不同日期、run_key、task_id、logical_seat、source_commit 的拒绝行为。",
+    "未验证 complete artifact 与 incomplete_or_failed artifact 同时存在时的唯一性选择。",
+    "未验证 missing_required_section 与普通 generation_failed_no_repurchase 是否能按 runReservedSeat 原语义分别恢复。",
+    "未验证包含 SPEND_PROPOSAL 的失败 artifact 是否应被接受、如何绑定以及后续 fail_task 行为。",
+    "未验证 artifact.integrity 缺失、被篡改或与 output/required_sections 不一致时恢复函数是否 fail-closed。",
+    "未验证从 generation_unknown_no_repurchase 恢复失败 artifact 的行为，以及恢复后重复运行 recoverArtifact/syncDailyBoard 的幂等性。",
+    "未验证失败 artifact 已提交到远端 main、readRemote 可读取且远端字节哈希一致。",
+    "未验证 Pulse fail_task 的真实提交、重复命令幂等、任务 owner 冲突、鉴权失败、快照过期、429、5xx、超时和网络异常路径。",
+    "未验证修复后状态能实际到达 failed_no_repurchase，并使 scripts/daily-task-board.mjs 的 hasUnverifiedBoard 判定和进程退出码收敛。",
+    "未核验 scripts/delivery-integrity.mjs 中 assessDelivery 与 requiredSectionsForAgent 的完整规则。",
+    "未核验 daily-board-lineage、daily-independent-review、pending reminders、data/results 报表等下游消费者对新增恢复路径的兼容性。",
+    "未验证部署回执、目标环境、制品 SHA、生产版本或线上关键行为。",
+    "未验证任何模型调用、API 费用、采购、支付、转账或资金事项。"
+  ]
+}
