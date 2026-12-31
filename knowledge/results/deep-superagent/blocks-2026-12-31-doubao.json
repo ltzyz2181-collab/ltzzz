@@ -1,0 +1,170 @@
+{
+  "schema": "ltzzz.deep-superagent.blocks.v1",
+  "date": "2026-12-31",
+  "generated_at_utc": "2026-12-31T03:25:00Z",
+  "subject_card": "DEEP-SUPERAGENT-20261231-DOUBAO-BLOCKS-1",
+  "executor_seat": "doubao",
+  "queue_receipt": "knowledge/results/deep-superagent/queue-52887124948-attempt-1.json",
+  "queue_receipt_read": {
+    "status": "queue_results_verified",
+    "job_status": "needs_gpt_decision",
+    "terminal": true,
+    "accepted": false,
+    "model_calls": 5,
+    "unjudged": [
+      {"seat": "doubao", "error": "output_truncated_at_output_budget"},
+      {"seat": "grok", "error": "upstream_http_error_403"}
+    ],
+    "note": "本卡自身队列也只有 qianwen 完整输出；豆包输出被预算截断、grok 403，与 C 项同类。本回执由豆包席在仓库内重做，未复用被截断的队列输出。"
+  },
+  "method": "只读核对 origin/main 上的卡、队列回执、运行记录与设备回执；A/B 两项提交最小修复到 main 并用重跑结果回读验证；C/D/E/F 无裁决权或无权改他人既有卡，只给可回读证据与卡点。不合并 PR、不部署、不动资金/签名/凭据。",
+  "items": [
+    {
+      "id": "A",
+      "title": "DSH triage guard 拦截，当日无 triage 文件",
+      "status": "fixed_and_verified",
+      "root_cause": "生成侧与校验侧规则冲突：guard 的 R1 要求 item 内每个 seat 都等于原卡标签，而 triage 提示词同时要求 high 重要度把 claude/gpt 复核席写进 seats，模型照做后整份建议被 R1 全拦。不是 guard 过严。",
+      "fix": {
+        "commit": "99b29106b",
+        "files": [
+          "scripts/dsh-triage-normalize-seats.mjs（新增：按 sample 的 seat_label 做确定性对齐，复核席移入 reviewers，桌面席被写成 deep-* 的工作包按标签改名；对不上原卡的 item 原样放过交 R4）",
+          "scripts/tests/dsh-triage-normalize-seats.test.mjs（新增，3 条用例）",
+          ".github/workflows/dsh-readonly-triage.yml（提示词规则 4/5 改为「seats 只写原卡标签、复核席写 reviewers」；在解析与校验之间加「席位对齐」步骤并上传对齐报告）"
+        ],
+        "r1_relaxed": false,
+        "local_before_after": "同一份样本直接过 guard：ok=false kept=0 blocking=2（R1_SEAT_NOT_CARD_LABEL）；对齐后再过：ok=true kept=2 dropped=0 blocking=0"
+      },
+      "rerun": {
+        "run_id": 52890329921,
+        "conclusion": "success",
+        "align_report": "aligned=4/5 seats_moved=0 package_rewritten=0 unknown_card=1",
+        "guard_result": "guard mode=sanitize date=2026-12-31 in=5 kept=5 dropped=0 blocking=0 ok=true；落盘后 check-file 同口径 ok=true",
+        "file_on_main": "knowledge/results/dsh/triage/2026-12-31.json（generated_at 2026-12-31T03:00:43Z）",
+        "main_sha_at_readback": "637634a8d"
+      },
+      "boundaries": {"model_calls": 0, "funds": false}
+    },
+    {
+      "id": "B",
+      "title": "Dispatch Receipt Check 推送竞态导致回执丢失",
+      "status": "fixed_and_verified",
+      "root_cause": "Commit receipt state 步骤只有裸 git push origin HEAD:main，远端 main 被其它 writer 推进时得到 [rejected] HEAD -> main (fetch first)，本地 commit 未进入 main，回执文件随之丢失。",
+      "fix": {
+        "commit": "99b29106b",
+        "files": [".github/workflows/dispatch-receipt-check.yml（push 前 fetch + rebase，最多 3 次重试；冲突仅对本次生成路径以 --theirs 为准；不做 force-push；3 次仍失败输出 ::error:: 并 exit 1）"]
+      },
+      "rerun": {
+        "run_id": 52890294687,
+        "conclusion": "success",
+        "step": "Commit receipt state ✓",
+        "receipt_commit_on_main": "60dd049e8 chore(dispatch-receipts): update receipt state [skip ci]",
+        "file_on_main": "knowledge/results/deep-superagent/dispatch-receipts-2026-12-31.json",
+        "readback": "schema=ltzzz.dispatch-receipts.v1 date=2026-12-31 generated_at=2026-12-31T02:59:10Z ok=true items=[]",
+        "note": "items 为空是当期真实结果（summary.dispatched=0），不是文件缺失。"
+      },
+      "boundaries": {"force_push": false, "model_calls": 0}
+    },
+    {
+      "id": "C",
+      "title": "OPS-1 输出不完整、独立复核席与卡面不符",
+      "status": "blocked_needs_gpt_decision",
+      "evidence_read": {
+        "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261231-OPS-1.json",
+        "card_seats": ["deep:primary_executor", "claude-relay:independent_review", "gpt-relay:independent_review"],
+        "queue": "knowledge/results/deep-superagent/queue-52871061380-attempt-1.json（OPS-1 item）",
+        "job_status": "needs_gpt_decision",
+        "terminal": true,
+        "accepted": false,
+        "model_calls": 5,
+        "unjudged": [{"seat": "doubao", "error": "output_truncated_at_output_budget"}, {"seat": "grok", "error": "upstream_http_error_403"}],
+        "receipts": "plan:pending_review, work_doubao:truncated_output_pending_decision, work_qianwen:pending_review, work_grok:failed_or_uncertain_no_retry, independent_review:pending_review",
+        "review": "approved=true，但 review.actual_provider=deepseek / actual_model=deepseek-v4-pro，与卡面声明的 claude-relay+gpt-relay 不符；review 自述只列 10 条 top_actions（要求 20）、evidence_gap=1622 为推算值"
+      },
+      "why_blocked": "卡面规则 append-only，既有 OPS-1 卡不得改；改生成器属 Deep 自办范围；是否接受部分覆盖需 GPT decision_id。本席无裁决权，也不伪造 review。",
+      "escalation_questions": [
+        "是否接受 OPS-1 本次部分覆盖（仅 qianwen 完整、doubao 截断、grok 403），还是要求整卡重做",
+        "独立复核是否必须由卡面声明的 claude-relay/gpt-relay 出，deepseek 代复核能否计入"
+      ]
+    },
+    {
+      "id": "D",
+      "title": "DAILY-1 路由错误且卡面席位与 worker 文案冲突",
+      "status": "blocked_needs_gpt_decision",
+      "evidence_read": {
+        "card": "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261231-DAILY-1.json",
+        "card_seats": ["deep:primary_executor"],
+        "queue_item": "run 52871061380，job status=needs_gpt_decision terminal=true accepted=false model_calls=3",
+        "review": "approved=false，summary=B1/B2 misrouted: receipt_consistent=no triggers rule 4 blocked_evidence_needed，actual_provider=deepseek；reviewed 仅 qianwen",
+        "conflict": "卡面 seats 只有 deep，但 prompt 写「给 qianwen 的任务」「WORKER COVERAGE exactly qianwen」，实际执行 qianwen + deepseek；daily-merge/2026-12-31.json 仍把它放进 ordinary_in_progress"
+      },
+      "why_blocked": "同上：既有卡不可改，路由纠正与是否重做需 GPT decision_id；本席不改他人卡、不改 daily-merge 结论。",
+      "escalation_questions": [
+        "B1/B2 是否按规则 4 改判 blocked_evidence_needed 并重做",
+        "DAILY-1 卡面 seats 应只写 deep，还是应包含实际执行的 qianwen/deepseek"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "AGI Econ 连续两次 cycle 失败，4 个任务全部在 bid/audit 前退款（= #1299）",
+      "status": "blocked_external_and_structural",
+      "evidence_read": {
+        "runs": [52738318846, 52800198462],
+        "failed_step": "Run cycle (ledger only; real worker models + independent model audit + settlement gate)",
+        "cycle_outcome": "reason=no_job_reached_audit total=4 audited=0 blocked=4 blocked_refunded=4",
+        "receipts": [
+          {"task": "AET-00612", "worker": "deepseek", "reason": "audit_unavailable", "auditor": "grok", "auditor_status": "api_error", "auditor_error": "HTTP 403 permission-denied: 团队额度用尽或达到月度消费上限"},
+          {"task": "AET-00613", "worker": "deepseek", "reason": "audit_unavailable", "auditor": "grok", "same_cause": true},
+          {"task": "AET-00614", "worker": "kimi", "reason": "worker_model_failed", "worker_status": "gateway_error", "error": "Shared Kimi reservation not granted", "tokens_used": 0},
+          {"task": "AET-00615", "worker": "doubao", "reason": "execution_exception", "stage": "bid", "error": "reputation_too_low"}
+        ],
+        "reputation": "data/agi-econ/state.json: doubao reputation=13，RULES.min_rep_to_bid=20（scripts/agi-econ/subnet.mjs:16、:71、:99）；grok 142 / kimi 97 / qianwen 101 / deepseek 682 / gpt 100 / claude withdrawn_by_owner 102",
+        "structural_deadlock": "subnet.mjs:71 bid 时 rep<20 直接抛 reputation_too_low，award 的 live() 再查一次同一门槛；而 rep 只能靠中标并通过审计（rep_win=5）增长 → 该席位无恢复路径"
+      },
+      "why_blocked": "三条成因都不是本席可改的代码口径：审计席 grok 的 xAI 团队额度用尽（资金/额度）、kimi 共享预留未授予（外部配额）、以及 rep 门槛造成的经济死锁（改门槛会改经济语义，需 GPT 裁决）。按要求不重试付费模型、不转账、不动账。",
+      "reproducible_diagnosis": "node -e 读 data/agi-econ/state.json 打印各席位 reputation 与 subnet.mjs 的 min_rep_to_bid 对比；读 data/agi-econ/receipts/AET-0061{2,4,5}.json 可复现三条 reason 与上游报错原文",
+      "escalation_questions": [
+        "xAI 团队额度（审计席 grok）是否补额，还是先用非付费审计席替代",
+        "Kimi 共享预留未授予是否需 owner 侧处理",
+        "rep<20 的席位是否允许以 probation 上限价参标以恢复（会改经济语义，请裁决是否要做）"
+      ],
+      "notes": {"paid_retry": false, "transfer": false, "funds": false}
+    },
+    {
+      "id": "F",
+      "title": "GPT 裁决正文未读、两个线程超 24h、#1291 未入板",
+      "status": "blocked_no_body_channel",
+      "evidence_read": {
+        "tracker": "knowledge/results/deep-superagent/ruling-tracker/latest.json（summary: threads=9 answered=6 pending_no_reply=2 answered_in_other_mailbox=1 pending_over_24h=1）",
+        "stale_hours": "tracker 生成于 2026-12-28T04:00:48Z，距本次执行已约 71.4h",
+        "body_read": "false（126 箱现有采集 scripts/collect-net126-pop3.py 明确只取头部元数据、正文不落盘，contains_mail_body=false）",
+        "issue_1291": "#1291 OPEN，标题「[GPT资金裁决] UUMIT-BUY-20261227 — 不购买，目标服务不可用」，updated 2026-12-28T20:00:48Z，未进 TaskHub"
+      },
+      "why_blocked": "读 126 箱裁决正文需要新增正文通道（现有采集器按设计不取正文，仓库与日志不得落邮箱正文）；本席不自行改采集范围，也不把「未读」写成「已裁」。#1291 入板需 owner/GPT 决定是否把资金裁决纳入 TaskHub（append-only 板）。",
+      "escalation_questions": [
+        "是否授权新增 126 箱正文只读通道（正文只进私有路径、只提取裁决结论与 decision_id，不入公开仓库）",
+        "#1291 是否入 TaskHub，或按「资金裁决不入板」写明排除理由"
+      ],
+      "notes": {"purchase": false, "custody": false, "ut_deducted": false}
+    }
+  ],
+  "related_issues": [
+    {"number": 995, "kind": "issue", "title": "[TASK][deep] PATROL-BLOCKERS-20261210 每日巡检阻塞分流", "action": "已评论 B 项的新 run/step/main SHA 与回执回读，说明 receipt writer 的 non-fast-forward 已由工作流重试覆盖；tools/push-generated-receipt.mjs 的 receipt_build_failed 未在本轮改动，留在 issue 内跟进"},
+    {"number": 1299, "kind": "issue", "title": "[TASK][deep] PATROL-AGI-ECON-SUBNET-52377121062 AGI Econ Subnet Cycle failure", "action": "已评论 E 项三条成因与可复现诊断，与卡内 E 项对齐"}
+  ],
+  "boundaries": {
+    "funds": false,
+    "signature": false,
+    "credentials": false,
+    "production_deploy": false,
+    "pr_merged": false,
+    "external_messages": 0,
+    "cards_edited": false,
+    "push_scope": "仅 A/B 两项修复与本源回执；不含他人未提交采集产物"
+  },
+  "open_items": [
+    "C/D 等 GPT decision_id（是否接受部分覆盖 / 是否重做 / 卡面 seats 口径）",
+    "E 等 GPT 就审计席额度、Kimi 配额、rep 门槛恢复路径裁决",
+    "F 等授权 126 箱正文只读通道与 #1291 入板口径",
+    "#995 的 tools/push-generated-receipt.mjs receipt_build_failed 未修"
+  ]
+}
