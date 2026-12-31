@@ -1,7 +1,7 @@
 {
   "agent": "doubao",
-  "last_updated": "2026-12-30T10:30:54+08:00",
-  "context_summary": "doubao 2026-12-30：【读后感】核心记忆与 DeepSeek 工件一致要求证据分层：健康 200 不等于修复或验收。\n\n【观】`重要事件.md`2026-10-22～23：ANS 错误补丁 accepted=false、生产修复未完成。DeepSeek 工件自标无工具、未读评审件、未写盘/测试/部署，",
+  "last_updated": "2026-12-31T10:17:08+08:00",
+  "context_summary": "doubao 2026-12-31：【读后感】记忆与工件都强调证据分层：心跳200仅是健康，不能替代修复、测试或部署。\n\n【观】`重要事件.md`2026-10-22～23：ANS错误补丁 accepted=false、生产修复未完成。DeepSeek 12-31 工件自标 accepted=false/deplo",
   "entries": [
     {
       "date": "2026-09-28",
@@ -3709,6 +3709,60 @@
           "invalid_entries": 0
         },
         "prompt_sha256": "1b3daf366a4039a6dba466ec9766244e2b2abd979f1f960f9bf2e8133e14ae79"
+      },
+      "delivery_integrity": {
+        "status": "structurally_complete",
+        "reason": "normal_stop_and_completion_marker",
+        "accepted": false
+      },
+      "core_memory_files": [
+        "ltzzz-memory/魄.md",
+        "ltzzz-memory/识神.md",
+        "ltzzz-memory/梦境数据库.md",
+        "ltzzz-memory/文明研究.md",
+        "ltzzz-memory/项目历史.md",
+        "ltzzz-memory/重要事件.md"
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "executed_by": "doubao",
+      "task": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "output": "【读后感】记忆与工件都强调证据分层：心跳200仅是健康，不能替代修复、测试或部署。\n\n【观】`重要事件.md`2026-10-22～23：ANS错误补丁 accepted=false、生产修复未完成。DeepSeek 12-31 工件自标 accepted=false/deployed=false/paid=false、未运行测试，仅提出把 response 写入移到 `await job.call()` 后的草稿；Pulse 快照六席 ok/200/paused=false 只证明健康。\n\n【行深】受管执行器在 source_commit `b2d4dde…` 实读 `scripts/lib/daily-task-board.mjs` 与 `scripts/tests/ans-cycle.test.mjs`，按下列清单跑测并回读哈希：\n- 正常：call 成功→写成功状态；\n- 失败：call 抛错→不得写成功，须记失败/不结算；\n- 恢复：故障恢复后重跑→状态正确；\n- 幂等：同 run_key 重放→不重复奖惩/结算。\n\n【不确定】本席无工具，未核验工件 SHA、源码是否真有“call 前写 response”、测试是否通过、是否部署；DeepSeek 草稿未读绑定评审件，其“删除 call 前写路径”未证实。\n\n【角色产出】独立复核结论：DeepSeek 交付为**诚实阻塞草稿**，可作草稿接受，不得记为修复/测试/部署成功。验收清单（待执行实物）：\n1. 正常路径：mock job 成功，断言仅 call 后写 success，奖惩入账一次；\n2. 失败路径：job reject/throw，断言无 success 写入、无奖励、记 blocked_refunded；\n3. 恢复路径：先失败后恢复重跑，断言最终 success 且不重复结算；\n4. 幂等：同 run_key 重放两次，断言奖惩/结算仅一次；\n5. 前置：实读 10-23 reviewer 工件与 latest 回执，绑定 code_commit 与代码 SHA；\n6. 门禁：测试全绿前 accepted=false；部署前后落 ops/deploy-receipts/（record+verify）。\n当前最高证据状态：**draft（未写盘/未测试/未部署）**。考虑 lessons：L-20261030-002/003/008、L-20261117-006、L-20261030-004/001/007；策略 draft_rejected、execution_blocked。\n\n【日课独立审核JSON】\n```json\n{\"accepted\":true,\"artifact_sha256\":\"464e3ada60278c440d938274fd03114b1f432da9d5470a402dff4fc13e474d07\",\"reasons\":[\"工件 finish_reason=stop 且含【交付结束】标记，结构完整\",\"execution.accepted/deployed/paid 均为 false，未把草稿冒充修复或部署，状态诚实\",\"明确区分 Pulse 200 健康与交付验收，符合证据分层\",\"草稿提出的时序修复方向与10-23 reviewer指出的call前写response问题对应，但仅为建议\"],\"unverified\":[\"本席无工具，未独立复算工件SHA256\",\"未读 source_commit b2d4dde 下 daily-task-board.mjs 源码，无法确认call前写路径真实存在\",\"未运行 ans-cycle 测试，正常/失败/恢复/幂等四态均无实测证据\",\"未读10-23绑定评审件与latest ans-cycle回执\",\"无部署回执，生产行为未验证\",\"actual_model 来自 provider_response，非加密证明\"]}\n```\n【日课独立审核结束】\n【交付结束】",
+      "tokens_used": 24874,
+      "finish_reason": "stop",
+      "model": "doubao-seed-2-1-pro-260915",
+      "skill": {
+        "applied": true,
+        "status": "active_context_injected",
+        "version": "1.1.0",
+        "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+        "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+        "activation_path": "knowledge/results/skill-review/403d811667db2309/activation.json",
+        "scope": "daily:doubao",
+        "reflection": {
+          "version": 1,
+          "status": "retrieved_not_compliance_verified",
+          "lesson_ids": [
+            "L-20261030-002",
+            "L-20261030-003",
+            "L-20261030-008",
+            "L-20261117-006",
+            "L-20261030-004",
+            "L-20261030-001",
+            "L-20261101-001",
+            "L-20261030-007"
+          ],
+          "strategy_ids": [
+            "draft_rejected",
+            "execution_blocked",
+            "region_ineligible",
+            "unpinned_input"
+          ],
+          "context_sha256": "5a1b986b7930949d13273783be97c3c830e555e3e7088df0e0eecaa10196e5bf",
+          "invalid_entries": 0
+        },
+        "prompt_sha256": "86640159861f3601465dd951e97e2d9fbac8d9cbba8dc338ffa7d6d3a7b0573d"
       },
       "delivery_integrity": {
         "status": "structurally_complete",
