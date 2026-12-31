@@ -89,7 +89,34 @@ jobs:
           else
             git commit -m "chore(dispatch-receipts): update receipt state [skip ci]"
             # actions/checkout 是 detached HEAD，裸 git push 会报 not currently on a branch。
-            git push origin HEAD:main
+            # 远端 main 可能在本 job 运行期间前进（其他 receipt writer 并发写回），
+            # 裸 push 会得到 `! [rejected] HEAD -> main (fetch first)` 且本地 commit 丢失。
+            # 这里先 fetch + rebase 再推，最多重试 3 次；冲突只可能是同一天的回执 JSON，
+            # 按本轮新生成的内容为准（rebase 中本 commit 侧是 --theirs）。不做 force-push。
+            paths="knowledge/results/deep-superagent knowledge/results/patrol config/seat-channel-capability-20261206.json"
+            pushed=0
+            for i in 1 2 3; do
+              git fetch --quiet origin main || true
+              if ! git rebase origin/main; then
+                echo "rebase 冲突，按本轮生成内容为准（--theirs），第 $i 次"
+                # shellcheck disable=SC2086
+                git checkout --theirs -- $paths || true
+                # shellcheck disable=SC2086
+                git add -- $paths || true
+                GIT_EDITOR=true git rebase --continue || { git rebase --abort || true; }
+              fi
+              if git push origin HEAD:main; then
+                echo "pushed receipt state (attempt $i) $(git rev-parse --short HEAD)"
+                pushed=1
+                break
+              fi
+              echo "push 被拒，第 $i 次重试（已 rebase 到 origin/main）"
+              sleep 3
+            done
+            if [ "$pushed" != "1" ]; then
+              echo "::error::回执状态推送失败（3 次 fetch+rebase 重试后仍未成功），本地 commit 未进入 main"
+              exit 1
+            fi
           fi
 
       - name: Fail on overdue

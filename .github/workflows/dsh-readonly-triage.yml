@@ -87,8 +87,11 @@ jobs:
               资金五项 = 资金及资金处分、退款终态、签名操作、私钥/助记词/根密钥、钱包操作（含五签 Safe）。
            2) 不得声称拥有裁决权；不得建议直接改 main、不得建议跳过 CI。
            3) 只能基于给定样本，不要编造没出现的 task_id。
-           4) seat 只能等于样本里的 seat_label（原卡标签），并在每条里原样带上 "seat": "<seat_label>"；seats 数组里出现的 seat 也必须等于它，不得改成 deep。
-           5) 桌面席（desktop-codex / desktop-claude / doubao / workbuddy 等）的日课由它自己办：seats 可为空数组，package_id 必须以该席名开头，禁止写成 deep-*。
+           4) seats 数组里只能出现原卡标签本身（样本里的 seat_label），一条只写一个席位；复核席不要写进 seats，
+              改写到顶层字段 reviewers（数组，元素 {seat, role}），reviewers 不参与席位校验。
+              顶层 "seat" 字段必须原样等于 seat_label。
+           5) 桌面席（desktop-codex / desktop-claude / doubao / workbuddy 等）的日课由它自己办：seats 写它自己即可，
+              package_id 必须以该席名开头，禁止写成 deep-*。
            6) 只处理样本里今天日期的卡；样本已剔除旧日期任务，不要凭空补回旧任务。
 
           每条建议额外带两个字段：decision（"QUEUE" 或 "BLOCKED_FOR_GPT"）、reason（一句话依据）。
@@ -152,13 +155,30 @@ jobs:
           if (out.parse !== 'ok') process.exitCode = 1;
           NODE
 
+      - name: 席位对齐（seats 只留原卡标签，复核席移入 reviewers）
+        run: |
+          set -euo pipefail
+          # R1 要求 item 里的每个 seat 都等于原卡标签；模型常把 claude/gpt 复核席写进 seats。
+          # 这里按 /tmp/sample.json 的 seat_label 做确定性对齐，不放松 R1。
+          node scripts/dsh-triage-normalize-seats.mjs \
+            --suggestions triage-suggestions.json \
+            --sample /tmp/sample.json \
+            --out triage-suggestions.aligned.json \
+            --report dsh-triage-align.json
+          node - <<'NODE'
+          const fs = require('fs');
+          const r = JSON.parse(fs.readFileSync('dsh-triage-align.json', 'utf8'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY || '/dev/null',
+            '## 席位对齐：' + r.aligned + '/' + r.items_in + ' 条（移出复核席 ' + r.seats_moved + '，工作包改名 ' + r.package_rewritten + '，对不上卡 ' + r.unknown_card + '）\n');
+          NODE
+
       - name: 校验并净化分流（seat=原卡标签 / 桌面席禁止改派 Deep / 旧日期不进当日）
         run: |
           set -euo pipefail
           # 生成前硬校验：校验不过就红、且不产出可落盘文件（triage-clean.json 不生成）
           node scripts/dsh-triage-guard.mjs \
             --sanitize \
-            --suggestions triage-suggestions.json \
+            --suggestions triage-suggestions.aligned.json \
             --hub knowledge/results/task-hub/latest.json \
             --date "$(TZ=Asia/Shanghai date +%F)" \
             --out triage-clean.json \
@@ -246,6 +266,8 @@ jobs:
           name: dsh-triage
           path: |
             triage-suggestions.json
+            triage-suggestions.aligned.json
+            dsh-triage-align.json
             triage-clean.json
             dsh-triage-guard.json
             dsh-triage-selfcheck.json
