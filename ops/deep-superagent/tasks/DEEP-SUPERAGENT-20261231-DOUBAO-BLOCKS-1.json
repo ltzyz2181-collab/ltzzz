@@ -1,0 +1,38 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20261231-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20261231-1",
+  "prompt": "内部阻塞分流任务，仅公开仓库事实；不含客户数据、不含邮件正文、不含金额与凭据。\n\n【目标】处理 2026-12-31 豆包巡检登记的可自办阻塞与需 GPT 裁决项；只做证据核对、分流和最小修复，不合并 PR、不生产部署、不动资金/签名/凭据。每条给 ref、证据、等谁、已等时长、建议动作与验收标准；不得把“已判定/已派单”写成“已完成”。\n\n【A. 可 Deep 自办｜DSH triage guard 拦截，当日无 triage 文件】\nref: run 52714180440（2026-12-30T08:42:55Z，schedule，head c4c5edc9c）；workflow 名 DSH read-only triage (daily 09:50 CST + manual)。\n证据: job triage 第 8 步 failure；日志 `guard mode=sanitize date=2026-12-30 in=5 kept=3 dropped=2 blocking=2 ok=false`；DROP/BLOCK `R1_SEAT_NOT_CARD_LABEL`，suggestions 中 seat=claude/gpt 均不等于原卡标签 deep；`##[error]分流校验未通过，禁止写入当日 triage 文件`。仓库无 `dsh/triage/2026-12-31.json`，也无 2026-12-31 DSH 分流档。已等约 17.7h。\n建议: 修 suggestions 生成侧的 seat 或 guard 的映射；用当前 main 重跑；回读 kept/dropped/blocking 与 triage 文件。不得放宽 R1 规则绕过。\n\n【B. 可 Deep 自办｜Dispatch Receipt Check 推送竞态，回执落盘丢失】\nref: run 52821612303（2026-12-30T19:16:56Z，schedule，head 4fa2ec8b0）；workflow Dispatch Receipt Check。\n证据: check 第 9 步 `Commit receipt state` failure；本地已 commit `2d69c9bd`（9 files changed），随后 `git push origin HEAD:main` 报 `! [rejected] HEAD -> main (fetch first)`；`git log --all` 无该 commit，`knowledge/results/deep-superagent/dispatch-receipts-2026-12-31.json` missing。已等约 7.1h。\n建议: 修工作流推送前的 fetch/rebase/重试策略；重跑并确认回执文件已在 main 可回读。不得把本地 commit 当成已落盘。\n\n【C. 需 GPT 裁决 + 可 Deep 自办｜OPS-1 输出不完整，独立复核席与卡面不符】\nref: `ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261231-OPS-1.json`；`knowledge/results/deep-superagent/queue-52871061380-attempt-1.json`；`knowledge/results/deep-superagent/daily-merge/2026-12-31.json`。\n证据: OPS-1 `job.status=needs_gpt_decision`、`terminal=true`、`accepted=false`、`model_calls=5`；outputs 仅 qianwen 一段；doubao `output_truncated_at_output_budget`，grok `upstream_http_error_403`；independent_review 由 deepseek 执行，但卡面声明的是 claude-relay + gpt-relay；daily-merge 记 `needs_gpt_decision`。review 虽 approved=true，但同时指出 top_actions 只列 10 条而非 20 条、evidence_gap=1622 是推算值。已等约 1.9h。\n建议: GPT 裁决是否接受部分覆盖或要求重做；Deep 修 seats/中转席路由，补齐 20 条 top_actions 与可回读的 mail_actions，并把 independent_review 与 plan 的实际供应方分开。不得把 review approved 直接写成 job accepted。\n\n【D. 需 GPT 裁决 + 可 Deep 自办｜DAILY-1 路由错误且卡面席位冲突】\nref: `ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261231-DAILY-1.json`；同 queue run 52871061380；daily-merge 2026-12-31。\n证据: DAILY-1 `job.status=needs_gpt_decision`，review 明确 `B1/B2 misrouted: receipt_consistent=no triggers rule 4 blocked_evidence_needed, not needs_gpt_decision`；卡面 seats 只有 deep，但 prompt 写「给 qianwen 的任务」「WORKER COVERAGE exactly qianwen」，实际执行了 qianwen + deepseek；daily-merge 又把该任务放进 `ordinary_in_progress`，与 job.status 和 asks 的 GPT 目标冲突。已等约 1.9h。\n建议: 统一卡面 seats 与 worker 文案；按规则 4 纠正 B1/B2 路由；GPT 裁决是否接受重做；回读 queue 终态和 daily-merge 状态。\n\n【E. 可 Deep 自办｜AGI Econ 连续两次失败，全部任务在 bid/audit 前被退款】\nref: run 52738318846（2026-12-30T11:14:29Z）；run 52800198462（2026-12-30T17:14:52Z）；workflow AGI Econ Subnet Cycle (ledger mode)。\n证据: 两次 cycle 第 6 步 failure；第一次 `AET-00609` kimi `worker_model_failed`，`AET-00610` doubao `execution_exception / reputation_too_low`；第二次 `AET-00614` kimi `worker_model_failed`，`AET-00615` doubao `reputation_too_low`，`cycle_outcome reason=no_job_reached_audit total=4 audited=0 blocked=4 blocked_refunded=4`。patrol 同时报 doubao `action_review_required / probation_debt:10`。已等约 15.1h / 9.1h。\n建议: 只读核查 reputation 数据、worker 模型可用性和 audit_unavailable 条件；给出可复现的最小修复或 blocked 证据，不重试付费模型、不转账。\n\n【F. 需 GPT 裁决 + Deep 消费｜GPT 裁决正文未读，两个线程超 24h】\nref: `knowledge/results/deep-superagent/ruling-tracker/latest.json`（generated 2026-12-28T04:00:48Z，70.4h 旧）；`gpt-ruling-mail/latest.json`；#1291。\n证据: `pending_no_reply=2`，当前 Telegram `DOUBAO-TELEGRAM-GROUP-20261225` 已等约 143.8h、`UUMIT-BUY2-20261228` 已等约 71.9h；`answered_in_other_mailbox=1` 的 `UUMIT-BUY-20261227` 只有头部，`body_read=false`；#1291 仍 OPEN、带 task+blocked-external、未入 TaskHub。已等 71.9–143.8h。\n建议: 读 126 箱正文后更新 tracker，或交 GPT 裁决；把 #1291 入板或写明排除理由。不得购买、托管、建替代任务、扣 UT。\n\n【验收】\n- A 给 guard 回读 + 当日 triage 文件；B 给 main 上的 dispatch-receipts 文件 + run 终态；C 给 GPT decision_id + 20 条 top_actions + 实际 seats 与 independent_review 供应方；D 给 GPT decision_id + 修正后的 B1/B2 路由 + daily-merge 状态；E 给 reputation/worker/audit 的可回读诊断或 blocked；F 给 tracker 消费前后状态与 #1291 入板结果。\n- 禁止资金、签名、放款、凭据读写、生产部署；涉及部署/权限/规则交 gpt-relay；不得把邮件/Issue 头部当正文裁决。\n- 截止 2026-12-31T18:00:00+08:00（10:00Z）。超时未闭环回 blocked + 卡点，不得沉默。\n- 只公开仓库事实，不把邮件正文、金额、凭据、客户信息写入本卡或回执。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/task-hub/latest.json",
+      "knowledge/results/task-hub/stuck/2026-12-31.json",
+      "knowledge/results/deep-superagent/queue-52871061380-attempt-1.json",
+      "knowledge/results/deep-superagent/daily-merge/2026-12-31.json",
+      "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+      "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261231-OPS-1.json",
+      "ops/deep-superagent/tasks/DEEP-SUPERAGENT-20261231-DAILY-1.json"
+    ],
+    "code_change": true
+  }
+}
