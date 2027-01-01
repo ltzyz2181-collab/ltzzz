@@ -2,20 +2,20 @@
   "schema": "ltzzz.patrol.doubao.v1",
   "date": "2027-01-01",
   "started_at": "2027-01-01T10:22:12+08:00",
-  "finished_at": "2027-01-01T10:33:00+08:00",
+  "finished_at": "2027-01-01T10:37:00+08:00",
   "checks": [
     {
       "id": "github_commits",
       "name": "GitHub 提交（main 24h）",
       "status": "ok",
-      "evidence": "origin/main b01d9d13f70ed63831071dd6361783317739480f；24h 窗口 219 个提交；最新 b01d9d13f 2027-01-01T02:16:47Z task-hub 快照；作者以 ltzzz-task-hub 101、ltzzz-bot 57、ltzzz-sentinel 27 为主。",
+      "evidence": "origin/main 48e238a0a；24h 窗口 222 个提交；最新 48e238a0a 2027-01-01T02:32:08Z Daily board delivery verification；作者以 ltzzz-task-hub 101、ltzzz-bot 60、ltzzz-sentinel 28 为主。",
       "notes": "完整明细 /tmp/patrol0101/commits.txt；未发现“声称完成但 main 无提交”的独立证据，交付与 PR 状态另见 TaskHub。"
     },
     {
       "id": "task_board",
       "name": "TaskHub 每日看板",
       "status": "partial",
-      "evidence": "latest.json generated 2027-01-01T02:16:45.122Z，source=github_issues_readback；open=144，by_state new 91 / blocked 27 / lease_expired 5 / delivered 19 / claimed 2；by_seat deep 98 / desktop-claude 36 / desktop-codex 3 / xai 3 / workbuddy 2 / doubao 1 / unassigned 1；stuck 45、blocked_evidence 27、new_awaiting_claim 81、delivered_verify_evidence 18；GitHub open 非 PR 188、PR 13，差 44 条未入板（5,10,13,14,15,16,60,397,509,520,610,611,619,655,656,727,742,793,870,873,913,929,932,971,986,995,1007,1011,1072,1084,1085,1141,1176,1198,1200,1212,1213,1214,1276,1291,1323,1324,1325,1326）；非 delivered 且 >24h 120 条，最老 #436 936.9h、#601 845.8h；delivered 19 中 18 为 delivered_verify_evidence，但 #1143→PR1153（OPEN、mergedAt=null）、#473→PR764（OPEN、mergedAt=null）仍在 delivered；#941 pr 字段为 pull/946#pullrequestreview-...，不是 PR URL（PR946 已合并）。",
+      "evidence": "latest.json generated 2027-01-01T02:31:32.459Z，source=github_issues_readback；open=144，by_state new 91 / blocked 27 / lease_expired 5 / delivered 19 / claimed 2；by_seat deep 98 / desktop-claude 36 / desktop-codex 3 / xai 3 / workbuddy 2 / doubao 1 / unassigned 1；stuck 45、blocked_evidence 27、new_awaiting_claim 81、delivered_verify_evidence 18；GitHub open 非 PR 188、PR 13，差 44 条未入板（5,10,13,14,15,16,60,397,509,520,610,611,619,655,656,727,742,793,870,873,913,929,932,971,986,995,1007,1011,1072,1084,1085,1141,1176,1198,1200,1212,1213,1214,1276,1291,1323,1324,1325,1326）；非 delivered 且 >24h 120 条，最老 #436 936.9h、#601 845.8h；delivered 19 中 18 为 delivered_verify_evidence，但 #1143→PR1153（OPEN、mergedAt=null）、#473→PR764（OPEN、mergedAt=null）仍在 delivered；#941 pr 字段为 pull/946#pullrequestreview-...，不是 PR URL（PR946 已合并）。新增 daily-board/2027-01-01.json（commit 48e238a0a）：deepseek/doubao accepted=true（completed_draft_review）、qianwen submitted_pending_review、grok failed_no_repurchase；paid=false、deployed=false、tx_hash=null，不能写成已付款/已部署。",
       "notes": "看板是 GitHub Issue 回读快照，不等于全部 GitHub open；44 条未入板需单独核对。delivered 不等于业务验收，不能把 18 个 verify_evidence 当完成。"
     },
     {
@@ -36,7 +36,7 @@
       "id": "ci_runs",
       "name": "CI 运行（近 24h）",
       "status": "failed",
-      "evidence": "窗口 305 个 run：success 241 / skipped 56 / startup_failure 6 / failure 1 / cancelled 1。startup_failure 六件均为 jobs=0、pull_requests 非空、event=pull_request_target：PR #1328（head 6e6a886f3d，runs 53073888088/53073887070/53073886027，02:09:53–54Z）与 PR #1327（head 4c92b167c2，runs 53073185450/53073184452/53073183231，02:03:34–35Z），workflow 为 PatchGate A1/A2 与 Workpool deterministic checks，属触发/初始化面。唯一 failure run 53062882315（Small payment policy，00:33:27Z，head 55034b13，pull_requests=[]、jobs=0）对应 PR #1322 00:33:23Z 创建、00:34:09Z 已合并，merge ad7eea30，属 PR 合并竞态，不判代码回归。cancelled run 52956891448（Deploy static site，main，11:31:52Z）job=deploy 在 Setup Node.js 取消，随后 52956960369 success（11:32:21Z），属被后续部署取代。",
+      "evidence": "复采窗口 317 个 run：success 252 / skipped 56 / startup_failure 6 / failure 1 / cancelled 2。startup_failure 六件均为 jobs=0、pull_requests 非空、event=pull_request_target：PR #1328（head 6e6a886f3d，runs 53073888088/53073887070/53073886027，02:09:53–54Z）与 PR #1327（head 4c92b167c2，runs 53073185450/53073184452/53073183231，02:03:34–35Z），workflow 为 PatchGate A1/A2 与 Workpool deterministic checks，属触发/初始化面。唯一 failure run 53062882315（Small payment policy，00:33:27Z，head 55034b13，pull_requests=[]、jobs=0）对应 PR #1322 00:33:23Z 创建、00:34:09Z 已合并，merge ad7eea30，属 PR 合并竞态，不判代码回归。cancelled 两件均为 Deploy static site：52956891448（main，2026-12-31T11:31:52Z）job=deploy 在 Setup Node.js 取消，随后 52956960369 success（11:32:21Z）；53076384722（main，2027-01-01T02:32:16Z，head 48e238a0a）随后 53076423313 success（02:32:37Z），均属被后续部署取代。",
       "notes": "六件 startup_failure 是同一类，点名 PR #1327/#1328；没有两项以上同代码回归。不得把 jobs=0 的 failure 写成测试失败；也不得把已合并 PR #1322 重跑。"
     },
     {
@@ -57,8 +57,8 @@
       "id": "email",
       "name": "Email 通道",
       "status": "ok",
-      "evidence": "agently-cli +me 成功：qingqizhu6502@agent.qq.com，alias_id=alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh，scopes alias:read/mail:delete/mail:read/mail:send，daily_send_quota=50，storage=17,527,731/3,221,225,472 bytes；1/1 00:00 CST 起 inbox 1 封未读：from qwe2181@126.com，created 2026-12-31T22:55:34Z，subject [seat:doubao] [LTZZZ][叫醒]超期未认领，message_id msg_Aj95jVG8dq6Y8SnUk6Inx5_rqO9ZvQ36_D8Du-pdj_OU_g，正文指 CONTROL-2026-12-31-doubao 超期未认领（来源 #1319，issue 已 CLOSED）；1/1 sent 0（发送前）；全部未读 47；最后 GPT 裁决邮件 2026-12-27T19:53:58Z。",
-      "notes": "这封是外部叫醒，不是 GPT 裁决；未读 47 是当前列表可见范围，未声称全箱总数。本轮将补发 owner 日报和 Deep 唤醒，发后回读 sent。"
+      "evidence": "agently-cli +me 成功：qingqizhu6502@agent.qq.com，alias_id=alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh，scopes alias:read/mail:delete/mail:read/mail:send，daily_send_quota=50，storage=17,527,731/3,221,225,472 bytes；1/1 00:00 CST 起 inbox 1 封未读：from qwe2181@126.com，created 2026-12-31T22:55:34Z，subject [seat:doubao] [LTZZZ][叫醒]超期未认领，message_id msg_Aj95jVG8dq6Y8SnUk6Inx5_rqO9ZvQ36_D8Du-pdj_OU_g，正文指 CONTROL-2026-12-31-doubao 超期未认领（来源 #1319，issue 已 CLOSED）；1/1 sent 2：Deep 唤醒 02:36:35Z message_id=msg_T9GSZ3HFzkzd5ltH3jNHLPpTA03xC1-gRSYbRhXML-uc4Q，owner 日报 02:36:50Z message_id=msg_53aAK3QSTWqAVQuemhfYwHAgM11Buz9DvNK_paRJG4TLcA；全部未读 47；最后 GPT 裁决邮件 2026-12-27T19:53:58Z。",
+      "notes": "这封是外部叫醒，不是 GPT 裁决；未读 47 是当前列表可见范围，未声称全箱总数。两封均已回读 sent；queued=true 不是投递成功，但 message_id 已落发件箱。"
     },
     {
       "id": "notion",
@@ -85,8 +85,8 @@
       "id": "deep_escalation",
       "name": "Deep 分流与再派",
       "status": "partial",
-      "evidence": "已生成 DEEP-SUPERAGENT-20270101-DOUBAO-BLOCKS-1 卡（仅 8 字段，importance=high，seats deep+claude-relay+gpt-relay，autonomy.repo_read 已列）；dispatch-seat-policy check 通过（checked 186、legacy 103、problems=[]）；单卡合同检查 unknown_fields=[]、mixed=false；尚未 commit/push、尚未 queue 回读、尚未发 Deep 唤醒。",
-      "notes": "卡已写不等于已投递；待 push 后回读 queue run 与 job 终态，未终态前不写 delivered。"
+      "evidence": "DEEP-SUPERAGENT-20270101-DOUBAO-BLOCKS-1 已 commit/push 99c726025（rebase 后 99c726025）；queue run 53076423344 success（02:33:21–02:34:21Z，source_commit 99c726025）；job terminal=true、status=needs_gpt_decision、accepted=false、model_calls=5；plan deepseek-v4-pro、work qianwen qwen-max + kimi k3.1 完成、doubao 1024 tokens 截断；review approved=true 但 unjudged doubao；paid=false。dispatch-seat-policy checked 186/problems=[]，单卡 unknown_fields=[]、mixed=false；Deep 唤醒已发 qwe2181@126.com，message_id=msg_T9GSZ3HFzkzd5ltH3jHLPpTA03xC1-gRSYbRhXML-uc4Q。",
+      "notes": "queue 已消费且 terminal，但 accepted=false、doubao 截断，不能写 completed/delivered；需 GPT 决定是否接受部分输出或补跑。"
     },
     {
       "id": "tooling",
@@ -128,7 +128,7 @@
     {
       "id": "G5",
       "ref": "knowledge/results/dispatch/oversight/latest.json",
-      "evidence": "自身 CONTROL-2026-12-29/30/31-doubao 均 claim_missing/warning_required，约 60.4/36.4/12.4h overdue；DAILY-2026-12-28 review_missing，12/29–12/31 draft_reviewed_not_deployed；12/31 最后一项超期 12.4h。",
+      "evidence": "oversight latest at 2027-01-01T02:26:37.640Z、run 53075720679；CONTROL-2026-12-29/30/31-doubao 均 claim_missing/warning_required，按各自 22:00 CST 到期估算约 60.5/36.5/12.5h overdue；DAILY-2026-12-28 review_missing，12/29–12/31 draft_reviewed_not_deployed；12/31 最后一项超期约 12.5h。",
       "seat": "doubao",
       "note": "本席自身遗漏；只读巡检不代认领，需本席后续处理或由 owner 决定。"
     }
@@ -238,14 +238,14 @@
     {
       "name": "GitHub commits",
       "status": "ok",
-      "evidence": "219 commits / origin/main b01d9d13f; author split; full /tmp/patrol0101/commits.txt",
+      "evidence": "222 commits / origin/main 48e238a0a; author split; full /tmp/patrol0101/commits.txt",
       "notes": "24h window; no independent claim-without-commit proof"
     },
     {
       "name": "Task Board",
       "status": "partial",
       "evidence": "open=144; 44 unboarded vs 188 non-PR open; 120 non-delivered >24h; 19 delivered with 2 open PR + #941 malformed",
-      "notes": "snapshot generated 02:16:45Z"
+      "notes": "snapshot generated 02:31:32Z; daily-board 02:32Z: deepseek/doubao accepted draft only, paid=false"
     },
     {
       "name": "Linear",
@@ -262,7 +262,7 @@
     {
       "name": "CI runs",
       "status": "failed",
-      "evidence": "305 runs: success 241/skipped 56/startup_failure 6/failure 1/cancelled 1; 6 startup jobs=0 on PR #1327/#1328; failure 53062882315 jobs=0 and PR #1322 merged race",
+      "evidence": "317 runs: success 252/skipped 56/startup_failure 6/failure 1/cancelled 2; 6 startup jobs=0 on PR #1327/#1328; failure 53062882315 jobs=0 and PR #1322 merged race",
       "notes": "trigger-surface; no 2+ code regression"
     },
     {
@@ -280,7 +280,7 @@
     {
       "name": "Email",
       "status": "ok",
-      "evidence": "inbox 1 unread (message_id msg_Aj95j...), sent 0 before dispatch, unread 47; last GPT ruling 12/27; will send owner+Deep",
+      "evidence": "inbox 1 unread (message_id msg_Aj95j...), sent 2 (Deep 02:36:35Z, owner 02:36:50Z), unread 47; last GPT ruling 12/27",
       "notes": "external wake is not GPT ruling"
     },
     {
@@ -304,8 +304,8 @@
     {
       "name": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "BLOCKS card created; seat policy pass; card contract clean; not yet pushed/queued/emailed",
-      "notes": "to be finalized after push and queue readback"
+      "evidence": "BLOCKS card pushed 99c726025; queue 53076423344 success; job terminal=true needs_gpt_decision accepted=false model_calls=5; doubao truncated; review approved=true",
+      "notes": "queued and terminal; not accepted; do not write delivered"
     },
     {
       "name": "tooling status",
