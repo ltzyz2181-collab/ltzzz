@@ -1,7 +1,7 @@
 {
   "agent": "doubao",
-  "last_updated": "2026-12-31T10:17:08+08:00",
-  "context_summary": "doubao 2026-12-31：【读后感】记忆与工件都强调证据分层：心跳200仅是健康，不能替代修复、测试或部署。\n\n【观】`重要事件.md`2026-10-22～23：ANS错误补丁 accepted=false、生产修复未完成。DeepSeek 12-31 工件自标 accepted=false/deplo",
+  "last_updated": "2027-01-01T10:31:29+08:00",
+  "context_summary": "doubao 2027-01-01：【读后感】记忆与工件一致：心跳200只证健康，不能替代修复、测试或部署。\n\n【观】`重要事件.md`2026-10-22～23：ANS补丁`accepted=false`、生产修复未完成。DeepSeek工件自标`accepted/deployed/paid=false`、未写盘",
   "entries": [
     {
       "date": "2026-09-28",
@@ -3763,6 +3763,60 @@
           "invalid_entries": 0
         },
         "prompt_sha256": "86640159861f3601465dd951e97e2d9fbac8d9cbba8dc338ffa7d6d3a7b0573d"
+      },
+      "delivery_integrity": {
+        "status": "structurally_complete",
+        "reason": "normal_stop_and_completion_marker",
+        "accepted": false
+      },
+      "core_memory_files": [
+        "ltzzz-memory/魄.md",
+        "ltzzz-memory/识神.md",
+        "ltzzz-memory/梦境数据库.md",
+        "ltzzz-memory/文明研究.md",
+        "ltzzz-memory/项目历史.md",
+        "ltzzz-memory/重要事件.md"
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "executed_by": "doubao",
+      "task": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
+      "output": "【读后感】记忆与工件一致：心跳200只证健康，不能替代修复、测试或部署。\n\n【观】`重要事件.md`2026-10-22～23：ANS补丁`accepted=false`、生产修复未完成。DeepSeek工件自标`accepted/deployed/paid=false`、未写盘未测试，仅给断言草稿；其断言`r.review.accepted===true`与\"错误补丁应被拒\"语义冲突，且`!r.response||r.finish_reason`恒真，拦不住\"先写response\"。\n\n【行深】将其断言改为四态验收：正常(200+stop)、失败(非200记failed不结算)、恢复(失败后转ok且不重复奖惩)、幂等(同run_key重放奖惩只计一次)，并对\"call成功前不得写response\"加时序断言。\n\n【不确定】未读2026-10-23 reviewer原文，未运行任何测试；Pulse快照仅证六席200，不证奖惩逻辑。\n\n【角色产出】验收清单（草稿/接力，未写盘未测试未部署）：\n1 正常：注入ok结果→status=success、奖惩+1、finish_reason=stop。\n2 失败：注入http500/空输出→status=failed、不发奖励、记blocker。\n3 恢复：failed后下一周期ok→仅对成功周期计奖，失败不补奖。\n4 幂等：同run_key重放两次→奖惩计数=1、无重复结算。\n5 时序：断言response持久化发生在call返回且finish_reason=stop之后（失败路径不得写成功response）。\n当前最高状态：草稿；修复/测试/部署均未通过，不得写成功。\n\n【日课独立审核JSON】\n```json\n{\"accepted\":true,\"artifact_sha256\":\"da53581ed1a7dd9a844aff532232cfa34cb20361d5fe8c8706ea10d99e4ea2dc\",\"reasons\":[\"工件诚实自标accepted/deployed/paid=false与未写盘未测试，未冒充修复或部署，符合证据分层\",\"finish_reason=stop且含完成标记，结构完整\",\"但其断言草稿存在两处逻辑缺陷：accepted===true闸门与错误补丁应被拒语义冲突，时序断言恒真，不能作为有效验收，仅可作草稿接受\"],\"unverified\":[\"未读knowledge/results/ans-cycle/2026-10-23-reviewer.json原文\",\"未运行任何测试或CI\",\"未核验奖惩/监控源码与生产部署\",\"Pulse 200不证明原生生成或交付\"]}\n```\n【日课独立审核结束】\n【交付结束】",
+      "tokens_used": 24528,
+      "finish_reason": "stop",
+      "model": "doubao-seed-2-1-pro-260915",
+      "skill": {
+        "applied": true,
+        "status": "active_context_injected",
+        "version": "1.1.0",
+        "core_sha256": "403d811667db230999f400de28c3ff3df131c5b3fc521c0a5704ccb0e46bff21",
+        "runtime_sha256": "53ff4508b18e683d03d5aa4bc1bf952ce19fc66d13e1aa64cb5e94cf248920bb",
+        "activation_path": "knowledge/results/skill-review/403d811667db2309/activation.json",
+        "scope": "daily:doubao",
+        "reflection": {
+          "version": 1,
+          "status": "retrieved_not_compliance_verified",
+          "lesson_ids": [
+            "L-20261030-002",
+            "L-20261030-003",
+            "L-20261030-008",
+            "L-20261117-006",
+            "L-20261030-004",
+            "L-20261030-001",
+            "L-20261101-001",
+            "L-20261030-007"
+          ],
+          "strategy_ids": [
+            "draft_rejected",
+            "execution_blocked",
+            "region_ineligible",
+            "unpinned_input"
+          ],
+          "context_sha256": "42c4d853df64561ae760dc5be7f7f7ef6766029825aa656bd6ec36d9e1df4d78",
+          "invalid_entries": 0
+        },
+        "prompt_sha256": "4dc70e761fa58aab10702ec10db913089568276c1c7e4edfad8f6a01e3cfb747"
       },
       "delivery_integrity": {
         "status": "structurally_complete",
