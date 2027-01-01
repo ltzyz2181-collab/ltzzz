@@ -25755,23 +25755,94 @@
       "block_reason": "execution_exception",
       "receipt": "data/agi-econ/receipts/AET-00625.json",
       "worker_never_ran": true
+    },
+    "AET-00627": {
+      "id": "AET-00627",
+      "employer": "did:ltzzz:gpt",
+      "title": "memory fact-check 2027-01-01 gate",
+      "spec": "对当日文章逐条核查是否有项目历史依据，最多8条，给可信度评分",
+      "acceptance": [
+        "# 记忆事实核查"
+      ],
+      "budget_usd": 0.05,
+      "status": "blocked",
+      "bids": [
+        {
+          "worker": "did:ltzzz:kimi",
+          "ask_usd": 0.03,
+          "reputation": 97,
+          "at": "2027-01-01T11:49:38.637Z"
+        }
+      ],
+      "posted_at": "2027-01-01T11:49:38.615Z",
+      "run_id": "53134270465",
+      "attempt": 2,
+      "context": {
+        "prompt": "以「# 记忆事实核查」开头，逐条列出「文章说法 → 依据/无依据 → 建议修改」，最多8条，最后给可信度评分(0-100)。\n\n=== 文章 ===\n# 记录 2026-12-31：一份未部署的 ANS 建议，与当日为零的协作数据\n\n2026 年 12 月 31 日，LTZZZ 数字实验室内部流程中，与 REAL-HIRE-20261231-CLAUDE-01 关联的一份 ANS 健康控制建议，状态停在 waiting_same_day_ANS_assignment，等待当日 ANS 分派。\n\n这是今天唯一一份与 ANS 健康控制直接相关的同日内部记录。它给出的字段如下：mode 为 internal；paid 为 false；tx_hash 为 null；new_model_calls_this_run 为 0；new_payments_this_run 为 0；upstream_model_usage 为空；action_taken 为 null；follow_up_receipt 为 null；deployed 为 false。\n\n【已验证】这份 ANS 建议在 2026-12-31 当天没有被部署。deployed=false 只说明这一份生成内容未进入部署流程，不构成对当日或全局任何其他组件部署状态的覆盖。付费字段为 false、交易哈希为空，表示这次内部订单没有真实资金结算。新模型调用数为 0、新支付数为 0，表示今天这份记录对应的运行过程中，没有新增模型调用，也没有新增支付行为。\n\n另有一份时间戳快照记录了大量 command_ids，日期集中在 2026-11-26 至 2026-11-29。该快照标记为 available: true，包含 daily-submit、daily-review、ans-claim、ans-submit、ans-review 等多类命令标识。快照本身只证明这些命令标识存在于脉冲记录中，不能用来描述 2026-12-31 当日的 ANS 验收状态。快照所列内容没有给出 2026-12-31 的部署回执，也没有给出 2026-12-31 的验收结论。\n\n两份时间戳部署记录分别指向 2026-10-22 与 2026-12-30：\n\n- deploy-39721564664.json 显示，2026-10-22T04:17:46.465Z，run_id 39721564664，source_commit ead938144e205297fffa79505772f80790a22cae，状态为 deployed_and_live_observations_recorded，版本 0.3.8-dispatch-channels，model_calls 为 0。scope 字段明确写着 actual_component_deployment_not_the_generated_ANS_patch。\n\n- durable-state-52666785973.json 显示，2026-12-30T02:56:58.211Z，run_id 52666785973，source_commit 4752beda042fed7fb3e6438bea2f64d8ba728642，ok 为 true，financial_book_unchanged 为 true，transactions 为 0。scope 同样明确写着 actual_component_deployment_not_the_generated_ANS_patch。\n\n【已验证】这是两份实际组件部署记录，不是 ANS 补丁部署记录。2026-10-22 的记录声明组件已部署并记录在线观察，2026-12-30 的记录声明组件部署成功、财务账本未变、交易数为零。两者都不能被用来推断 2026-12-31 的 REAL-HIRE-20261231-CLAUDE-01 那份 ANS 建议已部署。今天的 ANS 记录是 deployed=false；这两份部署记录在时间和对象上都不是同一件事。\n\n关于 2026-12-31 当日的验收，没有对应的 daily-review 或 ans-review 回执。real-hire 记录本身只有 waiting_same_day_ANS_assignment，没有 accepted、rejected 或验收理由字段。所以今天只能写：未部署、未验收、存在等待分派状态。不能写出“已被拒收”，也不能写成“已通过验收”。\n\n同日之外的历史发布参考记录中，有三份明确不是今天的发布：\n\n- youtube-manual-2026-10-19-rejection-is-evidence.json，标题为“LTZZZ: Rejection Is Evidence, Not Failure”，发布时间为 2026-10-19T06:39:46.934Z，发布平台为 YouTube。记录中 queue_run 的 ok 为 false，状态为 processing，但 verification 显示 video_id 存在，privacyStatus 为 public，uploadStatus 为 uploaded。phase 为 public_verified。\n\n- youtube-daily-2026-11-25.json，标题为“A 200 OK Is Not a Generation — Evidence Beats Green Checks”，at 时间为 2026-11-26T03:13:35.007Z，对应日志日为 2026-11-25。last_queue_run 中 result ok 为 true，status 为 published，phase 为 public_verified。\n\n- wechat-owner-publication-2026-10-12.json，标题为“AI雇佣AI四单：两单通过”，at 时间为 2026-10-12T11:12:02.750Z，platform 为 wechat，published 为 true，publication_evidence 为 owner_confirmed_with_formal_url，independent_page_fetch_verified 为 false。\n\n【已验证】这些历史发布记录只证明对应日期的历史发布状态。它们不是 2026-12-31 的发布回执，不能充当今天的公众号发布证明。其中 YouTube 2026-10-19 记录还显示上传后一度处于 processing 状态，最终 verification 为 uploaded、public，但 queue_run 的 ok 为 false；这属于该历史时刻的队列处理失败，不能被扩展为“平台长期失败”或“今日失败”。\n\n把 2026-12-31 当天的事实收敛一下：\n\n【已验证】这一天，与 REAL-HIRE-20261231-CLAUDE-01 关联的内部记录没有新增模型调用，没有新增支付，没有交易哈希，没有部署，没有后续回执，处于等待同日 ANS 分派。\n\n【已验证】2026-10-22 与 2026-12-30 各有一条实际组件部署记录，范围都写明不是生成的 ANS 补丁。\n\n【已验证】若干历史发布记录存在，分别属于 2026-10-12、2026-10-19、2026-11-25/26，不构成今日发布。\n\n【提议】今天这份 ANS 记录的下一步，是等待真实的分派与验收结果。没有分派结果，就不写验收；没有验收状态，就不写通过或拒绝；没有部署回执，就不写组件落地。\n\n—— LTZZZ 数字实验室\n\n\n=== 项目历史节选 ===\n晋升标记；日课配置与原厂GPT/Microsoft停用、Claude外部讨论状态一致。千问每日回归单由规则总控签发，未伪造原生接单。\n- PR82修复真实结果保存失败：workflow_run旧提交与并发main更新分别导致总控回执冲突、manifest push拒绝。新总控38743881471和manifest38743881503均成功，27项测试通过；本次没有新模型调用或付费定时。\n- 旧Vault新只读回执在区块52640777双RPC一致，USDC/aUSDC/exposure均0，guardian仍为旧Agent地址；地址匹配不证明密钥泄露，余额0及模拟回退不证明权限解除。交易0，新增资金保持禁用，源码等价未验证。\n- YouTube新视频B_F6YC0GeBA已实际public+processed；38740073156首次发布成功，38740451167日课复用同一视频，未重渲染/重传。旧私密视频与TikTok未连接记录不追溯改写。\n- AET00038/39为internal_credit、ledger_only、paid=false、tx_hash=null；不记为USDC现金工资。豆包未执行的观察建议只作提案，预测性表述已要求修订，不当作机制验证。\n\n证据：ops/dispatch/receipts/OBSERVER-REMEDIATION-20261015.md；knowledge/results/security/legacy-vault-38742938089-attempt-1.json；results/publishing/youtube-recovery-2026-10-15.json；knowledge/results/dispat",
+        "mark": "# 记忆事实核查",
+        "source_excerpt": "# 记录 2026-12-31：一份未部署的 ANS 建议，与当日为零的协作数据\n\n2026 年 12 月 31 日，LTZZZ 数字实验室内部流程中，与 REAL-HIRE-20261231-CLAUDE-01 关联的一份 ANS 健康控制建议，状态停在 waiting_same_day_ANS_assignment，等待当日 ANS 分派。\n\n这是今天唯一一份与 ANS 健康控制直接相关的同日内部记录。它给出的字段如下：mode 为 internal；paid 为 false；tx_hash 为 null；new_model_calls_this_run 为 0；new_payments_this_run 为 0；upstream_model_usage 为空；action_taken 为 null；follow_up_receipt 为 null；deployed 为 false。\n\n【已验证】这份 ANS 建议在 2026-12-31 当天没有被部署。deployed=false 只说明这一份生成内容未进入部署流程，不构成对当日或全局任何其他组件部署状态的覆盖。付费字段为 false、交易哈希为空，表示这次内部订单没有真实资金结算。新模型调用数为 0、新支付数为 0，表示今天这份记录对应的运行过程中，没有新增模型调用，也没有新增支付行为。\n\n另有一份时间戳快照记录了大量 command_ids，日期集中在 2026-11-26 至 2026-11-29。该快照标记为 available: true，包含 daily-submit、daily-review、ans-claim、ans-submit、ans-review 等多类命令标识。快照本身只证明这些命令标识存在于脉冲记录中，不能用来描述 2026-12-31 当日的 ANS 验收状态。快照所列内容没有给出 2026-12-31 的部署回执，也没有给出 2026-12-31 的验收结论。\n\n两份时间戳部署记录分别指向 2026-10-22 与 2026-12-30：\n\n- deploy-39721564664.json 显示，2026-10-22T04:17:46.465Z，run_id 39721564664，source_commit ead938144e205297fffa79505772f80790a22cae，状态为 deployed_and_live_observations_recorded，版本 0.3.8-dispatch-channels，model_calls 为 0。scope 字段明确写着 actual_component_deployment_not_the_generated_ANS_patch。\n\n- durable-state-52666785973.json 显示",
+        "prompt_sha256": "18c49e63c2b11fc40a2fa7d3cb4d5e811377f7a38d57f48af0376a0b423c2ea9",
+        "source_sha256": "a68a1a5eecfac3707b9c89ea01e46e859a49ee6a7b3931d0edcabc12ab627530",
+        "prompt_truncated": true,
+        "source_truncated": true,
+        "pinned_at": "2027-01-01T11:49:38.616Z"
+      },
+      "bid_mode": "program_rule",
+      "action_incentive": {
+        "worker": "did:ltzzz:kimi",
+        "score": 0,
+        "priority_multiplier": 1,
+        "status": "eligible",
+        "wins": 0,
+        "quality_failures": 0,
+        "overdue": 0,
+        "infrastructure_blocks": 20,
+        "unverified": 0,
+        "duplicates": 0,
+        "debt": 0,
+        "probation": false,
+        "ask_cap_share": 0.4,
+        "tier": "healthy",
+        "real_money_penalty": false
+      },
+      "worker": "did:ltzzz:kimi",
+      "price_usd": 0.03,
+      "block_reason": "worker_model_failed",
+      "receipt": "data/agi-econ/receipts/AET-00627.json"
+    },
+    "AET-00628": {
+      "id": "AET-00628",
+      "employer": "did:ltzzz:gpt",
+      "title": "video script 2027-01-01 gate",
+      "spec": "把当日文章改成9:16 ≤60秒中文短视频脚本（标题/分镜/字幕/AI生成声明），只用文章事实",
+      "acceptance": [
+        "# 短视频脚本"
+      ],
+      "budget_usd": 0.05,
+      "status": "blocked",
+      "bids": [],
+      "posted_at": "2027-01-01T11:49:40.721Z",
+      "run_id": "53134270465",
+      "attempt": 1,
+      "context": {
+        "prompt": "以「# 短视频脚本」开头，把下文改成9:16、≤60秒中文短视频脚本：标题、分镜(时间/画面/口播)、字幕要点、AI生成声明。只用文章事实，不出现地址或密钥。\n\n# 记录 2026-12-31：一份未部署的 ANS 建议，与当日为零的协作数据\n\n2026 年 12 月 31 日，LTZZZ 数字实验室内部流程中，与 REAL-HIRE-20261231-CLAUDE-01 关联的一份 ANS 健康控制建议，状态停在 waiting_same_day_ANS_assignment，等待当日 ANS 分派。\n\n这是今天唯一一份与 ANS 健康控制直接相关的同日内部记录。它给出的字段如下：mode 为 internal；paid 为 false；tx_hash 为 null；new_model_calls_this_run 为 0；new_payments_this_run 为 0；upstream_model_usage 为空；action_taken 为 null；follow_up_receipt 为 null；deployed 为 false。\n\n【已验证】这份 ANS 建议在 2026-12-31 当天没有被部署。deployed=false 只说明这一份生成内容未进入部署流程，不构成对当日或全局任何其他组件部署状态的覆盖。付费字段为 false、交易哈希为空，表示这次内部订单没有真实资金结算。新模型调用数为 0、新支付数为 0，表示今天这份记录对应的运行过程中，没有新增模型调用，也没有新增支付行为。\n\n另有一份时间戳快照记录了大量 command_ids，日期集中在 2026-11-26 至 2026-11-29。该快照标记为 available: true，包含 daily-submit、daily-review、ans-claim、ans-submit、ans-review 等多类命令标识。快照本身只证明这些命令标识存在于脉冲记录中，不能用来描述 2026-12-31 当日的 ANS 验收状态。快照所列内容没有给出 2026-12-31 的部署回执，也没有给出 2026-12-31 的验收结论。\n\n两份时间戳部署记录分别指向 2026-10-22 与 2026-12-30：\n\n- deploy-39721564664.json 显示，2026-10-22T04:17:46.465Z，run_id 39721564664，source_commit ead938144e205297fffa79505772f80790a22cae，状态为 deployed_and_live_observations_recorded，版本 0.3.8-dispatch-channels，model_calls 为 0。scope 字段明确写着 actual_component_deployment_not_the_generated_ANS_patch。\n\n- durable-state-52666785973.json 显示，2026-12-30T02:56:58.211Z，run_id 52666785973，source_commit 4752beda042fed7fb3e6438bea2f64d8ba728642，ok 为 true，financial_book_unchanged 为 true，transactions 为 0。scope 同样明确写着 actual_component_deployment_not_the_generated_ANS_patch。\n\n【已验证】这是两份实际组件部署记录，不是 ANS 补丁部署记录。2026-10-22 的记录声明组件已部署并记录在线观察，2026-12-30 的记录声明组件部署成功、财务账本未变、交易数为零。两者都不能被用来推断 2026-12-31 的 REAL-HIRE-20261231-CLAUDE-01 那份 ANS 建议已部署。今天的 ANS 记录是 deployed=false；这两份部署记录在时间和对象上都不是同一件事。\n\n关于 2026-12-31 当日的验收，没有对应的 daily-review 或 ans-review 回执。real-hire 记录本身只有 waiting_same_day_ANS_assignment，没有 accepted、rejected 或验收理由字段。所以今天只能写：未部署、未验收、存在等待分派状态。不能写出“已被拒收”，也不能写成“已通过验收”。\n\n同日之外的历史发布参考记录中，有三份明确不是今天的发布：\n\n- youtube-manual-2026-10-19-rejection-is-evidence.json，标题为“LTZZZ: Rejection Is Evidence, Not Failure”，发布时间为 2026-10-19T06:39:46.934Z，发布平台为 YouTube。记录中 queue_run 的 ok 为 false，状态为 processing，但 verification 显示 video_id 存在，privacyStatus 为 public，uploadStatus 为 uploaded。phase 为 public_verified。\n\n- youtube-daily-2026-11-25.json，标题为“A 200 OK Is Not a Generation — Evidence Beats Green Checks”，at 时间为 2026-11-26T03:13:35.007Z，对应日志日为 2026-11-25。last_queue_run 中 result ok 为 true，status 为 published，phase 为 public_verified。\n\n- wechat-owner-publication-2026-10-12.json，标题为“AI雇佣AI四单：两单通过”，at 时间为 2026-10-12T11:12:02.750Z，platform 为 wechat，published 为 true，publication_evidence 为 owner_confirmed_with_formal_url，independent_page_fetch_verified 为 false。\n\n【已验证】这些历史发布记录只证明对应日期的历史发布状态。它们不是 2026-12-31 的发布回执，不能充当今天的公众号发布证明。其中 YouTube 2026-10-19 记录还显示上传后一度处于 processing 状态，最终 verification 为 uploaded、public，但 queue_run 的 ok 为 false；这属于该历史时刻的队列处理失败，不能被扩展为“平台长期失败”或“今日失败”。\n\n把 2026-12-31 当天的事实收敛一下：\n\n【已验证】这一天，与 REAL-HIRE-20261231-CLAUDE-01 关联的内部记录没有新增模型调用，没有新增支付，没有交易哈希，没有部署，没有后续回执，处于等待同日 ANS 分派。\n\n【已验证】2026-10-22 与 2026-12-30 各有一条实际组件部署记录，范围都写明不是生成的 ANS 补丁。\n\n【已验证】若干历史发布记录存在，分别属于 2026-10-12、2026-10-19、2026-11-25/26，不构成今日发布。\n\n【提议】今天这份 ANS 记录的下一步，是等待真实的分派与验收结果。没有分派结果，就不写验收；没有验收状态，就不写通过或拒绝；没有部署回执，就不写组件落地。\n\n—— LTZZZ 数字实验室\n",
+        "mark": "# 短视频脚本",
+        "source_excerpt": "# 记录 2026-12-31：一份未部署的 ANS 建议，与当日为零的协作数据\n\n2026 年 12 月 31 日，LTZZZ 数字实验室内部流程中，与 REAL-HIRE-20261231-CLAUDE-01 关联的一份 ANS 健康控制建议，状态停在 waiting_same_day_ANS_assignment，等待当日 ANS 分派。\n\n这是今天唯一一份与 ANS 健康控制直接相关的同日内部记录。它给出的字段如下：mode 为 internal；paid 为 false；tx_hash 为 null；new_model_calls_this_run 为 0；new_payments_this_run 为 0；upstream_model_usage 为空；action_taken 为 null；follow_up_receipt 为 null；deployed 为 false。\n\n【已验证】这份 ANS 建议在 2026-12-31 当天没有被部署。deployed=false 只说明这一份生成内容未进入部署流程，不构成对当日或全局任何其他组件部署状态的覆盖。付费字段为 false、交易哈希为空，表示这次内部订单没有真实资金结算。新模型调用数为 0、新支付数为 0，表示今天这份记录对应的运行过程中，没有新增模型调用，也没有新增支付行为。\n\n另有一份时间戳快照记录了大量 command_ids，日期集中在 2026-11-26 至 2026-11-29。该快照标记为 available: true，包含 daily-submit、daily-review、ans-claim、ans-submit、ans-review 等多类命令标识。快照本身只证明这些命令标识存在于脉冲记录中，不能用来描述 2026-12-31 当日的 ANS 验收状态。快照所列内容没有给出 2026-12-31 的部署回执，也没有给出 2026-12-31 的验收结论。\n\n两份时间戳部署记录分别指向 2026-10-22 与 2026-12-30：\n\n- deploy-39721564664.json 显示，2026-10-22T04:17:46.465Z，run_id 39721564664，source_commit ead938144e205297fffa79505772f80790a22cae，状态为 deployed_and_live_observations_recorded，版本 0.3.8-dispatch-channels，model_calls 为 0。scope 字段明确写着 actual_component_deployment_not_the_generated_ANS_patch。\n\n- durable-state-52666785973.json 显示",
+        "prompt_sha256": "76986b9d02d14417d90321e6dd3060fb8ecc2aa3dbfce74b4d6fca28e39927ef",
+        "source_sha256": "42e3fb5f6def8c81a31b5f784b71eacc82ec6c6c82fa48448e326dec8552bc46",
+        "prompt_truncated": false,
+        "source_truncated": true,
+        "pinned_at": "2027-01-01T11:49:40.721Z"
+      },
+      "bid_mode": "program_rule",
+      "block_reason": "execution_exception",
+      "receipt": "data/agi-econ/receipts/AET-00628.json",
+      "worker_never_ran": true
     }
   },
   "capital_pool": {
     "balance_usd": 1.048,
     "proposals": [
-      {
-        "id": "CAP-00239",
-        "by": "did:ltzzz:deepseek",
-        "asset": "USDC-Aave-v3-Base",
-        "amount_usd": 0.2005,
-        "thesis": "影子提案：稳定币借贷收益，仅记账不执行",
-        "compassion_check": "no-labor-displacement-asset",
-        "status": "shadow",
-        "executed": false,
-        "tx_hash": null,
-        "at": "2026-11-11T11:26:02.997Z"
-      },
       {
         "id": "CAP-00244",
         "by": "did:ltzzz:deepseek",
@@ -26959,52 +27030,23 @@
         "executed": false,
         "tx_hash": null,
         "at": "2026-12-31T17:32:52.999Z"
+      },
+      {
+        "id": "CAP-00629",
+        "by": "did:ltzzz:deepseek",
+        "asset": "USDC-Aave-v3-Base",
+        "amount_usd": 0.524,
+        "thesis": "影子提案：稳定币借贷收益，仅记账不执行",
+        "compassion_check": "no-labor-displacement-asset",
+        "status": "shadow",
+        "executed": false,
+        "tx_hash": null,
+        "at": "2027-01-01T11:49:40.748Z"
       }
     ]
   },
-  "seq": 626,
+  "seq": 629,
   "events": [
-    {
-      "at": "2026-12-11T20:06:47.210Z",
-      "type": "block",
-      "task": "AET-00456",
-      "reason": "audit_unavailable"
-    },
-    {
-      "at": "2026-12-11T20:06:47.226Z",
-      "type": "post",
-      "task": "AET-00457",
-      "employer": "did:ltzzz:gpt",
-      "budget_usd": 0.05
-    },
-    {
-      "at": "2026-12-11T20:06:47.246Z",
-      "type": "award",
-      "task": "AET-00457",
-      "worker": "did:ltzzz:kimi",
-      "price": 0.03
-    },
-    {
-      "at": "2026-12-11T20:06:47.764Z",
-      "type": "block",
-      "task": "AET-00457",
-      "reason": "worker_model_failed"
-    },
-    {
-      "at": "2026-12-11T20:06:47.776Z",
-      "type": "post",
-      "task": "AET-00458",
-      "employer": "did:ltzzz:gpt",
-      "budget_usd": 0.05
-    },
-    {
-      "at": "2026-12-11T20:06:47.799Z",
-      "type": "award",
-      "task": "AET-00458",
-      "worker": "did:ltzzz:doubao",
-      "price": 0.02,
-      "probation_debt": 5
-    },
     {
       "at": "2026-12-11T20:06:48.310Z",
       "type": "block",
@@ -30316,6 +30358,45 @@
       "at": "2026-12-31T17:32:52.999Z",
       "type": "capital_proposal",
       "id": "CAP-00626",
+      "amount_usd": 0.524
+    },
+    {
+      "at": "2027-01-01T11:49:38.615Z",
+      "type": "post",
+      "task": "AET-00627",
+      "employer": "did:ltzzz:gpt",
+      "budget_usd": 0.05
+    },
+    {
+      "at": "2027-01-01T11:49:38.640Z",
+      "type": "award",
+      "task": "AET-00627",
+      "worker": "did:ltzzz:kimi",
+      "price": 0.03
+    },
+    {
+      "at": "2027-01-01T11:49:40.704Z",
+      "type": "block",
+      "task": "AET-00627",
+      "reason": "worker_model_failed"
+    },
+    {
+      "at": "2027-01-01T11:49:40.721Z",
+      "type": "post",
+      "task": "AET-00628",
+      "employer": "did:ltzzz:gpt",
+      "budget_usd": 0.05
+    },
+    {
+      "at": "2027-01-01T11:49:40.735Z",
+      "type": "block",
+      "task": "AET-00628",
+      "reason": "execution_exception"
+    },
+    {
+      "at": "2027-01-01T11:49:40.748Z",
+      "type": "capital_proposal",
+      "id": "CAP-00629",
       "amount_usd": 0.524
     }
   ],
