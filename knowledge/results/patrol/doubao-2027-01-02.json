@@ -2,7 +2,7 @@
   "schema": "ltzzz.patrol.doubao.v1",
   "date": "2027-01-02",
   "started_at": "2027-01-02T10:22:57+08:00",
-  "finished_at": "2027-01-02T10:36:00+08:00",
+  "finished_at": "2027-01-02T10:46:00+08:00",
   "checks": [
     {
       "id": "github_commits",
@@ -57,8 +57,8 @@
       "id": "email",
       "name": "Email 通道",
       "status": "ok",
-      "evidence": "agently-cli +me：主别名 qingqizhu6502@agent.qq.com，alias_id alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh，scopes alias:read/mail:delete/mail:read/mail:send，daily quota 50，storage 17,552,172/3,221,225,472 bytes；2027-01-02 inbox 2 封均未读：msg_aM0SFiqARNwt8ExC6m9c7d6ZvV3DYDp1Ui6fI28Wgc5F6Q（naicha-ltzzz@muse.ai，01:31:59Z）与 msg_hqqayHdsynp5wGAakGai5IVgWHBEvOjzlgQnjf465RMLMA（qwe2181@126.com，00:50:42Z）；sent 0（发报前）；当前过滤范围未读 49，has_more=false；最后 GPT 裁决邮件 2026-12-27T19:53:58Z。",
-      "notes": "邮件可读可发；2 封外部叫醒未回，属只读边界；GPT 当日 0 封；发报/唤醒后的 message_id 见本轮 sent 回读更新。"
+      "evidence": "agently-cli +me：主别名 qingqizhu6502@agent.qq.com，alias_id alias_nTiaflaWFyc46vWVKjZMuid6sfLFC1evg6tlvpCh，scopes alias:read/mail:delete/mail:read/mail:send，daily quota 50，storage 17,552,172/3,221,225,472 bytes；2027-01-02 inbox 2 封均未读：msg_aM0SFiqARNwt8ExC6m9c7d6ZvV3DYDp1Ui6fI28Wgc5F6Q（naicha-ltzzz@muse.ai，01:31:59Z）与 msg_hqqayHdsynp5wGAakGai5IVgWHBEvOjzlgQnjf465RMLMA（qwe2181@126.com，00:50:42Z）；sent 2 已回读：Deep 唤醒 msg_zWGmjhEHoxvnxIFpDs5Y9mgR-Fi0lF9-JYclN7C8HXb-Vw（02:40:43Z，to qwe2181@126.com）、owner 日报 msg_ytvOkm5LN8o7rDCS5GeP6ckOCY9Uqx0bDQcPtSmTNMk1eQ（02:40:58Z，to ltzyz2181@gmail.com）；当前过滤范围未读 49，has_more=false；最后 GPT 裁决邮件 2026-12-27T19:53:58Z。",
+      "notes": "邮件可读可发；1/2 主通道日报已发并回读；2 封外部叫醒仍未回，属只读边界；GPT 当日 0 封。"
     },
     {
       "id": "notion",
@@ -85,8 +85,8 @@
       "id": "deep_escalation",
       "name": "Deep 分流与唤醒",
       "status": "partial",
-      "evidence": "1/1 BLOCKS 卡 queue 53076423344：run 创建 2027-01-01T02:32:37Z，success，job DEEP-SUPERAGENT-20270101-DOUBAO-BLOCKS-1 status=needs_gpt_decision、terminal=true、accepted=false、model_calls=5、review.approved=true；至巡检约 24.0h。本轮已写 DEEP-SUPERAGENT-20270102-DOUBAO-BLOCKS-1 卡并通过 check-card-contract/seat-policy；queue run 与唤醒 message_id 见后续回读。",
-      "notes": "历史卡不重复；新卡 pending queue；不把 queue success 写 accepted/delivered。"
+      "evidence": "1/1 BLOCKS 卡 queue 53076423344：run 创建 2027-01-01T02:32:37Z，success，job DEEP-SUPERAGENT-20270101-DOUBAO-BLOCKS-1 status=needs_gpt_decision、terminal=true、accepted=false、model_calls=5、review.approved=true；至巡检约 24.0h。本轮 1/2 BLOCKS 卡 commit af572ac2ec 推送后，queue run 53236984283 success（2027-01-02T02:38:48Z，head af572ac2ec），job status=needs_gpt_decision、terminal=true、accepted=false、model_calls=1、outputs=[]、review=null、sections 缺失；plan_source=coordinator_salvaged，plan_issues=invalid_deepseek_plan/over_limit_task_dropped×2；plan 把 3 个任务分给 doubao/qianwen/kimi；escalation.seat=gpt、delivery=gpt_decision_queue_not_owner_approval、queue 自带 email_sent=false；豆包席唤醒邮件另发并已回读。",
+      "notes": "历史卡不重复；1/2 卡已进队列且 job 终态，但 outputs 为空、accepted=false，不能写 accepted/delivered；唤醒 msg_zWGmjhEHoxvnxIFpDs5Y9mgR-Fi0lF9-JYclN7C8HXb-Vw 已回读。"
     },
     {
       "id": "tooling_status",
@@ -135,8 +135,8 @@
   ],
   "blocks": [
     {
-      "ref": "queue-53076423344-attempt-1.json；queue-53223331408-attempt-1.json；ruling-tracker/latest.json",
-      "blocker": "GPT 裁决积压：1/1 BLOCKS 24.0h、1/2 OPS-1 2.0h、UUMIT-BUY2 119.9h、Telegram 192.0h；UUMIT-BUY 仅头部 body_read=false",
+      "ref": "queue-53076423344-attempt-1.json；queue-53223331408-attempt-1.json；ruling-tracker/latest.json；queue-53236984283-attempt-1.json",
+      "blocker": "GPT 裁决积压：1/1 BLOCKS 24.0h、1/2 OPS-1 2.0h、UUMIT-BUY2 119.9h、Telegram 192.0h；UUMIT-BUY 仅头部 body_read=false；本轮 1/2 BLOCKS queue 53236984283 success 但 job needs_gpt、outputs=0、accepted=false；唤醒 msg_zWGmjhEHoxvnxIFpDs5Y9mgR-Fi0lF9-JYclN7C8HXb-Vw 已回读",
       "waiting_on": "gpt",
       "waited_hours": 192.0,
       "can_do": "Deep 可补证据/重跑非五类项；五类与 needs_gpt 项必须 GPT 给 decision_id",
@@ -271,8 +271,8 @@
     {
       "name": "Email",
       "status": "ok",
-      "evidence": "inbox2 unread; sent0 before this report; unread49; last GPT ruling 12/27",
-      "notes": "readable/writable; Deep+owner wake pending; external wake not GPT ruling"
+      "evidence": "inbox2 unread; sent2 readback: deep msg_zWGmjh... (02:40:43Z), owner msg_ytvOkm... (02:40:58Z); unread49; last GPT ruling 12/27",
+      "notes": "main report sent; external wake 2 unread; not GPT ruling"
     },
     {
       "name": "Notion",
@@ -295,8 +295,8 @@
     {
       "name": "Deep escalation-redispatch",
       "status": "partial",
-      "evidence": "new BLOCKS card written/validated; queue run pending; 1/1 BLOCKS 24h needs_gpt accepted=false",
-      "notes": "queue success != accepted; wake message pending"
+      "evidence": "new BLOCKS card af572ac2ec; queue 53236984283 success; job needs_gpt/accepted=false/model_calls1/outputs0; 1/1 BLOCKS 24h needs_gpt accepted=false",
+      "notes": "queue success != accepted; outputs empty; wake msg_zWGmjh... readback"
     },
     {
       "name": "tooling status",
@@ -325,5 +325,6 @@
       "evidence": "git rev-parse --is-shallow-repository 初始 true；git fetch --unshallow 后 false；git merge-base --is-ancestor 四个提交均 yes。",
       "file": "knowledge/results/patrol/doubao-2027-01-02-supplement.json"
     }
-  ]
+  ],
+  "sampling_note": "数据采样截至 2027-01-02T02:36Z（Asia/Shanghai 10:36）；queue 53236984283 与发信回读发生在 02:38–02:41Z，已在对应项单独记录，不并入 24h 计数。"
 }
