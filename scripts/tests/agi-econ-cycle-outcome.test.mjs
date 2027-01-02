@@ -77,3 +77,31 @@ test('a cycle with no worker keys is unconfigured, not an idle success', () => {
   assert.equal(r.reason, 'worker_keys_missing');
   assert.equal(r.unconfigured, 2);
 });
+
+// #1265 (run 51970848605): 1 blocked_refunded + 1 retry_budget_exhausted + 2 already_ran.
+// Three of four jobs were skipped and the fourth never reached an audit, so the cycle is red
+// on purpose. Pinned so nobody "fixes" the red by counting skipped/blocked jobs as audited,
+// lowering the reputation gate, or replaying a paid job. No model call, no settlement.
+test('mixed skipped + blocked cycle with no audit stays red (issue 1265 shape)', () => {
+  const r = classifyCycle([
+    {...job('blocked_refunded'), reason: 'worker_model_failed'},
+    job('retry_budget_exhausted'),
+    job('already_ran'),
+    job('already_ran'),
+  ]);
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'no_job_reached_audit');
+  assert.equal(r.total, 4);
+  assert.equal(r.audited, 0);
+  assert.equal(r.skipped, 3);
+  assert.equal(r.blocked, 1);
+  assert.equal(r.errored, 0);
+});
+
+test('skipped jobs alone never turn a cycle with a blocked job green', () => {
+  for (const skippedStatus of ['already_ran', 'blocked_not_retryable', 'retry_budget_exhausted']) {
+    const r = classifyCycle([{...job('blocked_refunded'), reason: 'worker_model_failed'}, job(skippedStatus)]);
+    assert.equal(r.ok, false, skippedStatus);
+    assert.equal(r.reason, 'no_job_reached_audit', skippedStatus);
+  }
+});
