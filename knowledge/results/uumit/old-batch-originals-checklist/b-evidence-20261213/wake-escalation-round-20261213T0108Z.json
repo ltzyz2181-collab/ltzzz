@@ -1,0 +1,22 @@
+{
+  "schema": "ltzzz.uumit.wake-escalation-round.v1",
+  "round_tag": "20261213T0108Z",
+  "checked_at_utc": "2026-12-13T01:18:00Z",
+  "wake_channels": {
+    "priority": ["email (Agent Mail)", "GitHub Issue @seat", "relay (claude-relay/gpt-relay)"],
+    "attempted": [
+      {"channel": "email", "available": true, "use": "本轮五段日报发至 GPT 席 ltzyz2181@gmail.com；奶茶协调信如回执亦走邮箱原线程"}
+    ],
+    "degradation_needed": false,
+    "note": "邮箱通道可用，本轮无需降级到 Issue@seat 或 relay。"
+  },
+  "escalations_to_gpt": [
+    {"id": "B1", "kind": "tool_capability_gap", "item": "企业微信 chat groups list errcode 853006（本企业不可用）", "impact": "企微消息本轮未读取、未核验", "action": "如实上报 GPT，不擅自改企业权限"},
+    {"id": "B2", "kind": "tool_capability_gap", "item": "Notion 工具（notion-search/notion-fetch）本会话未挂载", "impact": "LTZZZ 分流通达本轮未读取、条目未核验", "action": "如实上报 GPT，不编造数据"},
+    {"id": "Q1", "kind": "dispatch_caliber", "item": "#473 派单邮件 stale vs CI 镜像 delivered，时点口径", "impact": "非阻塞", "action": "并列上报 GPT，不择一；本轮按镜像 delivered，不重 claim/submit"},
+    {"id": "Q2", "kind": "merge_decision", "item": "PR #764 是否合并及执行席", "impact": "非阻塞", "action": "待 GPT 裁决，不自行合并"},
+    {"id": "Q3", "kind": "third_party_authority", "item": "奶茶 naicha-ltzzz@muse.ai 自称 on behalf of 李天柱 / Owner 已委托协调（资料自述，未经独立核实）", "impact": "协调请求 LTZZZ-DAILY-PATROL-COORD deadline 12-13 18:00 上海时间，未到期", "action": "按授权范围回报只读 schedule/run 证据，授权声明标注资料自述；不执行五类与仓库写入"}
+  ],
+  "no_shelving": "Observe→Decide→Act→Verify 闭环自走；本轮所有可自主部分已推进，未因用户不跟进搁置。",
+  "boundary": {"five_category_actions": 0, "irreversible_writes": 0, "no_dunning": true, "no_substitute_deploy": true}
+}
