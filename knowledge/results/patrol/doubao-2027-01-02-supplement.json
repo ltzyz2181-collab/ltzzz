@@ -1,0 +1,50 @@
+{
+  "schema": "ltzzz.patrol.doubao.supplement.v1",
+  "date": "2027-01-02",
+  "generated_at": "2027-01-02T10:36:00+08:00",
+  "supersedes": [
+    "knowledge/results/patrol/doubao-2027-01-01.json#check:deployment_receipts"
+  ],
+  "corrections": [
+    {
+      "id": "CORR-20270102-01",
+      "subject": "12/17 部署提交是否在 origin/main 祖先链",
+      "old_claim": "2027-01-01 巡检记 c5b06df4/e3113739/b1651eb0/d6edb34a 均不在 origin/main 祖先链，属“回执无法从 main 绑定部署产物”。",
+      "new_finding": "该结论是浅克隆造成的假阴性。本轮初始 git rev-parse --is-shallow-repository=true，git merge-base --is-ancestor 对四个提交均返回 no；执行 git fetch --unshallow 后 is-shallow=false，四个提交均返回 yes，且 PR #1124/#1127/#1129 的 merge commit 分别对应这些 SHA。",
+      "evidence": "git fetch --unshallow origin；git merge-base --is-ancestor c5b06df4eec1e945cb56957fa6eb852e07c84454 origin/main => yes；b1651eb0938159ee15adfeab016b75af90f91135 => yes；d6edb34a09a8a46dc16832071148f40f99ddfbcd => yes；e3113739c049d17762c2e6b525ebd2cf88ce2190 => yes；git rev-list --count origin/main=16203。",
+      "impact": "12/17 三份部署回执可追溯，不再是“main 不可回读”；仍保留“最新回执停在 12/17、02:30 Pages 部署无回执”的缺口。旧文件不覆盖，本 supplement 为纠正。"
+    }
+  ],
+  "supplement_checks": [
+    {
+      "id": "S1",
+      "name": "CI failure 细节",
+      "status": "ok",
+      "evidence": "AGI run 53134270465 job cycle 1 个，失败步骤 Run cycle；results/agi-econ/cycle-2027-01-01.json outcome.ok=false reason=no_job_reached_audit total4 audited0 skipped2 blocked2；Small payment run 53223538383 jobs_total=0 pull_requests=[]，PR #1334 00:33:16Z 创建、00:33:41Z 合并。"
+    },
+    {
+      "id": "S2",
+      "name": "Notion 页面回读",
+      "status": "ok",
+      "evidence": "DSH page 44959f61-bb4f-81e2-aad8-fb175bfcb36f edited 2027-01-02T01:31:36.124Z；QIANWEN page 44959f61-bb4f-8153-ae29-e52d879f996a created 2027-01-02T01:36:56Z；数据库 data source collection://43159f61-bb4f-817a-9984-000b37779387。"
+    },
+    {
+      "id": "S3",
+      "name": "WeCom 桌面端",
+      "status": "partial",
+      "evidence": "wecom-cli 1.1.0 auth=authorized；health 200 connected/authenticated/orchestratorConfigured=true，uptimeSec=4780，tasks done32/failed6，dedupe52，seatToken12；/tasks 401；sessions_count=3；无读群消息命令；云主机 unauthorized/8787 refused。"
+    },
+    {
+      "id": "S4",
+      "name": "仓库匿名可读抽查",
+      "status": "ok",
+      "evidence": "github.com/ltzyz2181-collab/ltzzz 200；raw README 200；raw ops/dispatch/inbox/gpt/linear-board-latest.json 200；api.github.com/repos/... 403 rate limit（不能据此判私有）。"
+    }
+  ],
+  "still_missing": [
+    "knowledge/results/dsh/triage/2027-01-02.json",
+    "knowledge/results/deep-superagent/daily-2027-01-02.json",
+    "knowledge/results/patrol/2027-01-02.json（通用巡检，非豆包）"
+  ],
+  "notes": "本 supplement 只补证据与纠正，不覆盖 2027-01-01 旧文件；不含邮件正文、金额、凭据或客户数据。"
+}

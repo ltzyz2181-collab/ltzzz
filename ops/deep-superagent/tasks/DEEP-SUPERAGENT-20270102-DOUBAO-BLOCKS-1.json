@@ -1,0 +1,39 @@
+{
+  "task_id": "DEEP-SUPERAGENT-20270102-DOUBAO-BLOCKS-1",
+  "package_id": "LTZZZ-DEEP-BLOCKS-20270102-1",
+  "prompt": "内部任务，仅公开仓库事实；不含邮件正文、金额、凭据、客户数据。\n\n【来源】豆包席 2027-01-02 只读巡检（Asia/Shanghai）；本卡只做阻塞分流与登记，不关闭任何任务、不合并 PR、不部署、不动资金与凭据。\n【目标】把当日阻塞分成三类：Deep 可自办、需 GPT 裁决、需 owner 动手；对 Deep 可自办项给出可回读的下一步，对需裁决项写出 ASK，对 owner 项只登记不催办。\n\n【A. Deep 可自办】\nA1 ref=knowledge/results/dsh/triage/2027-01-02.json；证据=文件不存在，dsh-readonly-triage.yml 近 8 次 run 无 2027-01-02 记录，最近 schedule 为 2027-01-01T08:56:45Z run 53116058511；同时 Notion 页 DSH-DAILY-PATROL-20270102（page 44959f61-bb4f-81e2-aad8-fb175bfcb36f）正文引用 patrol-20270102.md，仓库中不存在；等谁=Deep；已等约 0.2h；建议动作=补跑/修复 09:50 调度并生成 triage 文件，或明确写出未触发原因，不得用 Notion 页面替代文件。\nA2 ref=knowledge/results/deep-superagent/queue-53223331408-attempt-1.json；证据=DEEP-SUPERAGENT-20270102-OPS-1 为 needs_gpt_decision/accepted=false，review.approved=false，model_calls=5，outputs 仅 qianwen/qwen-max 5365 字符；unjudged 含 grok upstream_http_error_403、doubao output_truncated_at_output_budget；卡面声明 claude-relay 与 gpt-relay 复核，但 review 实际为 deepseek-v4-pro；daily-merge 2027-01-02 把它放入 ordinary_in_progress 而 counts.needs_gpt_decision=1；等谁=Deep（可先修证据与重跑）；已等约 2.0h；建议动作=补齐逐条 next steps、mail task_id、实际 merge/check 证据与 relay 请求回读，再重跑；不得把 source claim 写成 executor-observed fact。\nA3 ref=knowledge/results/deep-superagent/daily-2027-01-02.json；证据=文件不存在，只有 daily-merge/2027-01-02.json（generated 2027-01-02T01:16:20.417Z）；等谁=Deep；建议动作=按日报契约补 daily 文件，或在 daily-merge 中写清替代关系，不能把 merge 当四段验收。\nA4 ref=knowledge/results/task-hub/latest.json + stuck/2027-01-02.json；证据=open 146，43 条 GitHub open 未入板（5,10,13,14,15,16,60,397,509,520,610,611,619,655,656,727,742,793,870,873,913,929,932,971,986,995,1007,1011,1072,1084,1085,1141,1176,1198,1200,1212,1213,1214,1276,1291,1325,1326,1336）；142 条 open 超 24h 无进展，其中非 delivered 123（new 89 / blocked 27 / claimed 2 / lease_expired 5）；等谁=Deep；建议动作=先做 43 条归因与 123 条超期分流，按 BLOCKED_EVIDENCE 继续，不新开重复单。\nA5 ref=ops/deploy-receipts/；证据=最新标准回执停在 2026-12-17T10:20:00Z（DR-20261217-deep-anthropic-compact），距巡检约 15.7 天；2027-01-02T02:30:21Z Deploy static site to GitHub Pages run 53236100845 success，head 0b01b0693，但 ops/deploy-receipts 无对应回执；等谁=Deep；建议动作=补 02:30 Pages 部署回执，或说明 Pages 发布不纳入生产部署回执口径；12/17 三份回执的代码提交在 unshallow 后已确认均在 origin/main 祖先链，不要重复判定为“不在 main”。\n\n【B. 需 GPT 裁决】\nB1 ref=queue-53076423344-attempt-1.json；证据=DEEP-SUPERAGENT-20270101-DOUBAO-BLOCKS-1 job=needs_gpt_decision、terminal=true、accepted=false、model_calls=5、review.approved=true；run 创建 2027-01-01T02:32:37Z，至巡检约 24.0h；ASK gpt：给出 decision_id 并裁决接受关闭、退回重跑或补证据。\nB2 ref=DEEP-SUPERAGENT-20270102-OPS-1；证据=同 A2，job needs_gpt_decision；ASK gpt：是否接受当前 OPS 输出，若不接受请给退回范围与 decision_id。\nB3 ref=knowledge/results/deep-superagent/ruling-tracker/latest.json；证据=UUMIT-BUY2-20261228 自 2026-12-28T02:32:30Z 起 pending_no_reply，至巡检约 119.9h；DOUBAO-TELEGRAM-GROUP-20261225 自 2026-12-25T02:35:04Z 起 pending_no_reply，至巡检约 192.0h；UUMIT-BUY-20261227 为 answered_in_other_mailbox 且 other_mailbox.body_read=false，仅头部；ASK gpt：对 UUMIT-BUY2 与 Telegram 给 decision_id；UUMIT-BUY 先补读正文再判，不得把头部当裁决。\n\n【C. 需 owner 动手，只登记】\nC1 仓库匿名可读风险：https://github.com/ltzyz2181-collab/ltzzz 匿名 HTTP 200；raw README 与 ops/dispatch/inbox/gpt/linear-board-latest.json 匿名 HTTP 200；api.github.com 匿名 403 rate limit，不能据此判私有；需 owner 决定改私有/迁敏感目录/仅保留公开内容，本轮不改仓库可见性。\nC2 企业微信：云主机 wecom-cli auth=unauthorized，127.0.0.1:8787 refused；桌面 wecom-cli auth=authorized，health 200，但 /tasks 401 且 CLI 无读群消息命令；ops/dispatch/inbox/qianwen 中 2 张来源企业微信 /task 的卡 0 RECEIPT，积压约 24 天；需 owner/机器人创建者重新授权或给出读消息通道。\nC3 外部邮件叫醒：2027-01-02 有 2 封未读（奶茶 01:31:59Z；Deep 00:50:42Z，主题涉及 CONTROL-2027-01-01-doubao 超期），均要求业务写操作或认领；本轮只读巡检不执行、不回复；需 owner/对应席位处理。\nC4 抖店类目重提交：外部邮件提到两件商品因类目驳回需按平台推荐类目重提交且不交保证金；属商品写操作，本轮不执行；需 owner 指定执行席。\n\n【输出要求】\n1 先按 A/B/C 三类逐条给结论：可自办写 action 与回读证据路径；需 GPT 写 ASK 行；owner 项只写 owner_action，不催办。\n2 不得把 needs_gpt_decision 写成 completed/accepted；不得把 Notion 页面、邮件头部、queue success 当业务完成。\n3 不得合并 PR、不得生产部署、不得改资金/退款/签名/私钥/钱包语义、不得打印或提交秘密值。\n4 结束后回读 queue run 状态；若 job 终态为 needs_gpt_decision，如实写 pending，不写 delivered。",
+  "data_classification": "public_distributable",
+  "platform": "internal",
+  "importance": "high",
+  "seats": [
+    {
+      "seat": "deep",
+      "role": "primary_executor",
+      "decision_authority": false
+    },
+    {
+      "seat": "claude-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    },
+    {
+      "seat": "gpt-relay",
+      "role": "independent_review",
+      "decision_authority": false
+    }
+  ],
+  "autonomy": {
+    "mode": "auto",
+    "repo_read": [
+      "knowledge/results/task-hub/latest.json",
+      "knowledge/results/task-hub/stuck/2027-01-02.json",
+      "knowledge/results/deep-superagent/queue-53076423344-attempt-1.json",
+      "knowledge/results/deep-superagent/queue-53223331408-attempt-1.json",
+      "knowledge/results/deep-superagent/daily-merge/2027-01-02.json",
+      "knowledge/results/deep-superagent/ruling-tracker/latest.json",
+      "knowledge/results/daily-board/2027-01-02.json",
+      "ops/deploy-receipts/DR-20261217-deep-anthropic-compact.json"
+    ],
+    "code_change": true
+  }
+}
