@@ -1,11 +1,6 @@
 {
   "available": true,
   "command_ids": [
-    "ans-submit-2026-11-28-worker",
-    "daily-claim-2026-11-29-deepseek-8c7647bcb7a31570",
-    "daily-claim-2026-11-29-doubao-8c7647bcb7a31570",
-    "daily-claim-2026-11-29-grok-8c7647bcb7a31570",
-    "daily-claim-2026-11-29-qianwen-8c7647bcb7a31570",
     "daily-submit-2026-11-29-deepseek-8c7647bcb7a31570",
     "daily-submit-2026-11-29-doubao-8c7647bcb7a31570",
     "daily-submit-2026-11-29-grok-8c7647bcb7a31570",
@@ -500,7 +495,12 @@
     "daily-failure-2027-01-02-grok-a7831b8fbec77c08",
     "daily-submit-2027-01-02-qianwen-a7831b8fbec77c08",
     "daily-review-2027-01-02-a7831b8fbec77c08",
-    "daily-review-2027-01-02-doubao-a7831b8fbec77c08"
+    "daily-review-2027-01-02-doubao-a7831b8fbec77c08",
+    "ans-claim-2027-01-02-deepseek",
+    "ans-claim-2027-01-02-doubao",
+    "ans-submit-2027-01-02-worker",
+    "ans-submit-2027-01-02-reviewer",
+    "ans-review-2027-01-02"
   ],
   "manual": {},
   "limits": {
@@ -510,46 +510,11 @@
     "dispatch_paused": false,
     "automatic_recovery": true,
     "concurrency": 1,
-    "investment_hold": false,
+    "investment_hold": true,
     "paused_agents": [],
     "all_tasks_independent_review": true
   },
   "events": [
-    {
-      "id": "daily-submit-2026-12-28-deepseek-72b147ace296306c",
-      "type": "controller_submit_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-28T02:00:14.980Z"
-    },
-    {
-      "id": "daily-submit-2026-12-28-doubao-72b147ace296306c",
-      "type": "controller_submit_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-28T02:00:16.128Z"
-    },
-    {
-      "id": "daily-failure-2026-12-28-grok-72b147ace296306c",
-      "type": "controller_fail_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-28T02:00:17.195Z"
-    },
-    {
-      "id": "daily-submit-2026-12-28-qianwen-72b147ace296306c",
-      "type": "controller_submit_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-28T02:00:18.523Z"
-    },
-    {
-      "id": "daily-review-2026-12-28-72b147ace296306c",
-      "type": "controller_review_task",
-      "actor": "qianwen",
-      "reason": "Daily task claim and immutable delivery; no settlement",
-      "at": "2026-12-28T02:00:19.587Z"
-    },
     {
       "id": "wallet_unknown:1798426375027",
       "type": "sensor_unavailable",
@@ -1794,12 +1759,47 @@
       "type": "sensor_unavailable",
       "at": "2027-01-02T05:49:45.543Z",
       "sensor": "wallet_balance"
+    },
+    {
+      "id": "ans-claim-2027-01-02-deepseek",
+      "type": "controller_claim_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2027-01-02T06:31:37.541Z"
+    },
+    {
+      "id": "ans-claim-2027-01-02-doubao",
+      "type": "controller_claim_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2027-01-02T06:31:37.635Z"
+    },
+    {
+      "id": "ans-submit-2027-01-02-worker",
+      "type": "controller_submit_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2027-01-02T06:32:22.603Z"
+    },
+    {
+      "id": "ans-submit-2027-01-02-reviewer",
+      "type": "controller_submit_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2027-01-02T06:32:22.747Z"
+    },
+    {
+      "id": "ans-review-2027-01-02",
+      "type": "controller_review_task",
+      "actor": "qianwen",
+      "reason": "Owner priority: close ANS dispatch/execution/feedback loop",
+      "at": "2027-01-02T06:32:22.806Z"
     }
   ],
   "agents": {
     "doubao": {
       "failures": 0,
-      "successes": 22687,
+      "successes": 22689,
       "offline": false,
       "name": "doubao",
       "ok": true,
@@ -1814,9 +1814,54 @@
     },
     "deepseek": {
       "failures": 0,
-      "successes": 22687,
+      "successes": 22689,
       "offline": false,
       "name": "deepseek",
+      "ok": true,
+      "http": 200,
+      "latency_ms": 25,
+      "paused": false,
+      "dispatch_allowed": true,
+      "max_concurrency": 1,
+      "priority_multiplier": 1,
+      "observation": "independent_http",
+      "evidence": "http_health_only_not_generation"
+    },
+    "kimi": {
+      "failures": 0,
+      "successes": 22689,
+      "offline": false,
+      "name": "kimi",
+      "ok": true,
+      "http": 200,
+      "latency_ms": 9,
+      "paused": false,
+      "dispatch_allowed": true,
+      "max_concurrency": 1,
+      "priority_multiplier": 1,
+      "observation": "independent_http",
+      "evidence": "http_health_only_not_generation"
+    },
+    "grok": {
+      "failures": 0,
+      "successes": 22663,
+      "offline": false,
+      "name": "grok",
+      "ok": true,
+      "http": 200,
+      "latency_ms": 9,
+      "paused": false,
+      "dispatch_allowed": true,
+      "max_concurrency": 1,
+      "priority_multiplier": 1,
+      "observation": "independent_http",
+      "evidence": "http_health_only_not_generation"
+    },
+    "qianwen": {
+      "failures": 0,
+      "successes": 22689,
+      "offline": false,
+      "name": "qianwen",
       "ok": true,
       "http": 200,
       "latency_ms": 22,
@@ -1827,59 +1872,14 @@
       "observation": "independent_http",
       "evidence": "http_health_only_not_generation"
     },
-    "kimi": {
-      "failures": 0,
-      "successes": 22687,
-      "offline": false,
-      "name": "kimi",
-      "ok": true,
-      "http": 200,
-      "latency_ms": 10,
-      "paused": false,
-      "dispatch_allowed": true,
-      "max_concurrency": 1,
-      "priority_multiplier": 1,
-      "observation": "independent_http",
-      "evidence": "http_health_only_not_generation"
-    },
-    "grok": {
-      "failures": 0,
-      "successes": 22661,
-      "offline": false,
-      "name": "grok",
-      "ok": true,
-      "http": 200,
-      "latency_ms": 19,
-      "paused": false,
-      "dispatch_allowed": true,
-      "max_concurrency": 1,
-      "priority_multiplier": 1,
-      "observation": "independent_http",
-      "evidence": "http_health_only_not_generation"
-    },
-    "qianwen": {
-      "failures": 0,
-      "successes": 22687,
-      "offline": false,
-      "name": "qianwen",
-      "ok": true,
-      "http": 200,
-      "latency_ms": 20,
-      "paused": false,
-      "dispatch_allowed": true,
-      "max_concurrency": 1,
-      "priority_multiplier": 1,
-      "observation": "independent_http",
-      "evidence": "http_health_only_not_generation"
-    },
     "wep3": {
       "failures": 0,
-      "successes": 22687,
+      "successes": 22689,
       "offline": false,
       "name": "wep3",
       "ok": true,
       "http": 200,
-      "latency_ms": 70,
+      "latency_ms": 54,
       "paused": false,
       "dispatch_allowed": true,
       "max_concurrency": 1,
@@ -1895,19 +1895,14 @@
   },
   "wallet": {
     "name": "wallet_balance",
-    "ok": true,
-    "units": "210869201",
-    "balance_usdc": "210.869201",
+    "ok": false,
+    "error": "rpc_unavailable",
     "address": "0x5df57a78E0A13df2aE983BDAD69cFCBD3DD7a32d",
-    "chain_id": 8453,
-    "rpc": "https://base-rpc.publicnode.com",
-    "evidence": "eth_chainId_and_eth_call_balanceOf",
-    "low": false,
-    "sudden_drop": false
+    "chain_id": 8453
   },
   "mode": "parasympathetic",
   "active_controller": "gpt",
-  "ran_at": "2027-01-02T06:19:55.033Z",
+  "ran_at": "2027-01-02T06:30:01.143Z",
   "version": "0.3.8-dispatch-channels",
   "model_calls": 0,
   "financial_execution": false,
@@ -1919,18 +1914,6 @@
     "note": "未配置主动消息渠道；告警保存在/status，由外部工作流检查。"
   },
   "history": [
-    {
-      "at": "2027-01-01T06:14:03.899Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
-    {
-      "at": "2027-01-01T06:19:06.973Z",
-      "mode": "parasympathetic",
-      "unhealthy": [],
-      "alerts": 0
-    },
     {
       "at": "2027-01-01T06:24:10.049Z",
       "mode": "parasympathetic",
@@ -3643,6 +3626,18 @@
     },
     {
       "at": "2027-01-02T06:19:55.033Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2027-01-02T06:24:58.071Z",
+      "mode": "parasympathetic",
+      "unhealthy": [],
+      "alerts": 0
+    },
+    {
+      "at": "2027-01-02T06:30:01.143Z",
       "mode": "parasympathetic",
       "unhealthy": [],
       "alerts": 0
@@ -8925,7 +8920,7 @@
       "id": "ANS-2027-01-02-deepseek",
       "agent": "deepseek",
       "instruction": "ANS/Pulse首要任务：读取最新真实监控与奖惩回执，区分代理健康、原生生成和交付验收；定位一个真实阻塞并交代码补丁或可运行断言，附来源，不执行资金。",
-      "status": "assigned",
+      "status": "rejected_draft_review",
       "source": "coordinator_rules_zero_model_baseline",
       "assigned_to": "deepseek",
       "execution_chain": "ans",
@@ -8933,13 +8928,33 @@
       "created_at": "2027-01-01T16:03:41.899Z",
       "origin": "logical_gpt_coordinator_rules_not_native_gpt_call",
       "paid": false,
-      "tx_hash": null
+      "tx_hash": null,
+      "claimed_by": "deepseek",
+      "claim_actor": "qianwen",
+      "claimed_at": "2027-01-02T06:31:37.541Z",
+      "claim_kind": "authenticated_executor_declaration_not_native_model_proof",
+      "evidence_path": "knowledge/results/ans-cycle/2027-01-02-worker.json",
+      "evidence_sha256": "558c155db59df13a8b1199255644de43721090884e74702dbb7b0359744dd72c",
+      "submitted_at": "2027-01-02T06:32:22.603Z",
+      "model_execution_verified": false,
+      "review": {
+        "scope": "engineering_draft_only",
+        "accepted": false,
+        "worker_actual_provider": "deepseek",
+        "reviewer_actual_provider": "doubao",
+        "evidence_path": "knowledge/results/ans-cycle/2027-01-02-reviewer.json",
+        "evidence_sha256": "695ab257a1826861b1788749ffafcda44facb8ffd6d31631df48fcec45948b22",
+        "reviewed_sha256": "558c155db59df13a8b1199255644de43721090884e74702dbb7b0359744dd72c",
+        "at": "2027-01-02T06:32:22.806Z",
+        "provenance": "authenticated_executor_attestation"
+      },
+      "deployed": false
     },
     {
       "id": "ANS-2027-01-02-doubao",
       "agent": "doubao",
       "instruction": "ANS/Pulse首要任务：独立复核DeepSeek的监控/奖惩修复；交一个包含正常、失败、恢复、幂等的验收清单或测试实物，禁止把未通过写成功。",
-      "status": "assigned",
+      "status": "submitted_pending_review",
       "source": "coordinator_rules_zero_model_baseline",
       "assigned_to": "doubao",
       "execution_chain": "ans",
@@ -8947,7 +8962,15 @@
       "created_at": "2027-01-01T16:03:41.899Z",
       "origin": "logical_gpt_coordinator_rules_not_native_gpt_call",
       "paid": false,
-      "tx_hash": null
+      "tx_hash": null,
+      "claimed_by": "doubao",
+      "claim_actor": "qianwen",
+      "claimed_at": "2027-01-02T06:31:37.635Z",
+      "claim_kind": "authenticated_executor_declaration_not_native_model_proof",
+      "evidence_path": "knowledge/results/ans-cycle/2027-01-02-reviewer.json",
+      "evidence_sha256": "695ab257a1826861b1788749ffafcda44facb8ffd6d31631df48fcec45948b22",
+      "submitted_at": "2027-01-02T06:32:22.747Z",
+      "model_execution_verified": false
     },
     {
       "id": "DAILY-2027-01-02-deepseek",
@@ -9302,7 +9325,7 @@
   "task_board_schema_version": 4,
   "autonomic_feedback": {
     "version": 1,
-    "observed_at": "2027-01-02T06:19:55.033Z",
+    "observed_at": "2027-01-02T06:30:01.143Z",
     "cases": [],
     "open_cases": 0,
     "action_taken": {
@@ -9311,20 +9334,20 @@
       "dispatch_paused": false
     },
     "follow_up_receipt": {
-      "previous_observation_at": "2027-01-02T06:14:54.934Z",
-      "current_observation_at": "2027-01-02T06:19:55.033Z",
-      "next_probe_due_at": "2027-01-02T06:24:55.033Z"
+      "previous_observation_at": "2027-01-02T06:24:58.071Z",
+      "current_observation_at": "2027-01-02T06:30:01.143Z",
+      "next_probe_due_at": "2027-01-02T06:35:01.143Z"
     },
     "scope": "actual_health_dispatch_reflexes_not_arbitrary_patch_deployment",
     "financial_execution": false,
     "model_generation_proven": false,
     "real_money_penalty": false
   },
-  "state_revision": 22692,
-  "state_updated_at": "2027-01-02T06:24:22.400Z",
+  "state_revision": 22699,
+  "state_updated_at": "2027-01-02T06:32:22.806Z",
   "durable_revision": "pulse-state-v2",
   "stale": false,
-  "alarm_at": 1798871095033,
+  "alarm_at": 1798871701143,
   "controllers": [
     "gpt",
     "qianwen"
