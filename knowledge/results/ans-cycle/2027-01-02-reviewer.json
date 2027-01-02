@@ -1,0 +1,34 @@
+{
+  "accepted": false,
+  "artifact_sha256": "558c155db59df13a8b1199255644de43721090884e74702dbb7b0359744dd72c",
+  "reasons": [
+    "根因分析与源码一致：runReservedSeat 在 scripts/lib/daily-task-board.mjs 中先以 fs.writeFileSync(file, bytes, {flag:'wx'}) 写入 artifact，再设置 seat.artifact、seat.status 并 saveLedger；若在两者之间崩溃，ledger 仍停留在 generation_started，而磁盘可能已有 status='incomplete_or_failed' 的 artifact。",
+    "现有 recoverArtifact 的缺陷与源码一致：它仅在 generation_started 或 generation_unknown_no_repurchase、seat.artifact 为空时扫描目录，并只调用 validateArtifact；validateArtifact 明确要求 body.status === 'complete'，因此 incomplete_or_failed artifact 无法被识别。",
+    "syncDailyBoard 的卡死链路与源码一致：recoverArtifact 未恢复时，generation_started 被改为 generation_unknown_no_repurchase；该状态不在 syncFailedSeat 的待同步失败状态列表中，也不进入普通 artifact 提交/评审路径；hasUnverifiedBoard 明确将 generation_unknown_no_repurchase 计为未验证。",
+    "minimal_patch 的总体修复方向可复核：新增失败 artifact 校验，并在唯一失败 artifact 通过哈希、路径、date、run_key、task_id、logical_seat、source_commit、integrity 和 required_sections 校验后恢复为 missing_required_section 或 generation_failed_no_repurchase，可使 syncDailyBoard 下一轮进入 syncFailedSeat。",
+    "但当前交付不是已应用补丁：给定源码中没有 validateFailureArtifact 导出或实现，recoverArtifact 仍只调用 validateArtifact，且只在唯一 complete artifact 时设置 generated_pending_sync；因此不能验收为代码修复已落地。",
+    "补丁草稿存在完整性校验缺口：validateFailureArtifact 只通过 JSON.stringify(integrity) !== JSON.stringify(body.integrity) 比较整体对象，这一点可覆盖 assessDelivery 返回的全部自有可枚举字段，但草稿没有说明 assessDelivery 的返回结构，也没有测试证明 reason 等字段确实被覆盖；required_sections 同样依赖数组 JSON 语义，未验证异常输入。",
+    "补丁草稿对 SPEND_PROPOSAL 的失败分类不充分：runReservedSeat 中只要输出匹配 /SPEND_PROPOSAL\\s*[:：]/i，即使 integrity.status 为 structurally_complete 也会写 incomplete_or_failed；validateFailureArtifact 仅在 structurally_complete 且不含 SPEND_PROPOSAL 时拒绝，含 SPEND_PROPOSAL 时会落入 generation_failed_no_repurchase，而草稿未证明这与正常落账路径及失败证据语义完全一致。",
+    "补丁不是 unified diff、完整文件或可直接应用补丁，只给出函数片段和文字集成说明；无法仅凭该交付确认插入位置、导入依赖、导出兼容性以及与现有 recoverArtifact/saveLedger 逻辑无冲突。",
+    "verification_commands 中列出的 scripts/tests/recover-failed-artifact.test.mjs 未在给定源码中提供，且交付明确说明命令尚未执行；语法、导出、恢复、幂等和失败同步均无实测证据。",
+    "没有真实 ledger/fixture、远端 readRemote、Pulse snapshot/command 回读或测试输出证明恢复后能经 syncFailedSeat 到达 failed_no_repurchase，也不能证明 hasUnverifiedBoard 最终收敛。",
+    "本次只能确认 finding 对当前源码具有可复核性，以及 minimal_patch 是未落地的修复草稿；按工程修复实物标准不应接受。"
+  ],
+  "unverified": [
+    "无法获得交付对象的原始字节，不能独立重算 SHA-256，只能严格回传题面给定 artifact_sha256。",
+    "未实际应用 minimal_patch，不能验证其是否能无冲突合入 scripts/lib/daily-task-board.mjs。",
+    "未执行 node --check scripts/lib/daily-task-board.mjs，补丁后语法未验证。",
+    "未执行模块导入检查，validateFailureArtifact 是否实际导出、recoverArtifact 修改后是否可加载均未验证。",
+    "未执行或查看 scripts/tests/recover-failed-artifact.test.mjs；给定材料中也没有该测试文件内容。",
+    "未构造真实 ledger、seat.assignment、claim_verified、claim_receipt、run_key、source_commit 与唯一 incomplete_or_failed artifact 绑定的回归夹具。",
+    "未验证零候选、单失败候选、多候选歧义、complete 与 failure 并存、损坏 JSON、文件名哈希错误、路径不符、绑定字段冲突、artifact 缺失等 fail-closed 行为。",
+    "未验证 body.integrity、body.required_sections、body.output、body.finish_reason 缺失或被篡改时的拒绝行为，以及 assessDelivery 完整返回结构。",
+    "未验证 ok=true 且含 SPEND_PROPOSAL、ok=false 且含 SPEND_PROPOSAL、finish_reason 非 stop、missing_required_section 与普通失败等不同失败产物的恢复分类是否与 runReservedSeat 正常落账完全一致。",
+    "未验证重复调用 recoverArtifact、saveLedger 失败、ledger 部分写入或进程崩溃时的幂等和恢复语义。",
+    "未验证失败 artifact 已提交到远端并可由 readRemote 按同一 SHA-256 读回。",
+    "未验证 syncFailedSeat 的 fail_task 命令、幂等重复命令、owner 冲突、快照暂停/过期、鉴权失败、429、5xx、超时、网络异常和证据哈希冲突的分类与落账。",
+    "未验证座位最终到达 failed_no_repurchase 后 hasUnverifiedBoard、scripts/daily-task-board.mjs 退出码、data/results、reflections、pending reminders、daily-board-lineage 和 independent review 流程是否收敛。",
+    "未查看实际 git diff、提交、合并、CI、部署回执、目标环境版本、制品 SHA 或线上关键行为；不得认为补丁已执行、上线或部署。",
+    "未验证任何模型调用、API 费用、采购、支付、转账或资金事项。"
+  ]
+}
